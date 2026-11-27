@@ -1,4 +1,6 @@
 #include "Entity.h"
+#include "Component.h"
+#include "GameContext.h"
 #include <cassert>
 
 void zorynth::Entity::Initialize(const GameContext &context) {

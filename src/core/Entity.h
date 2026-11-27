@@ -1,14 +1,14 @@
 #ifndef __ENTITY
 #define __ENTITY
 
-#include "Component.h"
-#include "GameContext.h"
 #include <cassert>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
 namespace zorynth {
+class Component;
+struct GameContext;
 class Entity {
 public:
   Entity() = default;
