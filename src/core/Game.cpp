@@ -1,4 +1,4 @@
-#include "game.h"
+#include "Game.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 
 zorynth::Game::Game() : m_window(), m_frameClock() {}

@@ -1,4 +1,4 @@
-#include "core/game.h"
+#include "core/Game.h"
 int main() {
   zorynth::Game game = zorynth::Game();
   game.Initialize();
