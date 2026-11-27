@@ -2,12 +2,14 @@
 #define __ENTITY
 
 #include <cassert>
+#include <memory>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
 namespace zorynth {
 class Component;
+class World;
 struct GameContext;
 class Entity {
 public:
@@ -53,6 +55,9 @@ public:
     return nullptr;
   }
 
+  bool IsValid() const;
+  void Destroy();
+
 protected:
   virtual void Initialize_impl(const GameContext &context) = 0;
   virtual void Update_impl(const GameContext &context) = 0;
@@ -64,7 +69,11 @@ protected:
   void Register(Component &component);
 
 private:
+  friend class World;
+
   std::vector<Component *> m_components{};
+  std::weak_ptr<World> m_world{};
+  bool m_isPendingDestroy = false;
 };
 } // namespace zorynth
 
