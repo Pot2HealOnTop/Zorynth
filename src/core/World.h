@@ -2,6 +2,7 @@
 #define __WORLD
 
 #include "Entity.h"
+#include <functional>
 #include <memory>
 #include <type_traits>
 #include <utility>
@@ -25,7 +26,7 @@ public:
   template <typename T, typename... Args> T &Spawn(Args &&...args) {
     static_assert(std::is_base_of_v<Entity, T>,
                   "T must derive from zorynth::Entity");
-    auto entity = std::make_unique<T>(std::forward<Args>(args)...);
+    auto entity = std::make_unique<T>(*this, std::forward<Args>(args)...);
     T &ref = *entity;
     m_pendingSpawn.push_back(std::move(entity));
     return ref;
@@ -40,7 +41,7 @@ private:
 
   std::vector<std::unique_ptr<Entity>> m_entities{};
   std::vector<std::unique_ptr<Entity>> m_pendingSpawn{};
-  std::vector<Entity *> m_pendingDestroy{};
+  std::vector<std::reference_wrapper<Entity>> m_pendingDestroy{};
 };
 } // namespace zorynth
 

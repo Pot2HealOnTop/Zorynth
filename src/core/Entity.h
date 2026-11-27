@@ -1,19 +1,18 @@
 #ifndef __ENTITY
 #define __ENTITY
 
+#include "Component.h"
 #include <cassert>
-#include <memory>
+#include <functional>
 #include <type_traits>
-#include <utility>
 #include <vector>
 
 namespace zorynth {
-class Component;
 class World;
 struct GameContext;
 class Entity {
 public:
-  Entity() = default;
+  explicit Entity(World &world) : m_world(world) {}
   Entity(const Entity &) = delete;
   Entity(Entity &&) = delete;
   Entity &operator=(const Entity &) = delete;
@@ -41,19 +40,29 @@ public:
   }
 
   template <typename T> const T *TryGetComponent() const {
-    return TryGetComponent<T>();
-  }
-
-  template <typename T> T *TryGetComponent() {
     static_assert(std::is_base_of_v<Component, T>,
                   "T must derive from zorynth::Component");
-    for (const Component *component : m_components) {
-      if (const T *casted = dynamic_cast<const T *>(component)) {
+    for (const Component &component : m_components) {
+      if (const T *casted = dynamic_cast<const T *>(&component)) {
         return casted;
       }
     }
     return nullptr;
   }
+
+  template <typename T> T *TryGetComponent() {
+    static_assert(std::is_base_of_v<Component, T>,
+                  "T must derive from zorynth::Component");
+    for (Component &component : m_components) {
+      if (T *casted = dynamic_cast<T *>(&component)) {
+        return casted;
+      }
+    }
+    return nullptr;
+  }
+
+  World &GetWorld() { return m_world; }
+  const World &GetWorld() const { return m_world; }
 
   bool IsValid() const;
   void Destroy();
@@ -63,7 +72,7 @@ protected:
   virtual void Update_impl(const GameContext &context) = 0;
   virtual void CleanUp_impl(const GameContext &context) = 0;
 
-  // Concrete entities register their components here.
+  // Concrete entities call Register() for each component here.
   virtual void RegisterComponents();
 
   void Register(Component &component);
@@ -71,8 +80,8 @@ protected:
 private:
   friend class World;
 
-  std::vector<Component *> m_components{};
-  std::weak_ptr<World> m_world{};
+  World &m_world;
+  std::vector<std::reference_wrapper<Component>> m_components{};
   bool m_isPendingDestroy = false;
 };
 } // namespace zorynth

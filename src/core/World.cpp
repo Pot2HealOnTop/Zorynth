@@ -26,21 +26,21 @@ void zorynth::World::CleanUp(GameContext &context) {
 void zorynth::World::Destroy(Entity &entity) {
   if (!IsPendingDestroy(entity)) {
     entity.m_isPendingDestroy = true;
-    m_pendingDestroy.push_back(&entity);
+    m_pendingDestroy.push_back(entity);
   }
 }
 
 bool zorynth::World::IsPendingDestroy(const Entity &entity) const {
-  return std::ranges::find(m_pendingDestroy, &entity) != m_pendingDestroy.end();
+  return entity.m_isPendingDestroy;
 }
 
 void zorynth::World::FlushDestroy(GameContext &context) {
   std::vector<std::unique_ptr<Entity>> graveyard{};
 
   for (std::size_t i = 0; i < m_pendingDestroy.size(); ++i) {
-    Entity *entity = m_pendingDestroy[i];
-    auto isTarget = [entity](const std::unique_ptr<Entity> &owned) {
-      return owned.get() == entity;
+    Entity &entity = m_pendingDestroy[i];
+    auto isTarget = [&entity](const std::unique_ptr<Entity> &owned) {
+      return owned.get() == &entity;
     };
 
     if (auto it = std::ranges::find_if(m_pendingSpawn, isTarget);
