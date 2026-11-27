@@ -3,9 +3,10 @@
 
 namespace zorynth {
 struct GameContext;
+class Entity;
 class Component {
 public:
-  Component() = default;
+  explicit Component(Entity &owner) : m_owner(owner) {}
   Component(const Component &) = delete;
   Component(Component &&) = delete;
   Component &operator=(const Component &) = delete;
@@ -16,7 +17,11 @@ public:
   virtual void Update(const GameContext &context) = 0;
   virtual void CleanUp(const GameContext &context) = 0;
 
+  Entity &GetOwner() { return m_owner; }
+  const Entity &GetOwner() const { return m_owner; }
+
 private:
+  Entity &m_owner;
 };
 } // namespace zorynth
 
