@@ -1,13 +1,36 @@
 #include "World.h"
 #include "GameContext.h"
-#include <algorithm>
+
+namespace {
+std::size_t FindEntity(const std::unique_ptr<zorynth::Entity> *entities,
+                       std::size_t count, const zorynth::Entity &entity) {
+  for (std::size_t index = 0; index < count; index++) {
+    if (entities[index].get() == &entity) {
+      return index;
+    }
+  }
+  return count;
+}
+
+std::unique_ptr<zorynth::Entity>
+TakeEntity(std::unique_ptr<zorynth::Entity> *entities, std::size_t &count,
+           std::size_t index) {
+  std::unique_ptr<zorynth::Entity> taken = std::move(entities[index]);
+  for (std::size_t i = index + 1; i < count; i++) {
+    entities[i - 1] = std::move(entities[i]);
+  }
+  count--;
+  return taken;
+}
+} // namespace
 
 void zorynth::World::Initialize(GameContext &context) { FlushSpawn(context); }
 
 void zorynth::World::Update(GameContext &context) {
-  for (const auto &entity : m_entities) {
-    if (!IsPendingDestroy(*entity)) {
-      entity->Update(context);
+  for (std::size_t index = 0; index < m_entityCount; index++) {
+    Entity &entity = *m_entities[index];
+    if (!IsPendingDestroy(entity)) {
+      entity.Update(context);
     }
   }
   FlushDestroy(context);
@@ -15,18 +38,27 @@ void zorynth::World::Update(GameContext &context) {
 }
 
 void zorynth::World::CleanUp(GameContext &context) {
-  for (const auto &entity : m_entities) {
-    entity->CleanUp(context);
+  for (std::size_t index = 0; index < m_entityCount; index++) {
+    m_entities[index]->CleanUp(context);
   }
-  m_entities.clear();
-  m_pendingSpawn.clear();
-  m_pendingDestroy.clear();
+  for (std::size_t index = 0; index < m_entityCount; index++) {
+    m_entities[index].reset();
+  }
+  for (std::size_t index = 0; index < m_pendingSpawnCount; index++) {
+    m_pendingSpawn[index].reset();
+  }
+  m_entityCount = 0;
+  m_pendingSpawnCount = 0;
+  m_pendingDestroyCount = 0;
 }
 
 void zorynth::World::Destroy(Entity &entity) {
   if (!IsPendingDestroy(entity)) {
+    assert(m_pendingDestroyCount < MaxPendingDestroy &&
+           "World::Destroy: pending destroy capacity exceeded");
     entity.m_isPendingDestroy = true;
-    m_pendingDestroy.push_back(entity);
+    m_pendingDestroy[m_pendingDestroyCount] = &entity;
+    m_pendingDestroyCount++;
   }
 }
 
@@ -35,38 +67,44 @@ bool zorynth::World::IsPendingDestroy(const Entity &entity) const {
 }
 
 void zorynth::World::FlushDestroy(GameContext &context) {
-  std::vector<std::unique_ptr<Entity>> graveyard{};
+  std::unique_ptr<Entity> graveyard[MaxPendingDestroy]{};
+  std::size_t graveyardCount = 0;
 
-  for (std::size_t i = 0; i < m_pendingDestroy.size(); ++i) {
-    Entity &entity = m_pendingDestroy[i];
-    auto isTarget = [&entity](const std::unique_ptr<Entity> &owned) {
-      return owned.get() == &entity;
-    };
+  for (std::size_t i = 0; i < m_pendingDestroyCount; i++) {
+    Entity &entity = *m_pendingDestroy[i];
 
-    if (auto it = std::ranges::find_if(m_pendingSpawn, isTarget);
-        it != m_pendingSpawn.end()) {
-      graveyard.push_back(std::move(*it));
-      m_pendingSpawn.erase(it);
+    std::size_t spawnIndex =
+        FindEntity(m_pendingSpawn, m_pendingSpawnCount, entity);
+    if (spawnIndex < m_pendingSpawnCount) {
+      graveyard[graveyardCount] =
+          TakeEntity(m_pendingSpawn, m_pendingSpawnCount, spawnIndex);
+      graveyardCount++;
       continue;
     }
 
-    if (auto it = std::ranges::find_if(m_entities, isTarget);
-        it != m_entities.end()) {
-      graveyard.push_back(std::move(*it));
-      m_entities.erase(it);
-      graveyard.back()->CleanUp(context);
+    std::size_t entityIndex = FindEntity(m_entities, m_entityCount, entity);
+    if (entityIndex < m_entityCount) {
+      graveyard[graveyardCount] =
+          TakeEntity(m_entities, m_entityCount, entityIndex);
+      graveyardCount++;
+      entity.CleanUp(context);
     }
   }
 
-  m_pendingDestroy.clear();
+  m_pendingDestroyCount = 0;
 }
 
 void zorynth::World::FlushSpawn(GameContext &context) {
-  std::vector<std::unique_ptr<Entity>> toSpawn = std::move(m_pendingSpawn);
-  m_pendingSpawn.clear();
-
-  for (auto &entity : toSpawn) {
-    entity->Initialize(context);
-    m_entities.push_back(std::move(entity));
+  std::size_t count = m_pendingSpawnCount;
+  for (std::size_t index = 0; index < count; index++) {
+    m_pendingSpawn[index]->Initialize(context);
+    assert(m_entityCount < MaxEntities &&
+           "World::FlushSpawn: entity capacity exceeded");
+    m_entities[m_entityCount] = std::move(m_pendingSpawn[index]);
+    m_entityCount++;
   }
+  for (std::size_t index = count; index < m_pendingSpawnCount; index++) {
+    m_pendingSpawn[index - count] = std::move(m_pendingSpawn[index]);
+  }
+  m_pendingSpawnCount -= count;
 }

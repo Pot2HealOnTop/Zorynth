@@ -1,20 +1,12 @@
 #include "Game.h"
-#include "Component.h"
 #include "GameContext.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 
-zorynth::Game::Game() : m_window(), m_frameClock() {
-  m_activeScene = m_scenes.emplace_back(std::make_unique<Scene>()).get();
-}
-zorynth::Game::~Game() {}
-
 void zorynth::Game::Initialize() {
-  m_window = sf::RenderWindow(sf::VideoMode({200, 200}), "Zorynth");
-  m_frameClock = sf::Clock();
+  m_window.create(sf::VideoMode({200, 200}), "Zorynth");
+  m_frameClock.restart();
   GameContext context = CreateContext();
-  if (m_activeScene != nullptr) {
-    m_activeScene->Initialize(context);
-  }
+  m_scene.Initialize(context);
 }
 
 void zorynth::Game::Update() {
@@ -26,9 +18,7 @@ void zorynth::Game::Update() {
       }
     }
 
-    if (m_activeScene != nullptr) {
-      m_activeScene->Update(context);
-    }
+    m_scene.Update(context);
 
     m_window.clear();
     m_window.display();
@@ -37,14 +27,11 @@ void zorynth::Game::Update() {
 
 void zorynth::Game::CleanUp() {
   GameContext context = CreateContext();
-  if (m_activeScene != nullptr) {
-    m_activeScene->CleanUp(context);
-  }
+  m_scene.CleanUp(context);
 }
 
 zorynth::GameContext zorynth::Game::CreateContext() {
-  GameContext context = GameContext();
+  GameContext context{};
   context.ElapsedTime = m_frameClock.restart();
-
   return context;
 }

@@ -3,20 +3,17 @@
 
 #include "Scene.h"
 #include <SFML/Graphics/RenderWindow.hpp>
-#include <memory>
-#include <vector>
+#include <SFML/System/Clock.hpp>
 namespace zorynth {
 struct GameContext;
 class Game {
 public:
-  Game();
-  // Game shouldn't be copy at any time and for any reason, ensure this
-  // behaviour by deleting each move/copy ctor
+  Game() = default;
   Game(const Game &) = delete;
   Game &operator=(const Game &) = delete;
   Game(Game &&) = delete;
   Game &operator=(Game &&) = delete;
-  ~Game();
+  ~Game() = default;
 
   void Initialize();
   void Update();
@@ -25,12 +22,9 @@ public:
 private:
   GameContext CreateContext();
 
-  sf::RenderWindow m_window;
-  sf::Clock m_frameClock;
-  // Scene is neither copyable nor movable: store it behind unique_ptr so the
-  // vector can grow without invalidating m_activeScene.
-  std::vector<std::unique_ptr<Scene>> m_scenes;
-  Scene *m_activeScene = nullptr; // non-owning
+  sf::RenderWindow m_window{};
+  sf::Clock m_frameClock{};
+  Scene m_scene{};
 };
 } // namespace zorynth
 

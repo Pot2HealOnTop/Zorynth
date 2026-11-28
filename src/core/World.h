@@ -2,16 +2,20 @@
 #define __WORLD
 
 #include "Entity.h"
-#include <functional>
+#include <cassert>
+#include <cstddef>
 #include <memory>
 #include <type_traits>
 #include <utility>
-#include <vector>
 
 namespace zorynth {
 struct GameContext;
 class World {
 public:
+  static constexpr std::size_t MaxEntities = 1024;
+  static constexpr std::size_t MaxPendingSpawn = 256;
+  static constexpr std::size_t MaxPendingDestroy = 256;
+
   World() = default;
   World(const World &) = delete;
   World(World &&) = delete;
@@ -26,9 +30,13 @@ public:
   template <typename T, typename... Args> T &Spawn(Args &&...args) {
     static_assert(std::is_base_of_v<Entity, T>,
                   "T must derive from zorynth::Entity");
-    auto entity = std::make_unique<T>(*this, std::forward<Args>(args)...);
+    assert(m_pendingSpawnCount < MaxPendingSpawn &&
+           "World::Spawn: pending spawn capacity exceeded");
+    std::unique_ptr<T> entity =
+        std::make_unique<T>(*this, std::forward<Args>(args)...);
     T &ref = *entity;
-    m_pendingSpawn.push_back(std::move(entity));
+    m_pendingSpawn[m_pendingSpawnCount] = std::move(entity);
+    m_pendingSpawnCount++;
     return ref;
   }
 
@@ -39,9 +47,12 @@ private:
   void FlushDestroy(GameContext &context);
   void FlushSpawn(GameContext &context);
 
-  std::vector<std::unique_ptr<Entity>> m_entities{};
-  std::vector<std::unique_ptr<Entity>> m_pendingSpawn{};
-  std::vector<std::reference_wrapper<Entity>> m_pendingDestroy{};
+  std::unique_ptr<Entity> m_entities[MaxEntities]{};
+  std::size_t m_entityCount = 0;
+  std::unique_ptr<Entity> m_pendingSpawn[MaxPendingSpawn]{};
+  std::size_t m_pendingSpawnCount = 0;
+  Entity *m_pendingDestroy[MaxPendingDestroy]{};
+  std::size_t m_pendingDestroyCount = 0;
 };
 } // namespace zorynth
 
