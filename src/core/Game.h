@@ -1,19 +1,22 @@
 #ifndef __GAME
 #define __GAME
 
+#include "InputManager.h"
 #include "Scene.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
+
 namespace zorynth {
 struct GameContext;
+
 class Game {
 public:
-  Game() = default;
+  Game();
   Game(const Game &) = delete;
   Game &operator=(const Game &) = delete;
   Game(Game &&) = delete;
   Game &operator=(Game &&) = delete;
-  ~Game() = default;
+  ~Game();
 
   void Initialize();
   void Update();
@@ -24,6 +27,7 @@ private:
 
   sf::RenderWindow m_window{};
   sf::Clock m_frameClock{};
+  InputManager m_inputManager;
   Scene m_scene{};
 };
 } // namespace zorynth

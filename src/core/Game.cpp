@@ -2,6 +2,14 @@
 #include "GameContext.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 
+zorynth::Game::Game() : 
+m_window(),
+m_frameClock(), 
+m_inputManager(),
+m_scene() {}
+
+zorynth::Game::~Game() {}
+
 void zorynth::Game::Initialize() {
   m_window.create(sf::VideoMode({200, 200}), "Zorynth");
   m_frameClock.restart();
@@ -16,6 +24,7 @@ void zorynth::Game::Update() {
       if (event->is<sf::Event::Closed>()) {
         m_window.close();
       }
+      m_inputManager.HandleEvent(*event);
     }
 
     m_scene.Update(context);
