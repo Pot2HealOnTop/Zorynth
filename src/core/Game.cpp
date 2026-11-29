@@ -1,7 +1,7 @@
 #include "Game.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 
-zorynth::Game::Game() : m_window(), m_frameClock() {}
+zorynth::Game::Game() : m_window(), m_frameClock(), m_inputManager() {}
 zorynth::Game::~Game() {}
 
 void zorynth::Game::Initialize() {
@@ -16,6 +16,7 @@ void zorynth::Game::Update() {
       if (event->is<sf::Event::Closed>()) {
         m_window.close();
       }
+      m_inputManager.HandleEvent(*event);
     }
 
     m_window.clear();

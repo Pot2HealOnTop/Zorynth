@@ -1,6 +1,7 @@
 #ifndef __GAME
 #define __GAME
 
+#include "InputManager.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 namespace zorynth {
 class Game {
@@ -21,6 +22,7 @@ public:
 private:
   sf::RenderWindow m_window;
   sf::Clock m_frameClock;
+  InputManager m_inputManager;
 };
 } // namespace zorynth
 

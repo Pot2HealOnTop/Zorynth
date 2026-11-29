@@ -2,3 +2,4 @@
 /bin
 # interm
 /obj 
+**/.vscode  
