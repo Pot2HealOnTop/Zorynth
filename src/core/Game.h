@@ -2,13 +2,16 @@
 #define __GAME
 
 #include "InputManager.h"
+#include "Scene.h"
 #include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/System/Clock.hpp>
+
 namespace zorynth {
+struct GameContext;
+
 class Game {
 public:
   Game();
-  // Game shouldn't be copy at any time and for any reason, ensure this
-  // behaviour by deleting each move/copy ctor
   Game(const Game &) = delete;
   Game &operator=(const Game &) = delete;
   Game(Game &&) = delete;
@@ -20,9 +23,12 @@ public:
   void CleanUp();
 
 private:
-  sf::RenderWindow m_window;
-  sf::Clock m_frameClock;
+  GameContext CreateContext();
+
+  sf::RenderWindow m_window{};
+  sf::Clock m_frameClock{};
   InputManager m_inputManager;
+  Scene m_scene{};
 };
 } // namespace zorynth
 
