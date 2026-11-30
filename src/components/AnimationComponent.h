@@ -31,6 +31,12 @@ public:
   int GetCurrentFrame() const;
 
 private:
+  static bool HasValidSettings(const Animation &animation);
+  static bool IsFirstCellInSheet(const Animation &animation);
+  static bool HasEnoughCells(const Animation &animation);
+  static bool IsValidAnimation(const Animation &animation);
+  static sf::Vector2i GetSheetGridSize(const Animation &animation);
+  static int GetFirstCellIndex(const Animation &animation);
   int GetCycleLength() const;
   void ApplyFrame();
 

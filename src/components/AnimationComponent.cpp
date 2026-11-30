@@ -5,27 +5,6 @@
 #include <cassert>
 #include <cmath>
 
-namespace {
-int GetFirstIndex(const zorynth::Animation &animation, int columns) {
-  return animation.FirstCell.y * columns + animation.FirstCell.x;
-}
-
-bool IsValidAnimation(const zorynth::Animation &animation) {
-  if (animation.Texture == nullptr || animation.FrameSize.x <= 0 ||
-      animation.FrameSize.y <= 0 || animation.FrameCount <= 0 ||
-      animation.FrameDuration <= sf::Time::Zero) {
-    return false;
-  }
-  const sf::Vector2i size(animation.Texture->getSize());
-  const int columns = size.x / animation.FrameSize.x;
-  const int rows = size.y / animation.FrameSize.y;
-  return animation.FirstCell.x >= 0 && animation.FirstCell.x < columns &&
-         animation.FirstCell.y >= 0 && animation.FirstCell.y < rows &&
-         animation.FrameCount <=
-             columns * rows - GetFirstIndex(animation, columns);
-}
-} // namespace
-
 zorynth::AnimationComponent::AnimationComponent(Entity &owner,
                                                 SpriteComponent &sprite)
     : Component(owner), m_sprite(sprite) {
@@ -124,6 +103,51 @@ int zorynth::AnimationComponent::GetCurrentFrame() const {
   return m_step < m_animation.FrameCount ? m_step : GetCycleLength() - m_step;
 }
 
+bool zorynth::AnimationComponent::HasValidSettings(
+    const Animation &animation) {
+  const bool hasTexture = animation.Texture != nullptr;
+  const bool hasFrameSize =
+      animation.FrameSize.x > 0 && animation.FrameSize.y > 0;
+  const bool hasFrames = animation.FrameCount > 0;
+  const bool hasDuration = animation.FrameDuration > sf::Time::Zero;
+  return hasTexture && hasFrameSize && hasFrames && hasDuration;
+}
+
+bool zorynth::AnimationComponent::IsFirstCellInSheet(
+    const Animation &animation) {
+  const sf::Vector2i cell = animation.FirstCell;
+  const sf::Vector2i grid = GetSheetGridSize(animation);
+  const bool isColumnInSheet = cell.x >= 0 && cell.x < grid.x;
+  const bool isRowInSheet = cell.y >= 0 && cell.y < grid.y;
+  return isColumnInSheet && isRowInSheet;
+}
+
+bool zorynth::AnimationComponent::HasEnoughCells(const Animation &animation) {
+  const sf::Vector2i grid = GetSheetGridSize(animation);
+  const int cellCount = grid.x * grid.y;
+  const int availableCells = cellCount - GetFirstCellIndex(animation);
+  return animation.FrameCount <= availableCells;
+}
+
+bool zorynth::AnimationComponent::IsValidAnimation(
+    const Animation &animation) {
+  return HasValidSettings(animation) && IsFirstCellInSheet(animation) &&
+         HasEnoughCells(animation);
+}
+
+sf::Vector2i zorynth::AnimationComponent::GetSheetGridSize(
+    const Animation &animation) {
+  const sf::Vector2i textureSize(animation.Texture->getSize());
+  return {textureSize.x / animation.FrameSize.x,
+          textureSize.y / animation.FrameSize.y};
+}
+
+int zorynth::AnimationComponent::GetFirstCellIndex(
+    const Animation &animation) {
+  const int columns = GetSheetGridSize(animation).x;
+  return animation.FirstCell.y * columns + animation.FirstCell.x;
+}
+
 int zorynth::AnimationComponent::GetCycleLength() const {
   if (m_animation.Mode == AnimationMode::PingPong &&
       m_animation.FrameCount > 1) {
@@ -135,8 +159,8 @@ int zorynth::AnimationComponent::GetCycleLength() const {
 void zorynth::AnimationComponent::ApplyFrame() {
   const sf::Texture &texture = *m_animation.Texture;
   const sf::Vector2i size = m_animation.FrameSize;
-  const int columns = static_cast<int>(texture.getSize().x) / size.x;
-  const int index = GetFirstIndex(m_animation, columns) + GetCurrentFrame();
+  const int columns = GetSheetGridSize(m_animation).x;
+  const int index = GetFirstCellIndex(m_animation) + GetCurrentFrame();
   m_sprite.SetTexture(
       texture,
       sf::IntRect({index % columns * size.x, index / columns * size.y}, size));
