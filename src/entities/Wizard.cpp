@@ -18,10 +18,11 @@ zorynth::Animation MakeWalkRight(const sf::Texture &texture) {
 
 zorynth::Wizard::Wizard(World &world, const sf::Texture &texture,
                         sf::Vector2f position)
-    : Entity(world), m_sprite(CreateComponent<SpriteComponent>(texture)),
+    : Entity(world), m_transform(CreateComponent<Transform>()),
+      m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
+                                                texture)),
       m_animation(CreateComponent<AnimationComponent>(m_sprite.GetHandle())) {
-  m_sprite->SetPosition(position);
-  m_sprite->SetScale(Scale);
+  m_transform->SetLocal(position, sf::Angle::Zero, Scale);
   m_animation->Play(MakeWalkRight(texture));
 }
 

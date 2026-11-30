@@ -2,7 +2,7 @@
 #define __COMPONENT
 
 #include "core/Handle.h"
-#include "core/Object.h"
+#include "core/ZObject.h"
 
 namespace sf {
 class RenderTarget;
@@ -11,7 +11,7 @@ class RenderTarget;
 namespace zorynth {
 struct GameContext;
 class Entity;
-class Component : public Object {
+class Component : public ZObject {
 public:
   explicit Component(Handle<Entity> owner) : m_owner(owner) {}
   Component(const Component &) = delete;

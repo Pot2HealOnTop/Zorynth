@@ -12,12 +12,15 @@ class Texture;
 namespace zorynth {
 class SpriteComponent : public RenderableComponent {
 public:
-  SpriteComponent(Handle<Entity> owner, const sf::Texture &texture);
-  SpriteComponent(Handle<Entity> owner, const sf::Texture &&texture) = delete;
+  SpriteComponent(Handle<Entity> owner, Handle<Transform> transform,
+                  const sf::Texture &texture);
+  SpriteComponent(Handle<Entity> owner, Handle<Transform> transform,
+                  const sf::Texture &&texture) = delete;
 
-  SpriteComponent(Handle<Entity> owner, const sf::Texture &texture, sf::IntRect area);
-  SpriteComponent(Handle<Entity> owner, const sf::Texture &&texture,
-                  sf::IntRect area) = delete;
+  SpriteComponent(Handle<Entity> owner, Handle<Transform> transform,
+                  const sf::Texture &texture, sf::IntRect area);
+  SpriteComponent(Handle<Entity> owner, Handle<Transform> transform,
+                  const sf::Texture &&texture, sf::IntRect area) = delete;
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
@@ -28,8 +31,6 @@ public:
 
 protected:
   const sf::Drawable &GetDrawable() const override { return m_sprite; }
-  sf::Transformable &GetTransformable() override { return m_sprite; }
-  const sf::Transformable &GetTransformable() const override { return m_sprite; }
 
 private:
   sf::Sprite m_sprite;

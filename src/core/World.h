@@ -4,7 +4,7 @@
 #include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/Handle.h"
-#include "core/ObjectRegistry.h"
+#include "core/ZObjectRegistry.h"
 #include <cstddef>
 #include <type_traits>
 #include <utility>
@@ -46,14 +46,14 @@ public:
   void Destroy(Handle<Entity> entity);
   bool IsPendingDestroy(Handle<const Entity> entity) const;
 
-  ObjectRegistry &GetRegistry() { return m_registry; }
-  const ObjectRegistry &GetRegistry() const { return m_registry; }
+  ZObjectRegistry &GetRegistry() { return m_registry; }
+  const ZObjectRegistry &GetRegistry() const { return m_registry; }
 
 private:
   void FlushDestroy(GameContext &context);
   void FlushSpawn(GameContext &context);
 
-  ObjectRegistry m_registry{};
+  ZObjectRegistry m_registry{};
   OwningHandle<Entity> m_entities[MaxEntities]{};
   std::size_t m_entityCount = 0;
   OwningHandle<Entity> m_pendingSpawn[MaxPendingSpawn]{};

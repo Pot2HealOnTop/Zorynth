@@ -29,14 +29,14 @@ void zorynth::Fatal(std::string_view message,
   Abort();
 }
 
-void zorynth::FatalInvalidHandle(const std::type_info &type, ObjectId id,
+void zorynth::FatalInvalidHandle(const std::type_info &type, ZObjectId id,
                                  const std::source_location &location) {
   int status = 0;
   const std::unique_ptr<char, FreeDeleter> demangled(
       abi::__cxa_demangle(type.name(), nullptr, nullptr, &status));
   const char *typeName = status == 0 ? demangled.get() : type.name();
 
-  if (id.Index == ObjectId::InvalidIndex) {
+  if (id.Index == ZObjectId::InvalidIndex) {
     std::fprintf(stderr,
                  "[zorynth] FATAL: Get() on empty Handle<%s> (never assigned "
                  "or reset)\n",

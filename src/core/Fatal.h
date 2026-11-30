@@ -1,7 +1,7 @@
 #ifndef __FATAL
 #define __FATAL
 
-#include "core/Object.h"
+#include "core/ZObject.h"
 #include <source_location>
 #include <string_view>
 #include <typeinfo>
@@ -11,7 +11,7 @@ namespace zorynth {
 Fatal(std::string_view message,
       const std::source_location &location = std::source_location::current());
 
-[[noreturn]] void FatalInvalidHandle(const std::type_info &type, ObjectId id,
+[[noreturn]] void FatalInvalidHandle(const std::type_info &type, ZObjectId id,
                                      const std::source_location &location);
 } // namespace zorynth
 

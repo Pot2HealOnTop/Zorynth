@@ -8,7 +8,8 @@
 namespace zorynth {
 class CircleShapeComponent : public RenderableComponent {
 public:
-  CircleShapeComponent(Handle<Entity> owner, float radius, sf::Color color);
+  CircleShapeComponent(Handle<Entity> owner, Handle<Transform> transform,
+                       float radius, sf::Color color);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
@@ -16,8 +17,6 @@ public:
 
 protected:
   const sf::Drawable &GetDrawable() const override { return m_shape; }
-  sf::Transformable &GetTransformable() override { return m_shape; }
-  const sf::Transformable &GetTransformable() const override { return m_shape; }
 
 private:
   sf::CircleShape m_shape;
