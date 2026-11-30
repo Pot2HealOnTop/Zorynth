@@ -8,7 +8,6 @@
 namespace zorynth {
 class Wizard : public Entity {
 public:
-  // The texture is not owned: it must outlive the entity.
   Wizard(World &world, const sf::Texture &texture, sf::Vector2f position);
 
 protected:
@@ -19,7 +18,6 @@ protected:
   void RegisterComponents() override;
 
 private:
-  // Declared before m_animation, which keeps a reference to it.
   SpriteComponent m_sprite;
   AnimationComponent m_animation;
 };

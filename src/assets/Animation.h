@@ -12,11 +12,8 @@ namespace zorynth {
 enum class AnimationMode { Once, Loop, PingPong };
 
 struct Animation {
-  // The texture is not owned: it must outlive the animation.
   const sf::Texture *Texture = nullptr;
   sf::Vector2i FrameSize{};
-  // Column and row of the first frame. Frames are read from left to right,
-  // then continue on the next row.
   sf::Vector2i FirstCell{};
   int FrameCount = 1;
   sf::Time FrameDuration = sf::milliseconds(100);

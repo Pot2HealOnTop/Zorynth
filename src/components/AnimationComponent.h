@@ -9,21 +9,17 @@ class SpriteComponent;
 
 class AnimationComponent : public Component {
 public:
-  // The sprite must belong to the same entity.
   AnimationComponent(Entity &owner, SpriteComponent &sprite);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
 
-  // Does nothing if this animation is already the current one: it can be
-  // called every frame. Use Restart to start over.
   void Play(const Animation &animation);
   void Restart();
   void Pause();
   void Resume();
 
-  // 1 is the normal speed, 2 is twice as fast, 0 freezes the animation.
   void SetSpeed(float speed);
   float GetSpeed() const;
 
@@ -31,7 +27,6 @@ public:
   bool IsReversed() const;
 
   bool IsPaused() const;
-  // Only an animation in Once mode can finish.
   bool IsFinished() const;
   int GetCurrentFrame() const;
 

@@ -4,7 +4,6 @@ namespace {
 const sf::Vector2i FrameSize{32, 32};
 const sf::Vector2f Scale{3.f, 3.f};
 
-// Third row of the 4x4 sprite sheet: the wizard walks to the right.
 zorynth::Animation MakeWalkRight(const sf::Texture &texture) {
   zorynth::Animation animation{};
   animation.Texture = &texture;

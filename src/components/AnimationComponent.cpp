@@ -46,7 +46,6 @@ void zorynth::AnimationComponent::Update(const GameContext &context) {
     return;
   }
 
-  // A slow game frame can skip several animation frames at once.
   const float steps = std::floor(m_elapsedSeconds / duration);
   m_elapsedSeconds = std::fmod(m_elapsedSeconds, duration);
 
@@ -112,7 +111,6 @@ void zorynth::AnimationComponent::SetReversed(bool isReversed) {
     return;
   }
   m_isReversed = isReversed;
-  // A finished animation can be played back from where it stopped.
   m_isFinished = false;
 }
 
@@ -127,7 +125,6 @@ int zorynth::AnimationComponent::GetCurrentFrame() const {
 }
 
 int zorynth::AnimationComponent::GetCycleLength() const {
-  // PingPong does not repeat the frames at both ends: 0 1 2 3 2 1.
   if (m_animation.Mode == AnimationMode::PingPong &&
       m_animation.FrameCount > 1) {
     return 2 * m_animation.FrameCount - 2;
