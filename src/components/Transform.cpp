@@ -4,6 +4,7 @@
 namespace {
 constexpr sf::Vector2f Origin{0.f, 0.f};
 constexpr sf::Vector2f AxisX{1.f, 0.f};
+constexpr sf::Vector2f AxisY{0.f, 1.f};
 } // namespace
 
 zorynth::Transform::~Transform() {
@@ -22,13 +23,6 @@ void zorynth::Transform::CleanUp(const GameContext &) {
   SetParent({});
 }
 
-sf::Transform zorynth::Transform::Compose(sf::Vector2f position,
-                                          sf::Angle rotation) {
-  sf::Transform matrix;
-  matrix.translate(position).rotate(rotation);
-  return matrix;
-}
-
 sf::Vector2f zorynth::Transform::ExtractPosition(const sf::Transform &matrix) {
   return matrix.transformPoint(Origin);
 }
@@ -39,34 +33,64 @@ sf::Angle zorynth::Transform::ExtractRotation(const sf::Transform &matrix) {
   return axisX.angle().wrapSigned();
 }
 
-sf::Vector2f zorynth::Transform::GetLocalPosition() const {
-  return ExtractPosition(m_local);
-}
-
-sf::Angle zorynth::Transform::GetLocalRotation() const {
-  return ExtractRotation(m_local);
+sf::Vector2f
+zorynth::Transform::ExtractLossyScale(const sf::Transform &matrix) {
+  const sf::Angle rotation = ExtractRotation(matrix);
+  const sf::Vector2f axisX =
+      matrix.transformPoint(AxisX) - matrix.transformPoint(Origin);
+  const sf::Vector2f axisY =
+      matrix.transformPoint(AxisY) - matrix.transformPoint(Origin);
+  return {axisX.rotatedBy(-rotation).x, axisY.rotatedBy(-rotation).y};
 }
 
 void zorynth::Transform::SetLocalPosition(sf::Vector2f position) {
-  SetLocal(position, GetLocalRotation());
+  m_local.setPosition(position);
+  MarkWorldDirty();
 }
 
 void zorynth::Transform::SetLocalRotation(sf::Angle rotation) {
-  SetLocal(GetLocalPosition(), rotation);
+  m_local.setRotation(rotation);
+  MarkWorldDirty();
+}
+
+void zorynth::Transform::SetLocalScale(sf::Vector2f scale) {
+  m_local.setScale(scale);
+  MarkWorldDirty();
 }
 
 void zorynth::Transform::SetLocal(sf::Vector2f position, sf::Angle rotation) {
-  m_local = Compose(position, rotation);
+  SetLocal(position, rotation, GetLocalScale());
+}
+
+void zorynth::Transform::SetLocal(sf::Vector2f position, sf::Angle rotation,
+                                  sf::Vector2f scale) {
+  m_local.setPosition(position);
+  m_local.setRotation(rotation);
+  m_local.setScale(scale);
   MarkWorldDirty();
+}
+
+void zorynth::Transform::SetLocalMatrix(const sf::Transform &matrix) {
+  SetLocal(ExtractPosition(matrix), ExtractRotation(matrix),
+           ExtractLossyScale(matrix));
 }
 
 const sf::Transform &zorynth::Transform::GetWorldMatrix() const {
   if (m_worldDirty) {
-    m_world = m_parent.IsValid() ? m_parent.Get().GetWorldMatrix() * m_local
-                                 : m_local;
+    m_world = m_parent.IsValid()
+                  ? m_parent.Get().GetWorldMatrix() * GetLocalMatrix()
+                  : GetLocalMatrix();
     m_worldDirty = false;
   }
   return m_world;
+}
+
+const sf::Transform &zorynth::Transform::GetInverseWorldMatrix() const {
+  if (m_inverseWorldDirty) {
+    m_inverseWorld = GetWorldMatrix().getInverse();
+    m_inverseWorldDirty = false;
+  }
+  return m_inverseWorld;
 }
 
 sf::Vector2f zorynth::Transform::GetPosition() const {
@@ -75,6 +99,10 @@ sf::Vector2f zorynth::Transform::GetPosition() const {
 
 sf::Angle zorynth::Transform::GetRotation() const {
   return ExtractRotation(GetWorldMatrix());
+}
+
+sf::Vector2f zorynth::Transform::GetLossyScale() const {
+  return ExtractLossyScale(GetWorldMatrix());
 }
 
 void zorynth::Transform::SetPosition(sf::Vector2f position) {
@@ -102,13 +130,17 @@ void zorynth::Transform::Rotate(sf::Angle delta) {
   SetLocalRotation(GetLocalRotation() + delta);
 }
 
+void zorynth::Transform::Scale(sf::Vector2f factor) {
+  SetLocalScale(GetLocalScale().componentWiseMul(factor));
+}
+
 sf::Vector2f zorynth::Transform::TransformPoint(sf::Vector2f localPoint) const {
   return GetWorldMatrix().transformPoint(localPoint);
 }
 
 sf::Vector2f
 zorynth::Transform::InverseTransformPoint(sf::Vector2f worldPoint) const {
-  return GetWorldMatrix().getInverse().transformPoint(worldPoint);
+  return GetInverseWorldMatrix().transformPoint(worldPoint);
 }
 
 sf::Vector2f
@@ -146,9 +178,9 @@ void zorynth::Transform::SetParent(Handle<Transform> parent,
   }
 
   if (keepWorldTransform) {
-    m_local = m_parent.IsValid()
-                  ? m_parent.Get().GetWorldMatrix().getInverse() * world
-                  : world;
+    SetLocalMatrix(m_parent.IsValid()
+                       ? m_parent.Get().GetInverseWorldMatrix() * world
+                       : world);
   }
   MarkWorldDirty();
 }
@@ -192,7 +224,7 @@ void zorynth::Transform::DetachChildren(bool keepWorldTransform) {
     }
     Transform &child = handle.Get();
     if (keepWorldTransform) {
-      child.m_local = GetWorldMatrix() * child.m_local;
+      child.SetLocalMatrix(GetWorldMatrix() * child.GetLocalMatrix());
     }
     child.m_parent.Reset();
     child.MarkWorldDirty();
@@ -204,6 +236,7 @@ void zorynth::Transform::MarkWorldDirty() {
     return;
   }
   m_worldDirty = true;
+  m_inverseWorldDirty = true;
   for (std::size_t index = 0; index < m_childCount; index++) {
     if (m_children[index].IsValid()) {
       m_children[index].Get().MarkWorldDirty();

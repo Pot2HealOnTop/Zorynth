@@ -1,23 +1,23 @@
-#include "core/ObjectRegistry.h"
+#include "core/ZObjectRegistry.h"
 #include "core/Fatal.h"
 #include <utility>
 
 namespace {
 struct PendingConstruction {
-  zorynth::ObjectRegistry *Registry = nullptr;
-  zorynth::ObjectId Id{};
+  zorynth::ZObjectRegistry *Registry = nullptr;
+  zorynth::ZObjectId Id{};
 };
 
 thread_local PendingConstruction s_pending{};
 } // namespace
 
-zorynth::ObjectRegistry::ObjectRegistry() {
+zorynth::ZObjectRegistry::ZObjectRegistry() {
   for (std::size_t index = 0; index + 1 < MaxObjects; index++) {
     m_slots[index].NextFree = static_cast<std::uint32_t>(index + 1);
   }
 }
 
-zorynth::ObjectRegistry::~ObjectRegistry() {
+zorynth::ZObjectRegistry::~ZObjectRegistry() {
   for (std::size_t index = 0; index < MaxObjects; index++) {
     if (m_slots[index].Instance) {
       Destroy({static_cast<std::uint32_t>(index), m_slots[index].Generation});
@@ -25,31 +25,31 @@ zorynth::ObjectRegistry::~ObjectRegistry() {
   }
 }
 
-zorynth::ObjectId zorynth::ObjectRegistry::Reserve() {
-  if (m_firstFree == ObjectId::InvalidIndex) {
-    Fatal("ObjectRegistry::Reserve: capacity exceeded");
+zorynth::ZObjectId zorynth::ZObjectRegistry::Reserve() {
+  if (m_firstFree == ZObjectId::InvalidIndex) {
+    Fatal("ZObjectRegistry::Reserve: capacity exceeded");
   }
   if (s_pending.Registry != nullptr) {
-    Fatal("ObjectRegistry::Reserve: previous reservation never constructed");
+    Fatal("ZObjectRegistry::Reserve: previous reservation never constructed");
   }
   const std::uint32_t index = m_firstFree;
   Slot &slot = m_slots[index];
   m_firstFree = slot.NextFree;
-  slot.NextFree = ObjectId::InvalidIndex;
+  slot.NextFree = ZObjectId::InvalidIndex;
   slot.IsReserved = true;
 
-  const ObjectId id{index, slot.Generation};
+  const ZObjectId id{index, slot.Generation};
   s_pending = {this, id};
   return id;
 }
 
-void zorynth::ObjectRegistry::CancelReservation(ObjectId id) {
+void zorynth::ZObjectRegistry::CancelReservation(ZObjectId id) {
   if (s_pending.Registry == this && s_pending.Id == id) {
     s_pending = {};
   }
   if (id.Index >= MaxObjects || !m_slots[id.Index].IsReserved ||
       m_slots[id.Index].Generation != id.Generation) {
-    Fatal("ObjectRegistry::CancelReservation: unknown reservation");
+    Fatal("ZObjectRegistry::CancelReservation: unknown reservation");
   }
   Slot &slot = m_slots[id.Index];
   slot.IsReserved = false;
@@ -58,7 +58,7 @@ void zorynth::ObjectRegistry::CancelReservation(ObjectId id) {
   m_firstFree = id.Index;
 }
 
-void zorynth::ObjectRegistry::AdoptPending(Object &object) {
+void zorynth::ZObjectRegistry::AdoptPending(ZObject &object) {
   if (s_pending.Registry == nullptr) {
     return;
   }
@@ -67,26 +67,26 @@ void zorynth::ObjectRegistry::AdoptPending(Object &object) {
   s_pending = {};
 }
 
-void zorynth::ObjectRegistry::Insert(std::unique_ptr<Object> object) {
+void zorynth::ZObjectRegistry::Insert(std::unique_ptr<ZObject> object) {
   if (object == nullptr || object->m_registry != this) {
-    Fatal("ObjectRegistry::Insert: object was not reserved in this registry");
+    Fatal("ZObjectRegistry::Insert: object was not reserved in this registry");
   }
-  const ObjectId id = object->m_id;
+  const ZObjectId id = object->m_id;
   Slot &slot = m_slots[id.Index];
   if (!slot.IsReserved || slot.Generation != id.Generation) {
-    Fatal("ObjectRegistry::Insert: reservation mismatch");
+    Fatal("ZObjectRegistry::Insert: reservation mismatch");
   }
   slot.IsReserved = false;
   slot.Instance = std::move(object);
   m_count++;
 }
 
-void zorynth::ObjectRegistry::Destroy(ObjectId id) {
+void zorynth::ZObjectRegistry::Destroy(ZObjectId id) {
   if (Resolve(id) == nullptr) {
     return;
   }
   Slot &slot = m_slots[id.Index];
-  std::unique_ptr<Object> instance = std::move(slot.Instance);
+  std::unique_ptr<ZObject> instance = std::move(slot.Instance);
   slot.Generation++;
   slot.NextFree = m_firstFree;
   m_firstFree = id.Index;
@@ -94,7 +94,7 @@ void zorynth::ObjectRegistry::Destroy(ObjectId id) {
   instance.reset();
 }
 
-zorynth::Object *zorynth::ObjectRegistry::Resolve(ObjectId id) const {
+zorynth::ZObject *zorynth::ZObjectRegistry::Resolve(ZObjectId id) const {
   if (id.Index >= MaxObjects) {
     return nullptr;
   }

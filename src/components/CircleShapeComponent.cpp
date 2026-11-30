@@ -1,9 +1,10 @@
 #include "components/CircleShapeComponent.h"
 
 zorynth::CircleShapeComponent::CircleShapeComponent(Handle<Entity> owner,
-                                                            float radius,
-                                                            sf::Color color)
-    : RenderableComponent(owner), m_shape(radius) {
+                                                    Handle<Transform> transform,
+                                                    float radius,
+                                                    sf::Color color)
+    : RenderableComponent(owner, transform), m_shape(radius) {
   m_shape.setFillColor(color);
   m_shape.setOrigin({radius, radius});
 }

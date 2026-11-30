@@ -2,7 +2,7 @@
 #define __HANDLE
 
 #include "core/Fatal.h"
-#include "core/ObjectRegistry.h"
+#include "core/ZObjectRegistry.h"
 #include <memory>
 #include <source_location>
 #include <type_traits>
@@ -43,7 +43,7 @@ public:
   bool IsValid() const { return Resolve() != nullptr; }
   explicit operator bool() const { return IsValid(); }
   void Reset() { *this = Handle(); }
-  ObjectId GetId() const { return m_id; }
+  ZObjectId GetId() const { return m_id; }
 
   template <typename U> bool operator==(const Handle<U> &other) const {
     return m_registry == other.m_registry && m_id == other.m_id;
@@ -53,20 +53,20 @@ private:
   template <typename> friend class Handle;
   template <typename> friend class OwningHandle;
 
-  Handle(ObjectRegistry *registry, ObjectId id)
+  Handle(ZObjectRegistry *registry, ZObjectId id)
       : m_registry(registry), m_id(id) {}
 
   T *Resolve() const {
-    static_assert(std::is_base_of_v<Object, T>,
-                  "T must derive from zorynth::Object");
+    static_assert(std::is_base_of_v<ZObject, T>,
+                  "T must derive from zorynth::ZObject");
     if (m_registry == nullptr) {
       return nullptr;
     }
     return static_cast<T *>(m_registry->Resolve(m_id));
   }
 
-  ObjectRegistry *m_registry = nullptr;
-  ObjectId m_id{};
+  ZObjectRegistry *m_registry = nullptr;
+  ZObjectId m_id{};
 };
 
 template <typename T> Handle<T> HandleOf(T &object) {
@@ -109,10 +109,10 @@ public:
   ~OwningHandle() { Reset(); }
 
   template <typename... Args>
-  static OwningHandle Create(ObjectRegistry &registry, Args &&...args) {
-    static_assert(std::is_base_of_v<Object, T>,
-                  "T must derive from zorynth::Object");
-    const ObjectId id = registry.Reserve();
+  static OwningHandle Create(ZObjectRegistry &registry, Args &&...args) {
+    static_assert(std::is_base_of_v<ZObject, T>,
+                  "T must derive from zorynth::ZObject");
+    const ZObjectId id = registry.Reserve();
     std::unique_ptr<T> object;
     try {
       object = std::make_unique<T>(std::forward<Args>(args)...);

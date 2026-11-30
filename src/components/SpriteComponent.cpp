@@ -1,15 +1,17 @@
 #include "components/SpriteComponent.h"
 
 zorynth::SpriteComponent::SpriteComponent(Handle<Entity> owner,
+                                          Handle<Transform> transform,
                                           const sf::Texture &texture)
-    : RenderableComponent(owner), m_sprite(texture) {
+    : RenderableComponent(owner, transform), m_sprite(texture) {
   m_sprite.setOrigin(m_sprite.getLocalBounds().getCenter());
 }
 
 zorynth::SpriteComponent::SpriteComponent(Handle<Entity> owner,
+                                          Handle<Transform> transform,
                                           const sf::Texture &texture,
                                           sf::IntRect area)
-    : RenderableComponent(owner), m_sprite(texture, area) {
+    : RenderableComponent(owner, transform), m_sprite(texture, area) {
   m_sprite.setOrigin(m_sprite.getLocalBounds().getCenter());
 }
 

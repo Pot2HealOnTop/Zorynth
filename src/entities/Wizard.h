@@ -4,6 +4,7 @@
 #include "components/AnimationComponent.h"
 #include "core/Entity.h"
 #include "components/SpriteComponent.h"
+#include "components/Transform.h"
 
 namespace zorynth {
 class Wizard : public Entity {
@@ -17,6 +18,7 @@ protected:
 
 
 private:
+  OwningHandle<Transform> m_transform;
   OwningHandle<SpriteComponent> m_sprite;
   OwningHandle<AnimationComponent> m_animation;
 };

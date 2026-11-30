@@ -2,33 +2,30 @@
 #define __RENDERABLE_COMPONENT
 
 #include "core/Component.h"
+#include "core/Handle.h"
 #include <SFML/Graphics/Drawable.hpp>
 #include <SFML/Graphics/RenderStates.hpp>
-#include <SFML/System/Vector2.hpp>
-
-namespace sf {
-class Transformable;
-}
 
 namespace zorynth {
+class Transform;
+
 class RenderableComponent : public Component, public sf::Drawable {
 public:
-  explicit RenderableComponent(Handle<Entity> owner) : Component(owner) {}
+  RenderableComponent(Handle<Entity> owner, Handle<Transform> transform);
 
   void Render(sf::RenderTarget &target) const final;
 
-  void SetPosition(sf::Vector2f position);
-  sf::Vector2f GetPosition() const;
-
-  void SetScale(sf::Vector2f scale);
-  sf::Vector2f GetScale() const;
+  void SetTransform(Handle<Transform> transform);
+  Handle<Transform> GetTransform() { return m_transform; }
+  Handle<const Transform> GetTransform() const { return m_transform; }
 
 protected:
   void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
 
   virtual const sf::Drawable &GetDrawable() const = 0;
-  virtual sf::Transformable &GetTransformable() = 0;
-  virtual const sf::Transformable &GetTransformable() const = 0;
+
+private:
+  Handle<Transform> m_transform;
 };
 } // namespace zorynth
 

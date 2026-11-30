@@ -9,9 +9,9 @@
 
 namespace zorynth {
 class World;
-class ObjectRegistry;
+class ZObjectRegistry;
 struct GameContext;
-class Entity : public Object {
+class Entity : public ZObject {
 public:
   static constexpr std::size_t MaxComponents = 8;
 
@@ -75,7 +75,7 @@ private:
     return {};
   }
 
-  ObjectRegistry &GetObjectRegistry();
+  ZObjectRegistry &GetObjectRegistry();
   void Register(Handle<Component> component);
 
   World &m_world;

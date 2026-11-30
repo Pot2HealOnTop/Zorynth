@@ -47,7 +47,7 @@ bool zorynth::Entity::IsValid() const { return !m_isPendingDestroy; }
 
 void zorynth::Entity::Destroy() { m_world.Destroy(HandleOf(*this)); }
 
-zorynth::ObjectRegistry &zorynth::Entity::GetObjectRegistry() {
+zorynth::ZObjectRegistry &zorynth::Entity::GetObjectRegistry() {
   return m_world.GetRegistry();
 }
 
