@@ -1,6 +1,10 @@
 #include "components/Transform.h"
 #include <cassert>
-#include <cmath>
+
+namespace {
+constexpr sf::Vector2f Origin{0.f, 0.f};
+constexpr sf::Vector2f AxisX{1.f, 0.f};
+} // namespace
 
 zorynth::Transform::~Transform() {
   DetachChildren();
@@ -24,13 +28,13 @@ sf::Transform zorynth::Transform::Compose(sf::Vector2f position,
 }
 
 sf::Vector2f zorynth::Transform::ExtractPosition(const sf::Transform &matrix) {
-  const float *m = matrix.getMatrix();
-  return {m[12], m[13]};
+  return matrix.transformPoint(Origin);
 }
 
 sf::Angle zorynth::Transform::ExtractRotation(const sf::Transform &matrix) {
-  const float *m = matrix.getMatrix();
-  return sf::radians(std::atan2(m[1], m[0])).wrapSigned();
+  const sf::Vector2f axisX =
+      matrix.transformPoint(AxisX) - matrix.transformPoint(Origin);
+  return axisX.angle().wrapSigned();
 }
 
 sf::Vector2f zorynth::Transform::GetLocalPosition() const {
