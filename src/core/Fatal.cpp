@@ -1,0 +1,52 @@
+#include "core/Fatal.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cxxabi.h>
+#include <memory>
+
+namespace {
+struct FreeDeleter {
+  void operator()(char *pointer) const { std::free(pointer); }
+};
+
+void PrintLocation(const std::source_location &location) {
+  std::fprintf(stderr, "  at %s:%u\n  in %s\n", location.file_name(),
+               static_cast<unsigned>(location.line()),
+               location.function_name());
+}
+
+[[noreturn]] void Abort() {
+  std::fflush(stderr);
+  std::abort();
+}
+} // namespace
+
+void zorynth::Fatal(std::string_view message,
+                    const std::source_location &location) {
+  std::fprintf(stderr, "[zorynth] FATAL: %.*s\n",
+               static_cast<int>(message.size()), message.data());
+  PrintLocation(location);
+  Abort();
+}
+
+void zorynth::FatalInvalidHandle(const std::type_info &type, ObjectId id,
+                                 const std::source_location &location) {
+  int status = 0;
+  const std::unique_ptr<char, FreeDeleter> demangled(
+      abi::__cxa_demangle(type.name(), nullptr, nullptr, &status));
+  const char *typeName = status == 0 ? demangled.get() : type.name();
+
+  if (id.Index == ObjectId::InvalidIndex) {
+    std::fprintf(stderr,
+                 "[zorynth] FATAL: Get() on empty Handle<%s> (never assigned "
+                 "or reset)\n",
+                 typeName);
+  } else {
+    std::fprintf(stderr,
+                 "[zorynth] FATAL: Get() on dead Handle<%s> (index %u, "
+                 "generation %u): object was destroyed\n",
+                 typeName, id.Index, id.Generation);
+  }
+  PrintLocation(location);
+  Abort();
+}
