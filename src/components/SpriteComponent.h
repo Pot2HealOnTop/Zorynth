@@ -1,7 +1,7 @@
 #ifndef __SPRITE_COMPONENT
 #define __SPRITE_COMPONENT
 
-#include "components/Component.h"
+#include "core/Component.h"
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/System/Vector2.hpp>

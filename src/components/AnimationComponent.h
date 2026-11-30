@@ -2,7 +2,7 @@
 #define __ANIMATION_COMPONENT
 
 #include "assets/Animation.h"
-#include "components/Component.h"
+#include "core/Component.h"
 
 namespace zorynth {
 class SpriteComponent;

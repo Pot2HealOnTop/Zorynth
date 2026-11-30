@@ -1,5 +1,5 @@
 #include "core/Entity.h"
-#include "components/Component.h"
+#include "core/Component.h"
 #include "core/GameContext.h"
 #include "core/World.h"
 #include <cassert>
