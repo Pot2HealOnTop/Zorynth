@@ -9,8 +9,8 @@ zorynth::CircleShapeComponent::CircleShapeComponent(Handle<Entity> owner,
   m_shape.setOrigin({radius, radius});
 }
 
-void zorynth::CircleShapeComponent::Initialize(const GameContext &) {}
+void zorynth::CircleShapeComponent::Initialize_impl(const GameContext &) {}
 
 void zorynth::CircleShapeComponent::Update(const GameContext &) {}
 
-void zorynth::CircleShapeComponent::CleanUp(const GameContext &) {}
+void zorynth::CircleShapeComponent::CleanUp_impl(const GameContext &) {}

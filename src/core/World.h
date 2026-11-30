@@ -4,6 +4,7 @@
 #include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/Handle.h"
+#include "core/RenderManager.h"
 #include "core/ZObjectRegistry.h"
 #include <cstddef>
 #include <type_traits>
@@ -26,7 +27,7 @@ public:
 
   void Initialize(GameContext &context);
   void Update(GameContext &context);
-  void Render(sf::RenderTarget &target) const;
+  void Render(sf::RenderTarget &target);
   void CleanUp(GameContext &context);
 
   template <typename T, typename... Args> Handle<T> Spawn(Args &&...args) {
@@ -49,11 +50,15 @@ public:
   ZObjectRegistry &GetRegistry() { return m_registry; }
   const ZObjectRegistry &GetRegistry() const { return m_registry; }
 
+  RenderManager &GetRenderer() { return m_renderer; }
+  const RenderManager &GetRenderer() const { return m_renderer; }
+
 private:
   void FlushDestroy(GameContext &context);
   void FlushSpawn(GameContext &context);
 
   ZObjectRegistry m_registry{};
+  RenderManager m_renderer{};
   OwningHandle<Entity> m_entities[MaxEntities]{};
   std::size_t m_entityCount = 0;
   OwningHandle<Entity> m_pendingSpawn[MaxPendingSpawn]{};

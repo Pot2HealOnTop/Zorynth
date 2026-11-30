@@ -4,10 +4,6 @@
 #include "core/Handle.h"
 #include "core/ZObject.h"
 
-namespace sf {
-class RenderTarget;
-}
-
 namespace zorynth {
 struct GameContext;
 class Entity;
@@ -22,7 +18,6 @@ public:
 
   virtual void Initialize(const GameContext &context) = 0;
   virtual void Update(const GameContext &context) = 0;
-  virtual void Render(sf::RenderTarget &target) const;
   virtual void CleanUp(const GameContext &context) = 0;
 
   Handle<Entity> GetOwner() { return m_owner; }
