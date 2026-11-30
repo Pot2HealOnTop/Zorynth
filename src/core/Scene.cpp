@@ -1,6 +1,10 @@
 #include "Scene.h"
+#include "Wizard.h"
 
 void zorynth::Scene::Initialize(GameContext &context) {
+  if (m_wizardTexture.loadFromFile("assets/wizard.png")) {
+    m_world.Spawn<Wizard>(m_wizardTexture, sf::Vector2f{100.f, 100.f});
+  }
   m_world.Initialize(context);
 }
 
