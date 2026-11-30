@@ -15,6 +15,7 @@ public:
 
   void Initialize(GameContext &context);
   void Update(GameContext &context);
+  void Render(sf::RenderTarget &target) const;
   void CleanUp(GameContext &context);
 
 private:

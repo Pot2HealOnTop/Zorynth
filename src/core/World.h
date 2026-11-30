@@ -25,6 +25,7 @@ public:
 
   void Initialize(GameContext &context);
   void Update(GameContext &context);
+  void Render(sf::RenderTarget &target) const;
   void CleanUp(GameContext &context);
 
   template <typename T, typename... Args> T &Spawn(Args &&...args) {

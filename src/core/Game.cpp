@@ -30,6 +30,7 @@ void zorynth::Game::Update() {
     m_scene.Update(context);
 
     m_window.clear();
+    m_scene.Render(m_window);
     m_window.display();
   }
 }
