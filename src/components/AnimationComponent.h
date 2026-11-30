@@ -3,17 +3,22 @@
 
 #include "assets/Animation.h"
 #include "core/Component.h"
+#include "core/Handle.h"
 
 namespace zorynth {
 class SpriteComponent;
 
 class AnimationComponent : public Component {
 public:
-  AnimationComponent(Entity &owner, SpriteComponent &sprite);
+  AnimationComponent(Handle<Entity> owner, Handle<SpriteComponent> sprite);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
+
+  void SetSprite(Handle<SpriteComponent> sprite);
+  Handle<SpriteComponent> GetSprite() { return m_sprite; }
+  Handle<const SpriteComponent> GetSprite() const { return m_sprite; }
 
   void Play(const Animation &animation);
   void Restart();
@@ -40,7 +45,7 @@ private:
   int GetCycleLength() const;
   void ApplyFrame();
 
-  SpriteComponent &m_sprite;
+  Handle<SpriteComponent> m_sprite;
   Animation m_animation{};
   float m_elapsedSeconds = 0.f;
   float m_speed = 1.f;

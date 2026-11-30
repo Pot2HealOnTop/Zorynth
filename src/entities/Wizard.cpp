@@ -18,11 +18,11 @@ zorynth::Animation MakeWalkRight(const sf::Texture &texture) {
 
 zorynth::Wizard::Wizard(World &world, const sf::Texture &texture,
                         sf::Vector2f position)
-    : Entity(world), m_sprite(*this, texture),
-      m_animation(*this, m_sprite) {
-  m_sprite.SetPosition(position);
-  m_sprite.SetScale(Scale);
-  m_animation.Play(MakeWalkRight(texture));
+    : Entity(world), m_sprite(CreateComponent<SpriteComponent>(texture)),
+      m_animation(CreateComponent<AnimationComponent>(m_sprite.GetHandle())) {
+  m_sprite->SetPosition(position);
+  m_sprite->SetScale(Scale);
+  m_animation->Play(MakeWalkRight(texture));
 }
 
 void zorynth::Wizard::Initialize_impl(const GameContext &) {}
@@ -30,8 +30,3 @@ void zorynth::Wizard::Initialize_impl(const GameContext &) {}
 void zorynth::Wizard::Update_impl(const GameContext &) {}
 
 void zorynth::Wizard::CleanUp_impl(const GameContext &) {}
-
-void zorynth::Wizard::RegisterComponents() {
-  Register(m_sprite);
-  Register(m_animation);
-}

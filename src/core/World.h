@@ -2,9 +2,10 @@
 #define __WORLD
 
 #include "core/Entity.h"
-#include <cassert>
+#include "core/Fatal.h"
+#include "core/Handle.h"
+#include "core/ObjectRegistry.h"
 #include <cstddef>
-#include <memory>
 #include <type_traits>
 #include <utility>
 
@@ -28,31 +29,36 @@ public:
   void Render(sf::RenderTarget &target) const;
   void CleanUp(GameContext &context);
 
-  template <typename T, typename... Args> T &Spawn(Args &&...args) {
+  template <typename T, typename... Args> Handle<T> Spawn(Args &&...args) {
     static_assert(std::is_base_of_v<Entity, T>,
                   "T must derive from zorynth::Entity");
-    assert(m_pendingSpawnCount < MaxPendingSpawn &&
-           "World::Spawn: pending spawn capacity exceeded");
-    std::unique_ptr<T> entity =
-        std::make_unique<T>(*this, std::forward<Args>(args)...);
-    T &ref = *entity;
+    if (m_pendingSpawnCount >= MaxPendingSpawn) {
+      Fatal("World::Spawn: pending spawn capacity exceeded");
+    }
+    OwningHandle<T> entity =
+        OwningHandle<T>::Create(m_registry, *this, std::forward<Args>(args)...);
+    const Handle<T> handle = entity.GetHandle();
     m_pendingSpawn[m_pendingSpawnCount] = std::move(entity);
     m_pendingSpawnCount++;
-    return ref;
+    return handle;
   }
 
-  void Destroy(Entity &entity);
-  bool IsPendingDestroy(const Entity &entity) const;
+  void Destroy(Handle<Entity> entity);
+  bool IsPendingDestroy(Handle<const Entity> entity) const;
+
+  ObjectRegistry &GetRegistry() { return m_registry; }
+  const ObjectRegistry &GetRegistry() const { return m_registry; }
 
 private:
   void FlushDestroy(GameContext &context);
   void FlushSpawn(GameContext &context);
 
-  std::unique_ptr<Entity> m_entities[MaxEntities]{};
+  ObjectRegistry m_registry{};
+  OwningHandle<Entity> m_entities[MaxEntities]{};
   std::size_t m_entityCount = 0;
-  std::unique_ptr<Entity> m_pendingSpawn[MaxPendingSpawn]{};
+  OwningHandle<Entity> m_pendingSpawn[MaxPendingSpawn]{};
   std::size_t m_pendingSpawnCount = 0;
-  Entity *m_pendingDestroy[MaxPendingDestroy]{};
+  Handle<Entity> m_pendingDestroy[MaxPendingDestroy]{};
   std::size_t m_pendingDestroyCount = 0;
 };
 } // namespace zorynth

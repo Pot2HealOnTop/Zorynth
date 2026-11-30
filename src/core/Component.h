@@ -1,6 +1,9 @@
 #ifndef __COMPONENT
 #define __COMPONENT
 
+#include "core/Handle.h"
+#include "core/Object.h"
+
 namespace sf {
 class RenderTarget;
 }
@@ -8,9 +11,9 @@ class RenderTarget;
 namespace zorynth {
 struct GameContext;
 class Entity;
-class Component {
+class Component : public Object {
 public:
-  explicit Component(Entity &owner) : m_owner(owner) {}
+  explicit Component(Handle<Entity> owner) : m_owner(owner) {}
   Component(const Component &) = delete;
   Component(Component &&) = delete;
   Component &operator=(const Component &) = delete;
@@ -22,11 +25,11 @@ public:
   virtual void Render(sf::RenderTarget &target) const;
   virtual void CleanUp(const GameContext &context) = 0;
 
-  Entity &GetOwner() { return m_owner; }
-  const Entity &GetOwner() const { return m_owner; }
+  Handle<Entity> GetOwner() { return m_owner; }
+  Handle<const Entity> GetOwner() const { return m_owner; }
 
 private:
-  Entity &m_owner;
+  Handle<Entity> m_owner;
 };
 } // namespace zorynth
 

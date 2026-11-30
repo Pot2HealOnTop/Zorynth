@@ -2,14 +2,16 @@
 #define __ENTITY
 
 #include "core/Component.h"
-#include <cassert>
+#include "core/Handle.h"
 #include <cstddef>
 #include <type_traits>
+#include <utility>
 
 namespace zorynth {
 class World;
+class ObjectRegistry;
 struct GameContext;
-class Entity {
+class Entity : public Object {
 public:
   static constexpr std::size_t MaxComponents = 8;
 
@@ -26,41 +28,15 @@ public:
   void CleanUp(const GameContext &context);
 
   template <typename T> bool HasComponent() const {
-    return TryGetComponent<T>() != nullptr;
+    return GetComponent<T>().IsValid();
   }
 
-  template <typename T> const T &GetComponent() const {
-    const T *component = TryGetComponent<T>();
-    assert(component != nullptr && "Entity::GetComponent: component missing");
-    return *component;
+  template <typename T> Handle<T> GetComponent() {
+    return FindComponent<T>();
   }
 
-  template <typename T> T &GetComponent() {
-    T *component = TryGetComponent<T>();
-    assert(component != nullptr && "Entity::GetComponent: component missing");
-    return *component;
-  }
-
-  template <typename T> const T *TryGetComponent() const {
-    static_assert(std::is_base_of_v<Component, T>,
-                  "T must derive from zorynth::Component");
-    for (std::size_t index = 0; index < m_componentCount; index++) {
-      if (const T *casted = dynamic_cast<const T *>(m_components[index])) {
-        return casted;
-      }
-    }
-    return nullptr;
-  }
-
-  template <typename T> T *TryGetComponent() {
-    static_assert(std::is_base_of_v<Component, T>,
-                  "T must derive from zorynth::Component");
-    for (std::size_t index = 0; index < m_componentCount; index++) {
-      if (T *casted = dynamic_cast<T *>(m_components[index])) {
-        return casted;
-      }
-    }
-    return nullptr;
+  template <typename T> Handle<const T> GetComponent() const {
+    return FindComponent<T>();
   }
 
   World &GetWorld() { return m_world; }
@@ -74,15 +50,36 @@ protected:
   virtual void Update_impl(const GameContext &context) = 0;
   virtual void CleanUp_impl(const GameContext &context) = 0;
 
-  virtual void RegisterComponents();
-
-  void Register(Component &component);
+  template <typename T, typename... Args>
+  OwningHandle<T> CreateComponent(Args &&...args) {
+    static_assert(std::is_base_of_v<Component, T>,
+                  "T must derive from zorynth::Component");
+    OwningHandle<T> component = OwningHandle<T>::Create(
+        GetObjectRegistry(), HandleOf(*this), std::forward<Args>(args)...);
+    Register(component.GetHandle());
+    return component;
+  }
 
 private:
   friend class World;
 
+  template <typename T> Handle<T> FindComponent() const {
+    static_assert(std::is_base_of_v<Component, T>,
+                  "T must derive from zorynth::Component");
+    for (std::size_t index = 0; index < m_componentCount; index++) {
+      const Handle<T> component = m_components[index].Cast<T>();
+      if (component.IsValid()) {
+        return component;
+      }
+    }
+    return {};
+  }
+
+  ObjectRegistry &GetObjectRegistry();
+  void Register(Handle<Component> component);
+
   World &m_world;
-  Component *m_components[MaxComponents]{};
+  Handle<Component> m_components[MaxComponents]{};
   std::size_t m_componentCount = 0;
   bool m_isPendingDestroy = false;
 };

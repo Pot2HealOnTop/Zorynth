@@ -1,15 +1,25 @@
 #include "components/AnimationComponent.h"
+#include "core/Fatal.h"
 #include "core/GameContext.h"
 #include "components/SpriteComponent.h"
 #include <SFML/Graphics/Texture.hpp>
 #include <cassert>
 #include <cmath>
 
-zorynth::AnimationComponent::AnimationComponent(Entity &owner,
-                                                SpriteComponent &sprite)
-    : Component(owner), m_sprite(sprite) {
-  assert(&sprite.GetOwner() == &owner &&
-         "AnimationComponent: sprite owned by another entity");
+zorynth::AnimationComponent::AnimationComponent(
+    Handle<Entity> owner, Handle<SpriteComponent> sprite)
+    : Component(owner) {
+  SetSprite(sprite);
+}
+
+void zorynth::AnimationComponent::SetSprite(Handle<SpriteComponent> sprite) {
+  if (sprite.IsValid() && sprite.Get().GetOwner() != GetOwner()) {
+    Fatal("AnimationComponent::SetSprite: sprite owned by another entity");
+  }
+  m_sprite = sprite;
+  if (m_sprite.IsValid() && m_animation.Texture != nullptr) {
+    ApplyFrame();
+  }
 }
 
 void zorynth::AnimationComponent::Initialize(const GameContext &) {}
@@ -157,11 +167,14 @@ int zorynth::AnimationComponent::GetCycleLength() const {
 }
 
 void zorynth::AnimationComponent::ApplyFrame() {
+  if (!m_sprite.IsValid()) {
+    return;
+  }
   const sf::Texture &texture = *m_animation.Texture;
   const sf::Vector2i size = m_animation.FrameSize;
   const int columns = GetSheetGridSize(m_animation).x;
   const int index = GetFirstCellIndex(m_animation) + GetCurrentFrame();
-  m_sprite.SetTexture(
+  m_sprite.Get().SetTexture(
       texture,
       sf::IntRect({index % columns * size.x, index / columns * size.y}, size));
 }
