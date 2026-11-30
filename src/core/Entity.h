@@ -1,7 +1,7 @@
 #ifndef __ENTITY
 #define __ENTITY
 
-#include "components/Component.h"
+#include "core/Component.h"
 #include <cassert>
 #include <cstddef>
 #include <type_traits>

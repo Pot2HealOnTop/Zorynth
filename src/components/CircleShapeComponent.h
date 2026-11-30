@@ -1,7 +1,7 @@
 #ifndef __DRAW_CIRCLE_SHAPE_COMPONENT
 #define __DRAW_CIRCLE_SHAPE_COMPONENT
 
-#include "components/Component.h"
+#include "core/Component.h"
 #include <SFML/Graphics/CircleShape.hpp>
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/System/Vector2.hpp>
