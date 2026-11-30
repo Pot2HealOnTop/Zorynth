@@ -1,5 +1,5 @@
 #include "components/Transform.h"
-#include <cassert>
+#include "core/Fatal.h"
 
 namespace {
 constexpr sf::Vector2f Origin{0.f, 0.f};
@@ -8,7 +8,9 @@ constexpr sf::Vector2f AxisX{1.f, 0.f};
 
 zorynth::Transform::~Transform() {
   DetachChildren();
-  SetParent(nullptr);
+  if (m_parent.IsValid()) {
+    m_parent.Get().RemoveChild(*this);
+  }
 }
 
 void zorynth::Transform::Initialize(const GameContext &) {}
@@ -17,7 +19,7 @@ void zorynth::Transform::Update(const GameContext &) {}
 
 void zorynth::Transform::CleanUp(const GameContext &) {
   DetachChildren();
-  SetParent(nullptr);
+  SetParent({});
 }
 
 sf::Transform zorynth::Transform::Compose(sf::Vector2f position,
@@ -60,7 +62,8 @@ void zorynth::Transform::SetLocal(sf::Vector2f position, sf::Angle rotation) {
 
 const sf::Transform &zorynth::Transform::GetWorldMatrix() const {
   if (m_worldDirty) {
-    m_world = m_parent ? m_parent->GetWorldMatrix() * m_local : m_local;
+    m_world = m_parent.IsValid() ? m_parent.Get().GetWorldMatrix() * m_local
+                                 : m_local;
     m_worldDirty = false;
   }
   return m_world;
@@ -75,14 +78,15 @@ sf::Angle zorynth::Transform::GetRotation() const {
 }
 
 void zorynth::Transform::SetPosition(sf::Vector2f position) {
-  const sf::Vector2f local =
-      m_parent ? m_parent->InverseTransformPoint(position) : position;
+  const sf::Vector2f local = m_parent.IsValid()
+                                 ? m_parent.Get().InverseTransformPoint(position)
+                                 : position;
   SetLocalPosition(local);
 }
 
 void zorynth::Transform::SetRotation(sf::Angle rotation) {
   const sf::Angle local =
-      m_parent ? rotation - m_parent->GetRotation() : rotation;
+      m_parent.IsValid() ? rotation - m_parent.Get().GetRotation() : rotation;
   SetLocalRotation(local);
 }
 
@@ -117,49 +121,81 @@ zorynth::Transform::InverseTransformDirection(sf::Vector2f worldDirection) const
   return worldDirection.rotatedBy(-GetRotation());
 }
 
-void zorynth::Transform::SetParent(Transform *parent, bool keepWorldTransform) {
+void zorynth::Transform::SetParent(Handle<Transform> parent,
+                                   bool keepWorldTransform) {
+  if (!parent.IsValid()) {
+    parent.Reset();
+  }
   if (parent == m_parent) {
     return;
   }
-  assert(parent != this && "Transform::SetParent: cannot parent to itself");
-  assert((parent == nullptr || !parent->IsDescendantOf(*this)) &&
-         "Transform::SetParent: would create a cycle");
+  if (parent.IsValid() && (parent == HandleOf(*this) ||
+                           parent.Get().IsDescendantOf(HandleOf(*this)))) {
+    Fatal("Transform::SetParent: would create a cycle");
+  }
 
   const sf::Transform world = GetWorldMatrix();
 
-  if (m_parent) {
-    m_parent->RemoveChild(*this);
+  if (m_parent.IsValid()) {
+    m_parent.Get().RemoveChild(*this);
   }
 
   m_parent = parent;
-  if (m_parent) {
-    m_parent->AddChild(*this);
+  if (m_parent.IsValid()) {
+    m_parent.Get().AddChild(*this);
   }
 
   if (keepWorldTransform) {
-    m_local = m_parent ? m_parent->GetWorldMatrix().getInverse() * world : world;
+    m_local = m_parent.IsValid()
+                  ? m_parent.Get().GetWorldMatrix().getInverse() * world
+                  : world;
   }
   MarkWorldDirty();
 }
 
-zorynth::Transform &zorynth::Transform::GetChild(std::size_t index) const {
-  assert(index < m_childCount && "Transform::GetChild: out of range");
-  return *m_children[index];
+zorynth::Handle<zorynth::Transform>
+zorynth::Transform::GetChild(std::size_t index) {
+  return ChildAt(index);
 }
 
-bool zorynth::Transform::IsDescendantOf(const Transform &other) const {
-  for (const Transform *ancestor = m_parent; ancestor;
-       ancestor = ancestor->m_parent) {
-    if (ancestor == &other) {
+zorynth::Handle<const zorynth::Transform>
+zorynth::Transform::GetChild(std::size_t index) const {
+  return ChildAt(index);
+}
+
+const zorynth::Handle<zorynth::Transform> &
+zorynth::Transform::ChildAt(std::size_t index) const {
+  if (index >= m_childCount) {
+    Fatal("Transform::GetChild: index out of range");
+  }
+  return m_children[index];
+}
+
+bool zorynth::Transform::IsDescendantOf(Handle<const Transform> other) const {
+  Handle<const Transform> ancestor = m_parent;
+  while (ancestor.IsValid()) {
+    if (ancestor == other) {
       return true;
     }
+    ancestor = ancestor.Get().m_parent;
   }
   return false;
 }
 
 void zorynth::Transform::DetachChildren(bool keepWorldTransform) {
   while (m_childCount > 0) {
-    m_children[m_childCount - 1]->SetParent(nullptr, keepWorldTransform);
+    m_childCount--;
+    const Handle<Transform> handle = m_children[m_childCount];
+    m_children[m_childCount].Reset();
+    if (!handle.IsValid()) {
+      continue;
+    }
+    Transform &child = handle.Get();
+    if (keepWorldTransform) {
+      child.m_local = GetWorldMatrix() * child.m_local;
+    }
+    child.m_parent.Reset();
+    child.MarkWorldDirty();
   }
 }
 
@@ -169,27 +205,31 @@ void zorynth::Transform::MarkWorldDirty() {
   }
   m_worldDirty = true;
   for (std::size_t index = 0; index < m_childCount; index++) {
-    m_children[index]->MarkWorldDirty();
+    if (m_children[index].IsValid()) {
+      m_children[index].Get().MarkWorldDirty();
+    }
   }
 }
 
 void zorynth::Transform::AddChild(Transform &child) {
-  assert(m_childCount < MaxChildren &&
-         "Transform::AddChild: child capacity exceeded");
-  m_children[m_childCount] = &child;
+  if (m_childCount >= MaxChildren) {
+    Fatal("Transform::AddChild: child capacity exceeded");
+  }
+  const Handle<Transform> handle = HandleOf(child);
+  m_children[m_childCount] = handle;
   m_childCount++;
 }
 
-void zorynth::Transform::RemoveChild(Transform &child) {
+void zorynth::Transform::RemoveChild(const Transform &child) {
   for (std::size_t index = 0; index < m_childCount; index++) {
-    if (m_children[index] == &child) {
+    if (m_children[index].GetId() == child.GetId()) {
       for (std::size_t next = index + 1; next < m_childCount; next++) {
         m_children[next - 1] = m_children[next];
       }
       m_childCount--;
-      m_children[m_childCount] = nullptr;
+      m_children[m_childCount].Reset();
       return;
     }
   }
-  assert(false && "Transform::RemoveChild: not a child");
+  Fatal("Transform::RemoveChild: not a child");
 }

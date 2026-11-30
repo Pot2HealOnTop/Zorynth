@@ -9,7 +9,7 @@
 namespace zorynth {
 class CircleShapeComponent : public Component {
 public:
-  CircleShapeComponent(Entity &owner, float radius, sf::Color color);
+  CircleShapeComponent(Handle<Entity> owner, float radius, sf::Color color);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;

@@ -13,11 +13,11 @@ class Texture;
 namespace zorynth {
 class SpriteComponent : public Component {
 public:
-  SpriteComponent(Entity &owner, const sf::Texture &texture);
-  SpriteComponent(Entity &owner, const sf::Texture &&texture) = delete;
+  SpriteComponent(Handle<Entity> owner, const sf::Texture &texture);
+  SpriteComponent(Handle<Entity> owner, const sf::Texture &&texture) = delete;
 
-  SpriteComponent(Entity &owner, const sf::Texture &texture, sf::IntRect area);
-  SpriteComponent(Entity &owner, const sf::Texture &&texture,
+  SpriteComponent(Handle<Entity> owner, const sf::Texture &texture, sf::IntRect area);
+  SpriteComponent(Handle<Entity> owner, const sf::Texture &&texture,
                   sf::IntRect area) = delete;
 
   void Initialize(const GameContext &context) override;

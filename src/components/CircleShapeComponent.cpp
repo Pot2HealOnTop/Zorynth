@@ -1,7 +1,7 @@
 #include "components/CircleShapeComponent.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 
-zorynth::CircleShapeComponent::CircleShapeComponent(Entity &owner,
+zorynth::CircleShapeComponent::CircleShapeComponent(Handle<Entity> owner,
                                                             float radius,
                                                             sf::Color color)
     : Component(owner), m_shape(radius) {

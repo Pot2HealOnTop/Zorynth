@@ -15,11 +15,10 @@ protected:
   void Update_impl(const GameContext &context) override;
   void CleanUp_impl(const GameContext &context) override;
 
-  void RegisterComponents() override;
 
 private:
-  SpriteComponent m_sprite;
-  AnimationComponent m_animation;
+  OwningHandle<SpriteComponent> m_sprite;
+  OwningHandle<AnimationComponent> m_animation;
 };
 } // namespace zorynth
 

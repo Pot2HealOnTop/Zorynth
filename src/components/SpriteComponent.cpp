@@ -1,13 +1,13 @@
 #include "components/SpriteComponent.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 
-zorynth::SpriteComponent::SpriteComponent(Entity &owner,
+zorynth::SpriteComponent::SpriteComponent(Handle<Entity> owner,
                                           const sf::Texture &texture)
     : Component(owner), m_sprite(texture) {
   m_sprite.setOrigin(m_sprite.getLocalBounds().getCenter());
 }
 
-zorynth::SpriteComponent::SpriteComponent(Entity &owner,
+zorynth::SpriteComponent::SpriteComponent(Handle<Entity> owner,
                                           const sf::Texture &texture,
                                           sf::IntRect area)
     : Component(owner), m_sprite(texture, area) {

@@ -2,18 +2,18 @@
 #define __TRANSFORM
 
 #include "core/Component.h"
+#include "core/Handle.h"
 #include <SFML/Graphics/Transform.hpp>
 #include <SFML/System/Angle.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
-#include <span>
 
 namespace zorynth {
 class Transform : public Component {
 public:
   static constexpr std::size_t MaxChildren = 32;
 
-  explicit Transform(Entity &owner) : Component(owner) {}
+  explicit Transform(Handle<Entity> owner) : Component(owner) {}
   ~Transform() override;
 
   void Initialize(const GameContext &context) override;
@@ -43,15 +43,13 @@ public:
   const sf::Transform &GetLocalMatrix() const { return m_local; }
   const sf::Transform &GetWorldMatrix() const;
 
-  void SetParent(Transform *parent, bool keepWorldTransform = true);
-  Transform *GetParent() { return m_parent; }
-  const Transform *GetParent() const { return m_parent; }
-  std::span<Transform *const> GetChildren() const {
-    return {m_children, m_childCount};
-  }
+  void SetParent(Handle<Transform> parent, bool keepWorldTransform = true);
+  Handle<Transform> GetParent() { return m_parent; }
+  Handle<const Transform> GetParent() const { return m_parent; }
   std::size_t GetChildCount() const { return m_childCount; }
-  Transform &GetChild(std::size_t index) const;
-  bool IsDescendantOf(const Transform &other) const;
+  Handle<Transform> GetChild(std::size_t index);
+  Handle<const Transform> GetChild(std::size_t index) const;
+  bool IsDescendantOf(Handle<const Transform> other) const;
   void DetachChildren(bool keepWorldTransform = true);
 
 private:
@@ -61,7 +59,8 @@ private:
 
   void MarkWorldDirty();
   void AddChild(Transform &child);
-  void RemoveChild(Transform &child);
+  void RemoveChild(const Transform &child);
+  const Handle<Transform> &ChildAt(std::size_t index) const;
 
   sf::Transform m_local;
   // Cache de la matrice monde, recalculé à la demande par GetWorldMatrix()
@@ -69,8 +68,8 @@ private:
   mutable sf::Transform m_world;
   mutable bool m_worldDirty = true;
 
-  Transform *m_parent = nullptr;
-  Transform *m_children[MaxChildren]{};
+  Handle<Transform> m_parent;
+  Handle<Transform> m_children[MaxChildren]{};
   std::size_t m_childCount = 0;
 };
 } // namespace zorynth
