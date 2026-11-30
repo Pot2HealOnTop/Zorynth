@@ -22,6 +22,7 @@ public:
 
   void Initialize(const GameContext &context);
   void Update(const GameContext &context);
+  void Render(sf::RenderTarget &target) const;
   void CleanUp(const GameContext &context);
 
   template <typename T> bool HasComponent() const {

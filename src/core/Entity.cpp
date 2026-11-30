@@ -19,6 +19,12 @@ void zorynth::Entity::Update(const GameContext &context) {
   Update_impl(context);
 }
 
+void zorynth::Entity::Render(sf::RenderTarget &target) const {
+  for (std::size_t index = 0; index < m_componentCount; index++) {
+    m_components[index]->Render(target);
+  }
+}
+
 void zorynth::Entity::CleanUp(const GameContext &context) {
   CleanUp_impl(context);
   for (std::size_t index = m_componentCount; index > 0; index--) {
