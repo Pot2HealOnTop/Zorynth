@@ -1,0 +1,107 @@
+#include "components/MovementComponent.h"
+#include "components/Transform.h"
+#include "core/Fatal.h"
+#include "core/GameContext.h"
+
+namespace {
+constexpr sf::Vector2f Zero{0.f, 0.f};
+constexpr float FullAlignment = 1.f;
+constexpr float DefaultAccelerationScale = 1.f;
+constexpr float ReverseAccelerationScale = 2.f;
+} // namespace
+
+zorynth::MovementComponent::MovementComponent(Handle<Entity> owner,
+                                              Handle<Transform> transform)
+    : Component(owner) {
+  SetTransform(transform);
+}
+
+void zorynth::MovementComponent::Initialize(const GameContext &) {}
+
+void zorynth::MovementComponent::Update(const GameContext &context) {
+  const float deltaSeconds = context.ElapsedTime.asSeconds();
+  const sf::Vector2f input = m_moveInput;
+  m_moveInput = Zero;
+
+  if (input == Zero) {
+    ApplyFriction(deltaSeconds);
+  } else {
+    Accelerate(input.normalized(), deltaSeconds);
+  }
+  ClampVelocity();
+
+  if (m_transform.IsValid()) {
+    m_transform.Get().Translate(m_velocity * deltaSeconds);
+  }
+}
+
+void zorynth::MovementComponent::CleanUp(const GameContext &) {}
+
+void zorynth::MovementComponent::SetTransform(Handle<Transform> transform) {
+  if (transform.IsValid() && transform.Get().GetOwner() != GetOwner()) {
+    Fatal("MovementComponent::SetTransform: transform owned by another entity");
+  }
+  m_transform = transform;
+}
+
+void zorynth::MovementComponent::AddMoveInput(sf::Vector2f input) {
+  m_moveInput += input;
+}
+
+void zorynth::MovementComponent::SetAcceleration(float acceleration) {
+  if (acceleration < 0.f) {
+    Fatal("MovementComponent::SetAcceleration: negative acceleration");
+  }
+  m_acceleration = acceleration;
+}
+
+void zorynth::MovementComponent::SetMaxSpeed(float maxSpeed) {
+  if (maxSpeed < 0.f) {
+    Fatal("MovementComponent::SetMaxSpeed: negative max speed");
+  }
+  m_maxSpeed = maxSpeed;
+}
+
+void zorynth::MovementComponent::SetFriction(float friction) {
+  if (friction < 0.f) {
+    Fatal("MovementComponent::SetFriction: negative friction");
+  }
+  m_friction = friction;
+}
+
+void zorynth::MovementComponent::SetStopThreshold(float stopThreshold) {
+  if (stopThreshold < 0.f) {
+    Fatal("MovementComponent::SetStopThreshold: negative stop threshold");
+  }
+  m_stopThreshold = stopThreshold;
+}
+
+float zorynth::MovementComponent::EvaluateAccelerationScale(float alignment) {
+  return alignment < 0.f ? ReverseAccelerationScale : DefaultAccelerationScale;
+}
+
+void zorynth::MovementComponent::Accelerate(sf::Vector2f direction,
+                                            float deltaSeconds) {
+  const float alignment = m_velocity == Zero
+                              ? FullAlignment
+                              : direction.dot(m_velocity.normalized());
+  m_velocity +=
+      direction *
+      (m_acceleration * EvaluateAccelerationScale(alignment) * deltaSeconds);
+}
+
+void zorynth::MovementComponent::ApplyFriction(float deltaSeconds) {
+  const float speed = m_velocity.length();
+  const float slowedSpeed = speed - m_friction * deltaSeconds;
+  if (slowedSpeed <= m_stopThreshold) {
+    m_velocity = Zero;
+    return;
+  }
+  m_velocity *= slowedSpeed / speed;
+}
+
+void zorynth::MovementComponent::ClampVelocity() {
+  if (m_velocity.lengthSquared() > m_maxSpeed * m_maxSpeed) {
+    m_velocity = m_velocity.normalized() * m_maxSpeed;
+  }
+}
