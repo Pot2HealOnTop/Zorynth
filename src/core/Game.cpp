@@ -11,7 +11,7 @@ m_scene() {}
 zorynth::Game::~Game() {}
 
 void zorynth::Game::Initialize() {
-  m_window.create(sf::VideoMode({200, 200}), "Zorynth");
+  m_window.create(sf::VideoMode({800, 800}), "Zorynth");
   m_frameClock.restart();
   GameContext context = CreateContext();
   m_scene.Initialize(context);
