@@ -8,24 +8,36 @@
 
 namespace zorynth {
 class Transform;
+class RenderManager;
 
 class RenderableComponent : public Component, public sf::Drawable {
 public:
   RenderableComponent(Handle<Entity> owner, Handle<Transform> transform);
 
-  void Render(sf::RenderTarget &target) const final;
+  void Initialize(const GameContext &context) final;
+  void CleanUp(const GameContext &context) final;
 
   void SetTransform(Handle<Transform> transform);
   Handle<Transform> GetTransform() { return m_transform; }
   Handle<const Transform> GetTransform() const { return m_transform; }
 
+  void SetZOrder(int zOrder);
+  int GetZOrder() const { return m_zOrder; }
+
 protected:
+  virtual void Initialize_impl(const GameContext &context) = 0;
+  virtual void CleanUp_impl(const GameContext &context) = 0;
+
   void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
 
   virtual const sf::Drawable &GetDrawable() const = 0;
 
 private:
+  friend class RenderManager;
+
   Handle<Transform> m_transform;
+  int m_zOrder = 0;
+  bool m_isZOrderDirty = false;
 };
 } // namespace zorynth
 

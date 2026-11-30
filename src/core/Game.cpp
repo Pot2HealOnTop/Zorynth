@@ -41,7 +41,5 @@ void zorynth::Game::CleanUp() {
 }
 
 zorynth::GameContext zorynth::Game::CreateContext() {
-  GameContext context{};
-  context.ElapsedTime = m_frameClock.restart();
-  return context;
+  return GameContext{m_frameClock.restart(), m_scene.GetRenderer()};
 }

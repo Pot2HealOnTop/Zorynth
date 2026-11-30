@@ -17,8 +17,10 @@ public:
 
   void Initialize(GameContext &context);
   void Update(GameContext &context);
-  void Render(sf::RenderTarget &target) const;
+  void Render(sf::RenderTarget &target);
   void CleanUp(GameContext &context);
+
+  RenderManager &GetRenderer() { return m_world.GetRenderer(); }
 
 private:
   sf::Texture m_wizardTexture{};

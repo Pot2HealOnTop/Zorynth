@@ -11,11 +11,12 @@ public:
   CircleShapeComponent(Handle<Entity> owner, Handle<Transform> transform,
                        float radius, sf::Color color);
 
-  void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
-  void CleanUp(const GameContext &context) override;
 
 protected:
+  void Initialize_impl(const GameContext &context) override;
+  void CleanUp_impl(const GameContext &context) override;
+
   const sf::Drawable &GetDrawable() const override { return m_shape; }
 
 private:

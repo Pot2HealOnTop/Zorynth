@@ -15,11 +15,11 @@ zorynth::SpriteComponent::SpriteComponent(Handle<Entity> owner,
   m_sprite.setOrigin(m_sprite.getLocalBounds().getCenter());
 }
 
-void zorynth::SpriteComponent::Initialize(const GameContext &) {}
+void zorynth::SpriteComponent::Initialize_impl(const GameContext &) {}
 
 void zorynth::SpriteComponent::Update(const GameContext &) {}
 
-void zorynth::SpriteComponent::CleanUp(const GameContext &) {}
+void zorynth::SpriteComponent::CleanUp_impl(const GameContext &) {}
 
 void zorynth::SpriteComponent::SetTexture(const sf::Texture &texture,
                                           sf::IntRect area) {

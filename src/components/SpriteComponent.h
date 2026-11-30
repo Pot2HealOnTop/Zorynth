@@ -22,14 +22,15 @@ public:
   SpriteComponent(Handle<Entity> owner, Handle<Transform> transform,
                   const sf::Texture &&texture, sf::IntRect area) = delete;
 
-  void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
-  void CleanUp(const GameContext &context) override;
 
   void SetTexture(const sf::Texture &texture, sf::IntRect area);
   void SetTexture(const sf::Texture &&texture, sf::IntRect area) = delete;
 
 protected:
+  void Initialize_impl(const GameContext &context) override;
+  void CleanUp_impl(const GameContext &context) override;
+
   const sf::Drawable &GetDrawable() const override { return m_sprite; }
 
 private:

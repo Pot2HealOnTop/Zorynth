@@ -38,10 +38,8 @@ void zorynth::World::Update(GameContext &context) {
   FlushSpawn(context);
 }
 
-void zorynth::World::Render(sf::RenderTarget &target) const {
-  for (std::size_t index = 0; index < m_entityCount; index++) {
-    m_entities[index].Get().Render(target);
-  }
+void zorynth::World::Render(sf::RenderTarget &target) {
+  m_renderer.Render(target);
 }
 
 void zorynth::World::CleanUp(GameContext &context) {

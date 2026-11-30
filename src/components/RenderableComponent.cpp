@@ -1,6 +1,8 @@
 #include "components/RenderableComponent.h"
 #include "components/Transform.h"
 #include "core/Fatal.h"
+#include "core/GameContext.h"
+#include "core/RenderManager.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 
 zorynth::RenderableComponent::RenderableComponent(Handle<Entity> owner,
@@ -17,8 +19,22 @@ void zorynth::RenderableComponent::SetTransform(Handle<Transform> transform) {
   m_transform = transform;
 }
 
-void zorynth::RenderableComponent::Render(sf::RenderTarget &target) const {
-  target.draw(*this);
+void zorynth::RenderableComponent::Initialize(const GameContext &context) {
+  context.Renderer.Register(HandleOf(*this));
+  Initialize_impl(context);
+}
+
+void zorynth::RenderableComponent::CleanUp(const GameContext &context) {
+  CleanUp_impl(context);
+  context.Renderer.Unregister(HandleOf(*this));
+}
+
+void zorynth::RenderableComponent::SetZOrder(int zOrder) {
+  if (zOrder == m_zOrder) {
+    return;
+  }
+  m_zOrder = zOrder;
+  m_isZOrderDirty = true;
 }
 
 void zorynth::RenderableComponent::draw(sf::RenderTarget &target,

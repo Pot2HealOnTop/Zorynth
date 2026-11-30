@@ -10,7 +10,7 @@ void zorynth::Scene::Initialize(GameContext &context) {
 
 void zorynth::Scene::Update(GameContext &context) { m_world.Update(context); }
 
-void zorynth::Scene::Render(sf::RenderTarget &target) const {
+void zorynth::Scene::Render(sf::RenderTarget &target) {
   m_world.Render(target);
 }
 
