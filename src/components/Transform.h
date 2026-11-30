@@ -8,6 +8,7 @@
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
 
+// TODO: implementer l' interface sf::Transformable
 namespace zorynth {
 class Transform : public Component {
 public:
