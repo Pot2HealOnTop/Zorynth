@@ -1,7 +1,7 @@
 #ifndef __WORLD
 #define __WORLD
 
-#include "Entity.h"
+#include "core/Entity.h"
 #include <cassert>
 #include <cstddef>
 #include <memory>

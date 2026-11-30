@@ -1,5 +1,5 @@
-#include "Scene.h"
-#include "Wizard.h"
+#include "core/Scene.h"
+#include "entities/Wizard.h"
 
 void zorynth::Scene::Initialize(GameContext &context) {
   if (m_wizardTexture.loadFromFile("assets/wizard.png")) {

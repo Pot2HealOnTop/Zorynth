@@ -1,8 +1,9 @@
 #ifndef __WIZARD
 #define __WIZARD
 
-#include "Entity.h"
-#include "SpriteComponent.h"
+#include "components/AnimationComponent.h"
+#include "core/Entity.h"
+#include "components/SpriteComponent.h"
 
 namespace zorynth {
 class Wizard : public Entity {
@@ -18,7 +19,9 @@ protected:
   void RegisterComponents() override;
 
 private:
+  // Declared before m_animation, which keeps a reference to it.
   SpriteComponent m_sprite;
+  AnimationComponent m_animation;
 };
 } // namespace zorynth
 

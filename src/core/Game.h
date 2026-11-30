@@ -1,8 +1,8 @@
 #ifndef __GAME
 #define __GAME
 
-#include "InputManager.h"
-#include "Scene.h"
+#include "core/InputManager.h"
+#include "core/Scene.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 

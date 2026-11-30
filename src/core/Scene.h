@@ -1,7 +1,7 @@
 #ifndef __SCENE
 #define __SCENE
 
-#include "World.h"
+#include "core/World.h"
 #include <SFML/Graphics/Texture.hpp>
 
 namespace zorynth {

@@ -1,4 +1,4 @@
-#include "InputManager.h"
+#include "core/InputManager.h"
 
 void zorynth::InputManager::HandleEvent(const sf::Event &event) {
   if (const auto *keyPressed = event.getIf<sf::Event::KeyPressed>()) {

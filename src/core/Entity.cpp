@@ -1,7 +1,7 @@
-#include "Entity.h"
-#include "Component.h"
-#include "GameContext.h"
-#include "World.h"
+#include "core/Entity.h"
+#include "components/Component.h"
+#include "core/GameContext.h"
+#include "core/World.h"
 #include <cassert>
 
 void zorynth::Entity::Initialize(const GameContext &context) {

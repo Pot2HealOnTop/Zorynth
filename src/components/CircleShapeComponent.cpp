@@ -1,4 +1,4 @@
-#include "CircleShapeComponent.h"
+#include "components/CircleShapeComponent.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 
 zorynth::CircleShapeComponent::CircleShapeComponent(Entity &owner,
