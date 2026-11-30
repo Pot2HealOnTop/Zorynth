@@ -1,5 +1,5 @@
-#include "Game.h"
-#include "GameContext.h"
+#include "core/Game.h"
+#include "core/GameContext.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 
 zorynth::Game::Game() : 

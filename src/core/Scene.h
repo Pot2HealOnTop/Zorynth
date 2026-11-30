@@ -1,7 +1,7 @@
 #ifndef __SCENE
 #define __SCENE
 
-#include "World.h"
+#include "core/World.h"
 #include <SFML/Graphics/Texture.hpp>
 
 namespace zorynth {
@@ -21,7 +21,6 @@ public:
   void CleanUp(GameContext &context);
 
 private:
-  // Declared before m_world so it is destroyed after the entities using it.
   sf::Texture m_wizardTexture{};
   World m_world{};
 };

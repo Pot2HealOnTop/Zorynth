@@ -1,4 +1,4 @@
-#include "SpriteComponent.h"
+#include "components/SpriteComponent.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 
 zorynth::SpriteComponent::SpriteComponent(Entity &owner,
@@ -23,6 +23,13 @@ void zorynth::SpriteComponent::Render(sf::RenderTarget &target) const {
 }
 
 void zorynth::SpriteComponent::CleanUp(const GameContext &) {}
+
+void zorynth::SpriteComponent::SetTexture(const sf::Texture &texture,
+                                          sf::IntRect area) {
+  m_sprite.setTexture(texture);
+  m_sprite.setTextureRect(area);
+  m_sprite.setOrigin(m_sprite.getLocalBounds().getCenter());
+}
 
 void zorynth::SpriteComponent::SetPosition(sf::Vector2f position) {
   m_sprite.setPosition(position);

@@ -1,5 +1,5 @@
-#include "World.h"
-#include "GameContext.h"
+#include "core/World.h"
+#include "core/GameContext.h"
 
 namespace {
 std::size_t FindEntity(const std::unique_ptr<zorynth::Entity> *entities,
