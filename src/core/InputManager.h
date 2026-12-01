@@ -1,9 +1,11 @@
 #ifndef __INPUT_MANAGER
 #define __INPUT_MANAGER
 
-#include <SFML/System/Vector2.hpp>
-#include <SFML/Window/Event.hpp>
-#include <SFML/Window/Keyboard.hpp>
+#include "assets/DefaultCharacterActionMap.h"
+
+namespace sf {
+class Window;
+}
 
 namespace zorynth {
 class InputManager {
@@ -15,16 +17,13 @@ public:
   InputManager &operator=(InputManager &&) = delete;
   ~InputManager() = default;
 
-  void HandleEvent(const sf::Event &event);
-  sf::Vector2f GetMovement() const;
+  void Update(const sf::Window &window);
+
+  action::Default &GetActionMap() { return m_actionMap; }
+  const action::Default &GetActionMap() const { return m_actionMap; }
 
 private:
-  void SetKeyState(sf::Keyboard::Key key, bool isPressed);
-
-  bool m_forward = false;
-  bool m_backward = false;
-  bool m_left = false;
-  bool m_right = false;
+  action::Default m_actionMap;
 };
 } // namespace zorynth
 
