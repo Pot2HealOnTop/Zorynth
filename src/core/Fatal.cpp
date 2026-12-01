@@ -36,7 +36,6 @@ void zorynth::Fatal(std::string_view message,
 void zorynth::FatalInvalidHandle(const std::type_info &type, ZObjectId id,
                                  const std::source_location &location) {
 #ifdef _MSC_VER
-  // Avec MSVC, name() renvoie déjà un nom lisible.
   const char *typeName = type.name();
 #else
   int status = 0;

@@ -6,7 +6,6 @@
 #include <string_view>
 
 namespace zorynth {
-// FNV-1a 64 bits : déterministe, identique sur tous les compilateurs.
 constexpr std::uint64_t HashFnv1a(std::string_view text) {
   constexpr std::uint64_t OffsetBasis = 0xcbf29ce484222325;
   constexpr std::uint64_t Prime = 0x100000001b3;
@@ -25,9 +24,6 @@ constexpr bool IsAssetPathCharacter(char character) {
          character == '-' || character == '.' || character == '/';
 }
 
-// Un path canonique est relatif, en minuscules, séparé par '/' et sans segment
-// vide, "." ou "..". Un même fichier n'a ainsi qu'un seul path, donc une seule
-// key.
 constexpr bool IsCanonicalAssetPath(std::string_view path) {
   for (const char character : path) {
     if (!IsAssetPathCharacter(character)) {
@@ -47,15 +43,12 @@ constexpr bool IsCanonicalAssetPath(std::string_view path) {
   }
 }
 
-// T est le type de l'asset désigné : il empêche de confondre deux types de
-// keys, et peut rester un type incomplet.
 template <typename T> class AssetKey {
 public:
   static constexpr std::uint64_t NullValue = 0;
 
   constexpr AssetKey() = default;
 
-  // consteval : un throw atteint ici est une erreur de compilation.
   consteval explicit AssetKey(std::string_view path)
       : m_value(HashFnv1a(path)) {
     if (!IsCanonicalAssetPath(path)) {
