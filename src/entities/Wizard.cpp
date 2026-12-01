@@ -21,8 +21,12 @@ zorynth::Wizard::Wizard(World &world, const sf::Texture &texture,
     : Entity(world), m_transform(CreateComponent<Transform>()),
       m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
                                                 texture)),
-      m_animation(CreateComponent<AnimationComponent>(m_sprite.GetHandle())) {
+      m_animation(CreateComponent<AnimationComponent>(m_sprite.GetHandle())),
+      m_playerApplyMove(CreateComponent<PlayerApplyMoveComponent>()),
+      m_movement(
+          CreateComponent<MovementComponent>(m_transform.GetHandle())) {
   m_transform->SetLocal(position, sf::Angle::Zero, Scale);
+  m_playerApplyMove->SetMovement(m_movement.GetHandle());
   m_animation->Play(MakeWalkRight(texture));
 }
 

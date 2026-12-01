@@ -12,7 +12,7 @@ class MovementComponent : public Component {
 public:
   static constexpr float DefaultAcceleration = 2000.f;
   static constexpr float DefaultMaxSpeed = 300.f;
-  static constexpr float DefaultFriction = 1500.f;
+  static constexpr float DefaultFriction = 1800.f;
   static constexpr float DefaultStopThreshold = 5.f;
 
   MovementComponent(Handle<Entity> owner, Handle<Transform> transform);
