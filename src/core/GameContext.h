@@ -5,11 +5,13 @@
 
 namespace zorynth {
 class RenderManager;
+class InputManager;
 
 struct GameContext {
 public:
   sf::Time ElapsedTime{};
   RenderManager &Renderer;
+  InputManager &Input;
 };
 } // namespace zorynth
 

@@ -24,9 +24,9 @@ void zorynth::Game::Update() {
       if (event->is<sf::Event::Closed>()) {
         m_window.close();
       }
-      m_inputManager.HandleEvent(*event);
     }
 
+    m_inputManager.Update(m_window);
     m_scene.Update(context);
 
     m_window.clear();
@@ -41,5 +41,6 @@ void zorynth::Game::CleanUp() {
 }
 
 zorynth::GameContext zorynth::Game::CreateContext() {
-  return GameContext{m_frameClock.restart(), m_scene.GetRenderer()};
+  return GameContext{m_frameClock.restart(), m_scene.GetRenderer(),
+                     m_inputManager};
 }
