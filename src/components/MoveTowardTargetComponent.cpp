@@ -1,0 +1,54 @@
+#include "components/MoveTowardTargetComponent.h"
+#include "components/MovementComponent.h"
+#include "components/Transform.h"
+#include "core/Fatal.h"
+#include "core/GameContext.h"
+
+zorynth::MoveTowardTargetComponent::MoveTowardTargetComponent(
+    Handle<Entity> owner)
+    : Component(owner) {}
+
+void zorynth::MoveTowardTargetComponent::Initialize(const GameContext &) {}
+
+void zorynth::MoveTowardTargetComponent::Update(const GameContext &) {
+  if (!m_movement.IsValid() || !m_target.IsValid()) {
+    return;
+  }
+  MovementComponent &movement = m_movement.Get();
+  const Handle<Transform> self = movement.GetTransform();
+  if (!self.IsValid()) {
+    return;
+  }
+
+  const sf::Vector2f toTarget =
+      m_target.Get().GetPosition() - self.Get().GetPosition();
+  if (toTarget.lengthSquared() <= m_acceptanceRadius * m_acceptanceRadius) {
+    return;
+  }
+  movement.AddMoveInput(toTarget.normalized());
+}
+
+void zorynth::MoveTowardTargetComponent::CleanUp(const GameContext &) {}
+
+void zorynth::MoveTowardTargetComponent::SetMovement(
+    Handle<MovementComponent> movement) {
+  if (movement.IsValid() && movement.Get().GetOwner() != GetOwner()) {
+    Fatal("MoveTowardTargetComponent::SetMovement: movement owned by another "
+          "entity");
+  }
+  m_movement = movement;
+}
+
+void zorynth::MoveTowardTargetComponent::SetTarget(
+    Handle<const Transform> target) {
+  m_target = target;
+}
+
+void zorynth::MoveTowardTargetComponent::SetAcceptanceRadius(
+    float acceptanceRadius) {
+  if (acceptanceRadius < 0.f) {
+    Fatal("MoveTowardTargetComponent::SetAcceptanceRadius: negative "
+          "acceptance radius");
+  }
+  m_acceptanceRadius = acceptanceRadius;
+}
