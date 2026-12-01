@@ -1,9 +1,15 @@
 #include "core/Scene.h"
+#include "entities/CloseRangeEnnemy.h"
 #include "entities/Wizard.h"
 
 void zorynth::Scene::Initialize(GameContext &context) {
   if (m_wizardTexture.loadFromFile("assets/wizard.png")) {
-    m_world.Spawn<Wizard>(m_wizardTexture, sf::Vector2f{100.f, 100.f});
+    const Handle<Wizard> wizard =
+        m_world.Spawn<Wizard>(m_wizardTexture, sf::Vector2f{100.f, 100.f});
+    // TODO: texture dédiée quand on aura un sprite d'ennemi
+    const Handle<CloseRangeEnnemy> ennemy = m_world.Spawn<CloseRangeEnnemy>(
+        m_wizardTexture, sf::Vector2f{600.f, 400.f});
+    ennemy.Get().SetTarget(wizard.Get().GetComponent<Transform>());
   }
   m_world.Initialize(context);
 }
