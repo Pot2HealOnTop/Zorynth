@@ -1,5 +1,7 @@
 #include "components/MovementComponent.h"
+#include "components/ColliderComponent.h"
 #include "components/Transform.h"
+#include "core/Component.h"
 #include "core/Fatal.h"
 #include "core/GameContext.h"
 
@@ -15,6 +17,11 @@ zorynth::MovementComponent::MovementComponent(Handle<Entity> owner,
     : Component(owner) {
   SetTransform(transform);
 }
+zorynth::MovementComponent::MovementComponent(
+    Handle<Entity> owner, Handle<ColliderComponent> collider)
+    : Component(owner) {
+  SetCollider(collider);
+}
 
 void zorynth::MovementComponent::Initialize(const GameContext &) {}
 
@@ -22,6 +29,13 @@ void zorynth::MovementComponent::Update(const GameContext &context) {
   const float deltaSeconds = context.ElapsedTime.asSeconds();
   const sf::Vector2f input = m_moveInput;
   m_moveInput = Zero;
+  const bool isDrivenByCollider = IsDrivenByCollider();
+
+  // La vitesse effective (projetée contre les obstacles) remplace la vitesse
+  // courante : sans ça on continuerait d'accélérer dans un mur.
+  if (isDrivenByCollider) {
+    m_collider.Get().ConsumeVelocityFeedback(m_velocity);
+  }
 
   if (input == Zero) {
     ApplyFriction(deltaSeconds);
@@ -30,7 +44,10 @@ void zorynth::MovementComponent::Update(const GameContext &context) {
   }
   ClampVelocity();
 
-  if (m_transform.IsValid()) {
+  if (m_collider.IsValid()) {
+    m_collider.Get().SetDesiredVelocity(m_velocity);
+  }
+  if (!isDrivenByCollider && m_transform.IsValid()) {
     m_transform.Get().Translate(m_velocity * deltaSeconds);
   }
 }
@@ -42,6 +59,18 @@ void zorynth::MovementComponent::SetTransform(Handle<Transform> transform) {
     Fatal("MovementComponent::SetTransform: transform owned by another entity");
   }
   m_transform = transform;
+}
+
+void zorynth::MovementComponent::SetCollider(
+    Handle<ColliderComponent> collider) {
+  if (collider.IsValid() && collider.Get().GetOwner() != GetOwner()) {
+    Fatal("MovementComponent::SetCollider: collider owned by another entity");
+  }
+  m_collider = collider;
+}
+
+bool zorynth::MovementComponent::IsDrivenByCollider() const {
+  return m_collider.IsValid() && m_collider.Get().IsSimulated();
 }
 
 void zorynth::MovementComponent::AddMoveInput(sf::Vector2f input) {

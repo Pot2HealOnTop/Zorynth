@@ -7,6 +7,7 @@
 
 namespace zorynth {
 class Transform;
+class ColliderComponent;
 
 class MovementComponent : public Component {
 public:
@@ -16,6 +17,7 @@ public:
   static constexpr float DefaultStopThreshold = 5.f;
 
   MovementComponent(Handle<Entity> owner, Handle<Transform> transform);
+  MovementComponent(Handle<Entity> owner, Handle<ColliderComponent> collider);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
@@ -24,6 +26,12 @@ public:
   void SetTransform(Handle<Transform> transform);
   Handle<Transform> GetTransform() { return m_transform; }
   Handle<const Transform> GetTransform() const { return m_transform; }
+
+  // Avec un collider simulé, le déplacement passe par la physique ; sinon le
+  // Transform est translaté directement.
+  void SetCollider(Handle<ColliderComponent> collider);
+  Handle<ColliderComponent> GetCollider() { return m_collider; }
+  Handle<const ColliderComponent> GetCollider() const { return m_collider; }
 
   void AddMoveInput(sf::Vector2f input);
   sf::Vector2f GetMoveInput() const { return m_moveInput; }
@@ -47,8 +55,10 @@ private:
   void Accelerate(sf::Vector2f direction, float deltaSeconds);
   void ApplyFriction(float deltaSeconds);
   void ClampVelocity();
+  bool IsDrivenByCollider() const;
 
   Handle<Transform> m_transform;
+  Handle<ColliderComponent> m_collider;
   sf::Vector2f m_moveInput{};
   sf::Vector2f m_velocity{};
   float m_acceleration = DefaultAcceleration;

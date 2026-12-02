@@ -68,6 +68,13 @@ public:
   sf::Vector2f GetVelocity() const;
   bool IsSleeping() const;
   bool IsRegistered() const;
+  // Vrai si le body est simulé par la physique : enregistré, mobile, activé et
+  // éveillé.
+  bool IsSimulated() const;
+
+  // Renvoie une seule fois la vitesse effective produite par chaque pas
+  // physique (après collisions) : entre deux pas, rien n'est renvoyé.
+  bool ConsumeVelocityFeedback(sf::Vector2f &velocity);
   physics::BodyId GetBodyId() const { return m_body; }
 
   virtual physics::Shape BuildLocalShape() const = 0;
@@ -97,6 +104,8 @@ private:
   bool m_isEnabled = true;
   bool m_isBullet = false;
   sf::Vector2f m_desiredVelocity{};
+  sf::Vector2f m_velocityFeedback{};
+  bool m_hasVelocityFeedback = false;
 
   PhysicsManager *m_physics = nullptr;
   physics::BodyId m_body{};
