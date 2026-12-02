@@ -34,6 +34,8 @@ void zorynth::World::Update(GameContext &context) {
       entity.Update(context);
     }
   }
+  m_physics.Step(context.ElapsedTime);
+  m_physics.DispatchEvents();
   FlushDestroy(context);
   FlushSpawn(context);
 }

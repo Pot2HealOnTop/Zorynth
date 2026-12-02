@@ -4,6 +4,7 @@
 #include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/Handle.h"
+#include "core/PhysicsManager.h"
 #include "core/RenderManager.h"
 #include "core/ZObjectRegistry.h"
 #include <cstddef>
@@ -53,12 +54,16 @@ public:
   RenderManager &GetRenderer() { return m_renderer; }
   const RenderManager &GetRenderer() const { return m_renderer; }
 
+  PhysicsManager &GetPhysics() { return m_physics; }
+  const PhysicsManager &GetPhysics() const { return m_physics; }
+
 private:
   void FlushDestroy(GameContext &context);
   void FlushSpawn(GameContext &context);
 
   ZObjectRegistry m_registry{};
   RenderManager m_renderer{};
+  PhysicsManager m_physics{};
   OwningHandle<Entity> m_entities[MaxEntities]{};
   std::size_t m_entityCount = 0;
   OwningHandle<Entity> m_pendingSpawn[MaxPendingSpawn]{};
