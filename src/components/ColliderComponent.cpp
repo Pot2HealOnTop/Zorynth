@@ -9,6 +9,8 @@ zorynth::ColliderComponent::ColliderComponent(Handle<Entity> owner,
     : Component(owner) {
   SetTransform(transform);
 }
+zorynth::ColliderComponent::ColliderComponent(
+    Handle<Entity> owner, Handle<ColliderComponent> collider) {}
 
 void zorynth::ColliderComponent::Initialize(const GameContext &context) {
   context.Physics.Register(HandleOf(*this));
@@ -128,6 +130,21 @@ bool zorynth::ColliderComponent::IsRegistered() const {
   return m_physics != nullptr && m_physics->GetScene().IsValid(m_body);
 }
 
+bool zorynth::ColliderComponent::IsSimulated() const {
+  return m_mobility == physics::Mobility::Movable && m_isEnabled &&
+         IsRegistered() && !GetScene().IsSleeping(m_body);
+}
+
+bool zorynth::ColliderComponent::ConsumeVelocityFeedback(
+    sf::Vector2f &velocity) {
+  if (!m_hasVelocityFeedback) {
+    return false;
+  }
+  m_hasVelocityFeedback = false;
+  velocity = m_velocityFeedback;
+  return true;
+}
+
 void zorynth::ColliderComponent::RefreshShape() {
   if (IsRegistered()) {
     GetScene().SetShape(m_body, BuildLocalShape());
@@ -161,6 +178,8 @@ void zorynth::ColliderComponent::PullPositionFromBody() {
   const sf::Vector2f bodyPosition = GetScene().GetPosition(m_body);
   transform.SetPosition(bodyPosition -
                         m_offset.rotatedBy(transform.GetRotation()));
+  m_velocityFeedback = GetScene().GetEffectiveVelocity(m_body);
+  m_hasVelocityFeedback = true;
 }
 
 zorynth::physics::PhysicsScene &zorynth::ColliderComponent::GetScene() const {
