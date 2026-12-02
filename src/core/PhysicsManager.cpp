@@ -1,6 +1,8 @@
 #include "core/PhysicsManager.h"
 #include "components/ColliderComponent.h"
+#include "core/Entity.h"
 #include "core/Fatal.h"
+#include "core/ICollisionListener.h"
 #include "physics/PhysicsError.h"
 
 namespace {
@@ -8,6 +10,30 @@ constexpr int GenerationShift = 32;
 constexpr std::uint64_t IndexMask = 0xFFFFFFFFull;
 
 void FatalFromPhysics(const char *message) { zorynth::Fatal(message); }
+
+zorynth::CollisionEventType ToEngineType(zorynth::physics::ContactEventType type) {
+  switch (type) {
+  case zorynth::physics::ContactEventType::HitBegin:
+    return zorynth::CollisionEventType::Hit;
+  case zorynth::physics::ContactEventType::HitEnd:
+    return zorynth::CollisionEventType::HitEnd;
+  case zorynth::physics::ContactEventType::OverlapBegin:
+    return zorynth::CollisionEventType::BeginOverlap;
+  case zorynth::physics::ContactEventType::OverlapStay:
+    return zorynth::CollisionEventType::StayOverlap;
+  case zorynth::physics::ContactEventType::OverlapEnd:
+    return zorynth::CollisionEventType::EndOverlap;
+  case zorynth::physics::ContactEventType::Sleep:
+    return zorynth::CollisionEventType::Sleep;
+  case zorynth::physics::ContactEventType::Wake:
+    return zorynth::CollisionEventType::Wake;
+  }
+  return zorynth::CollisionEventType::Hit;
+}
+
+zorynth::ICollisionListener *AsListener(zorynth::ZObject &object) {
+  return dynamic_cast<zorynth::ICollisionListener *>(&object);
+}
 } // namespace
 
 zorynth::PhysicsManager::PhysicsManager() {
@@ -45,6 +71,7 @@ void zorynth::PhysicsManager::Register(Handle<ColliderComponent> collider) {
 
   component.m_body = m_scene.CreateBody(desc);
   component.m_physics = this;
+  m_registry = component.GetRegistry();
   if (isMovable) {
     component.m_registrationIndex = static_cast<std::uint32_t>(m_movableCount);
     m_movableColliders[m_movableCount] = collider;
@@ -91,9 +118,144 @@ void zorynth::PhysicsManager::Step(sf::Time elapsed) {
   }
 }
 
+void zorynth::PhysicsManager::Subscribe(Handle<ColliderComponent> collider,
+                                        Handle<ZObject> listener) {
+  if (!collider.IsValid() || !listener.IsValid()) {
+    Fatal("PhysicsManager::Subscribe: invalid collider or listener");
+  }
+  if (AsListener(listener.Get()) == nullptr) {
+    Fatal("PhysicsManager::Subscribe: listener does not implement "
+          "ICollisionListener");
+  }
+  ColliderComponent &component = collider.Get();
+  for (int index = 0; index < component.m_listenerCount; index++) {
+    if (component.m_listeners[index] == listener) {
+      Fatal("PhysicsManager::Subscribe: listener already subscribed");
+    }
+  }
+  if (component.m_listenerCount >= ColliderComponent::MaxListeners) {
+    Fatal("PhysicsManager::Subscribe: listener capacity exceeded");
+  }
+  component.m_listeners[component.m_listenerCount] = listener;
+  component.m_listenerCount++;
+}
+
+void zorynth::PhysicsManager::Unsubscribe(Handle<ColliderComponent> collider,
+                                          Handle<ZObject> listener) {
+  if (!collider.IsValid()) {
+    return;
+  }
+  ColliderComponent &component = collider.Get();
+  for (int index = 0; index < component.m_listenerCount; index++) {
+    if (component.m_listeners[index] == listener) {
+      for (int next = index + 1; next < component.m_listenerCount; next++) {
+        component.m_listeners[next - 1] = component.m_listeners[next];
+      }
+      component.m_listenerCount--;
+      component.m_listeners[component.m_listenerCount].Reset();
+      return;
+    }
+  }
+  Fatal("PhysicsManager::Unsubscribe: listener not subscribed");
+}
+
+// Le buffer est relu par index jusqu'à son compte courant : un collider
+// détruit pendant un callback ajoute ses événements de fin, qui sont ainsi
+// dispatchés dans la même passe.
 void zorynth::PhysicsManager::DispatchEvents() {
-  // TODO tâche 6 : relayer les événements vers les ICollisionListener.
+  for (int index = 0; index < m_scene.GetEventCount(); index++) {
+    const physics::ContactEvent raw = m_scene.GetEvent(index);
+    const Handle<ColliderComponent> colliderA = ResolveCollider(raw.UserDataA);
+    const CollisionEventType type = ToEngineType(raw.Type);
+
+    if (type == CollisionEventType::Sleep || type == CollisionEventType::Wake) {
+      CollisionEvent event{};
+      event.Type = type;
+      event.Self = colliderA;
+      Notify(event);
+      continue;
+    }
+
+    const Handle<ColliderComponent> colliderB = ResolveCollider(raw.UserDataB);
+    CollisionEvent eventForA{};
+    eventForA.Type = type;
+    eventForA.Self = colliderA;
+    eventForA.Other = colliderB;
+    eventForA.OtherEntity =
+        colliderB.IsValid() ? colliderB.Get().GetOwner() : Handle<Entity>{};
+    eventForA.Normal = -raw.Normal;
+    eventForA.Depth = raw.Depth;
+    eventForA.Point = raw.Point;
+    eventForA.RelativeVelocity = raw.RelativeVelocity;
+    Notify(eventForA);
+
+    CollisionEvent eventForB = eventForA;
+    eventForB.Self = colliderB;
+    eventForB.Other = colliderA;
+    eventForB.OtherEntity =
+        colliderA.IsValid() ? colliderA.Get().GetOwner() : Handle<Entity>{};
+    eventForB.Normal = raw.Normal;
+    eventForB.RelativeVelocity = -raw.RelativeVelocity;
+    Notify(eventForB);
+  }
   m_scene.ClearEvents();
+}
+
+zorynth::Handle<zorynth::ColliderComponent>
+zorynth::PhysicsManager::ResolveCollider(std::uint64_t userData) const {
+  if (m_registry == nullptr) {
+    return {};
+  }
+  ZObject *object = m_registry->Resolve(DecodeUserData(userData));
+  ColliderComponent *collider = dynamic_cast<ColliderComponent *>(object);
+  return collider != nullptr ? HandleOf(*collider) : Handle<ColliderComponent>{};
+}
+
+// Les abonnés sont copiés avant l'appel : un callback peut s'abonner, se
+// désabonner ou détruire des objets sans invalider la boucle.
+void zorynth::PhysicsManager::Notify(const CollisionEvent &event) const {
+  if (!event.Self.IsValid()) {
+    return;
+  }
+  const ColliderComponent &collider = event.Self.Get();
+  Handle<ZObject> listeners[ColliderComponent::MaxListeners]{};
+  const int listenerCount = collider.m_listenerCount;
+  for (int index = 0; index < listenerCount; index++) {
+    listeners[index] = collider.m_listeners[index];
+  }
+
+  for (int index = 0; index < listenerCount; index++) {
+    if (!listeners[index].IsValid()) {
+      continue;
+    }
+    ICollisionListener *listener = AsListener(listeners[index].Get());
+    if (listener == nullptr) {
+      continue;
+    }
+    switch (event.Type) {
+    case CollisionEventType::Hit:
+      listener->OnHit(event);
+      break;
+    case CollisionEventType::HitEnd:
+      listener->OnHitEnd(event);
+      break;
+    case CollisionEventType::BeginOverlap:
+      listener->OnBeginOverlap(event);
+      break;
+    case CollisionEventType::StayOverlap:
+      listener->OnStayOverlap(event);
+      break;
+    case CollisionEventType::EndOverlap:
+      listener->OnEndOverlap(event);
+      break;
+    case CollisionEventType::Sleep:
+      listener->OnSleep(event);
+      break;
+    case CollisionEventType::Wake:
+      listener->OnWake(event);
+      break;
+    }
+  }
 }
 
 void zorynth::PhysicsManager::SyncIn() {

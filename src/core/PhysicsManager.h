@@ -1,6 +1,7 @@
 #ifndef __PHYSICS_MANAGER
 #define __PHYSICS_MANAGER
 
+#include "core/CollisionEvent.h"
 #include "core/Handle.h"
 #include "core/ZObject.h"
 #include "physics/PhysicsScene.h"
@@ -28,6 +29,12 @@ public:
   void Register(Handle<ColliderComponent> collider);
   void Unregister(Handle<ColliderComponent> collider);
 
+  // Le listener doit implémenter ICollisionListener. Abonnements et
+  // désabonnements sont autorisés pendant un dispatch.
+  void Subscribe(Handle<ColliderComponent> collider, Handle<ZObject> listener);
+  void Unsubscribe(Handle<ColliderComponent> collider,
+                   Handle<ZObject> listener);
+
   void Step(sf::Time elapsed);
   void DispatchEvents();
 
@@ -44,8 +51,11 @@ private:
 
   void SyncIn();
   void SyncOut();
+  Handle<ColliderComponent> ResolveCollider(std::uint64_t userData) const;
+  void Notify(const CollisionEvent &event) const;
 
   physics::PhysicsScene m_scene;
+  ZObjectRegistry *m_registry = nullptr;
   // Les statiques ne sont synchronisés qu'à l'enregistrement ou sur
   // changement explicite (SetOffset, SetTransform du collider) : seuls les
   // mobiles sont parcourus à chaque frame.

@@ -9,8 +9,6 @@ zorynth::ColliderComponent::ColliderComponent(Handle<Entity> owner,
     : Component(owner) {
   SetTransform(transform);
 }
-zorynth::ColliderComponent::ColliderComponent(
-    Handle<Entity> owner, Handle<ColliderComponent> collider) {}
 
 void zorynth::ColliderComponent::Initialize(const GameContext &context) {
   context.Physics.Register(HandleOf(*this));

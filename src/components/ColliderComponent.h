@@ -20,6 +20,7 @@ class PhysicsManager;
 class ColliderComponent : public Component {
 public:
   static constexpr float DefaultWeight = 1.f;
+  static constexpr int MaxListeners = 4;
 
   ColliderComponent(Handle<Entity> owner, Handle<Transform> transform);
 
@@ -106,6 +107,9 @@ private:
   sf::Vector2f m_desiredVelocity{};
   sf::Vector2f m_velocityFeedback{};
   bool m_hasVelocityFeedback = false;
+
+  Handle<ZObject> m_listeners[MaxListeners]{};
+  int m_listenerCount = 0;
 
   PhysicsManager *m_physics = nullptr;
   physics::BodyId m_body{};
