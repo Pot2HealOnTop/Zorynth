@@ -6,12 +6,14 @@
 namespace zorynth {
 class RenderManager;
 class InputManager;
+class PhysicsManager;
 
 struct GameContext {
 public:
   sf::Time ElapsedTime{};
   RenderManager &Renderer;
   InputManager &Input;
+  PhysicsManager &Physics;
 };
 } // namespace zorynth
 
