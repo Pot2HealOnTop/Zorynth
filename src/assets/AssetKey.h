@@ -30,7 +30,10 @@ constexpr bool IsCanonicalAssetPath(std::string_view path) {
       return false;
     }
   }
-  while (true) {
+  
+  const std ::size_t max=30000; 
+  std ::size_t count=0;
+  while (count++ < max) {
     const std::size_t separator = path.find('/');
     const std::string_view segment = path.substr(0, separator);
     if (segment.empty() || segment == "." || segment == "..") {
