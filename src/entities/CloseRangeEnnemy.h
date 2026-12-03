@@ -2,6 +2,7 @@
 #define __CLOSE_RANGE_ENNEMY
 
 #include "components/MoveTowardTargetComponent.h"
+#include "components/CircleColliderComponent.h"
 #include "components/MovementComponent.h"
 #include "components/SpriteComponent.h"
 #include "components/Transform.h"
@@ -26,6 +27,7 @@ private:
   OwningHandle<SpriteComponent> m_sprite;
   OwningHandle<MoveTowardTargetComponent> m_moveTowardTarget;
   OwningHandle<MovementComponent> m_movement;
+  OwningHandle<CircleColliderComponent> m_collider;
 };
 } // namespace zorynth
 

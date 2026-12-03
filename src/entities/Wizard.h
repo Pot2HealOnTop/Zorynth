@@ -2,6 +2,7 @@
 #define __WIZARD
 
 #include "components/AnimationComponent.h"
+#include "components/CircleColliderComponent.h"
 #include "components/MovementComponent.h"
 #include "components/PlayerApplyMoveComponent.h"
 #include "core/Entity.h"
@@ -25,6 +26,7 @@ private:
   OwningHandle<AnimationComponent> m_animation;
   OwningHandle<PlayerApplyMoveComponent> m_playerApplyMove;
   OwningHandle<MovementComponent> m_movement;
+  OwningHandle<CircleColliderComponent> m_collider;
 };
 } // namespace zorynth
 
