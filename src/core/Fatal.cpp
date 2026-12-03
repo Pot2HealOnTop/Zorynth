@@ -1,13 +1,17 @@
 #include "core/Fatal.h"
 #include <cstdio>
 #include <cstdlib>
+#ifndef _MSC_VER
 #include <cxxabi.h>
 #include <memory>
+#endif
 
 namespace {
+#ifndef _MSC_VER
 struct FreeDeleter {
   void operator()(char *pointer) const { std::free(pointer); }
 };
+#endif
 
 void PrintLocation(const std::source_location &location) {
   std::fprintf(stderr, "  at %s:%u\n  in %s\n", location.file_name(),
@@ -31,10 +35,14 @@ void zorynth::Fatal(std::string_view message,
 
 void zorynth::FatalInvalidHandle(const std::type_info &type, ZObjectId id,
                                  const std::source_location &location) {
+#ifdef _MSC_VER
+  const char *typeName = type.name();
+#else
   int status = 0;
   const std::unique_ptr<char, FreeDeleter> demangled(
       abi::__cxa_demangle(type.name(), nullptr, nullptr, &status));
   const char *typeName = status == 0 ? demangled.get() : type.name();
+#endif
 
   if (id.Index == ZObjectId::InvalidIndex) {
     std::fprintf(stderr,
