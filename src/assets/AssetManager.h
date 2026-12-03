@@ -12,8 +12,12 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 namespace zorynth {
+enum class AssetTag : std::uint8_t;
+template <typename T> class SoftAsset;
+
 using AssetTypeId = const void *;
 
 template <typename T> struct AssetTypeTag {
@@ -83,6 +87,20 @@ public:
     return AssetHandle<T>(static_cast<const T &>(entry.Instance.Get()));
   }
 
+  template <typename T> SoftAsset<T> FindByName(std::string_view name) const {
+    return SoftAsset<T>::FromKeyValue(
+        FindKeyByName(name, GetAssetTypeId<T>()));
+  }
+
+  template <typename T>
+  std::vector<SoftAsset<T>> FindByTag(AssetTag tag) const {
+    std::vector<SoftAsset<T>> found;
+    for (const std::uint64_t key : FindKeysByTag(tag, GetAssetTypeId<T>())) {
+      found.push_back(SoftAsset<T>::FromKeyValue(key));
+    }
+    return found;
+  }
+
   std::size_t CollectUnused();
 
   std::size_t GetCount() const { return m_count; }
@@ -103,6 +121,9 @@ private:
   const Entry *Find(std::uint64_t key, AssetTypeId type) const;
   const Entry &Get(std::uint64_t key, AssetTypeId type) const;
   Entry &GetEntry(std::uint64_t key, AssetTypeId type);
+  std::uint64_t FindKeyByName(std::string_view name, AssetTypeId type) const;
+  std::vector<std::uint64_t> FindKeysByTag(AssetTag tag,
+                                           AssetTypeId type) const;
   [[noreturn]] static void FatalLoadFailed(const Entry &entry);
 
   ZObjectRegistry m_registry;
