@@ -42,5 +42,6 @@ void zorynth::Game::CleanUp() {
 
 zorynth::GameContext zorynth::Game::CreateContext() {
   return GameContext{m_frameClock.restart(), m_scene.GetRenderer(),
-                     m_inputManager, m_scene.GetPhysics()};
+                     m_inputManager, m_scene.GetPhysics(),
+                     m_scene.GetCameras()};
 }

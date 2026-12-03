@@ -2,6 +2,16 @@
 #include "core/Fatal.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 
+zorynth::CameraPose zorynth::Lerp(const CameraPose &from, const CameraPose &to,
+                                  float t) {
+  CameraPose pose{};
+  pose.Position = from.Position + (to.Position - from.Position) * t;
+  pose.Rotation =
+      from.Rotation + (to.Rotation - from.Rotation).wrapSigned() * t;
+  pose.Zoom = from.Zoom + (to.Zoom - from.Zoom) * t;
+  return pose;
+}
+
 void zorynth::Camera::SetPose(const CameraPose &pose) {
   SetZoom(pose.Zoom);
   m_pose = pose;

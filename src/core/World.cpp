@@ -42,10 +42,11 @@ void zorynth::World::Update(GameContext &context) {
   m_physics.DispatchEvents();
   FlushDestroy(context);
   FlushSpawn(context);
+  m_cameras.Update(context.ElapsedTime);
 }
 
 void zorynth::World::Render(sf::RenderTarget &target) {
-  m_camera.Apply(target);
+  m_cameras.Apply(target);
   m_renderer.Render(target);
   if (m_physics.IsDebugDrawEnabled()) {
     m_physics.DrawDebug(target);
