@@ -1,7 +1,7 @@
 #ifndef __WORLD
 #define __WORLD
 
-#include "core/Camera.h"
+#include "core/CameraManager.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/Handle.h"
@@ -58,8 +58,8 @@ public:
   PhysicsManager &GetPhysics() { return m_physics; }
   const PhysicsManager &GetPhysics() const { return m_physics; }
 
-  Camera &GetCamera() { return m_camera; }
-  const Camera &GetCamera() const { return m_camera; }
+  CameraManager &GetCameras() { return m_cameras; }
+  const CameraManager &GetCameras() const { return m_cameras; }
 
 private:
   void FlushDestroy(GameContext &context);
@@ -68,7 +68,7 @@ private:
   ZObjectRegistry m_registry{};
   RenderManager m_renderer{};
   PhysicsManager m_physics{};
-  Camera m_camera{};
+  CameraManager m_cameras{};
   OwningHandle<Entity> m_entities[MaxEntities]{};
   std::size_t m_entityCount = 0;
   OwningHandle<Entity> m_pendingSpawn[MaxPendingSpawn]{};

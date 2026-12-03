@@ -16,6 +16,8 @@ struct CameraPose {
   float Zoom = 1.f;
 };
 
+CameraPose Lerp(const CameraPose &from, const CameraPose &to, float t);
+
 class Camera {
 public:
   void SetPose(const CameraPose &pose);

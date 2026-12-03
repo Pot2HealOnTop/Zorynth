@@ -11,7 +11,7 @@ void zorynth::Scene::Initialize(GameContext &context) {
         m_wizardTexture, sf::Vector2f{600.f, 400.f});
     ennemy.Get().SetTarget(wizard.Get().GetComponent<Transform>());
   }
-  m_world.GetCamera().SetPosition({0.f, 0.f});
+  m_world.GetCameras().SetDefaultPose({{0.f, 0.f}});
   m_world.Initialize(context);
 }
 
