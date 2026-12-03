@@ -1,5 +1,6 @@
 #include "core/World.h"
 #include "core/GameContext.h"
+#include "core/InputManager.h"
 
 namespace {
 std::size_t FindEntity(const zorynth::OwningHandle<zorynth::Entity> *entities,
@@ -28,6 +29,9 @@ TakeEntity(zorynth::OwningHandle<zorynth::Entity> *entities, std::size_t &count,
 void zorynth::World::Initialize(GameContext &context) { FlushSpawn(context); }
 
 void zorynth::World::Update(GameContext &context) {
+  if (context.Input.GetActionMap().ToggleDebugPhysics.IsPressedThisFrame()) {
+    m_physics.SetDebugDrawEnabled(!m_physics.IsDebugDrawEnabled());
+  }
   for (std::size_t index = 0; index < m_entityCount; index++) {
     Entity &entity = m_entities[index].Get();
     if (!entity.m_isPendingDestroy) {
@@ -42,6 +46,9 @@ void zorynth::World::Update(GameContext &context) {
 
 void zorynth::World::Render(sf::RenderTarget &target) {
   m_renderer.Render(target);
+  if (m_physics.IsDebugDrawEnabled()) {
+    m_physics.DrawDebug(target);
+  }
 }
 
 void zorynth::World::CleanUp(GameContext &context) {
