@@ -1,4 +1,5 @@
 #include "core/Scene.h"
+#include "entities/CameraFollower.h"
 #include "entities/CloseRangeEnnemy.h"
 #include "entities/Wizard.h"
 
@@ -10,6 +11,8 @@ void zorynth::Scene::Initialize(GameContext &context) {
     const Handle<CloseRangeEnnemy> ennemy = m_world.Spawn<CloseRangeEnnemy>(
         m_wizardTexture, sf::Vector2f{600.f, 400.f});
     ennemy.Get().SetTarget(wizard.Get().GetComponent<Transform>());
+    const Handle<CameraFollower> camera = m_world.Spawn<CameraFollower>();
+    camera.Get().SetTarget(wizard.Get().GetComponent<Transform>());
   }
   m_world.GetCameras().SetDefaultPose({{0.f, 0.f}});
   m_world.Initialize(context);

@@ -1,0 +1,74 @@
+#include "components/FollowTargetComponent.h"
+#include "components/Transform.h"
+#include "core/Fatal.h"
+#include "core/GameContext.h"
+#include <SFML/System/Angle.hpp>
+
+namespace {
+const sf::Time MaxStep = sf::seconds(0.05f);
+}
+
+zorynth::FollowTargetComponent::FollowTargetComponent(
+    Handle<Entity> owner, Handle<Transform> transform)
+    : Component(owner), m_transform(transform) {}
+
+void zorynth::FollowTargetComponent::Initialize(const GameContext &) {
+  Snap();
+}
+
+void zorynth::FollowTargetComponent::Update(const GameContext &context) {
+  if (!m_transform.IsValid() || !m_target.IsValid()) {
+    return;
+  }
+  const sf::Time step =
+      context.ElapsedTime < MaxStep ? context.ElapsedTime : MaxStep;
+  const float dt = step.asSeconds();
+  const float omega = sf::degrees(360.f).asRadians() * m_frequency;
+  const sf::Vector2f target = m_target.Get().GetPosition();
+  sf::Vector2f position = m_transform.Get().GetPosition();
+
+  const sf::Vector2f acceleration = (target - position) * omega * omega -
+                                    m_velocity * 2.f * m_damping * omega;
+  m_velocity += acceleration * dt;
+  position += m_velocity * dt;
+
+  const sf::Vector2f offset = position - target;
+  if (offset.lengthSquared() > m_maxDistance * m_maxDistance) {
+    position = target + offset.normalized() * m_maxDistance;
+  }
+  m_transform.Get().SetPosition(position);
+}
+
+void zorynth::FollowTargetComponent::CleanUp(const GameContext &) {}
+
+void zorynth::FollowTargetComponent::SetTarget(Handle<const Transform> target) {
+  m_target = target;
+}
+
+void zorynth::FollowTargetComponent::SetFrequency(float frequency) {
+  if (frequency <= 0.f) {
+    Fatal("FollowTargetComponent::SetFrequency: frequency must be positive");
+  }
+  m_frequency = frequency;
+}
+
+void zorynth::FollowTargetComponent::SetDamping(float damping) {
+  if (damping < 0.f) {
+    Fatal("FollowTargetComponent::SetDamping: negative damping");
+  }
+  m_damping = damping;
+}
+
+void zorynth::FollowTargetComponent::SetMaxDistance(float maxDistance) {
+  if (maxDistance < 0.f) {
+    Fatal("FollowTargetComponent::SetMaxDistance: negative max distance");
+  }
+  m_maxDistance = maxDistance;
+}
+
+void zorynth::FollowTargetComponent::Snap() {
+  m_velocity = {};
+  if (m_transform.IsValid() && m_target.IsValid()) {
+    m_transform.Get().SetPosition(m_target.Get().GetPosition());
+  }
+}
