@@ -1,0 +1,76 @@
+#ifndef __ASSET_MANAGER
+#define __ASSET_MANAGER
+
+#include "assets/Asset.h"
+#include "assets/AssetDeclaration.h"
+#include "assets/AssetKey.h"
+#include "core/Handle.h"
+#include "core/ZObjectRegistry.h"
+#include <cstddef>
+#include <cstdint>
+#include <string_view>
+
+namespace zorynth {
+using AssetTypeId = const void *;
+
+template <typename T> struct AssetTypeTag {
+  static constexpr char Value = 0;
+};
+
+template <typename T> constexpr AssetTypeId GetAssetTypeId() {
+  return &AssetTypeTag<T>::Value;
+}
+
+class AssetManager {
+public:
+  static constexpr std::size_t MaxAssets = 512;
+  static constexpr std::size_t TableSize = MaxAssets * 2;
+
+  AssetManager() = default;
+  AssetManager(const AssetManager &) = delete;
+  AssetManager(AssetManager &&) = delete;
+  AssetManager &operator=(const AssetManager &) = delete;
+  AssetManager &operator=(AssetManager &&) = delete;
+  ~AssetManager() = default;
+
+  void RegisterCatalog();
+
+  template <typename T> void Register(const AssetDeclaration<T> &declaration) {
+    Register(declaration.GetKey().GetValue(), declaration.GetPath(),
+             declaration.GetName(), declaration.GetTags(),
+             GetAssetTypeId<T>());
+  }
+
+  template <typename T> bool Contains(AssetKey<T> key) const {
+    return Find(key.GetValue(), GetAssetTypeId<T>()) != nullptr;
+  }
+
+  template <typename T> std::string_view GetPath(AssetKey<T> key) const {
+    return Get(key.GetValue(), GetAssetTypeId<T>()).Path;
+  }
+
+  std::size_t GetCount() const { return m_count; }
+
+private:
+  struct Entry {
+    std::uint64_t Key = AssetKey<Asset>::NullValue;
+    std::string_view Path;
+    std::string_view Name;
+    std::uint32_t Tags = 0;
+    AssetTypeId Type = nullptr;
+    OwningHandle<Asset> Instance;
+  };
+
+  void Register(std::uint64_t key, std::string_view path, std::string_view name,
+                std::uint32_t tags, AssetTypeId type);
+  std::size_t FindSlot(std::uint64_t key) const;
+  const Entry *Find(std::uint64_t key, AssetTypeId type) const;
+  const Entry &Get(std::uint64_t key, AssetTypeId type) const;
+
+  ZObjectRegistry m_registry;
+  Entry m_entries[TableSize]{};
+  std::size_t m_count = 0;
+};
+} // namespace zorynth
+
+#endif // __ASSET_MANAGER
