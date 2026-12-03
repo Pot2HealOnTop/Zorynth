@@ -2,7 +2,7 @@
 
 namespace {
 const sf::Vector2i FrameSize{32, 32};
-const sf::Vector2f Scale{3.f, 3.f};
+constexpr float TexelSize = 3.f;
 constexpr float ColliderRadius = 22.f;
 // Le joueur pèse lourd : il écarte les ennemis plus qu'ils ne le poussent.
 constexpr float ColliderWeight = 10.f;
@@ -32,7 +32,8 @@ zorynth::Wizard::Wizard(World &world, const sf::Texture &texture,
       m_collider(CreateComponent<CircleColliderComponent>(
           m_transform.GetHandle(), ColliderRadius)),
       m_health(CreateComponent<HealthComponent>()) {
-  m_transform->SetLocal(position, sf::Angle::Zero, Scale);
+  m_transform->SetLocal(position, sf::Angle::Zero);
+  m_sprite->SetTexelSize(TexelSize);
   m_collider->SetProfile(physics::profile::Player());
   m_collider->SetWeight(ColliderWeight);
   m_movement->SetCollider(m_collider.GetHandle());
