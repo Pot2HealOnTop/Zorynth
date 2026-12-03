@@ -27,6 +27,8 @@ public:
   void SetTexture(const sf::Texture &texture, sf::IntRect area);
   void SetTexture(const sf::Texture &&texture, sf::IntRect area) = delete;
 
+  void SetTexelSize(float texelSize);
+
 protected:
   void Initialize_impl(const GameContext &context) override;
   void CleanUp_impl(const GameContext &context) override;

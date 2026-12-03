@@ -2,7 +2,7 @@
 #include "abilities/DirectDamage.h"
 
 namespace {
-const sf::Vector2f Scale{3.f, 3.f};
+constexpr float TexelSize = 3.f;
 // TODO: proto, frame fixe tirée de la spritesheet du wizard
 const sf::IntRect SpriteArea{{0, 0}, {32, 32}};
 constexpr float MaxSpeed = 150.f;
@@ -28,7 +28,8 @@ zorynth::CloseRangeEnnemy::CloseRangeEnnemy(World &world,
           m_collider.GetHandle(), physics::CollisionChannel::Player,
           std::make_unique<DirectDamage>(ContactDamageAmount))),
       m_health(CreateComponent<HealthComponent>()) {
-  m_transform->SetLocal(position, sf::Angle::Zero, Scale);
+  m_transform->SetLocal(position, sf::Angle::Zero);
+  m_sprite->SetTexelSize(TexelSize);
   m_collider->SetProfile(physics::profile::Enemy());
   m_collider->SetWeight(ColliderWeight);
   m_movement->SetCollider(m_collider.GetHandle());

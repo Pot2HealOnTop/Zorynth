@@ -27,3 +27,7 @@ void zorynth::SpriteComponent::SetTexture(const sf::Texture &texture,
   m_sprite.setTextureRect(area);
   m_sprite.setOrigin(m_sprite.getLocalBounds().getCenter());
 }
+
+void zorynth::SpriteComponent::SetTexelSize(float texelSize) {
+  m_sprite.setScale({texelSize, texelSize});
+}

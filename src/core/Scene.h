@@ -26,6 +26,7 @@ public:
 
 private:
   sf::Texture m_wizardTexture{};
+  sf::Texture m_grassTexture{};
   World m_world{};
 };
 } // namespace zorynth
