@@ -45,6 +45,7 @@ void zorynth::World::Update(GameContext &context) {
 }
 
 void zorynth::World::Render(sf::RenderTarget &target) {
+  m_camera.Apply(target);
   m_renderer.Render(target);
   if (m_physics.IsDebugDrawEnabled()) {
     m_physics.DrawDebug(target);

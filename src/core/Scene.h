@@ -22,6 +22,7 @@ public:
 
   RenderManager &GetRenderer() { return m_world.GetRenderer(); }
   PhysicsManager &GetPhysics() { return m_world.GetPhysics(); }
+  Camera &GetCamera() { return m_world.GetCamera(); }
 
 private:
   sf::Texture m_wizardTexture{};
