@@ -159,6 +159,110 @@ void zorynth::PhysicsManager::Unsubscribe(Handle<ColliderComponent> collider,
   Fatal("PhysicsManager::Unsubscribe: listener not subscribed");
 }
 
+bool zorynth::PhysicsManager::Raycast(sf::Vector2f origin,
+                                      sf::Vector2f direction,
+                                      float maxDistance,
+                                      const CollisionQueryFilter &filter,
+                                      RaycastResult &outResult) {
+  physics::RaycastHit hit{};
+  if (!m_scene.Raycast(origin, direction, maxDistance, ToLibraryFilter(filter),
+                       hit)) {
+    return false;
+  }
+  return ToRaycastResult(hit, outResult);
+}
+
+int zorynth::PhysicsManager::RaycastAll(sf::Vector2f origin,
+                                        sf::Vector2f direction,
+                                        float maxDistance,
+                                        const CollisionQueryFilter &filter,
+                                        RaycastResult *outResults,
+                                        int capacity) {
+  const int hitCount =
+      m_scene.RaycastAll(origin, direction, maxDistance,
+                         ToLibraryFilter(filter), m_raycastBuffer,
+                         ClampCapacity(capacity));
+  int resultCount = 0;
+  for (int index = 0; index < hitCount; index++) {
+    if (ToRaycastResult(m_raycastBuffer[index], outResults[resultCount])) {
+      resultCount++;
+    }
+  }
+  return resultCount;
+}
+
+int zorynth::PhysicsManager::OverlapCircle(sf::Vector2f center, float radius,
+                                           const CollisionQueryFilter &filter,
+                                           OverlapResult *outResults,
+                                           int capacity) {
+  const int hitCount =
+      m_scene.OverlapCircle(center, radius, ToLibraryFilter(filter),
+                            m_overlapBuffer, ClampCapacity(capacity));
+  return ToOverlapResults(hitCount, outResults);
+}
+
+int zorynth::PhysicsManager::OverlapBox(sf::Vector2f center,
+                                        sf::Vector2f halfExtents,
+                                        sf::Angle rotation,
+                                        const CollisionQueryFilter &filter,
+                                        OverlapResult *outResults,
+                                        int capacity) {
+  const int hitCount = m_scene.OverlapBox(center, halfExtents, rotation,
+                                          ToLibraryFilter(filter),
+                                          m_overlapBuffer,
+                                          ClampCapacity(capacity));
+  return ToOverlapResults(hitCount, outResults);
+}
+
+zorynth::physics::QueryFilter zorynth::PhysicsManager::ToLibraryFilter(
+    const CollisionQueryFilter &filter) const {
+  physics::QueryFilter libraryFilter{};
+  libraryFilter.ChannelMask = filter.ChannelMask;
+  libraryFilter.IncludeTriggers = filter.IncludeTriggers;
+  libraryFilter.IncludeSleeping = filter.IncludeSleeping;
+  if (filter.IgnoredCollider.IsValid()) {
+    libraryFilter.IgnoredBody = filter.IgnoredCollider.Get().GetBodyId();
+  }
+  return libraryFilter;
+}
+
+bool zorynth::PhysicsManager::ToRaycastResult(const physics::RaycastHit &hit,
+                                              RaycastResult &outResult) const {
+  const Handle<ColliderComponent> collider = ResolveCollider(hit.UserData);
+  if (!collider.IsValid()) {
+    return false;
+  }
+  outResult.Collider = collider;
+  outResult.OwnerEntity = collider.Get().GetOwner();
+  outResult.Point = hit.Point;
+  outResult.Normal = hit.Normal;
+  outResult.Distance = hit.Distance;
+  return true;
+}
+
+int zorynth::PhysicsManager::ToOverlapResults(int hitCount,
+                                              OverlapResult *outResults) const {
+  int resultCount = 0;
+  for (int index = 0; index < hitCount; index++) {
+    const Handle<ColliderComponent> collider =
+        ResolveCollider(m_overlapBuffer[index].UserData);
+    if (!collider.IsValid()) {
+      continue;
+    }
+    outResults[resultCount].Collider = collider;
+    outResults[resultCount].OwnerEntity = collider.Get().GetOwner();
+    resultCount++;
+  }
+  return resultCount;
+}
+
+int zorynth::PhysicsManager::ClampCapacity(int capacity) {
+  if (capacity < 0) {
+    Fatal("PhysicsManager: negative query capacity");
+  }
+  return capacity < MaxQueryResults ? capacity : MaxQueryResults;
+}
+
 // Le buffer est relu par index jusqu'à son compte courant : un collider
 // détruit pendant un callback ajoute ses événements de fin, qui sont ainsi
 // dispatchés dans la même passe.
