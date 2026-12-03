@@ -6,6 +6,7 @@ const sf::Vector2f Scale{3.f, 3.f};
 constexpr float ColliderRadius = 22.f;
 // Le joueur pèse lourd : il écarte les ennemis plus qu'ils ne le poussent.
 constexpr float ColliderWeight = 10.f;
+constexpr float MaxHealth = 100.f;
 
 zorynth::Animation MakeWalkRight(const sf::Texture &texture) {
   zorynth::Animation animation{};
@@ -29,13 +30,16 @@ zorynth::Wizard::Wizard(World &world, const sf::Texture &texture,
       m_movement(
           CreateComponent<MovementComponent>(m_transform.GetHandle())),
       m_collider(CreateComponent<CircleColliderComponent>(
-          m_transform.GetHandle(), ColliderRadius)) {
+          m_transform.GetHandle(), ColliderRadius)),
+      m_health(CreateComponent<HealthComponent>()) {
   m_transform->SetLocal(position, sf::Angle::Zero, Scale);
   m_collider->SetProfile(physics::profile::Player());
   m_collider->SetWeight(ColliderWeight);
   m_movement->SetCollider(m_collider.GetHandle());
   m_playerApplyMove->SetMovement(m_movement.GetHandle());
   m_animation->Play(MakeWalkRight(texture));
+  m_health->SetMaxHealth(MaxHealth);
+  m_health->SetHealth(MaxHealth);
 }
 
 void zorynth::Wizard::Initialize_impl(const GameContext &) {}

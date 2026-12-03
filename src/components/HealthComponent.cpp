@@ -3,6 +3,12 @@
 zorynth::HealthComponent::HealthComponent(Handle<Entity> owner)
     : Component(owner), m_health(0), m_maxHealth(100) {}
 
+void zorynth::HealthComponent::Initialize(const GameContext &) {}
+
+void zorynth::HealthComponent::Update(const GameContext &) {}
+
+void zorynth::HealthComponent::CleanUp(const GameContext &) {}
+
 float zorynth::HealthComponent::GetHealth() const { return m_health; }
 
 void zorynth::HealthComponent::SetHealth(float health) {

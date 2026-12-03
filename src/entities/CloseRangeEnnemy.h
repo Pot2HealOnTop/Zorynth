@@ -3,6 +3,8 @@
 
 #include "components/MoveTowardTargetComponent.h"
 #include "components/CircleColliderComponent.h"
+#include "components/ContactDamageComponent.h"
+#include "components/HealthComponent.h"
 #include "components/MovementComponent.h"
 #include "components/SpriteComponent.h"
 #include "components/Transform.h"
@@ -28,6 +30,8 @@ private:
   OwningHandle<MoveTowardTargetComponent> m_moveTowardTarget;
   OwningHandle<MovementComponent> m_movement;
   OwningHandle<CircleColliderComponent> m_collider;
+  OwningHandle<ContactDamageComponent> m_contactDamage;
+  OwningHandle<HealthComponent> m_health;
 };
 } // namespace zorynth
 

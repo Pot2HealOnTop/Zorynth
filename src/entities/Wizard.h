@@ -3,6 +3,7 @@
 
 #include "components/AnimationComponent.h"
 #include "components/CircleColliderComponent.h"
+#include "components/HealthComponent.h"
 #include "components/MovementComponent.h"
 #include "components/PlayerApplyMoveComponent.h"
 #include "core/Entity.h"
@@ -27,6 +28,7 @@ private:
   OwningHandle<PlayerApplyMoveComponent> m_playerApplyMove;
   OwningHandle<MovementComponent> m_movement;
   OwningHandle<CircleColliderComponent> m_collider;
+  OwningHandle<HealthComponent> m_health;
 };
 } // namespace zorynth
 
