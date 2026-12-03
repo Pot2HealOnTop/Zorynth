@@ -47,6 +47,8 @@ constexpr bool IsCanonicalAssetPath(std::string_view path) {
   return false;
 }
 
+template <typename T> class SoftAsset;
+
 template <typename T> class AssetKey {
 public:
   static constexpr std::uint64_t NullValue = 0;
@@ -69,6 +71,14 @@ public:
   constexpr bool operator==(const AssetKey &) const = default;
 
 private:
+  template <typename> friend class SoftAsset;
+
+  static constexpr AssetKey FromValue(std::uint64_t value) {
+    AssetKey key;
+    key.m_value = value;
+    return key;
+  }
+
   std::uint64_t m_value = NullValue;
 };
 } // namespace zorynth

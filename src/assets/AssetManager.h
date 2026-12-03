@@ -71,6 +71,18 @@ public:
     return AssetHandle<T>(static_cast<const T &>(entry.Instance.Get()));
   }
 
+  template <typename T>
+  [[nodiscard]] AssetHandle<T> Lock(AssetKey<T> key) const {
+    if (key.IsNull()) {
+      return {};
+    }
+    const Entry &entry = Get(key.GetValue(), GetAssetTypeId<T>());
+    if (!entry.Instance.IsValid()) {
+      return {};
+    }
+    return AssetHandle<T>(static_cast<const T &>(entry.Instance.Get()));
+  }
+
   std::size_t CollectUnused();
 
   std::size_t GetCount() const { return m_count; }
