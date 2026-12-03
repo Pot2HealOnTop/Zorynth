@@ -71,6 +71,8 @@ public:
     return AssetHandle<T>(static_cast<const T &>(entry.Instance.Get()));
   }
 
+  std::size_t CollectUnused();
+
   std::size_t GetCount() const { return m_count; }
 
 private:

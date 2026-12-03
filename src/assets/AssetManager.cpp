@@ -134,3 +134,14 @@ void zorynth::AssetManager::FatalLoadFailed(const Entry &entry) {
         Quote(error ? "?" : directory.generic_string()) +
         ", the game must be launched from the project root");
 }
+
+std::size_t zorynth::AssetManager::CollectUnused() {
+  std::size_t collected = 0;
+  for (Entry &entry : m_entries) {
+    if (entry.Instance.IsValid() && !entry.Instance->IsUsed()) {
+      entry.Instance.Reset();
+      collected++;
+    }
+  }
+  return collected;
+}
