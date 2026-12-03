@@ -2,6 +2,7 @@
 #define __ENTITY
 
 #include "core/Component.h"
+#include "core/Fatal.h"
 #include "core/Handle.h"
 #include <cstddef>
 #include <type_traits>
@@ -13,7 +14,7 @@ class ZObjectRegistry;
 struct GameContext;
 class Entity : public ZObject {
 public:
-  static constexpr std::size_t MaxComponents = 8;
+  static constexpr std::size_t MaxComponents = 32;
 
   explicit Entity(World &world) : m_world(world) {}
   Entity(const Entity &) = delete;
@@ -30,13 +31,35 @@ public:
     return GetComponent<T>().IsValid();
   }
 
-  template <typename T> Handle<T> GetComponent() {
-    return FindComponent<T>();
-  }
+  template <typename T> Handle<T> GetComponent() { return FindComponent<T>(); }
 
   template <typename T> Handle<const T> GetComponent() const {
     return FindComponent<T>();
   }
+
+  template <typename T, typename... Args>
+  Handle<T> AddComponent(Args &&...args) {
+    if (HasComponent<T>()) {
+      return {};
+    }
+    if (m_ownedCount >= MaxComponents) {
+      Fatal("Entity::AddComponent: owned component capacity exceeded");
+    }
+    OwningHandle<T> component = CreateComponent<T>(std::forward<Args>(args)...);
+    const Handle<T> handle = component.GetHandle();
+    m_owned[m_ownedCount] = std::move(component);
+    m_ownedCount++;
+    return handle;
+  }
+
+  template <typename T> void RemoveComponent() {
+    const Handle<T> component = FindComponent<T>();
+    if (component.IsValid()) {
+      RemoveComponent(Handle<Component>(component));
+    }
+  }
+
+  void RemoveComponent(Handle<Component> component);
 
   World &GetWorld() { return m_world; }
   const World &GetWorld() const { return m_world; }
@@ -67,7 +90,7 @@ private:
                   "T must derive from zorynth::Component");
     for (std::size_t index = 0; index < m_componentCount; index++) {
       const Handle<T> component = m_components[index].Cast<T>();
-      if (component.IsValid()) {
+      if (component.IsValid() && !IsPendingRemove(component)) {
         return component;
       }
     }
@@ -76,10 +99,20 @@ private:
 
   ZObjectRegistry &GetObjectRegistry();
   void Register(Handle<Component> component);
+  void InitializePending(const GameContext &context);
+  void FlushRemove(const GameContext &context);
+  std::size_t FindIndex(Handle<const Component> component) const;
+  std::size_t FindOwnedIndex(Handle<const Component> component) const;
+  bool IsPendingRemove(Handle<const Component> component) const;
 
   World &m_world;
   Handle<Component> m_components[MaxComponents]{};
   std::size_t m_componentCount = 0;
+  std::size_t m_initializedCount = 0;
+  OwningHandle<Component> m_owned[MaxComponents]{};
+  std::size_t m_ownedCount = 0;
+  Handle<Component> m_pendingRemove[MaxComponents]{};
+  std::size_t m_pendingRemoveCount = 0;
   bool m_isPendingDestroy = false;
 };
 } // namespace zorynth
