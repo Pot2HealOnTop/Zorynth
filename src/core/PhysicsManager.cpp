@@ -1,6 +1,7 @@
 #include "core/PhysicsManager.h"
 #include "components/ColliderComponent.h"
 #include "core/Entity.h"
+#include "debug/PhysicsDebugRenderer.h"
 #include "core/Fatal.h"
 #include "core/ICollisionListener.h"
 #include "physics/PhysicsError.h"
@@ -261,6 +262,11 @@ int zorynth::PhysicsManager::ClampCapacity(int capacity) {
     Fatal("PhysicsManager: negative query capacity");
   }
   return capacity < MaxQueryResults ? capacity : MaxQueryResults;
+}
+
+void zorynth::PhysicsManager::DrawDebug(sf::RenderTarget &target) const {
+  debug::PhysicsDebugRenderer renderer(target);
+  m_scene.DrawDebug(renderer, m_debugDrawOptions);
 }
 
 // Le buffer est relu par index jusqu'à son compte courant : un collider
