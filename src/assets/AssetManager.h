@@ -3,12 +3,15 @@
 
 #include "assets/Asset.h"
 #include "assets/AssetDeclaration.h"
+#include "assets/AssetHandle.h"
 #include "assets/AssetKey.h"
 #include "core/Handle.h"
 #include "core/ZObjectRegistry.h"
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
+#include <type_traits>
+#include <utility>
 
 namespace zorynth {
 using AssetTypeId = const void *;
@@ -49,6 +52,25 @@ public:
     return Get(key.GetValue(), GetAssetTypeId<T>()).Path;
   }
 
+  template <typename T> bool IsLoaded(AssetKey<T> key) const {
+    const Entry *entry = Find(key.GetValue(), GetAssetTypeId<T>());
+    return entry != nullptr && entry->Instance.IsValid();
+  }
+
+  template <typename T> [[nodiscard]] AssetHandle<T> Load(AssetKey<T> key) {
+    static_assert(std::is_base_of_v<Asset, T>,
+                  "T must derive from zorynth::Asset");
+    Entry &entry = GetEntry(key.GetValue(), GetAssetTypeId<T>());
+    if (!entry.Instance.IsValid()) {
+      OwningHandle<T> instance = OwningHandle<T>::Create(m_registry, key);
+      if (!instance->Load(entry.Path)) {
+        FatalLoadFailed(entry);
+      }
+      entry.Instance = std::move(instance);
+    }
+    return AssetHandle<T>(static_cast<const T &>(entry.Instance.Get()));
+  }
+
   std::size_t GetCount() const { return m_count; }
 
 private:
@@ -66,6 +88,8 @@ private:
   std::size_t FindSlot(std::uint64_t key) const;
   const Entry *Find(std::uint64_t key, AssetTypeId type) const;
   const Entry &Get(std::uint64_t key, AssetTypeId type) const;
+  Entry &GetEntry(std::uint64_t key, AssetTypeId type);
+  [[noreturn]] static void FatalLoadFailed(const Entry &entry);
 
   ZObjectRegistry m_registry;
   Entry m_entries[TableSize]{};
