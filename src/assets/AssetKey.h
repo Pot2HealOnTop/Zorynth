@@ -44,6 +44,7 @@ constexpr bool IsCanonicalAssetPath(std::string_view path) {
     }
     path.remove_prefix(separator + 1);
   }
+  return false;
 }
 
 template <typename T> class AssetKey {

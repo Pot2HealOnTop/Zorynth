@@ -26,12 +26,17 @@ endif
 
 BUILD_DIR := $(OBJ_DIR)/$(MODE)
 
+ASSET_DIR    := assets
+CATALOG      := $(SRC_DIR)/generated/AssetCatalog.h
+CATALOG_SRC  := tools/AssetCatalogGenerator.cpp
+CATALOG_TOOL := $(OBJ_DIR)/tools/AssetCatalogGenerator
+
 # Tous les .cpp de src/ et de ses sous-dossiers sont compilés automatiquement
 SRCS := $(shell find $(SRC_DIR) -type f -name '*.cpp')
 OBJS := $(SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
 DEPS := $(OBJS:.o=.d)
 
-.PHONY: all debug run run-debug clean re info
+.PHONY: all debug run run-debug clean re info FORCE
 
 all: $(TARGET)
 
@@ -48,12 +53,19 @@ $(TARGET): $(OBJS)
 	@mkdir -p $(@D)
 	$(CXX) $(LDFLAGS) $^ -o $@ $(LDLIBS)
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(CATALOG)
 	@mkdir -p $(@D)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(DEPFLAGS) -c $< -o $@
 
+$(CATALOG_TOOL): $(CATALOG_SRC) $(SRC_DIR)/assets/AssetKey.h
+	@mkdir -p $(@D)
+	$(CXX) $(CXXSTD) $(CPPFLAGS) $(WARNINGS) -O2 $< -o $@
+
+$(CATALOG): $(CATALOG_TOOL) FORCE
+	@./$(CATALOG_TOOL) $(ASSET_DIR) $@
+
 clean:
-	rm -rf $(OBJ_DIR) $(BIN_DIR)
+	rm -rf $(OBJ_DIR) $(BIN_DIR) $(SRC_DIR)/generated
 
 re: clean
 	@$(MAKE) --no-print-directory

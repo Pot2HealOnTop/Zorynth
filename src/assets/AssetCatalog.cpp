@@ -1,0 +1,33 @@
+#include "generated/AssetCatalog.h"
+
+namespace {
+using zorynth::AssetDeclaration;
+using zorynth::HasUniqueDeclarations;
+using zorynth::IsValidAssetName;
+using zorynth::TextureAsset;
+namespace catalog = zorynth::catalog;
+
+static_assert(HasUniqueDeclarations<TextureAsset>(catalog::Textures),
+              "catalog: duplicate texture path, name or key");
+
+static_assert(IsValidAssetName("wizard_walk2"));
+static_assert(!IsValidAssetName(""));
+static_assert(!IsValidAssetName("Wizard"));
+static_assert(!IsValidAssetName("wizard walk"));
+static_assert(!IsValidAssetName("wizard-walk"));
+
+struct TestAsset;
+constexpr AssetDeclaration<TestAsset> First{"assets/a.png", "a"};
+constexpr AssetDeclaration<TestAsset> Second{"assets/b.png", "b"};
+constexpr AssetDeclaration<TestAsset> SamePath{"assets/a.png", "c"};
+constexpr AssetDeclaration<TestAsset> SameName{"assets/c.png", "a"};
+constexpr const AssetDeclaration<TestAsset> *Unique[] = {&First, &Second};
+constexpr const AssetDeclaration<TestAsset> *PathTwice[] = {&First,
+                                                            &SamePath};
+constexpr const AssetDeclaration<TestAsset> *NameTwice[] = {&First,
+                                                            &SameName};
+static_assert(HasUniqueDeclarations<TestAsset>(Unique));
+static_assert(!HasUniqueDeclarations<TestAsset>(PathTwice));
+static_assert(!HasUniqueDeclarations<TestAsset>(NameTwice));
+static_assert(First.GetTags() == 0);
+} // namespace
