@@ -8,6 +8,10 @@ class HealthComponent : public Component {
 public:
   HealthComponent(Handle<Entity> owner);
 
+  void Initialize(const GameContext &context) override;
+  void Update(const GameContext &context) override;
+  void CleanUp(const GameContext &context) override;
+
   float GetHealth() const;
   void SetHealth(float health);
 

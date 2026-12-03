@@ -7,7 +7,7 @@ namespace zorynth {
 class Heal {
 public:
   Heal();
-  ~Heal();
+  virtual ~Heal();
   virtual bool Apply(Handle<HealthComponent> health) = 0;
 };
 } // namespace zorynth

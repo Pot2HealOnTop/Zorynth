@@ -1,4 +1,5 @@
 #include "entities/CloseRangeEnnemy.h"
+#include "abilities/DirectDamage.h"
 
 namespace {
 const sf::Vector2f Scale{3.f, 3.f};
@@ -7,9 +8,9 @@ const sf::IntRect SpriteArea{{0, 0}, {32, 32}};
 constexpr float MaxSpeed = 150.f;
 constexpr float ColliderRadius = 22.f;
 constexpr float ColliderWeight = 1.f;
-// Au-delà de la somme des rayons (joueur + ennemi) : l'ennemi s'arrête au
-// contact au lieu de pousser le joueur en continu.
-constexpr float AcceptanceRadius = 50.f;
+constexpr float AcceptanceRadius = 40.f;
+constexpr float ContactDamageAmount = 10.f;
+constexpr float MaxHealth = 50.f;
 } // namespace
 
 zorynth::CloseRangeEnnemy::CloseRangeEnnemy(World &world,
@@ -22,7 +23,11 @@ zorynth::CloseRangeEnnemy::CloseRangeEnnemy(World &world,
       m_movement(
           CreateComponent<MovementComponent>(m_transform.GetHandle())),
       m_collider(CreateComponent<CircleColliderComponent>(
-          m_transform.GetHandle(), ColliderRadius)) {
+          m_transform.GetHandle(), ColliderRadius)),
+      m_contactDamage(CreateComponent<ContactDamageComponent>(
+          m_collider.GetHandle(), physics::CollisionChannel::Player,
+          std::make_unique<DirectDamage>(ContactDamageAmount))),
+      m_health(CreateComponent<HealthComponent>()) {
   m_transform->SetLocal(position, sf::Angle::Zero, Scale);
   m_collider->SetProfile(physics::profile::Enemy());
   m_collider->SetWeight(ColliderWeight);
@@ -30,6 +35,8 @@ zorynth::CloseRangeEnnemy::CloseRangeEnnemy(World &world,
   m_movement->SetMaxSpeed(MaxSpeed);
   m_moveTowardTarget->SetMovement(m_movement.GetHandle());
   m_moveTowardTarget->SetAcceptanceRadius(AcceptanceRadius);
+  m_health->SetMaxHealth(MaxHealth);
+  m_health->SetHealth(MaxHealth);
 }
 
 void zorynth::CloseRangeEnnemy::SetTarget(Handle<const Transform> target) {
