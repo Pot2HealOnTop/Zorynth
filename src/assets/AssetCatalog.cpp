@@ -1,32 +1,14 @@
-#include "assets/AssetCatalog.h"
-#include <type_traits>
+#include "generated/AssetCatalog.h"
 
 namespace {
 using zorynth::AssetDeclaration;
-using zorynth::AssetKey;
-using zorynth::AssetTag;
 using zorynth::HasUniqueDeclarations;
 using zorynth::IsValidAssetName;
-using zorynth::MaxAssetTags;
 using zorynth::TextureAsset;
-using zorynth::ToMask;
 namespace catalog = zorynth::catalog;
 
 static_assert(HasUniqueDeclarations<TextureAsset>(catalog::Textures),
               "catalog: duplicate texture path, name or key");
-
-static_assert(catalog::WizardTexture.GetPath() == "assets/wizard.png");
-static_assert(catalog::WizardTexture.GetName() == "wizard");
-static_assert(catalog::WizardTexture.GetKey() ==
-              AssetKey<TextureAsset>("assets/wizard.png"));
-static_assert(catalog::WizardTexture.GetKey().GetValue() ==
-              0x7f9c019727336fbb);
-static_assert(catalog::WizardTexture.HasTag(AssetTag::Character));
-static_assert(std::is_same_v<decltype(catalog::WizardTexture.GetKey()),
-                             AssetKey<TextureAsset>>);
-
-static_assert(ToMask(AssetTag::Character) == 1u);
-static_assert(static_cast<int>(AssetTag::Character) < MaxAssetTags);
 
 static_assert(IsValidAssetName("wizard_walk2"));
 static_assert(!IsValidAssetName(""));

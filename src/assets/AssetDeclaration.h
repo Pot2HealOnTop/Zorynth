@@ -8,20 +8,6 @@
 #include <string_view>
 
 namespace zorynth {
-constexpr int MaxAssetTags = 32;
-
-enum class AssetTag : std::uint8_t {
-  Character,
-};
-
-constexpr std::uint32_t ToMask(AssetTag tag) {
-  return 1u << static_cast<int>(tag);
-}
-
-constexpr bool HasTag(std::uint32_t tags, AssetTag tag) {
-  return (tags & ToMask(tag)) != 0;
-}
-
 constexpr bool IsAssetNameCharacter(char character) {
   return (character >= 'a' && character <= 'z') ||
          (character >= '0' && character <= '9') || character == '_';
@@ -52,9 +38,6 @@ public:
   constexpr std::string_view GetPath() const { return m_path; }
   constexpr std::string_view GetName() const { return m_name; }
   constexpr std::uint32_t GetTags() const { return m_tags; }
-  constexpr bool HasTag(AssetTag tag) const {
-    return zorynth::HasTag(m_tags, tag);
-  }
   constexpr AssetKey<T> GetKey() const { return m_key; }
 
 private:

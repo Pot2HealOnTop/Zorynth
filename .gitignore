@@ -3,3 +3,4 @@
 # interm
 /obj 
 **/.vscode  
+/src/generated
