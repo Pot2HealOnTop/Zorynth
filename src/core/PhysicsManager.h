@@ -3,6 +3,7 @@
 
 #include "core/CollisionEvent.h"
 #include "core/Handle.h"
+#include "core/PhysicsQuery.h"
 #include "core/ZObject.h"
 #include "physics/PhysicsScene.h"
 #include <SFML/System/Time.hpp>
@@ -18,6 +19,7 @@ public:
       physics::PhysicsScene::MaxMovableBodies;
   static constexpr std::size_t MaxStaticColliders =
       physics::PhysicsScene::MaxStaticBodies;
+  static constexpr int MaxQueryResults = 256;
 
   PhysicsManager();
   PhysicsManager(const PhysicsManager &) = delete;
@@ -34,6 +36,20 @@ public:
   void Subscribe(Handle<ColliderComponent> collider, Handle<ZObject> listener);
   void Unsubscribe(Handle<ColliderComponent> collider,
                    Handle<ZObject> listener);
+
+  // Requêtes synchrones, interdites pendant Step. Les résultats sont écrits
+  // dans le buffer de l'appelant (au plus MaxQueryResults).
+  bool Raycast(sf::Vector2f origin, sf::Vector2f direction, float maxDistance,
+               const CollisionQueryFilter &filter, RaycastResult &outResult);
+  int RaycastAll(sf::Vector2f origin, sf::Vector2f direction,
+                 float maxDistance, const CollisionQueryFilter &filter,
+                 RaycastResult *outResults, int capacity);
+  int OverlapCircle(sf::Vector2f center, float radius,
+                    const CollisionQueryFilter &filter,
+                    OverlapResult *outResults, int capacity);
+  int OverlapBox(sf::Vector2f center, sf::Vector2f halfExtents,
+                 sf::Angle rotation, const CollisionQueryFilter &filter,
+                 OverlapResult *outResults, int capacity);
 
   void Step(sf::Time elapsed);
   void DispatchEvents();
@@ -53,9 +69,16 @@ private:
   void SyncOut();
   Handle<ColliderComponent> ResolveCollider(std::uint64_t userData) const;
   void Notify(const CollisionEvent &event) const;
+  physics::QueryFilter ToLibraryFilter(const CollisionQueryFilter &filter) const;
+  bool ToRaycastResult(const physics::RaycastHit &hit,
+                       RaycastResult &outResult) const;
+  int ToOverlapResults(int hitCount, OverlapResult *outResults) const;
+  static int ClampCapacity(int capacity);
 
   physics::PhysicsScene m_scene;
   ZObjectRegistry *m_registry = nullptr;
+  physics::RaycastHit m_raycastBuffer[MaxQueryResults]{};
+  physics::OverlapHit m_overlapBuffer[MaxQueryResults]{};
   // Les statiques ne sont synchronisés qu'à l'enregistrement ou sur
   // changement explicite (SetOffset, SetTransform du collider) : seuls les
   // mobiles sont parcourus à chaque frame.
