@@ -3,7 +3,10 @@
 #include "generated/AssetCatalog.h"
 #include <cinttypes>
 #include <cstdio>
+#include <filesystem>
 #include <string>
+#include <system_error>
+#include <utility>
 
 namespace {
 std::string FormatKey(std::uint64_t key) {
@@ -116,4 +119,18 @@ zorynth::AssetManager::Get(std::uint64_t key, AssetTypeId type) const {
   }
   Fatal("AssetManager: unknown key " + FormatKey(key) +
         ", is the file in the assets folder?");
+}
+
+zorynth::AssetManager::Entry &
+zorynth::AssetManager::GetEntry(std::uint64_t key, AssetTypeId type) {
+  return const_cast<Entry &>(std::as_const(*this).Get(key, type));
+}
+
+void zorynth::AssetManager::FatalLoadFailed(const Entry &entry) {
+  std::error_code error;
+  const std::filesystem::path directory = std::filesystem::current_path(error);
+  Fatal("AssetManager::Load: cannot load " + Quote(entry.Path) + " (key " +
+        FormatKey(entry.Key) + ") from working directory " +
+        Quote(error ? "?" : directory.generic_string()) +
+        ", the game must be launched from the project root");
 }
