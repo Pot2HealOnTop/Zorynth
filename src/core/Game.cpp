@@ -6,12 +6,14 @@ zorynth::Game::Game() :
 m_window(),
 m_frameClock(), 
 m_inputManager(),
+m_assets(),
 m_scene() {}
 
 zorynth::Game::~Game() {}
 
 void zorynth::Game::Initialize() {
   m_window.create(sf::VideoMode({800, 800}), "Zorynth");
+  m_assets.RegisterCatalog();
   m_frameClock.restart();
   GameContext context = CreateContext();
   m_scene.Initialize(context);
@@ -38,10 +40,11 @@ void zorynth::Game::Update() {
 void zorynth::Game::CleanUp() {
   GameContext context = CreateContext();
   m_scene.CleanUp(context);
+  m_assets.CollectUnused();
 }
 
 zorynth::GameContext zorynth::Game::CreateContext() {
   return GameContext{m_frameClock.restart(), m_scene.GetRenderer(),
                      m_inputManager, m_scene.GetPhysics(),
-                     m_scene.GetCameras()};
+                     m_scene.GetCameras(), m_assets};
 }

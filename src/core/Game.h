@@ -1,6 +1,7 @@
 #ifndef __GAME
 #define __GAME
 
+#include "assets/AssetManager.h"
 #include "core/InputManager.h"
 #include "core/Scene.h"
 #include <SFML/Graphics/RenderWindow.hpp>
@@ -28,6 +29,7 @@ private:
   sf::RenderWindow m_window{};
   sf::Clock m_frameClock{};
   InputManager m_inputManager;
+  AssetManager m_assets;
   Scene m_scene{};
 };
 } // namespace zorynth
