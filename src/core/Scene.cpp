@@ -33,7 +33,7 @@ void zorynth::Scene::Initialize(GameContext &context) {
       sf::Vector2f{100.f, 100.f});
   // TODO: texture dédiée quand on aura un sprite d'ennemi
   const Handle<CloseRangeEnnemy> ennemy = m_world.Spawn<CloseRangeEnnemy>(
-      m_wizardTexture->GetTexture(), sf::Vector2f{600.f, 400.f});
+      wizardTexture, sf::Vector2f{600.f, 400.f});
   ennemy.Get().SetTarget(knight.Get().GetComponent<Transform>());
   const Handle<CameraFollower> camera = m_world.Spawn<CameraFollower>();
   camera.Get().SetTarget(knight.Get().GetComponent<Transform>());

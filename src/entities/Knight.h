@@ -16,8 +16,8 @@
 namespace zorynth {
 class Knight : public Entity {
 public:
-  Knight(World &world, AssetHandle<TextureAsset> texture,
-         AssetHandle<TextureAsset> swordTexture, sf::Vector2f position);
+  Knight(World &world, const AssetHandle<TextureAsset> &texture,
+         const AssetHandle<TextureAsset> &swordTexture, sf::Vector2f position);
 
   Handle<Sword> GetSword() { return m_sword; }
 
@@ -27,7 +27,6 @@ protected:
   void CleanUp_impl(const GameContext &context) override;
 
 private:
-  AssetHandle<TextureAsset> m_texture;
   AssetHandle<TextureAsset> m_swordTexture;
   OwningHandle<Transform> m_transform;
   OwningHandle<SpriteComponent> m_sprite;

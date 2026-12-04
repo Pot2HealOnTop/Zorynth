@@ -1,6 +1,5 @@
 #include "entities/Sword.h"
 #include "abilities/DirectDamage.h"
-#include <utility>
 
 namespace {
 constexpr int BladeZOrder = 2;
@@ -9,13 +8,12 @@ constexpr float TrailStartRatio = 0.4f;
 const sf::Angle BladeFacing = sf::degrees(90.f);
 } // namespace
 
-zorynth::Sword::Sword(World &world, AssetHandle<TextureAsset> texture,
+zorynth::Sword::Sword(World &world, const AssetHandle<TextureAsset> &texture,
                       const SwordStats &stats)
-    : Entity(world), m_texture(std::move(texture)),
-      m_pivot(CreateComponent<Transform>()),
+    : Entity(world), m_pivot(CreateComponent<Transform>()),
       m_blade(CreateComponent<Transform>()),
-      m_sprite(CreateComponent<SpriteComponent>(
-          m_blade.GetHandle(), m_texture->GetTexture(), stats.Area)),
+      m_sprite(CreateComponent<SpriteComponent>(m_blade.GetHandle(), texture,
+                                                stats.Area)),
       m_orbit(CreateComponent<OrbitComponent>(m_blade.GetHandle())),
       m_sensor(CreateComponent<TargetSensorComponent>(m_pivot.GetHandle())),
       m_slash(CreateComponent<SlashComponent>(
@@ -53,4 +51,4 @@ void zorynth::Sword::Initialize_impl(const GameContext &) {}
 
 void zorynth::Sword::Update_impl(const GameContext &) {}
 
-void zorynth::Sword::CleanUp_impl(const GameContext &) { m_texture.Reset(); }
+void zorynth::Sword::CleanUp_impl(const GameContext &) {}

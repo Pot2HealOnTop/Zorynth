@@ -1,7 +1,6 @@
 #include "entities/Knight.h"
 #include "core/World.h"
 #include "physics/CollisionChannel.h"
-#include <utility>
 
 namespace {
 constexpr float TexelSize = 3.f;
@@ -30,14 +29,13 @@ zorynth::SwordStats BaseSword() {
 }
 } // namespace
 
-zorynth::Knight::Knight(World &world, AssetHandle<TextureAsset> texture,
-                        AssetHandle<TextureAsset> swordTexture,
+zorynth::Knight::Knight(World &world, const AssetHandle<TextureAsset> &texture,
+                        const AssetHandle<TextureAsset> &swordTexture,
                         sf::Vector2f position)
-    : Entity(world), m_texture(std::move(texture)),
-      m_swordTexture(std::move(swordTexture)),
+    : Entity(world), m_swordTexture(swordTexture),
       m_transform(CreateComponent<Transform>()),
-      m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
-                                                m_texture->GetTexture())),
+      m_sprite(
+          CreateComponent<SpriteComponent>(m_transform.GetHandle(), texture)),
       m_playerApplyMove(CreateComponent<PlayerApplyMoveComponent>()),
       m_movement(CreateComponent<MovementComponent>(m_transform.GetHandle())),
       m_collider(CreateComponent<CircleColliderComponent>(
@@ -66,5 +64,4 @@ void zorynth::Knight::CleanUp_impl(const GameContext &) {
   }
   m_sword.Reset();
   m_swordTexture.Reset();
-  m_texture.Reset();
 }

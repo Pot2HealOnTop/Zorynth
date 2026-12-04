@@ -35,7 +35,7 @@ struct SwordStats {
 
 class Sword : public Entity {
 public:
-  Sword(World &world, AssetHandle<TextureAsset> texture,
+  Sword(World &world, const AssetHandle<TextureAsset> &texture,
         const SwordStats &stats);
 
   void Attach(Handle<Transform> holder);
@@ -46,7 +46,6 @@ protected:
   void CleanUp_impl(const GameContext &context) override;
 
 private:
-  AssetHandle<TextureAsset> m_texture;
   OwningHandle<Transform> m_pivot;
   OwningHandle<Transform> m_blade;
   OwningHandle<SpriteComponent> m_sprite;
