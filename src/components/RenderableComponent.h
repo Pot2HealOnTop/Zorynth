@@ -24,6 +24,9 @@ public:
   void SetZOrder(int zOrder);
   int GetZOrder() const { return m_zOrder; }
 
+  void SetVisible(bool isVisible) { m_isVisible = isVisible; }
+  bool IsVisible() const { return m_isVisible; }
+
 protected:
   virtual void Initialize_impl(const GameContext &context) = 0;
   virtual void CleanUp_impl(const GameContext &context) = 0;
@@ -38,6 +41,7 @@ private:
   Handle<Transform> m_transform;
   int m_zOrder = 0;
   bool m_isZOrderDirty = false;
+  bool m_isVisible = true;
 };
 } // namespace zorynth
 

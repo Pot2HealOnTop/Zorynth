@@ -39,6 +39,9 @@ void zorynth::RenderableComponent::SetZOrder(int zOrder) {
 
 void zorynth::RenderableComponent::draw(sf::RenderTarget &target,
                                         sf::RenderStates states) const {
+  if (!m_isVisible) {
+    return;
+  }
   if (m_transform.IsValid()) {
     states.transform *= m_transform.Get().GetWorldMatrix();
   }

@@ -1,0 +1,44 @@
+#include "components/OrbitComponent.h"
+#include "components/Transform.h"
+#include "core/Fatal.h"
+#include "core/GameContext.h"
+
+zorynth::OrbitComponent::OrbitComponent(Handle<Entity> owner,
+                                        Handle<Transform> transform)
+    : Component(owner), m_transform(transform) {}
+
+void zorynth::OrbitComponent::Initialize(const GameContext &) { ApplyPose(); }
+
+void zorynth::OrbitComponent::Update(const GameContext &context) {
+  if (m_isPaused) {
+    return;
+  }
+  SetAngle(m_angle + m_angularSpeed * context.ElapsedTime.asSeconds());
+}
+
+void zorynth::OrbitComponent::CleanUp(const GameContext &) {}
+
+void zorynth::OrbitComponent::SetRadius(float radius) {
+  if (radius < 0.f) {
+    Fatal("OrbitComponent::SetRadius: negative radius");
+  }
+  m_radius = radius;
+  ApplyPose();
+}
+
+void zorynth::OrbitComponent::SetFacingOffset(sf::Angle offset) {
+  m_facingOffset = offset;
+  ApplyPose();
+}
+
+void zorynth::OrbitComponent::SetAngle(sf::Angle angle) {
+  m_angle = angle.wrapSigned();
+  ApplyPose();
+}
+
+void zorynth::OrbitComponent::ApplyPose() {
+  if (m_transform.IsValid()) {
+    m_transform.Get().SetLocal(sf::Vector2f(m_radius, m_angle),
+                               m_angle + m_facingOffset);
+  }
+}
