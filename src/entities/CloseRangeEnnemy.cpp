@@ -13,9 +13,9 @@ constexpr float ContactDamageAmount = 10.f;
 constexpr float MaxHealth = 50.f;
 } // namespace
 
-zorynth::CloseRangeEnnemy::CloseRangeEnnemy(World &world,
-                                            const sf::Texture &texture,
-                                            sf::Vector2f position)
+zorynth::CloseRangeEnnemy::CloseRangeEnnemy(
+    World &world, const AssetHandle<TextureAsset> &texture,
+    sf::Vector2f position)
     : Entity(world), m_transform(CreateComponent<Transform>()),
       m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
                                                 texture, SpriteArea)),

@@ -9,11 +9,9 @@
 namespace zorynth {
 class SpriteEntity : public Entity {
 public:
-  SpriteEntity(World &world, const sf::Texture &texture);
-  SpriteEntity(World &world, const sf::Texture &&texture) = delete;
-  SpriteEntity(World &world, const sf::Texture &texture, sf::IntRect area);
-  SpriteEntity(World &world, const sf::Texture &&texture,
-               sf::IntRect area) = delete;
+  SpriteEntity(World &world, const AssetHandle<TextureAsset> &texture);
+  SpriteEntity(World &world, const AssetHandle<TextureAsset> &texture,
+               sf::IntRect area);
 
   Handle<Transform> GetTransform() { return m_transform.GetHandle(); }
   Handle<SpriteComponent> GetSprite() { return m_sprite.GetHandle(); }

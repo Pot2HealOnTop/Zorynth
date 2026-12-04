@@ -14,7 +14,7 @@
 namespace zorynth {
 class CloseRangeEnnemy : public Entity {
 public:
-  CloseRangeEnnemy(World &world, const sf::Texture &texture,
+  CloseRangeEnnemy(World &world, const AssetHandle<TextureAsset> &texture,
                    sf::Vector2f position);
 
   void SetTarget(Handle<const Transform> target);

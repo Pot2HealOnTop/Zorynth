@@ -1,18 +1,16 @@
 #ifndef __ANIMATION
 #define __ANIMATION
 
+#include "assets/AssetHandle.h"
+#include "assets/TextureAsset.h"
 #include <SFML/System/Time.hpp>
 #include <SFML/System/Vector2.hpp>
-
-namespace sf {
-class Texture;
-}
 
 namespace zorynth {
 enum class AnimationMode { Once, Loop, PingPong };
 
 struct Animation {
-  const sf::Texture *Texture = nullptr;
+  AssetHandle<TextureAsset> Texture;
   sf::Vector2i FrameSize{};
   sf::Vector2i FirstCell{};
   int FrameCount = 1;

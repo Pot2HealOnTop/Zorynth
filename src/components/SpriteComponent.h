@@ -1,31 +1,24 @@
 #ifndef __SPRITE_COMPONENT
 #define __SPRITE_COMPONENT
 
+#include "assets/AssetHandle.h"
+#include "assets/TextureAsset.h"
 #include "components/RenderableComponent.h"
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/Sprite.hpp>
-
-namespace sf {
-class Texture;
-}
 
 namespace zorynth {
 class SpriteComponent : public RenderableComponent {
 public:
   SpriteComponent(Handle<Entity> owner, Handle<Transform> transform,
-                  const sf::Texture &texture);
+                  AssetHandle<TextureAsset> texture);
   SpriteComponent(Handle<Entity> owner, Handle<Transform> transform,
-                  const sf::Texture &&texture) = delete;
-
-  SpriteComponent(Handle<Entity> owner, Handle<Transform> transform,
-                  const sf::Texture &texture, sf::IntRect area);
-  SpriteComponent(Handle<Entity> owner, Handle<Transform> transform,
-                  const sf::Texture &&texture, sf::IntRect area) = delete;
+                  AssetHandle<TextureAsset> texture, sf::IntRect area);
 
   void Update(const GameContext &context) override;
 
-  void SetTexture(const sf::Texture &texture, sf::IntRect area);
-  void SetTexture(const sf::Texture &&texture, sf::IntRect area) = delete;
+  void SetTexture(const AssetHandle<TextureAsset> &texture, sf::IntRect area);
+  const AssetHandle<TextureAsset> &GetTexture() const { return m_texture; }
 
   void SetTexelSize(float texelSize);
 
@@ -36,6 +29,7 @@ protected:
   const sf::Drawable &GetDrawable() const override { return m_sprite; }
 
 private:
+  AssetHandle<TextureAsset> m_texture;
   sf::Sprite m_sprite;
 };
 } // namespace zorynth

@@ -13,7 +13,8 @@
 namespace zorynth {
 class Wizard : public Entity {
 public:
-  Wizard(World &world, const sf::Texture &texture, sf::Vector2f position);
+  Wizard(World &world, const AssetHandle<TextureAsset> &texture,
+         sf::Vector2f position);
 
 protected:
   void Initialize_impl(const GameContext &context) override;
