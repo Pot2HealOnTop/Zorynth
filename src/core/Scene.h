@@ -1,8 +1,6 @@
 #ifndef __SCENE
 #define __SCENE
 
-#include "assets/AssetHandle.h"
-#include "assets/TextureAsset.h"
 #include "core/World.h"
 
 namespace zorynth {
@@ -26,8 +24,6 @@ public:
   CameraManager &GetCameras() { return m_world.GetCameras(); }
 
 private:
-  AssetHandle<TextureAsset> m_wizardTexture;
-  AssetHandle<TextureAsset> m_grassTexture;
   World m_world{};
 };
 } // namespace zorynth

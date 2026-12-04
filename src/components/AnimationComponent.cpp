@@ -17,7 +17,7 @@ void zorynth::AnimationComponent::SetSprite(Handle<SpriteComponent> sprite) {
     Fatal("AnimationComponent::SetSprite: sprite owned by another entity");
   }
   m_sprite = sprite;
-  if (m_sprite.IsValid() && m_animation.Texture != nullptr) {
+  if (m_sprite.IsValid() && m_animation.Texture.IsValid()) {
     ApplyFrame();
   }
 }
@@ -25,7 +25,7 @@ void zorynth::AnimationComponent::SetSprite(Handle<SpriteComponent> sprite) {
 void zorynth::AnimationComponent::Initialize(const GameContext &) {}
 
 void zorynth::AnimationComponent::Update(const GameContext &context) {
-  if (m_animation.Texture == nullptr || m_isPaused || m_isFinished) {
+  if (!m_animation.Texture.IsValid() || m_isPaused || m_isFinished) {
     return;
   }
 
@@ -71,7 +71,7 @@ void zorynth::AnimationComponent::Play(const Animation &animation) {
 }
 
 void zorynth::AnimationComponent::Restart() {
-  if (m_animation.Texture == nullptr) {
+  if (!m_animation.Texture.IsValid()) {
     return;
   }
   m_step = m_isReversed ? m_animation.FrameCount - 1 : 0;
@@ -115,7 +115,7 @@ int zorynth::AnimationComponent::GetCurrentFrame() const {
 
 bool zorynth::AnimationComponent::HasValidSettings(
     const Animation &animation) {
-  const bool hasTexture = animation.Texture != nullptr;
+  const bool hasTexture = animation.Texture.IsValid();
   const bool hasFrameSize =
       animation.FrameSize.x > 0 && animation.FrameSize.y > 0;
   const bool hasFrames = animation.FrameCount > 0;
@@ -147,7 +147,7 @@ bool zorynth::AnimationComponent::IsValidAnimation(
 
 sf::Vector2i zorynth::AnimationComponent::GetSheetGridSize(
     const Animation &animation) {
-  const sf::Vector2i textureSize(animation.Texture->getSize());
+  const sf::Vector2i textureSize(animation.Texture->GetTexture().getSize());
   return {textureSize.x / animation.FrameSize.x,
           textureSize.y / animation.FrameSize.y};
 }
@@ -170,11 +170,10 @@ void zorynth::AnimationComponent::ApplyFrame() {
   if (!m_sprite.IsValid()) {
     return;
   }
-  const sf::Texture &texture = *m_animation.Texture;
   const sf::Vector2i size = m_animation.FrameSize;
   const int columns = GetSheetGridSize(m_animation).x;
   const int index = GetFirstCellIndex(m_animation) + GetCurrentFrame();
   m_sprite.Get().SetTexture(
-      texture,
+      m_animation.Texture,
       sf::IntRect({index % columns * size.x, index / columns * size.y}, size));
 }

@@ -8,9 +8,10 @@ constexpr float ColliderRadius = 22.f;
 constexpr float ColliderWeight = 10.f;
 constexpr float MaxHealth = 100.f;
 
-zorynth::Animation MakeWalkRight(const sf::Texture &texture) {
+zorynth::Animation
+MakeWalkRight(const zorynth::AssetHandle<zorynth::TextureAsset> &texture) {
   zorynth::Animation animation{};
-  animation.Texture = &texture;
+  animation.Texture = texture;
   animation.FrameSize = FrameSize;
   animation.FirstCell = {0, 2};
   animation.FrameCount = 4;
@@ -20,7 +21,8 @@ zorynth::Animation MakeWalkRight(const sf::Texture &texture) {
 }
 } // namespace
 
-zorynth::Wizard::Wizard(World &world, const sf::Texture &texture,
+zorynth::Wizard::Wizard(World &world,
+                        const AssetHandle<TextureAsset> &texture,
                         sf::Vector2f position)
     : Entity(world), m_transform(CreateComponent<Transform>()),
       m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
