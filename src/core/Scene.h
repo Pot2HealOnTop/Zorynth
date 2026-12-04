@@ -1,8 +1,9 @@
 #ifndef __SCENE
 #define __SCENE
 
+#include "assets/AssetHandle.h"
+#include "assets/TextureAsset.h"
 #include "core/World.h"
-#include <SFML/Graphics/Texture.hpp>
 
 namespace zorynth {
 struct GameContext;
@@ -25,8 +26,8 @@ public:
   CameraManager &GetCameras() { return m_world.GetCameras(); }
 
 private:
-  sf::Texture m_wizardTexture{};
-  sf::Texture m_grassTexture{};
+  AssetHandle<TextureAsset> m_wizardTexture;
+  AssetHandle<TextureAsset> m_grassTexture;
   World m_world{};
 };
 } // namespace zorynth
