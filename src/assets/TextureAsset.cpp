@@ -2,5 +2,9 @@
 #include <filesystem>
 
 bool zorynth::TextureAsset::Load(std::string_view path) {
-  return m_texture.loadFromFile(std::filesystem::path(path));
+  if (!m_texture.loadFromFile(std::filesystem::path(path))) {
+    return false;
+  }
+  m_texture.setRepeated(true);
+  return true;
 }
