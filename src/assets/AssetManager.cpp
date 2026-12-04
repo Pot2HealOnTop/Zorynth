@@ -1,6 +1,7 @@
 #include "assets/AssetManager.h"
 #include "core/Fatal.h"
 #include "generated/AssetCatalog.h"
+#include <algorithm>
 #include <cinttypes>
 #include <cstdio>
 #include <filesystem>
@@ -144,4 +145,35 @@ std::size_t zorynth::AssetManager::CollectUnused() {
     }
   }
   return collected;
+}
+
+std::uint64_t zorynth::AssetManager::FindKeyByName(std::string_view name,
+                                                   AssetTypeId type) const {
+  for (const Entry &entry : m_entries) {
+    if (entry.Key != AssetKey<Asset>::NullValue && entry.Name == name) {
+      return entry.Type == type ? entry.Key : AssetKey<Asset>::NullValue;
+    }
+  }
+  return AssetKey<Asset>::NullValue;
+}
+
+std::vector<std::uint64_t>
+zorynth::AssetManager::FindKeysByTag(AssetTag tag, AssetTypeId type) const {
+  std::vector<const Entry *> found;
+  for (const Entry &entry : m_entries) {
+    if (entry.Key != AssetKey<Asset>::NullValue && entry.Type == type &&
+        HasTag(entry.Tags, tag)) {
+      found.push_back(&entry);
+    }
+  }
+  std::sort(found.begin(), found.end(), [](const Entry *a, const Entry *b) {
+    return a->Path < b->Path;
+  });
+
+  std::vector<std::uint64_t> keys;
+  keys.reserve(found.size());
+  for (const Entry *entry : found) {
+    keys.push_back(entry->Key);
+  }
+  return keys;
 }

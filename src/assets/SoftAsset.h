@@ -4,6 +4,7 @@
 #include "assets/AssetHandle.h"
 #include "assets/AssetKey.h"
 #include "assets/AssetManager.h"
+#include <cstdint>
 #include <type_traits>
 
 namespace zorynth {
@@ -36,6 +37,12 @@ public:
   constexpr bool operator==(const SoftAsset &) const = default;
 
 private:
+  friend class AssetManager;
+
+  static SoftAsset FromKeyValue(std::uint64_t value) {
+    return SoftAsset(AssetKey<T>::FromValue(value));
+  }
+
   AssetKey<T> m_key;
 };
 } // namespace zorynth
