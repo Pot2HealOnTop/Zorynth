@@ -3,10 +3,9 @@
 #include "core/GameContext.h"
 #include "entities/CameraFollower.h"
 #include "entities/CloseRangeEnnemy.h"
-#include "entities/SpriteEntity.h"
-#include "entities/Wizard.h"
-#include "generated/AssetCatalog.h"
 #include "entities/Knight.h"
+#include "entities/SpriteEntity.h"
+#include "generated/AssetCatalog.h"
 
 namespace {
 constexpr int BackgroundSize = 32000;
@@ -28,36 +27,17 @@ void zorynth::Scene::Initialize(GameContext &context) {
   sprite.SetZOrder(BackgroundZOrder);
   sprite.SetTexelSize(static_cast<float>(TexelSize));
 
-  const Handle<Wizard> wizard =
-      m_world.Spawn<Wizard>(wizardTexture, sf::Vector2f{100.f, 100.f});
+  const Handle<Knight> knight = m_world.Spawn<Knight>(
+      context.Assets.Load(catalog::KnightSheetTexture.GetKey()),
+      context.Assets.Load(catalog::SwordBaseTexture.GetKey()),
+      sf::Vector2f{100.f, 100.f});
   // TODO: texture dédiée quand on aura un sprite d'ennemi
   const Handle<CloseRangeEnnemy> ennemy = m_world.Spawn<CloseRangeEnnemy>(
-      wizardTexture, sf::Vector2f{600.f, 400.f});
-  ennemy.Get().SetTarget(wizard.Get().GetComponent<Transform>());
+      m_wizardTexture->GetTexture(), sf::Vector2f{600.f, 400.f});
+  ennemy.Get().SetTarget(knight.Get().GetComponent<Transform>());
   const Handle<CameraFollower> camera = m_world.Spawn<CameraFollower>();
-  camera.Get().SetTarget(wizard.Get().GetComponent<Transform>());
+  camera.Get().SetTarget(knight.Get().GetComponent<Transform>());
 
-  if (m_grassTexture.loadFromFile("assets/grass_tile_64.png")) {
-    m_grassTexture.setRepeated(true);
-    const Handle<SpriteEntity> background = m_world.Spawn<SpriteEntity>(
-        m_grassTexture,
-        sf::IntRect{{0, 0}, {BackgroundTexels, BackgroundTexels}});
-    SpriteComponent &sprite = background.Get().GetSprite().Get();
-    sprite.SetZOrder(BackgroundZOrder);
-    sprite.SetTexelSize(static_cast<float>(TexelSize));
-  }
-  if (m_wizardTexture.loadFromFile("assets/wizard.png") &&
-      m_knightTexture.loadFromFile("assets/knight_sheet.png") &&
-      m_swordTexture.loadFromFile("assets/sword_base.png")) {
-    const Handle<Knight> knight = m_world.Spawn<Knight>(
-        m_knightTexture, m_swordTexture, sf::Vector2f{100.f, 100.f});
-    // TODO: texture dédiée quand on aura un sprite d'ennemi
-    const Handle<CloseRangeEnnemy> ennemy = m_world.Spawn<CloseRangeEnnemy>(
-        m_wizardTexture, sf::Vector2f{600.f, 400.f});
-    ennemy.Get().SetTarget(knight.Get().GetComponent<Transform>());
-    const Handle<CameraFollower> camera = m_world.Spawn<CameraFollower>();
-    camera.Get().SetTarget(knight.Get().GetComponent<Transform>());
-  }
   m_world.GetCameras().SetDefaultPose({{0.f, 0.f}});
   m_world.Initialize(context);
 }

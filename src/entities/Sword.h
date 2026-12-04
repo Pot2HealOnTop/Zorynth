@@ -1,6 +1,8 @@
 #ifndef __SWORD
 #define __SWORD
 
+#include "assets/AssetHandle.h"
+#include "assets/TextureAsset.h"
 #include "components/OrbitComponent.h"
 #include "components/SlashComponent.h"
 #include "components/SlashTrailComponent.h"
@@ -33,9 +35,8 @@ struct SwordStats {
 
 class Sword : public Entity {
 public:
-  Sword(World &world, const sf::Texture &texture, const SwordStats &stats);
-  Sword(World &world, const sf::Texture &&texture,
-        const SwordStats &stats) = delete;
+  Sword(World &world, AssetHandle<TextureAsset> texture,
+        const SwordStats &stats);
 
   void Attach(Handle<Transform> holder);
 
@@ -45,6 +46,7 @@ protected:
   void CleanUp_impl(const GameContext &context) override;
 
 private:
+  AssetHandle<TextureAsset> m_texture;
   OwningHandle<Transform> m_pivot;
   OwningHandle<Transform> m_blade;
   OwningHandle<SpriteComponent> m_sprite;

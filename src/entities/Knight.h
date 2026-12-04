@@ -1,6 +1,8 @@
 #ifndef __KNIGHT
 #define __KNIGHT
 
+#include "assets/AssetHandle.h"
+#include "assets/TextureAsset.h"
 #include "components/CircleColliderComponent.h"
 #include "components/HealthComponent.h"
 #include "components/MovementComponent.h"
@@ -14,12 +16,8 @@
 namespace zorynth {
 class Knight : public Entity {
 public:
-  Knight(World &world, const sf::Texture &texture,
-         const sf::Texture &swordTexture, sf::Vector2f position);
-  Knight(World &world, const sf::Texture &&texture,
-         const sf::Texture &swordTexture, sf::Vector2f position) = delete;
-  Knight(World &world, const sf::Texture &texture,
-         const sf::Texture &&swordTexture, sf::Vector2f position) = delete;
+  Knight(World &world, AssetHandle<TextureAsset> texture,
+         AssetHandle<TextureAsset> swordTexture, sf::Vector2f position);
 
   Handle<Sword> GetSword() { return m_sword; }
 
@@ -29,7 +27,8 @@ protected:
   void CleanUp_impl(const GameContext &context) override;
 
 private:
-  const sf::Texture &m_swordTexture;
+  AssetHandle<TextureAsset> m_texture;
+  AssetHandle<TextureAsset> m_swordTexture;
   OwningHandle<Transform> m_transform;
   OwningHandle<SpriteComponent> m_sprite;
   OwningHandle<PlayerApplyMoveComponent> m_playerApplyMove;
