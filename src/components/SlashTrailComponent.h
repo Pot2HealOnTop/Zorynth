@@ -7,20 +7,19 @@
 #include <SFML/Graphics/VertexArray.hpp>
 #include <SFML/System/Angle.hpp>
 #include <SFML/System/Time.hpp>
+#include <SFML/System/Vector2.hpp>
 
 namespace zorynth {
 class SlashComponent;
 
 class SlashTrailComponent : public RenderableComponent {
 public:
-  static constexpr int AlphaLevels = 4;
-
   SlashTrailComponent(Handle<Entity> owner, Handle<Transform> transform,
                       Handle<SlashComponent> slash);
 
   void Update(const GameContext &context) override;
 
-  void SetColor(sf::Color color) { m_color = color; }
+  void SetColor(sf::Color color);
   sf::Color GetColor() const { return m_color; }
 
   void SetRadii(float inner, float outer);
@@ -33,8 +32,8 @@ public:
   void SetLength(sf::Angle length);
   sf::Angle GetLength() const { return m_length; }
 
-  void SetFadeDuration(sf::Time duration);
-  sf::Time GetFadeDuration() const { return m_fadeDuration; }
+  void SetRetractDuration(sf::Time duration);
+  sf::Time GetRetractDuration() const { return m_retractDuration; }
 
 protected:
   void Initialize_impl(const GameContext &context) override;
@@ -43,20 +42,22 @@ protected:
   const sf::Drawable &GetDrawable() const override { return m_vertices; }
 
 private:
-  void Rebuild(float fade);
-  void AppendQuad(sf::Angle from, sf::Angle to, float inner, float outer,
-                  sf::Color color);
+  enum class Cell { Empty, Fill, Edge };
+
+  void Rebuild(float retract);
+  Cell Classify(sf::Vector2f point, sf::Angle start, sf::Angle covered) const;
+  void AppendRun(int fromX, int toX, int y, Cell cell);
 
   Handle<SlashComponent> m_slash;
   sf::VertexArray m_vertices;
   sf::Color m_color = sf::Color::White;
+  sf::Color m_edgeColor = sf::Color::White;
   float m_innerRadius = 0.f;
   float m_outerRadius = 0.f;
   float m_texelSize = 1.f;
   sf::Angle m_length = sf::degrees(360.f);
-  sf::Angle m_segment = sf::degrees(4.f);
-  sf::Time m_fadeDuration = sf::seconds(0.1f);
-  sf::Time m_fadeElapsed = sf::Time::Zero;
+  sf::Time m_retractDuration = sf::seconds(0.1f);
+  sf::Time m_retractElapsed = sf::Time::Zero;
 };
 } // namespace zorynth
 

@@ -5,17 +5,6 @@
 #include <cstdint>
 
 namespace {
-float Quantize(float value, int levels) {
-  int step = static_cast<int>(value * static_cast<float>(levels));
-  step = step < 0 ? 0 : step;
-  step = step >= levels ? levels - 1 : step;
-  return static_cast<float>(step) / static_cast<float>(levels - 1);
-}
-
-std::uint8_t Scale(std::uint8_t channel, float factor) {
-  return static_cast<std::uint8_t>(static_cast<float>(channel) * factor);
-}
-
 sf::Color Lighten(sf::Color color) {
   return {static_cast<std::uint8_t>(color.r + (255 - color.r) / 2),
           static_cast<std::uint8_t>(color.g + (255 - color.g) / 2),
@@ -30,7 +19,7 @@ zorynth::SlashTrailComponent::SlashTrailComponent(Handle<Entity> owner,
       m_vertices(sf::PrimitiveType::Triangles) {}
 
 void zorynth::SlashTrailComponent::Initialize_impl(const GameContext &) {
-  m_fadeElapsed = m_fadeDuration;
+  m_retractElapsed = m_retractDuration;
 }
 
 void zorynth::SlashTrailComponent::Update(const GameContext &context) {
@@ -39,21 +28,26 @@ void zorynth::SlashTrailComponent::Update(const GameContext &context) {
     return;
   }
   if (m_slash.Get().IsSlashing()) {
-    m_fadeElapsed = sf::Time::Zero;
-    Rebuild(1.f);
+    m_retractElapsed = sf::Time::Zero;
+    Rebuild(0.f);
     return;
   }
-  if (m_fadeElapsed >= m_fadeDuration) {
+  if (m_retractElapsed >= m_retractDuration) {
     return;
   }
-  m_fadeElapsed += context.ElapsedTime;
-  if (m_fadeElapsed < m_fadeDuration) {
-    Rebuild(1.f - m_fadeElapsed / m_fadeDuration);
+  m_retractElapsed += context.ElapsedTime;
+  if (m_retractElapsed < m_retractDuration) {
+    Rebuild(m_retractElapsed / m_retractDuration);
   }
 }
 
 void zorynth::SlashTrailComponent::CleanUp_impl(const GameContext &) {
   m_vertices.clear();
+}
+
+void zorynth::SlashTrailComponent::SetColor(sf::Color color) {
+  m_color = color;
+  m_edgeColor = Lighten(color);
 }
 
 void zorynth::SlashTrailComponent::SetRadii(float inner, float outer) {
@@ -78,64 +72,76 @@ void zorynth::SlashTrailComponent::SetLength(sf::Angle length) {
   m_length = length;
 }
 
-void zorynth::SlashTrailComponent::SetFadeDuration(sf::Time duration) {
+void zorynth::SlashTrailComponent::SetRetractDuration(sf::Time duration) {
   if (duration <= sf::Time::Zero) {
-    Fatal("SlashTrailComponent::SetFadeDuration: duration must be positive");
+    Fatal("SlashTrailComponent::SetRetractDuration: duration must be positive");
   }
-  m_fadeDuration = duration;
+  m_retractDuration = duration;
 }
 
-void zorynth::SlashTrailComponent::Rebuild(float fade) {
+void zorynth::SlashTrailComponent::Rebuild(float retract) {
   const SlashComponent &slash = m_slash.Get();
   const sf::Angle swept = slash.GetSweptArc();
-  const sf::Angle tail = swept > m_length ? swept - m_length : sf::Angle::Zero;
+  sf::Angle tail = swept > m_length ? swept - m_length : sf::Angle::Zero;
+  tail += (swept - tail) * retract;
   const sf::Angle covered = swept - tail;
   if (covered <= sf::Angle::Zero) {
     return;
   }
   const sf::Angle start = slash.GetStartAngle() + tail;
-  const int segments = static_cast<int>(covered / m_segment) + 1;
-  int bands = static_cast<int>((m_outerRadius - m_innerRadius) / m_texelSize);
-  bands = bands < 1 ? 1 : bands;
-  const float bandSize = (m_outerRadius - m_innerRadius) / static_cast<float>(bands);
-  const sf::Color edge = Lighten(m_color);
+  const int extent = static_cast<int>(m_outerRadius / m_texelSize) + 1;
 
-  for (int segment = 0; segment < segments; segment++) {
-    const float along =
-        (static_cast<float>(segment) + 1.f) / static_cast<float>(segments);
-    const float alongAlpha = Quantize(along, AlphaLevels);
-    if (alongAlpha <= 0.f) {
-      continue;
-    }
-    const sf::Angle from =
-        start + covered * (static_cast<float>(segment) / static_cast<float>(segments));
-    const sf::Angle to = start + covered * along;
-    for (int band = 0; band < bands; band++) {
-      const float across =
-          (static_cast<float>(band) + 1.f) / static_cast<float>(bands);
-      const float alpha = Quantize(across * across, AlphaLevels) * alongAlpha * fade;
-      if (alpha <= 0.f) {
+  for (int y = -extent; y < extent; y++) {
+    int runStart = -extent;
+    Cell runCell = Cell::Empty;
+    for (int x = -extent; x <= extent; x++) {
+      const sf::Vector2f center{(static_cast<float>(x) + 0.5f) * m_texelSize,
+                                (static_cast<float>(y) + 0.5f) * m_texelSize};
+      const Cell cell =
+          x == extent ? Cell::Empty : Classify(center, start, covered);
+      if (cell == runCell) {
         continue;
       }
-      sf::Color color = band == bands - 1 ? edge : m_color;
-      color.a = Scale(color.a, alpha);
-      const float inner = m_innerRadius + bandSize * static_cast<float>(band);
-      AppendQuad(from, to, inner, inner + bandSize, color);
+      if (runCell != Cell::Empty) {
+        AppendRun(runStart, x, y, runCell);
+      }
+      runStart = x;
+      runCell = cell;
     }
   }
 }
 
-void zorynth::SlashTrailComponent::AppendQuad(sf::Angle from, sf::Angle to,
-                                              float inner, float outer,
-                                              sf::Color color) {
-  const sf::Vector2f innerFrom(inner, from);
-  const sf::Vector2f outerFrom(outer, from);
-  const sf::Vector2f innerTo(inner, to);
-  const sf::Vector2f outerTo(outer, to);
-  m_vertices.append({innerFrom, color});
-  m_vertices.append({outerFrom, color});
-  m_vertices.append({outerTo, color});
-  m_vertices.append({innerFrom, color});
-  m_vertices.append({outerTo, color});
-  m_vertices.append({innerTo, color});
+zorynth::SlashTrailComponent::Cell
+zorynth::SlashTrailComponent::Classify(sf::Vector2f point, sf::Angle start,
+                                       sf::Angle covered) const {
+  const float radius = point.length();
+  if (radius > m_outerRadius || radius < m_innerRadius) {
+    return Cell::Empty;
+  }
+  const sf::Angle offset = (point.angle() - start).wrapUnsigned();
+  if (offset > covered) {
+    return Cell::Empty;
+  }
+  const float progress = offset / covered;
+  const float maxWidth = m_outerRadius - m_innerRadius;
+  const float width = m_texelSize + (maxWidth - m_texelSize) * progress;
+  if (radius < m_outerRadius - width) {
+    return Cell::Empty;
+  }
+  return radius > m_outerRadius - m_texelSize ? Cell::Edge : Cell::Fill;
+}
+
+void zorynth::SlashTrailComponent::AppendRun(int fromX, int toX, int y,
+                                             Cell cell) {
+  const sf::Color color = cell == Cell::Edge ? m_edgeColor : m_color;
+  const float left = static_cast<float>(fromX) * m_texelSize;
+  const float right = static_cast<float>(toX) * m_texelSize;
+  const float top = static_cast<float>(y) * m_texelSize;
+  const float bottom = top + m_texelSize;
+  m_vertices.append({{left, top}, color});
+  m_vertices.append({{right, top}, color});
+  m_vertices.append({{right, bottom}, color});
+  m_vertices.append({{left, top}, color});
+  m_vertices.append({{right, bottom}, color});
+  m_vertices.append({{left, bottom}, color});
 }

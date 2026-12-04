@@ -22,7 +22,7 @@ zorynth::SwordStats BaseSword() {
   stats.SlashMaxArc = sf::degrees(180.f);
   stats.SlashMargin = sf::degrees(20.f);
   stats.OrbitSpeed = sf::degrees(180.f);
-  stats.TrailColor = sf::Color(200, 225, 255, 220);
+  stats.TrailColor = sf::Color(200, 225, 255);
   stats.TargetMask =
       zorynth::physics::ToMask(zorynth::physics::CollisionChannel::Enemy);
   return stats;
