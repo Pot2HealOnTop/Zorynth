@@ -1,0 +1,65 @@
+#include "entities/Knight.h"
+#include "core/World.h"
+#include "physics/CollisionChannel.h"
+
+namespace {
+constexpr float TexelSize = 3.f;
+constexpr float ColliderRadius = 22.f;
+constexpr float ColliderWeight = 10.f;
+constexpr float MaxHealth = 100.f;
+const sf::Vector2i SwordSlotSize{16, 32};
+constexpr int BaseSwordSlot = 1;
+
+zorynth::SwordStats BaseSword() {
+  zorynth::SwordStats stats{};
+  stats.Area = {{SwordSlotSize.x * BaseSwordSlot, 0}, SwordSlotSize};
+  stats.TexelSize = TexelSize;
+  stats.HiltGap = 8.f;
+  stats.DamageAmount = 20.f;
+  stats.Cooldown = sf::seconds(0.8f);
+  stats.SlashDuration = sf::seconds(0.1f);
+  stats.SlashMinArc = sf::degrees(90.f);
+  stats.SlashMaxArc = sf::degrees(180.f);
+  stats.SlashMargin = sf::degrees(20.f);
+  stats.OrbitSpeed = sf::degrees(180.f);
+  stats.TrailColor = sf::Color(200, 225, 255, 220);
+  stats.TargetMask =
+      zorynth::physics::ToMask(zorynth::physics::CollisionChannel::Enemy);
+  return stats;
+}
+} // namespace
+
+zorynth::Knight::Knight(World &world, const sf::Texture &texture,
+                        const sf::Texture &swordTexture, sf::Vector2f position)
+    : Entity(world), m_swordTexture(swordTexture),
+      m_transform(CreateComponent<Transform>()),
+      m_sprite(
+          CreateComponent<SpriteComponent>(m_transform.GetHandle(), texture)),
+      m_playerApplyMove(CreateComponent<PlayerApplyMoveComponent>()),
+      m_movement(CreateComponent<MovementComponent>(m_transform.GetHandle())),
+      m_collider(CreateComponent<CircleColliderComponent>(
+          m_transform.GetHandle(), ColliderRadius)),
+      m_health(CreateComponent<HealthComponent>()) {
+  m_transform->SetLocal(position, sf::Angle::Zero);
+  m_sprite->SetTexelSize(TexelSize);
+  m_collider->SetProfile(physics::profile::Player());
+  m_collider->SetWeight(ColliderWeight);
+  m_movement->SetCollider(m_collider.GetHandle());
+  m_playerApplyMove->SetMovement(m_movement.GetHandle());
+  m_health->SetMaxHealth(MaxHealth);
+  m_health->SetHealth(MaxHealth);
+}
+
+void zorynth::Knight::Initialize_impl(const GameContext &) {
+  m_sword = GetWorld().Spawn<Sword>(m_swordTexture, BaseSword());
+  m_sword.Get().Attach(m_transform.GetHandle());
+}
+
+void zorynth::Knight::Update_impl(const GameContext &) {}
+
+void zorynth::Knight::CleanUp_impl(const GameContext &) {
+  if (m_sword.IsValid()) {
+    m_sword.Get().Destroy();
+  }
+  m_sword.Reset();
+}
