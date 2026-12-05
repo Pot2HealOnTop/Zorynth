@@ -41,10 +41,15 @@ const AssetType AssetTypes[] = {
      {".entity.yaml"}},
     {"SceneAsset", "class SceneAsset;", "Scene", "Scenes", {".scene.yaml"}},
     {"DataAsset<Animation>",
-     "template <typename T> class DataAsset;\nstruct Animation;",
+     "struct Animation;",
      "Animation",
      "Animations",
      {".animation.yaml"}},
+    {"DataAsset<SwordStats>",
+     "struct SwordStats;",
+     "SwordStats",
+     "SwordStats",
+     {".sword.yaml"}},
 };
 
 constexpr std::string_view YamlExtension = ".yaml";
@@ -215,7 +220,8 @@ std::string Generate(const std::vector<Entry> &entries) {
          "#include <array>\n"
          "#include <cstdint>\n"
          "\n"
-         "namespace zorynth {\n";
+         "namespace zorynth {\n"
+         "template <typename T> class DataAsset;\n";
   for (const AssetType &type : AssetTypes) {
     out << type.Declaration << "\n";
   }
