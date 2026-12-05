@@ -61,7 +61,8 @@ std::uint8_t ParseColorComponent(zorynth::YamlNode node) {
 }
 } // namespace
 
-zorynth::YamlFieldReader::YamlFieldReader(YamlNode fields) : m_fields(fields) {
+zorynth::YamlFieldReader::YamlFieldReader(YamlNode fields, AssetManager &assets)
+    : m_fields(fields), m_assets(assets) {
   if (!m_fields.IsValid()) {
     return;
   }
@@ -148,6 +149,22 @@ void zorynth::YamlFieldReader::Field(std::string_view name,
     value = {{ParseInt(node.GetItem(0)), ParseInt(node.GetItem(1))},
              {ParseInt(node.GetItem(2)), ParseInt(node.GetItem(3))}};
   }
+}
+
+void zorynth::YamlFieldReader::AssetField(std::string_view name,
+                                          std::uint64_t &key,
+                                          AssetTypeId type) {
+  const YamlNode node = Take(name);
+  if (!node.IsValid()) {
+    return;
+  }
+  const std::string_view path = node.GetScalar();
+  const std::uint64_t found = m_assets.FindKeyByPath(path, type);
+  if (found == AssetKey<Asset>::NullValue) {
+    node.Fail("unknown asset '" + std::string(path) +
+              "' for this field, check the path and the asset type");
+  }
+  key = found;
 }
 
 void zorynth::YamlFieldReader::EnumField(std::string_view name, int &index,
