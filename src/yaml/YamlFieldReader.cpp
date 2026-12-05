@@ -6,6 +6,7 @@
 
 namespace {
 constexpr int MaxColorComponent = 255;
+constexpr std::string_view TypeKey = "type";
 
 template <typename T> T ParseNumber(zorynth::YamlNode node) {
   const std::string_view text = node.GetScalar();
@@ -50,6 +51,21 @@ void CheckItemCount(zorynth::YamlNode node, int minCount, int maxCount) {
               (minCount == maxCount ? "" : " to " + std::to_string(maxCount)) +
               " values, got " + std::to_string(count));
   }
+}
+
+int FindName(zorynth::YamlNode node, const std::string_view *names, int count) {
+  const std::string_view text = node.GetScalar();
+  for (int entry = 0; entry < count; entry++) {
+    if (names[entry] == text) {
+      return entry;
+    }
+  }
+  std::string expected;
+  for (int entry = 0; entry < count; entry++) {
+    expected += (entry == 0 ? "" : ", ") + std::string(names[entry]);
+  }
+  node.Fail("unknown value '" + std::string(text) + "', expected one of " +
+            expected);
 }
 
 std::uint8_t ParseColorComponent(zorynth::YamlNode node) {
@@ -151,6 +167,29 @@ void zorynth::YamlFieldReader::Field(std::string_view name,
   }
 }
 
+zorynth::FieldVisitor *
+zorynth::YamlFieldReader::BeginObject(std::string_view name, int &typeIndex,
+                                      const std::string_view *typeNames,
+                                      int typeCount) {
+  const YamlNode node = Take(name);
+  if (!node.IsValid()) {
+    return nullptr;
+  }
+  m_object = std::make_unique<YamlFieldReader>(node, m_assets);
+  const YamlNode typeNode = m_object->Take(TypeKey);
+  if (typeNode.IsValid()) {
+    typeIndex = FindName(typeNode, typeNames, typeCount);
+  } else if (typeIndex < 0) {
+    node.Fail("missing '" + std::string(TypeKey) + "' key");
+  }
+  return m_object.get();
+}
+
+void zorynth::YamlFieldReader::EndObject() {
+  m_object->CheckAllFieldsRead();
+  m_object.reset();
+}
+
 void zorynth::YamlFieldReader::AssetField(std::string_view name,
                                           std::uint64_t &key,
                                           AssetTypeId type) {
@@ -171,22 +210,9 @@ void zorynth::YamlFieldReader::EnumField(std::string_view name, int &index,
                                          const std::string_view *names,
                                          int count) {
   const YamlNode node = Take(name);
-  if (!node.IsValid()) {
-    return;
+  if (node.IsValid()) {
+    index = FindName(node, names, count);
   }
-  const std::string_view text = node.GetScalar();
-  for (int entry = 0; entry < count; entry++) {
-    if (names[entry] == text) {
-      index = entry;
-      return;
-    }
-  }
-  std::string expected;
-  for (int entry = 0; entry < count; entry++) {
-    expected += (entry == 0 ? "" : ", ") + std::string(names[entry]);
-  }
-  node.Fail("unknown value '" + std::string(text) + "', expected one of " +
-            expected);
 }
 
 void zorynth::YamlFieldReader::CheckAllFieldsRead() const {

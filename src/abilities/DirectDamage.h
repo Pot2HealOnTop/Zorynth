@@ -7,14 +7,16 @@
 namespace zorynth {
 class DirectDamage : public Damage {
 public:
+  DirectDamage() = default;
   explicit DirectDamage(float amount) : m_amount(amount) {}
   virtual bool Apply(Handle<HealthComponent> health);
+  void Describe(FieldVisitor &visitor) override;
 
   float GetAmount() const;
   void SetAmount(float amount);
 
 private:
-  float m_amount;
+  float m_amount = 0.f;
 };
 } // namespace zorynth
 

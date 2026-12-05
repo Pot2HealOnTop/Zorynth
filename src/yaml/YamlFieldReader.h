@@ -3,6 +3,7 @@
 
 #include "core/FieldVisitor.h"
 #include "yaml/YamlNode.h"
+#include <memory>
 
 namespace zorynth {
 class YamlFieldReader final : public FieldVisitor {
@@ -25,6 +26,10 @@ public:
   void CheckAllFieldsRead() const;
 
 protected:
+  FieldVisitor *BeginObject(std::string_view name, int &typeIndex,
+                            const std::string_view *typeNames,
+                            int typeCount) override;
+  void EndObject() override;
   void AssetField(std::string_view name, std::uint64_t &key,
                   AssetTypeId type) override;
   AssetManager &GetAssets() override { return m_assets; }
@@ -36,6 +41,7 @@ private:
 
   YamlNode m_fields;
   AssetManager &m_assets;
+  std::unique_ptr<YamlFieldReader> m_object;
   bool m_isRead[MaxFields]{};
 };
 } // namespace zorynth
