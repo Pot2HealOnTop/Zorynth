@@ -10,11 +10,15 @@ class Transform;
 
 class OrbitComponent : public Component {
 public:
-  OrbitComponent(Handle<Entity> owner, Handle<Transform> transform);
+  explicit OrbitComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
+
+  void SetTransform(Handle<Transform> transform);
+  Handle<Transform> GetTransform() { return m_transform; }
+  Handle<const Transform> GetTransform() const { return m_transform; }
 
   void SetRadius(float radius);
   float GetRadius() const { return m_radius; }

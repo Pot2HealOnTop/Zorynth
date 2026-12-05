@@ -3,9 +3,15 @@
 #include "core/Fatal.h"
 #include "core/GameContext.h"
 
-zorynth::OrbitComponent::OrbitComponent(Handle<Entity> owner,
-                                        Handle<Transform> transform)
-    : Component(owner), m_transform(transform) {}
+zorynth::OrbitComponent::OrbitComponent(Handle<Entity> owner)
+    : Component(owner) {}
+
+void zorynth::OrbitComponent::SetTransform(Handle<Transform> transform) {
+  if (transform.IsValid() && transform.Get().GetOwner() != GetOwner()) {
+    Fatal("OrbitComponent::SetTransform: transform owned by another entity");
+  }
+  m_transform = transform;
+}
 
 void zorynth::OrbitComponent::Initialize(const GameContext &) { ApplyPose(); }
 

@@ -13,7 +13,7 @@ zorynth::Sword::Sword(World &world, const AssetHandle<TextureAsset> &texture,
     : Entity(world), m_pivot(CreateComponent<Transform>()),
       m_blade(CreateComponent<Transform>()),
       m_sprite(CreateComponent<SpriteComponent>()),
-      m_orbit(CreateComponent<OrbitComponent>(m_blade.GetHandle())),
+      m_orbit(CreateComponent<OrbitComponent>()),
       m_sensor(CreateComponent<TargetSensorComponent>()),
       m_slash(CreateComponent<SlashComponent>(
           m_sensor.GetHandle(), m_orbit.GetHandle(), m_sprite.GetHandle(),
@@ -27,6 +27,7 @@ zorynth::Sword::Sword(World &world, const AssetHandle<TextureAsset> &texture,
   m_sprite->SetTexture(texture, stats.Area);
   m_sprite->SetTexelSize(stats.TexelSize);
   m_sprite->SetZOrder(BladeZOrder);
+  m_orbit->SetTransform(m_blade.GetHandle());
   m_orbit->SetRadius(stats.HiltGap + bladeLength / 2.f);
   m_orbit->SetFacingOffset(BladeFacing);
   m_orbit->SetAngularSpeed(stats.OrbitSpeed);
