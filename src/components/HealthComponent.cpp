@@ -1,4 +1,5 @@
 #include "HealthComponent.h"
+#include "core/FieldVisitor.h"
 
 zorynth::HealthComponent::HealthComponent(Handle<Entity> owner)
     : Component(owner), m_health(0), m_maxHealth(100) {}
@@ -26,4 +27,13 @@ void zorynth::HealthComponent::SetMaxHealth(float maxHealth) {
 
 float zorynth::HealthComponent::GetHealthPercentage() const {
   return m_health / m_maxHealth;
+}
+
+void zorynth::HealthComponent::Describe(FieldVisitor &visitor) {
+  float maxHealth = m_maxHealth;
+  visitor.Field("max_health", maxHealth);
+  SetMaxHealth(maxHealth);
+  float health = m_health;
+  visitor.Field("health", health);
+  SetHealth(health);
 }

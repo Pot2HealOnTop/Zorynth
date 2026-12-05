@@ -2,6 +2,7 @@
 #include "components/MovementComponent.h"
 #include "components/Transform.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 
 zorynth::MoveTowardTargetComponent::MoveTowardTargetComponent(
@@ -51,4 +52,10 @@ void zorynth::MoveTowardTargetComponent::SetAcceptanceRadius(
           "acceptance radius");
   }
   m_acceptanceRadius = acceptanceRadius;
+}
+
+void zorynth::MoveTowardTargetComponent::Describe(FieldVisitor &visitor) {
+  float acceptanceRadius = m_acceptanceRadius;
+  visitor.Field("acceptance_radius", acceptanceRadius);
+  SetAcceptanceRadius(acceptanceRadius);
 }

@@ -2,6 +2,7 @@
 #include "components/Transform.h"
 #include "core/CameraManager.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 
 zorynth::VirtualPoseComponent::VirtualPoseComponent(Handle<Entity> owner)
@@ -41,4 +42,11 @@ zorynth::CameraPose zorynth::VirtualPoseComponent::GetPose() const {
   }
   pose.Zoom = m_zoom;
   return pose;
+}
+
+void zorynth::VirtualPoseComponent::Describe(FieldVisitor &visitor) {
+  visitor.Field("priority", m_priority);
+  float zoom = m_zoom;
+  visitor.Field("zoom", zoom);
+  SetZoom(zoom);
 }

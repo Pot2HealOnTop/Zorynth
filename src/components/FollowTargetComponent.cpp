@@ -1,6 +1,7 @@
 #include "components/FollowTargetComponent.h"
 #include "components/Transform.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include <SFML/System/Angle.hpp>
 
@@ -78,4 +79,16 @@ void zorynth::FollowTargetComponent::Snap() {
   if (m_transform.IsValid() && m_target.IsValid()) {
     m_transform.Get().SetPosition(m_target.Get().GetPosition());
   }
+}
+
+void zorynth::FollowTargetComponent::Describe(FieldVisitor &visitor) {
+  float frequency = m_frequency;
+  visitor.Field("frequency", frequency);
+  SetFrequency(frequency);
+  float damping = m_damping;
+  visitor.Field("damping", damping);
+  SetDamping(damping);
+  float maxDistance = m_maxDistance;
+  visitor.Field("max_distance", maxDistance);
+  SetMaxDistance(maxDistance);
 }
