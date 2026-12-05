@@ -17,6 +17,7 @@ void zorynth::Game::Initialize() {
   m_frameClock.restart();
   GameContext context = CreateContext();
   m_scene.Initialize(context);
+  m_ui.Initialize(context);
 }
 
 void zorynth::Game::Update() {
@@ -29,16 +30,19 @@ void zorynth::Game::Update() {
     }
 
     m_inputManager.Update(m_window);
+    m_ui.Update(context);
     m_scene.Update(context);
 
     m_window.clear();
     m_scene.Render(m_window);
+    m_ui.Render(m_window);
     m_window.display();
   }
 }
 
 void zorynth::Game::CleanUp() {
   GameContext context = CreateContext();
+  m_ui.CleanUp(context);
   m_scene.CleanUp(context);
   m_assets.CollectUnused();
 }
