@@ -6,7 +6,6 @@
 #include "assets/ShaderAsset.h"
 #include "assets/TextureAsset.h"
 #include "core/World.h"
-#include "entities/SwordStats.h"
 #include "generated/AssetCatalog.h"
 #include <array>
 #include <cstddef>
@@ -44,7 +43,6 @@ int zorynth::AssetValidator::ValidateCatalog() {
   validated += LoadAll(catalog::Textures, assets);
   validated += LoadAll(catalog::Shaders, assets);
   validated += LoadAll(catalog::Animations, assets);
-  validated += LoadAll(catalog::SwordStats, assets);
   validated += SpawnAll(catalog::Entities, assets);
   validated += SpawnAll(catalog::Scenes, assets);
   return validated;

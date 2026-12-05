@@ -1,6 +1,5 @@
 #include "assets/AssetManager.h"
 #include "assets/Animation.h"
-#include "entities/SwordStats.h"
 #include "assets/ShaderAsset.h"
 #include "core/Fatal.h"
 #include "generated/AssetCatalog.h"
@@ -46,10 +45,6 @@ void zorynth::AssetManager::RegisterCatalog() {
   }
   for (const AssetDeclaration<AnimationAsset> *declaration :
        catalog::Animations) {
-    Register(*declaration);
-  }
-  for (const AssetDeclaration<SwordStatsAsset> *declaration :
-       catalog::SwordStats) {
     Register(*declaration);
   }
 }
