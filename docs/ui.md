@@ -33,6 +33,25 @@ const zorynth::UIElementRegistration<zorynth::MyElement>
 `Describe(FieldVisitor &)` décrit les champs de l'élément, comme pour les
 components (voir [format-yaml.md](format-yaml.md)).
 
+## Éléments
+
+### Barre de progression
+
+`UIProgressBar` (`src/ui/UIProgressBar.h`) dessine un fond puis un
+remplissage sur son rectangle.
+
+| Champ              | C++                  | Défaut          |
+|--------------------|----------------------|-----------------|
+| `progress`         | `SetProgress`        | `0`             |
+| `background_color` | `SetBackgroundColor` | noir            |
+| `fill_color`       | `SetFillColor`       | blanc           |
+| `fill_direction`   | `SetFillDirection`   | `left_to_right` |
+
+- `progress` va de 0 (vide) à 1 (pleine) ; une valeur hors de cet
+  intervalle est une erreur fatale.
+- `fill_direction` : `left_to_right`, `right_to_left`, `bottom_to_top` ou
+  `top_to_bottom` (`UIFillDirection`).
+
 ## UIRoot
 
 `UIRoot` (`src/ui/UIRoot.h`) possède son propre `ZObjectRegistry` et
