@@ -1,0 +1,74 @@
+#include "ui/UIRoot.h"
+#include "core/Fatal.h"
+#include <SFML/Graphics/Rect.hpp>
+#include <SFML/Graphics/RenderTarget.hpp>
+#include <SFML/Graphics/View.hpp>
+
+namespace {
+float ComputeCenteredOffset(unsigned targetLength, unsigned contentLength) {
+  const int offset =
+      (static_cast<int>(targetLength) - static_cast<int>(contentLength)) / 2;
+  return static_cast<float>(offset) / static_cast<float>(targetLength);
+}
+
+float ComputeRatio(unsigned contentLength, unsigned targetLength) {
+  return static_cast<float>(contentLength) / static_cast<float>(targetLength);
+}
+} // namespace
+
+zorynth::UIRoot::UIRoot()
+    : m_root(OwningHandle<UIElement>::Create(m_registry)) {}
+
+void zorynth::UIRoot::Initialize(const GameContext &context) {
+  m_root->Initialize(context);
+}
+
+void zorynth::UIRoot::Update(const GameContext &context) {
+  m_root->Update(context);
+}
+
+void zorynth::UIRoot::Render(sf::RenderTarget &target) {
+  const sf::View previousView = target.getView();
+  target.setView(CreateView(target.getSize()));
+  target.draw(*m_root);
+  target.setView(previousView);
+}
+
+void zorynth::UIRoot::CleanUp(const GameContext &context) {
+  m_root->CleanUp(context);
+}
+
+void zorynth::UIRoot::SetReferenceSize(sf::Vector2u referenceSize) {
+  if (referenceSize.x == 0 || referenceSize.y == 0) {
+    Fatal("UIRoot::SetReferenceSize: reference size must not be empty");
+  }
+  m_referenceSize = referenceSize;
+}
+
+unsigned zorynth::UIRoot::ComputeScale(sf::Vector2u targetSize) const {
+  const unsigned horizontalScale = targetSize.x / m_referenceSize.x;
+  const unsigned verticalScale = targetSize.y / m_referenceSize.y;
+  const unsigned scale =
+      horizontalScale < verticalScale ? horizontalScale : verticalScale;
+  return scale > 0 ? scale : 1;
+}
+
+sf::View zorynth::UIRoot::CreateView(sf::Vector2u targetSize) const {
+  if (targetSize.x == 0 || targetSize.y == 0) {
+    Fatal("UIRoot::CreateView: target size must not be empty");
+  }
+  const sf::Vector2u scaledSize = m_referenceSize * ComputeScale(targetSize);
+  sf::View view(sf::FloatRect({0.f, 0.f}, sf::Vector2f(m_referenceSize)));
+  view.setViewport(
+      sf::FloatRect({ComputeCenteredOffset(targetSize.x, scaledSize.x),
+                     ComputeCenteredOffset(targetSize.y, scaledSize.y)},
+                    {ComputeRatio(scaledSize.x, targetSize.x),
+                     ComputeRatio(scaledSize.y, targetSize.y)}));
+  return view;
+}
+
+sf::Vector2f
+zorynth::UIRoot::MapWindowToUI(sf::Vector2i windowPixel,
+                               const sf::RenderTarget &target) const {
+  return target.mapPixelToCoords(windowPixel, CreateView(target.getSize()));
+}
