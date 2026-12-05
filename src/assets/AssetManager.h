@@ -66,7 +66,7 @@ public:
     Entry &entry = GetEntry(key.GetValue(), GetAssetTypeId<T>());
     if (!entry.Instance.IsValid()) {
       OwningHandle<T> instance = OwningHandle<T>::Create(m_registry, key);
-      if (!instance->Load(entry.Path)) {
+      if (!instance->Load(entry.Path, *this)) {
         FatalLoadFailed(entry);
       }
       entry.Instance = std::move(instance);
