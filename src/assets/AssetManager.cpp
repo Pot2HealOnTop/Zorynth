@@ -147,11 +147,11 @@ void zorynth::AssetManager::FatalLoadFailed(const Entry &entry) {
 
 std::size_t zorynth::AssetManager::CollectUnused() {
   std::size_t total = 0;
-  std::size_t collected = CollectUnusedPass();
-  while (collected > 0) {
-    total += collected;
+  std::size_t collected = 0;
+  do {
     collected = CollectUnusedPass();
-  }
+    total += collected;
+  } while (collected > 0);
   return total;
 }
 
