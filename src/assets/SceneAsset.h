@@ -2,7 +2,9 @@
 #define __SCENE_ASSET
 
 #include "assets/Asset.h"
+#include "assets/AssetHandle.h"
 #include "assets/AssetKey.h"
+#include "assets/EntityAsset.h"
 #include "yaml/YamlDocument.h"
 #include "yaml/YamlNode.h"
 #include <string_view>
@@ -13,7 +15,9 @@ class World;
 
 class SceneAsset : public Asset {
 public:
+  static constexpr int MaxEntities = 256;
   static constexpr std::string_view EntitiesKey = "entities";
+  static constexpr std::string_view EntityKey = "entity";
   static constexpr std::string_view ComponentsKey = "components";
 
   explicit SceneAsset(AssetKey<SceneAsset> key) : Asset(key) {}
@@ -28,8 +32,10 @@ private:
   static void CheckRoot(YamlNode root);
   static void CheckEntities(YamlNode entities);
   static void CheckEntity(YamlNode entity);
+  void LoadEntityAssets(AssetManager &assets);
 
   YamlDocument m_document;
+  AssetHandle<EntityAsset> m_entityAssets[MaxEntities]{};
 };
 } // namespace zorynth
 
