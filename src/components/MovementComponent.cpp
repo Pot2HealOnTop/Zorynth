@@ -12,16 +12,8 @@ constexpr float DefaultAccelerationScale = 1.f;
 constexpr float ReverseAccelerationScale = 2.f;
 } // namespace
 
-zorynth::MovementComponent::MovementComponent(Handle<Entity> owner,
-                                              Handle<Transform> transform)
-    : Component(owner) {
-  SetTransform(transform);
-}
-zorynth::MovementComponent::MovementComponent(
-    Handle<Entity> owner, Handle<ColliderComponent> collider)
-    : Component(owner) {
-  SetCollider(collider);
-}
+zorynth::MovementComponent::MovementComponent(Handle<Entity> owner)
+    : Component(owner) {}
 
 void zorynth::MovementComponent::Initialize(const GameContext &) {}
 

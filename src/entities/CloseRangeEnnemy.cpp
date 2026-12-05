@@ -19,8 +19,7 @@ zorynth::CloseRangeEnnemy::CloseRangeEnnemy(
     : Entity(world), m_transform(CreateComponent<Transform>()),
       m_sprite(CreateComponent<SpriteComponent>()),
       m_moveTowardTarget(CreateComponent<MoveTowardTargetComponent>()),
-      m_movement(
-          CreateComponent<MovementComponent>(m_transform.GetHandle())),
+      m_movement(CreateComponent<MovementComponent>()),
       m_collider(CreateComponent<CircleColliderComponent>()),
       m_contactDamage(CreateComponent<ContactDamageComponent>(
           m_collider.GetHandle(), physics::CollisionChannel::Player,
@@ -34,6 +33,7 @@ zorynth::CloseRangeEnnemy::CloseRangeEnnemy(
   m_collider->SetRadius(ColliderRadius);
   m_collider->SetProfile(physics::profile::Enemy());
   m_collider->SetWeight(ColliderWeight);
+  m_movement->SetTransform(m_transform.GetHandle());
   m_movement->SetCollider(m_collider.GetHandle());
   m_movement->SetMaxSpeed(MaxSpeed);
   m_moveTowardTarget->SetMovement(m_movement.GetHandle());
