@@ -14,7 +14,7 @@ zorynth::Sword::Sword(World &world, const AssetHandle<TextureAsset> &texture,
       m_blade(CreateComponent<Transform>()),
       m_sprite(CreateComponent<SpriteComponent>()),
       m_orbit(CreateComponent<OrbitComponent>(m_blade.GetHandle())),
-      m_sensor(CreateComponent<TargetSensorComponent>(m_pivot.GetHandle())),
+      m_sensor(CreateComponent<TargetSensorComponent>()),
       m_slash(CreateComponent<SlashComponent>(
           m_sensor.GetHandle(), m_orbit.GetHandle(), m_sprite.GetHandle(),
           std::make_unique<DirectDamage>(stats.DamageAmount))),
@@ -30,6 +30,7 @@ zorynth::Sword::Sword(World &world, const AssetHandle<TextureAsset> &texture,
   m_orbit->SetRadius(stats.HiltGap + bladeLength / 2.f);
   m_orbit->SetFacingOffset(BladeFacing);
   m_orbit->SetAngularSpeed(stats.OrbitSpeed);
+  m_sensor->SetTransform(m_pivot.GetHandle());
   m_sensor->SetRadius(stats.HiltGap + bladeLength);
   m_sensor->SetChannelMask(stats.TargetMask);
   m_slash->SetCooldown(stats.Cooldown);
