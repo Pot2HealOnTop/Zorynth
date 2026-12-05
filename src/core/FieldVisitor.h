@@ -12,7 +12,6 @@
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
 #include <cstdint>
-#include <iterator>
 #include <memory>
 #include <string_view>
 #include <type_traits>
@@ -73,23 +72,23 @@ public:
 
   template <typename T>
   void Field(std::string_view name, std::unique_ptr<T> &value) {
-    constexpr int Count =
-        static_cast<int>(std::size(PolymorphicTypes<T>::List));
-    const PolymorphicType<T> *types = PolymorphicTypes<T>::List;
-    std::string_view names[Count];
+    using Registry = PolymorphicRegistry<T>;
+    const int count = Registry::GetCount();
+    std::string_view names[Registry::MaxTypes];
     int index = -1;
-    for (int entry = 0; entry < Count; entry++) {
-      names[entry] = types[entry].Name;
-      if (value && types[entry].IsInstance(*value)) {
+    for (int entry = 0; entry < count; entry++) {
+      names[entry] = Registry::Get(entry).Name;
+      if (value && Registry::Get(entry).IsInstance(*value)) {
         index = entry;
       }
     }
-    FieldVisitor *object = BeginObject(name, index, names, Count);
+    FieldVisitor *object = BeginObject(name, index, names, count);
     if (object == nullptr) {
       return;
     }
-    if (!value || !types[index].IsInstance(*value)) {
-      value = types[index].Create();
+    const PolymorphicType<T> &type = Registry::Get(index);
+    if (!value || !type.IsInstance(*value)) {
+      value = type.Create();
     }
     value->Describe(*object);
     EndObject();

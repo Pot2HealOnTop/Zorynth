@@ -1,5 +1,11 @@
 #include "DirectHeal.h"
 #include "core/FieldVisitor.h"
+#include "core/PolymorphicType.h"
+
+namespace {
+const zorynth::PolymorphicRegistration<zorynth::Heal, zorynth::DirectHeal>
+    Registration("DirectHeal");
+} // namespace
 
 float zorynth::DirectHeal::GetAmount() const { return m_amount; }
 

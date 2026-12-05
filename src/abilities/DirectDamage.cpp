@@ -1,5 +1,11 @@
 #include "DirectDamage.h"
 #include "core/FieldVisitor.h"
+#include "core/PolymorphicType.h"
+
+namespace {
+const zorynth::PolymorphicRegistration<zorynth::Damage, zorynth::DirectDamage>
+    Registration("DirectDamage");
+} // namespace
 
 void zorynth::DirectDamage::SetAmount(float amount) { m_amount = amount; }
 
