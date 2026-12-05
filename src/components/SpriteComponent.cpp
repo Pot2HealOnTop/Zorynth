@@ -1,5 +1,6 @@
 #include "components/SpriteComponent.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include <SFML/Graphics/Image.hpp>
 #include <cassert>
 
@@ -29,6 +30,46 @@ void zorynth::SpriteComponent::Initialize_impl(const GameContext &) {}
 void zorynth::SpriteComponent::Update(const GameContext &) {}
 
 void zorynth::SpriteComponent::CleanUp_impl(const GameContext &) {}
+
+void zorynth::SpriteComponent::Describe(FieldVisitor &visitor) {
+  RenderableComponent::Describe(visitor);
+  DescribeTexture(visitor);
+  float texelSize = m_sprite.getScale().x;
+  visitor.Field("texel_size", texelSize);
+  SetTexelSize(texelSize);
+  DescribePalette(visitor);
+}
+
+void zorynth::SpriteComponent::DescribeTexture(FieldVisitor &visitor) {
+  AssetHandle<TextureAsset> texture = m_texture;
+  sf::IntRect area = m_sprite.getTextureRect();
+  visitor.Field("texture", texture);
+  visitor.Field("area", area);
+  if (!texture.IsValid()) {
+    return;
+  }
+  const bool isFullTexture = area.size == sf::Vector2i{};
+  if (isFullTexture) {
+    SetTexture(texture);
+  } else {
+    SetTexture(texture, area);
+  }
+}
+
+void zorynth::SpriteComponent::DescribePalette(FieldVisitor &visitor) {
+  AssetHandle<ShaderAsset> paletteShader = m_paletteShader;
+  AssetHandle<TextureAsset> palette = m_palette;
+  visitor.Field("palette_shader", paletteShader);
+  visitor.Field("palette", palette);
+  if (!(paletteShader == m_paletteShader) || !(palette == m_palette)) {
+    SetPalette(paletteShader, palette);
+  }
+  int paletteRow = m_paletteRow;
+  visitor.Field("palette_row", paletteRow);
+  if (paletteRow != m_paletteRow) {
+    SetPaletteRow(paletteRow);
+  }
+}
 
 void zorynth::SpriteComponent::SetTexture(
     const AssetHandle<TextureAsset> &texture) {

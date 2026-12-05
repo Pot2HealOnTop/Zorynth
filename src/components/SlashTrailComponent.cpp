@@ -1,6 +1,7 @@
 #include "components/SlashTrailComponent.h"
 #include "components/SlashComponent.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include <cstdint>
 
@@ -47,6 +48,27 @@ void zorynth::SlashTrailComponent::Update(const GameContext &context) {
 
 void zorynth::SlashTrailComponent::CleanUp_impl(const GameContext &) {
   m_vertices.clear();
+}
+
+void zorynth::SlashTrailComponent::Describe(FieldVisitor &visitor) {
+  RenderableComponent::Describe(visitor);
+  sf::Color color = m_color;
+  visitor.Field("color", color);
+  SetColor(color);
+  float innerRadius = m_innerRadius;
+  float outerRadius = m_outerRadius;
+  visitor.Field("inner_radius", innerRadius);
+  visitor.Field("outer_radius", outerRadius);
+  SetRadii(innerRadius, outerRadius);
+  float texelSize = m_texelSize;
+  visitor.Field("texel_size", texelSize);
+  SetTexelSize(texelSize);
+  sf::Angle length = m_length;
+  visitor.Field("length", length);
+  SetLength(length);
+  sf::Time retractDuration = m_retractDuration;
+  visitor.Field("retract_duration", retractDuration);
+  SetRetractDuration(retractDuration);
 }
 
 void zorynth::SlashTrailComponent::SetColor(sf::Color color) {

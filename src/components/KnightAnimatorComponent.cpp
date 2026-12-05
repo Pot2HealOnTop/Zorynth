@@ -2,6 +2,7 @@
 #include "components/AnimationComponent.h"
 #include "components/MovementComponent.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include <cmath>
 
 namespace {
@@ -10,6 +11,17 @@ const sf::Angle MinVerticalAngle = sf::degrees(80.f);
 
 zorynth::KnightAnimatorComponent::KnightAnimatorComponent(Handle<Entity> owner)
     : Component(owner) {}
+
+void zorynth::KnightAnimatorComponent::Describe(FieldVisitor &visitor) {
+  visitor.Field("idle_front", m_idleAnimations[Front]);
+  visitor.Field("idle_back", m_idleAnimations[Back]);
+  visitor.Field("idle_right", m_idleAnimations[Right]);
+  visitor.Field("idle_left", m_idleAnimations[Left]);
+  visitor.Field("walk_front", m_walkAnimations[Front]);
+  visitor.Field("walk_back", m_walkAnimations[Back]);
+  visitor.Field("walk_right", m_walkAnimations[Right]);
+  visitor.Field("walk_left", m_walkAnimations[Left]);
+}
 
 void zorynth::KnightAnimatorComponent::SetIdleAnimation(
     Facing facing, const AssetHandle<AnimationAsset> &animation) {

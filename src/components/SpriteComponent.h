@@ -14,6 +14,7 @@ public:
   explicit SpriteComponent(Handle<Entity> owner);
 
   void Update(const GameContext &context) override;
+  void Describe(FieldVisitor &visitor) override;
 
   void SetTexture(const AssetHandle<TextureAsset> &texture);
   void SetTexture(const AssetHandle<TextureAsset> &texture, sf::IntRect area);
@@ -36,6 +37,9 @@ protected:
   const sf::Drawable &GetDrawable() const override { return m_sprite; }
 
 private:
+  void DescribeTexture(FieldVisitor &visitor);
+  void DescribePalette(FieldVisitor &visitor);
+
   AssetHandle<TextureAsset> m_texture;
   sf::Sprite m_sprite;
   AssetHandle<ShaderAsset> m_paletteShader;
