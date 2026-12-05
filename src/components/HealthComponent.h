@@ -11,6 +11,7 @@ public:
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
+  void Describe(FieldVisitor &visitor) override;
 
   float GetHealth() const;
   void SetHealth(float health);
