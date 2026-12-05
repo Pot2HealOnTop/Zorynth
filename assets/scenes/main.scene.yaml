@@ -1,4 +1,13 @@
 entities:
+  background:
+    components:
+      Transform: {}
+      SpriteComponent:
+        transform: self
+        z_order: -1
+        texture: assets/grass_tile_64.png
+        area: [0, 0, 10667, 10667]
+        texel_size: 3
   knight:
     entity: assets/entities/knight.entity.yaml
     components:
@@ -8,3 +17,8 @@ entities:
     components:
       Transform: {position: [600, 400]}
       MoveTowardTargetComponent: {target: knight}
+  camera:
+    components:
+      Transform: {}
+      FollowTargetComponent: {transform: self, target: knight}
+      VirtualPoseComponent: {transform: self}
