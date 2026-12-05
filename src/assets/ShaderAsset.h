@@ -7,11 +7,13 @@
 #include <string_view>
 
 namespace zorynth {
+class AssetManager;
+
 class ShaderAsset : public Asset {
 public:
   explicit ShaderAsset(AssetKey<ShaderAsset> key) : Asset(key) {}
 
-  [[nodiscard]] bool Load(std::string_view path);
+  [[nodiscard]] bool Load(std::string_view path, AssetManager &assets);
 
   sf::Shader &GetShader() const { return m_shader; }
 

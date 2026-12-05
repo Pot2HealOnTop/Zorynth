@@ -7,11 +7,13 @@
 #include <string_view>
 
 namespace zorynth {
+class AssetManager;
+
 class TextureAsset : public Asset {
 public:
   explicit TextureAsset(AssetKey<TextureAsset> key) : Asset(key) {}
 
-  [[nodiscard]] bool Load(std::string_view path);
+  [[nodiscard]] bool Load(std::string_view path, AssetManager &assets);
 
   const sf::Texture &GetTexture() const { return m_texture; }
 

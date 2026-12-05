@@ -1,7 +1,7 @@
 #include "assets/ShaderAsset.h"
 #include <filesystem>
 
-bool zorynth::ShaderAsset::Load(std::string_view path) {
+bool zorynth::ShaderAsset::Load(std::string_view path, AssetManager &) {
   if (!sf::Shader::isAvailable()) {
     return false;
   }
