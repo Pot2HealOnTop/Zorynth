@@ -1,12 +1,13 @@
 #ifndef __YAML_FIELD_READER
 #define __YAML_FIELD_READER
 
+#include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "yaml/YamlNode.h"
 #include <memory>
 
 namespace zorynth {
-class YamlFieldReader final : public FieldVisitor {
+class YamlFieldReader final : public FieldVisitor, private FatalContext {
 public:
   static constexpr int MaxFields = 64;
 
@@ -24,7 +25,7 @@ public:
   void Field(std::string_view name, sf::IntRect &value) override;
 
   void Skip(std::string_view name) { Take(name); }
-  void CheckAllFieldsRead() const;
+  void CheckAllFieldsRead();
 
 protected:
   FieldVisitor *BeginObject(std::string_view name, int &typeIndex,
@@ -43,8 +44,11 @@ protected:
 
 private:
   YamlNode Take(std::string_view name);
+  void PrintContext() const override;
 
   YamlNode m_fields;
+  std::string_view m_lastFieldName;
+  YamlNode m_lastField;
   AssetManager &m_assets;
   std::unique_ptr<YamlFieldReader> m_object;
   bool m_isRead[MaxFields]{};

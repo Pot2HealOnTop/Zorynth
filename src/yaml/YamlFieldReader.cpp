@@ -1,7 +1,9 @@
 #include "yaml/YamlFieldReader.h"
+#include "yaml/YamlDocument.h"
 #include <charconv>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <string>
 
 namespace {
@@ -248,7 +250,9 @@ void zorynth::YamlFieldReader::EnumField(std::string_view name, int &index,
   }
 }
 
-void zorynth::YamlFieldReader::CheckAllFieldsRead() const {
+void zorynth::YamlFieldReader::CheckAllFieldsRead() {
+  m_lastFieldName = {};
+  m_lastField = {};
   if (!m_fields.IsValid()) {
     return;
   }
@@ -262,6 +266,8 @@ void zorynth::YamlFieldReader::CheckAllFieldsRead() const {
 }
 
 zorynth::YamlNode zorynth::YamlFieldReader::Take(std::string_view name) {
+  m_lastFieldName = name;
+  m_lastField = {};
   if (!m_fields.IsValid()) {
     return {};
   }
@@ -269,8 +275,26 @@ zorynth::YamlNode zorynth::YamlFieldReader::Take(std::string_view name) {
   for (int index = 0; index < count; index++) {
     if (m_fields.GetKey(index).GetScalar() == name) {
       m_isRead[index] = true;
-      return m_fields.GetValue(index);
+      m_lastField = m_fields.GetValue(index);
+      return m_lastField;
     }
   }
   return {};
+}
+
+void zorynth::YamlFieldReader::PrintContext() const {
+  const YamlNode node = m_lastField.IsValid() ? m_lastField : m_fields;
+  if (!node.IsValid()) {
+    return;
+  }
+  const std::string_view path = node.GetDocument().GetPath();
+  std::fprintf(stderr, "  while reading %.*s:%d:%d",
+               static_cast<int>(path.size()), path.data(), node.GetLine(),
+               node.GetColumn());
+  if (!m_lastFieldName.empty()) {
+    std::fprintf(stderr, ", near field '%.*s'",
+                 static_cast<int>(m_lastFieldName.size()),
+                 m_lastFieldName.data());
+  }
+  std::fprintf(stderr, "\n");
 }
