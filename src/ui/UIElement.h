@@ -77,6 +77,12 @@ public:
 
   void SetVisible(bool isVisible) { m_isVisible = isVisible; }
   bool IsVisible() const { return m_isVisible; }
+
+  void SetUpdateEnabled(bool isUpdateEnabled) {
+    m_isUpdateEnabled = isUpdateEnabled;
+  }
+  bool IsUpdateEnabled() const { return m_isUpdateEnabled; }
+
   bool IsInitialized() const { return m_isInitialized; }
 
 protected:
@@ -104,6 +110,7 @@ private:
   sf::Vector2f m_size{};
   sf::FloatRect m_rect{};
   bool m_isVisible = true;
+  bool m_isUpdateEnabled = true;
   bool m_isInitialized = false;
 };
 } // namespace zorynth

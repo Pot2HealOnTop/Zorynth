@@ -30,6 +30,9 @@ void zorynth::UIElement::Initialize(const GameContext &context) {
 }
 
 void zorynth::UIElement::Update(const GameContext &context) {
+  if (!m_isUpdateEnabled) {
+    return;
+  }
   FlushRemove(context);
   OnUpdate(context);
   for (std::size_t index = 0; index < m_childCount; index++) {
