@@ -2,11 +2,11 @@ components:
   Transform: {}
   SpriteComponent:
     transform: self
-    texture: assets/knight_sheet.png
+    texture: assets/textures/knight_sheet.png
     area: [0, 0, 16, 32]
     texel_size: 3
     palette_shader: assets/shaders/palette_swap.frag
-    palette: assets/knight_palette.png
+    palette: assets/textures/knight_palette.png
   AnimationComponent: {sprite: self}
   DebugPaletteSwapComponent: {sprite: self}
   CircleColliderComponent:

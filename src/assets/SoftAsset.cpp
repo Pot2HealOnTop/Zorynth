@@ -15,11 +15,11 @@ namespace catalog = zorynth::catalog;
 
 using SoftTexture = SoftAsset<TextureAsset>;
 
-constexpr SoftTexture Wizard = catalog::WizardTexture.GetKey();
-static_assert(Wizard.GetKey() == catalog::WizardTexture.GetKey());
+constexpr SoftTexture Wizard = catalog::TexturesWizardTexture.GetKey();
+static_assert(Wizard.GetKey() == catalog::TexturesWizardTexture.GetKey());
 static_assert(!Wizard.IsNull());
 static_assert(SoftTexture().IsNull());
-static_assert(Wizard == SoftTexture(catalog::WizardTexture.GetKey()));
+static_assert(Wizard == SoftTexture(catalog::TexturesWizardTexture.GetKey()));
 static_assert(Wizard != SoftTexture());
 
 static_assert(sizeof(SoftTexture) == sizeof(std::uint64_t));

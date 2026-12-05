@@ -3,7 +3,7 @@ components:
   SpriteComponent:
     transform: self
     z_order: 2
-    texture: assets/sword_base.png
+    texture: assets/textures/sword_base.png
     area: [16, 0, 16, 32]
     texel_size: 3
   OrbitComponent:

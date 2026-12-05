@@ -2,7 +2,7 @@ components:
   Transform: {}
   SpriteComponent:
     transform: self
-    texture: assets/wizard.png
+    texture: assets/textures/wizard.png
     texel_size: 3
   AnimationComponent:
     sprite: self
