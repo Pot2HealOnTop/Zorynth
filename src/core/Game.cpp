@@ -7,7 +7,7 @@ m_window(),
 m_frameClock(), 
 m_inputManager(),
 m_assets(),
-m_scene() {}
+m_scene(m_assets) {}
 
 zorynth::Game::~Game() {}
 

@@ -10,6 +10,7 @@
 #include <cstddef>
 
 namespace zorynth {
+class AssetManager;
 struct GameContext;
 class World {
 public:
@@ -17,7 +18,7 @@ public:
   static constexpr std::size_t MaxPendingSpawn = 256;
   static constexpr std::size_t MaxPendingDestroy = 256;
 
-  World() = default;
+  explicit World(AssetManager &assets) : m_assets(assets) {}
   World(const World &) = delete;
   World(World &&) = delete;
   World &operator=(const World &) = delete;
@@ -33,6 +34,8 @@ public:
 
   void Destroy(Handle<Entity> entity);
   bool IsPendingDestroy(Handle<const Entity> entity) const;
+
+  AssetManager &GetAssets() { return m_assets; }
 
   ZObjectRegistry &GetRegistry() { return m_registry; }
   const ZObjectRegistry &GetRegistry() const { return m_registry; }
@@ -50,6 +53,7 @@ private:
   void FlushDestroy(GameContext &context);
   void FlushSpawn(GameContext &context);
 
+  AssetManager &m_assets;
   ZObjectRegistry m_registry{};
   RenderManager m_renderer{};
   PhysicsManager m_physics{};
