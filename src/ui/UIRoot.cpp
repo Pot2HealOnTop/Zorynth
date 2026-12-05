@@ -4,7 +4,9 @@
 #include "core/InputManager.h"
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
+#include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/View.hpp>
+#include <SFML/Window/Mouse.hpp>
 #include <cmath>
 
 namespace {
@@ -28,13 +30,15 @@ void zorynth::UIRoot::Initialize(const GameContext &context) {
   m_root->Initialize(context);
 }
 
-void zorynth::UIRoot::Update(const GameContext &context) {
+void zorynth::UIRoot::Update(const GameContext &context,
+                             const sf::RenderWindow &window) {
   RefreshScreenUpdates();
   m_root->Update(context);
   m_root->UpdateLayout(
       sf::FloatRect({0.f, 0.f}, sf::Vector2f(m_referenceSize)));
   RefreshFocus();
   HandleKeyboard(context.Input.GetUIActionMap());
+  HandleMouse(context.Input.GetUIActionMap(), window);
 }
 
 void zorynth::UIRoot::Render(sf::RenderTarget &target) {
@@ -115,6 +119,23 @@ void zorynth::UIRoot::Cancel() {
   const Handle<UIScreen> topScreen = GetTopScreen();
   if (topScreen.IsValid()) {
     topScreen.Get().OnCancel();
+  }
+}
+
+void zorynth::UIRoot::PointAt(sf::Vector2f point) {
+  RefreshFocus();
+  const Handle<UIElement> hovered = FindFocusableAt(point);
+  if (hovered.IsValid()) {
+    SetFocus(hovered);
+  }
+}
+
+void zorynth::UIRoot::ClickAt(sf::Vector2f point) {
+  RefreshFocus();
+  const Handle<UIElement> clicked = FindFocusableAt(point);
+  if (clicked.IsValid()) {
+    SetFocus(clicked);
+    clicked.Get().OnSubmit();
   }
 }
 
@@ -211,6 +232,30 @@ void zorynth::UIRoot::HandleKeyboard(const action::UI &actions) {
   }
   if (actions.Cancel.IsPressedThisFrame()) {
     Cancel();
+  }
+}
+
+zorynth::Handle<zorynth::UIElement>
+zorynth::UIRoot::FindFocusableAt(sf::Vector2f point) const {
+  for (std::size_t index = m_focusableCount; index > 0; index--) {
+    const Handle<UIElement> &candidate = m_focusables[index - 1];
+    if (candidate.Get().GetRect().contains(point)) {
+      return candidate;
+    }
+  }
+  return {};
+}
+
+void zorynth::UIRoot::HandleMouse(const action::UI &actions,
+                                  const sf::RenderWindow &window) {
+  const sf::Vector2i mousePixel = sf::Mouse::getPosition(window);
+  const sf::Vector2f point = MapWindowToUI(mousePixel, window);
+  if (mousePixel != m_previousMousePixel) {
+    PointAt(point);
+  }
+  m_previousMousePixel = mousePixel;
+  if (actions.Click.IsPressedThisFrame()) {
+    ClickAt(point);
   }
 }
 

@@ -12,6 +12,7 @@
 
 namespace sf {
 class RenderTarget;
+class RenderWindow;
 class View;
 } // namespace sf
 
@@ -36,7 +37,7 @@ public:
   ~UIRoot() = default;
 
   void Initialize(const GameContext &context);
-  void Update(const GameContext &context);
+  void Update(const GameContext &context, const sf::RenderWindow &window);
   void Render(sf::RenderTarget &target);
   void CleanUp(const GameContext &context);
 
@@ -71,6 +72,8 @@ public:
   void Navigate(sf::Vector2f direction);
   void Submit();
   void Cancel();
+  void PointAt(sf::Vector2f point);
+  void ClickAt(sf::Vector2f point);
 
 private:
   void RefreshScreenUpdates();
@@ -82,6 +85,8 @@ private:
   bool IsCollectedFocusable(Handle<const UIElement> element) const;
   Handle<UIElement> FindFocusableToward(sf::Vector2f direction) const;
   void HandleKeyboard(const action::UI &actions);
+  Handle<UIElement> FindFocusableAt(sf::Vector2f point) const;
+  void HandleMouse(const action::UI &actions, const sf::RenderWindow &window);
 
   ZObjectRegistry m_registry{};
   OwningHandle<UIElement> m_root;
@@ -92,6 +97,7 @@ private:
   Handle<UIElement> m_focusables[MaxFocusables]{};
   std::size_t m_focusableCount = 0;
   sf::Vector2f m_previousNavigation{};
+  sf::Vector2i m_previousMousePixel{};
 };
 } // namespace zorynth
 
