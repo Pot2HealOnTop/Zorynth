@@ -190,6 +190,25 @@ void zorynth::YamlFieldReader::EndObject() {
   m_object.reset();
 }
 
+void zorynth::YamlFieldReader::EnumListField(std::string_view name, bool *isSet,
+                                             const std::string_view *names,
+                                             int count) {
+  const YamlNode node = Take(name);
+  if (!node.IsValid()) {
+    return;
+  }
+  if (!node.IsSequence()) {
+    node.Fail("expected a sequence");
+  }
+  for (int entry = 0; entry < count; entry++) {
+    isSet[entry] = false;
+  }
+  const int itemCount = node.GetCount();
+  for (int item = 0; item < itemCount; item++) {
+    isSet[FindName(node.GetItem(item), names, count)] = true;
+  }
+}
+
 void zorynth::YamlFieldReader::TimeListField(std::string_view name,
                                              sf::Time *values, int capacity) {
   const YamlNode node = Take(name);

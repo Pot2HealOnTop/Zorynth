@@ -31,6 +31,8 @@ protected:
                             const std::string_view *typeNames,
                             int typeCount) override;
   void EndObject() override;
+  void EnumListField(std::string_view name, bool *isSet,
+                     const std::string_view *names, int count) override;
   void TimeListField(std::string_view name, sf::Time *values,
                      int capacity) override;
   void AssetField(std::string_view name, std::uint64_t &key,
