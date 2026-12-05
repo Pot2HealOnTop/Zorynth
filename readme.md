@@ -88,6 +88,10 @@ make            # compile : objets dans obj/, exécutable dans bin/
 ./bin/zorynth   # lance le jeu
 ```
 
+`make` valide aussi tous les assets (`./bin/zorynth --validate`) dès que le
+binaire ou un fichier de `assets/` ou `shader/` change : un YAML invalide fait
+échouer le build avec `fichier:ligne:colonne` et la raison.
+
 Autres cibles :
 
 ```bash
