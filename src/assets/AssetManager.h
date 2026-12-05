@@ -132,6 +132,7 @@ private:
                             std::uint64_t (&keys)[MaxAssets]) const;
   static void InsertSortedByPath(const Entry *(&sorted)[MaxAssets],
                                  std::size_t count, const Entry &entry);
+  std::size_t CollectUnusedPass();
   [[noreturn]] static void FatalLoadFailed(const Entry &entry);
 
   ZObjectRegistry m_registry;

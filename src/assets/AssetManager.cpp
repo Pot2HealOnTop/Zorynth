@@ -146,6 +146,16 @@ void zorynth::AssetManager::FatalLoadFailed(const Entry &entry) {
 }
 
 std::size_t zorynth::AssetManager::CollectUnused() {
+  std::size_t total = 0;
+  std::size_t collected = CollectUnusedPass();
+  while (collected > 0) {
+    total += collected;
+    collected = CollectUnusedPass();
+  }
+  return total;
+}
+
+std::size_t zorynth::AssetManager::CollectUnusedPass() {
   std::size_t collected = 0;
   for (Entry &entry : m_entries) {
     if (entry.Instance.IsValid() && !entry.Instance->IsUsed()) {
