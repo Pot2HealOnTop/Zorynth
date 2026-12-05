@@ -2,11 +2,14 @@
 #define __ANIMATION
 
 #include "assets/AssetHandle.h"
+#include "assets/DataAsset.h"
 #include "assets/TextureAsset.h"
 #include <SFML/System/Time.hpp>
 #include <SFML/System/Vector2.hpp>
 
 namespace zorynth {
+class FieldVisitor;
+
 enum class AnimationMode { Once, Loop, PingPong };
 
 struct Animation {
@@ -26,8 +29,12 @@ struct Animation {
     return hasOwnDuration ? FrameDurations[frame] : FrameDuration;
   }
 
+  void Describe(FieldVisitor &visitor);
+
   bool operator==(const Animation &) const = default;
 };
+
+using AnimationAsset = DataAsset<Animation>;
 } // namespace zorynth
 
 #endif // __ANIMATION
