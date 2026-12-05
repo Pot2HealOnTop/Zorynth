@@ -15,6 +15,7 @@ public:
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
+  void Describe(FieldVisitor &visitor) override;
 
   void SetTransform(Handle<const Transform> transform);
   Handle<const Transform> GetTransform() const { return m_transform; }
