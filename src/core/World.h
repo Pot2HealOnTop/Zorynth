@@ -3,14 +3,11 @@
 
 #include "core/CameraManager.h"
 #include "core/Entity.h"
-#include "core/Fatal.h"
 #include "core/Handle.h"
 #include "core/PhysicsManager.h"
 #include "core/RenderManager.h"
 #include "core/ZObjectRegistry.h"
 #include <cstddef>
-#include <type_traits>
-#include <utility>
 
 namespace zorynth {
 struct GameContext;
@@ -32,19 +29,7 @@ public:
   void Render(sf::RenderTarget &target);
   void CleanUp(GameContext &context);
 
-  template <typename T, typename... Args> Handle<T> Spawn(Args &&...args) {
-    static_assert(std::is_base_of_v<Entity, T>,
-                  "T must derive from zorynth::Entity");
-    if (m_pendingSpawnCount >= MaxPendingSpawn) {
-      Fatal("World::Spawn: pending spawn capacity exceeded");
-    }
-    OwningHandle<T> entity =
-        OwningHandle<T>::Create(m_registry, *this, std::forward<Args>(args)...);
-    const Handle<T> handle = entity.GetHandle();
-    m_pendingSpawn[m_pendingSpawnCount] = std::move(entity);
-    m_pendingSpawnCount++;
-    return handle;
-  }
+  Handle<Entity> Spawn();
 
   void Destroy(Handle<Entity> entity);
   bool IsPendingDestroy(Handle<const Entity> entity) const;

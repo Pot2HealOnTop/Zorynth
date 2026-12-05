@@ -42,7 +42,7 @@ zorynth::ComponentLayers::Spawn(World &world, AssetManager &assets) const {
 
 zorynth::Handle<zorynth::Entity>
 zorynth::ComponentLayers::Create(World &world) const {
-  const Handle<Entity> entity = world.Spawn<Entity>();
+  const Handle<Entity> entity = world.Spawn();
   for (int layer = 0; layer < m_count; layer++) {
     AddComponents(entity.Get(), m_layers[layer]);
   }
