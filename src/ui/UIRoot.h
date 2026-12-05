@@ -1,10 +1,14 @@
 #ifndef __UI_ROOT
 #define __UI_ROOT
 
+#include "core/Fatal.h"
 #include "core/Handle.h"
 #include "core/ZObjectRegistry.h"
 #include "ui/UIElement.h"
+#include "ui/UIScreen.h"
 #include <SFML/System/Vector2.hpp>
+#include <cstddef>
+#include <type_traits>
 
 namespace sf {
 class RenderTarget;
@@ -17,6 +21,7 @@ struct GameContext;
 class UIRoot {
 public:
   static constexpr sf::Vector2u DefaultReferenceSize{800, 800};
+  static constexpr std::size_t MaxScreens = 8;
 
   UIRoot();
   UIRoot(const UIRoot &) = delete;
@@ -41,10 +46,31 @@ public:
   Handle<UIElement> GetRoot() { return m_root.GetHandle(); }
   Handle<const UIElement> GetRoot() const { return m_root.GetHandle(); }
 
+  template <typename T> Handle<T> PushScreen() {
+    static_assert(std::is_base_of_v<UIScreen, T>,
+                  "T must derive from zorynth::UIScreen");
+    if (m_screenCount >= MaxScreens) {
+      Fatal("UIRoot::PushScreen: screen capacity exceeded");
+    }
+    const Handle<T> screen = m_root->AddChild<T>();
+    m_screens[m_screenCount] = screen;
+    m_screenCount++;
+    return screen;
+  }
+
+  void PopScreen();
+  Handle<UIScreen> GetTopScreen();
+  std::size_t GetScreenCount() const { return m_screenCount; }
+
 private:
+  void RefreshScreenUpdates();
+  std::size_t FindFirstUpdatedScreen() const;
+
   ZObjectRegistry m_registry{};
   OwningHandle<UIElement> m_root;
   sf::Vector2u m_referenceSize = DefaultReferenceSize;
+  Handle<UIScreen> m_screens[MaxScreens]{};
+  std::size_t m_screenCount = 0;
 };
 } // namespace zorynth
 
