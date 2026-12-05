@@ -29,6 +29,15 @@ struct AssetType {
 const AssetType AssetTypes[] = {
     {"TextureAsset", "Texture", "Textures", {".png", ".jpg", ".jpeg", ".bmp", ".tga"}},
     {"ShaderAsset", "Shader", "Shaders", {".frag"}},
+    {"EntityAsset", "Entity", "Entities", {".entity.yaml"}},
+    {"SceneAsset", "Scene", "Scenes", {".scene.yaml"}},
+};
+
+constexpr std::string_view YamlExtension = ".yaml";
+
+struct FileType {
+  const AssetType *Type = nullptr;
+  std::size_t ExtensionLength = 0;
 };
 
 struct Entry {
@@ -102,18 +111,20 @@ std::string ToIdentifier(std::string_view text, std::string_view path) {
   return identifier;
 }
 
-const AssetType *FindType(const std::string &extension) {
+FileType FindType(const std::string &fileName) {
   for (const AssetType &type : AssetTypes) {
-    if (std::find(type.Extensions.begin(), type.Extensions.end(),
-                  extension) != type.Extensions.end()) {
-      return &type;
+    for (const std::string_view extension : type.Extensions) {
+      if (fileName.size() > extension.size() && fileName.ends_with(extension)) {
+        return {&type, extension.size()};
+      }
     }
   }
-  return nullptr;
+  return {};
 }
 
-Entry MakeEntry(const AssetType &type, const fs::path &root,
+Entry MakeEntry(const FileType &fileType, const fs::path &root,
                 const fs::path &file) {
+  const AssetType &type = *fileType.Type;
   const std::string relative = ToAscii(file.lexically_relative(root));
   Entry entry;
   entry.Type = &type;
@@ -124,7 +135,7 @@ Entry MakeEntry(const AssetType &type, const fs::path &root,
   }
 
   const std::string stem =
-      relative.substr(0, relative.size() - file.extension().string().size());
+      relative.substr(0, relative.size() - fileType.ExtensionLength);
   entry.Name = ToSnakeCase(stem);
   entry.Identifier = ToIdentifier(stem, entry.Path) + std::string(type.Suffix);
 
@@ -146,10 +157,13 @@ void ScanFolder(const fs::path &root, std::vector<Entry> &entries) {
     if (!file.is_regular_file()) {
       continue;
     }
-    const AssetType *type =
-        FindType(ToLower(ToAscii(file.path().extension())));
-    if (type != nullptr) {
-      entries.push_back(MakeEntry(*type, root, file.path()));
+    const std::string fileName = ToLower(ToAscii(file.path().filename()));
+    const FileType type = FindType(fileName);
+    if (type.Type != nullptr) {
+      entries.push_back(MakeEntry(type, root, file.path()));
+    } else if (fileName.ends_with(YamlExtension)) {
+      Fail("unknown yaml asset type, expected name.type.yaml: " +
+           ToAscii(file.path()));
     }
   }
 }
