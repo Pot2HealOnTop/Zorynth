@@ -18,6 +18,10 @@ class View;
 namespace zorynth {
 struct GameContext;
 
+namespace action {
+class UI;
+}
+
 class UIRoot {
 public:
   static constexpr sf::Vector2u DefaultReferenceSize{800, 800};
@@ -64,6 +68,9 @@ public:
   std::size_t GetScreenCount() const { return m_screenCount; }
 
   Handle<UIElement> GetFocus() const { return m_focus; }
+  void Navigate(sf::Vector2f direction);
+  void Submit();
+  void Cancel();
 
 private:
   void RefreshScreenUpdates();
@@ -73,6 +80,8 @@ private:
   void CollectFocusables();
   void AddFocusables(UIElement &element);
   bool IsCollectedFocusable(Handle<const UIElement> element) const;
+  Handle<UIElement> FindFocusableToward(sf::Vector2f direction) const;
+  void HandleKeyboard(const action::UI &actions);
 
   ZObjectRegistry m_registry{};
   OwningHandle<UIElement> m_root;
@@ -82,6 +91,7 @@ private:
   Handle<UIElement> m_focus;
   Handle<UIElement> m_focusables[MaxFocusables]{};
   std::size_t m_focusableCount = 0;
+  sf::Vector2f m_previousNavigation{};
 };
 } // namespace zorynth
 

@@ -1,10 +1,15 @@
 #include "ui/UIRoot.h"
 #include "core/Fatal.h"
+#include "core/GameContext.h"
+#include "core/InputManager.h"
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
 #include <SFML/Graphics/View.hpp>
+#include <cmath>
 
 namespace {
+constexpr float LateralDistancePenalty = 2.f;
+
 float ComputeCenteredOffset(unsigned targetLength, unsigned contentLength) {
   const int offset =
       (static_cast<int>(targetLength) - static_cast<int>(contentLength)) / 2;
@@ -29,6 +34,7 @@ void zorynth::UIRoot::Update(const GameContext &context) {
   m_root->UpdateLayout(
       sf::FloatRect({0.f, 0.f}, sf::Vector2f(m_referenceSize)));
   RefreshFocus();
+  HandleKeyboard(context.Input.GetUIActionMap());
 }
 
 void zorynth::UIRoot::Render(sf::RenderTarget &target) {
@@ -82,6 +88,34 @@ std::size_t zorynth::UIRoot::FindFirstUpdatedScreen() const {
     }
   }
   return 0;
+}
+
+void zorynth::UIRoot::Navigate(sf::Vector2f direction) {
+  if (direction == sf::Vector2f()) {
+    return;
+  }
+  RefreshFocus();
+  if (!m_focus.IsValid()) {
+    return;
+  }
+  const Handle<UIElement> next = FindFocusableToward(direction.normalized());
+  if (next.IsValid()) {
+    SetFocus(next);
+  }
+}
+
+void zorynth::UIRoot::Submit() {
+  RefreshFocus();
+  if (m_focus.IsValid()) {
+    m_focus.Get().OnSubmit();
+  }
+}
+
+void zorynth::UIRoot::Cancel() {
+  const Handle<UIScreen> topScreen = GetTopScreen();
+  if (topScreen.IsValid()) {
+    topScreen.Get().OnCancel();
+  }
 }
 
 void zorynth::UIRoot::RefreshFocus() {
@@ -143,6 +177,41 @@ bool zorynth::UIRoot::IsCollectedFocusable(
     }
   }
   return false;
+}
+
+zorynth::Handle<zorynth::UIElement>
+zorynth::UIRoot::FindFocusableToward(sf::Vector2f direction) const {
+  const sf::Vector2f origin = m_focus.Get().GetRect().getCenter();
+  Handle<UIElement> best;
+  float bestScore = 0.f;
+  for (std::size_t index = 0; index < m_focusableCount; index++) {
+    const Handle<UIElement> &candidate = m_focusables[index];
+    const sf::Vector2f offset = candidate.Get().GetRect().getCenter() - origin;
+    if (candidate == m_focus || offset.dot(direction) <= 0.f) {
+      continue;
+    }
+    const float score = offset.length() + LateralDistancePenalty *
+                                              std::abs(offset.cross(direction));
+    if (!best.IsValid() || score < bestScore) {
+      best = candidate;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+void zorynth::UIRoot::HandleKeyboard(const action::UI &actions) {
+  const sf::Vector2f navigation = actions.Navigate.GetValue();
+  if (navigation != m_previousNavigation) {
+    Navigate(navigation);
+  }
+  m_previousNavigation = navigation;
+  if (actions.Submit.IsPressedThisFrame()) {
+    Submit();
+  }
+  if (actions.Cancel.IsPressedThisFrame()) {
+    Cancel();
+  }
 }
 
 void zorynth::UIRoot::SetReferenceSize(sf::Vector2u referenceSize) {
