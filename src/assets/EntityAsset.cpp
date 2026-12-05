@@ -1,5 +1,7 @@
 #include "assets/EntityAsset.h"
 #include "core/ComponentType.h"
+#include "core/World.h"
+#include "yaml/YamlFieldReader.h"
 #include <filesystem>
 #include <string>
 #include <system_error>
@@ -19,6 +21,34 @@ bool zorynth::EntityAsset::Load(std::string_view path, AssetManager &) {
 zorynth::YamlNode zorynth::EntityAsset::GetComponents(int level) const {
   const YamlNode root = m_hierarchy.GetRoot(level);
   return root.IsValid() ? root.Find(ComponentsKey) : YamlNode{};
+}
+
+zorynth::Handle<zorynth::Entity>
+zorynth::EntityAsset::Spawn(World &world, AssetManager &assets) const {
+  const Handle<Entity> entity = world.Spawn<Entity>();
+  for (int level = 0; level < GetLevelCount(); level++) {
+    const YamlNode components = GetComponents(level);
+    if (components.IsValid()) {
+      ApplyComponents(entity.Get(), components, assets);
+    }
+  }
+  return entity;
+}
+
+void zorynth::EntityAsset::ApplyComponents(Entity &entity, YamlNode components,
+                                           AssetManager &assets) {
+  const int count = components.GetCount();
+  for (int index = 0; index < count; index++) {
+    const ComponentType &type =
+        *ComponentRegistry::Find(components.GetKey(index).GetScalar());
+    Handle<Component> component = type.Find(entity);
+    if (!component.IsValid()) {
+      component = type.Add(entity);
+    }
+    YamlFieldReader reader(components.GetValue(index), assets);
+    component.Get().Describe(reader);
+    reader.CheckAllFieldsRead();
+  }
 }
 
 void zorynth::EntityAsset::CheckLevel(YamlNode root) {

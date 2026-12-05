@@ -3,12 +3,15 @@
 
 #include "assets/Asset.h"
 #include "assets/AssetKey.h"
+#include "core/Handle.h"
 #include "yaml/YamlHierarchy.h"
 #include "yaml/YamlNode.h"
 #include <string_view>
 
 namespace zorynth {
 class AssetManager;
+class Entity;
+class World;
 
 class EntityAsset : public Asset {
 public:
@@ -21,9 +24,13 @@ public:
   int GetLevelCount() const { return m_hierarchy.GetCount(); }
   YamlNode GetComponents(int level) const;
 
+  Handle<Entity> Spawn(World &world, AssetManager &assets) const;
+
 private:
   static void CheckLevel(YamlNode root);
   static void CheckComponents(YamlNode components);
+  static void ApplyComponents(Entity &entity, YamlNode components,
+                              AssetManager &assets);
 
   YamlHierarchy m_hierarchy;
 };
