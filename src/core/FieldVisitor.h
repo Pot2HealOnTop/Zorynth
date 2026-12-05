@@ -4,6 +4,7 @@
 #include "assets/AssetHandle.h"
 #include "assets/AssetManager.h"
 #include "assets/SoftAsset.h"
+#include "core/EnumName.h"
 #include "core/PolymorphicType.h"
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Rect.hpp>
@@ -17,11 +18,6 @@
 #include <type_traits>
 
 namespace zorynth {
-template <typename E> struct EnumName {
-  std::string_view Name;
-  E Value;
-};
-
 class FieldVisitor {
 public:
   virtual ~FieldVisitor() = default;
@@ -56,6 +52,29 @@ public:
     EnumField(name, index, names, static_cast<int>(Count));
     if (index >= 0) {
       value = enumNames[index].Value;
+    }
+  }
+
+  template <typename E, std::size_t Count>
+    requires std::is_enum_v<E>
+  void Field(std::string_view name, std::uint32_t &mask,
+             const EnumName<E> (&enumNames)[Count]) {
+    std::string_view names[Count];
+    bool isSet[Count];
+    std::uint32_t namedBits = 0;
+    for (std::size_t entry = 0; entry < Count; entry++) {
+      const std::uint32_t bit =
+          1u << static_cast<unsigned>(enumNames[entry].Value);
+      names[entry] = enumNames[entry].Name;
+      isSet[entry] = (mask & bit) != 0;
+      namedBits |= bit;
+    }
+    EnumListField(name, isSet, names, static_cast<int>(Count));
+    mask &= ~namedBits;
+    for (std::size_t entry = 0; entry < Count; entry++) {
+      if (isSet[entry]) {
+        mask |= 1u << static_cast<unsigned>(enumNames[entry].Value);
+      }
     }
   }
 
@@ -104,6 +123,8 @@ protected:
                                     const std::string_view *typeNames,
                                     int typeCount) = 0;
   virtual void EndObject() = 0;
+  virtual void EnumListField(std::string_view name, bool *isSet,
+                             const std::string_view *names, int count) = 0;
   virtual void TimeListField(std::string_view name, sf::Time *values,
                              int capacity) = 0;
   virtual void AssetField(std::string_view name, std::uint64_t &key,

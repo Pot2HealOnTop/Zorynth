@@ -21,7 +21,7 @@ constexpr std::size_t MaxTags = 32;
 
 struct AssetType {
   std::string_view ClassName;
-  std::string_view Declaration;
+  std::string_view Header;
   std::string_view Suffix;
   std::string_view ListName;
   std::vector<std::string_view> Extensions;
@@ -29,22 +29,23 @@ struct AssetType {
 
 const AssetType AssetTypes[] = {
     {"TextureAsset",
-     "class TextureAsset;",
+     "",
      "Texture",
      "Textures",
      {".png", ".jpg", ".jpeg", ".bmp", ".tga"}},
-    {"ShaderAsset", "class ShaderAsset;", "Shader", "Shaders", {".frag"}},
-    {"EntityAsset",
-     "class EntityAsset;",
-     "Entity",
-     "Entities",
-     {".entity.yaml"}},
-    {"SceneAsset", "class SceneAsset;", "Scene", "Scenes", {".scene.yaml"}},
+    {"ShaderAsset", "", "Shader", "Shaders", {".frag"}},
+    {"EntityAsset", "", "Entity", "Entities", {".entity.yaml"}},
+    {"SceneAsset", "", "Scene", "Scenes", {".scene.yaml"}},
     {"DataAsset<Animation>",
-     "template <typename T> class DataAsset;\nstruct Animation;",
+     "assets/Animation.h",
      "Animation",
      "Animations",
      {".animation.yaml"}},
+    {"DataAsset<SwordStats>",
+     "entities/SwordStats.h",
+     "SwordStats",
+     "SwordStats",
+     {".sword.yaml"}},
 };
 
 constexpr std::string_view YamlExtension = ".yaml";
@@ -211,13 +212,20 @@ std::string Generate(const std::vector<Entry> &entries) {
   out << "#ifndef __GENERATED_ASSET_CATALOG\n"
          "#define __GENERATED_ASSET_CATALOG\n"
          "\n"
-         "#include \"assets/AssetDeclaration.h\"\n"
-         "#include <array>\n"
+         "#include \"assets/AssetDeclaration.h\"\n";
+  for (const AssetType &type : AssetTypes) {
+    if (!type.Header.empty()) {
+      out << "#include \"" << type.Header << "\"\n";
+    }
+  }
+  out << "#include <array>\n"
          "#include <cstdint>\n"
          "\n"
          "namespace zorynth {\n";
   for (const AssetType &type : AssetTypes) {
-    out << type.Declaration << "\n";
+    if (type.Header.empty()) {
+      out << "class " << type.ClassName << ";\n";
+    }
   }
   out << "\n"
          "enum class AssetTag : std::uint8_t {\n";
