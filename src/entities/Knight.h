@@ -4,8 +4,10 @@
 #include "assets/AssetHandle.h"
 #include "assets/ShaderAsset.h"
 #include "assets/TextureAsset.h"
+#include "components/AnimationComponent.h"
 #include "components/CircleColliderComponent.h"
 #include "components/HealthComponent.h"
+#include "components/KnightAnimatorComponent.h"
 #include "components/MovementComponent.h"
 #include "components/PlayerApplyMoveComponent.h"
 #include "components/SpriteComponent.h"
@@ -33,8 +35,10 @@ private:
   AssetHandle<TextureAsset> m_swordTexture;
   OwningHandle<Transform> m_transform;
   OwningHandle<SpriteComponent> m_sprite;
+  OwningHandle<AnimationComponent> m_animation;
   OwningHandle<PlayerApplyMoveComponent> m_playerApplyMove;
   OwningHandle<MovementComponent> m_movement;
+  OwningHandle<KnightAnimatorComponent> m_animator;
   OwningHandle<CircleColliderComponent> m_collider;
   OwningHandle<HealthComponent> m_health;
   Handle<Sword> m_sword;
