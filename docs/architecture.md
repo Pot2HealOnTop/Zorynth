@@ -1,0 +1,82 @@
+# Architecture générale
+
+## Vue d'ensemble
+
+```
+main ─> Game ─┬─ sf::RenderWindow
+              ├─ InputManager
+              ├─ AssetManager
+              └─ Scene ── World ─┬─ ZObjectRegistry
+                                 ├─ RenderManager
+                                 ├─ PhysicsManager
+                                 ├─ CameraManager
+                                 └─ entités (OwningHandle<Entity>)
+```
+
+- `main` (`src/main.cpp`) lance le jeu, ou la validation des assets avec
+  `--validate` (voir [assets.md](assets.md)).
+- `Game` possède la fenêtre, l'`InputManager`, l'`AssetManager` et la `Scene`.
+- `Scene` possède un `World` et le remplit au démarrage à partir de la scène
+  `catalog::ScenesMainScene`.
+- `World` possède les entités et les managers qui ont besoin d'elles (rendu,
+  physique, caméra), ainsi que le `ZObjectRegistry` dans lequel vivent entités
+  et components.
+
+## Boucle Initialize / Update / Render / CleanUp
+
+Chaque niveau expose les mêmes étapes et les délègue au niveau inférieur.
+
+1. `Game::Initialize` crée la fenêtre, enregistre le catalogue d'assets
+   (`AssetManager::RegisterCatalog`) puis appelle `Scene::Initialize`, qui
+   spawn la scène principale et appelle `World::Initialize`.
+2. `Game::Update` boucle tant que la fenêtre est ouverte :
+   - traite les événements SFML (fermeture) ;
+   - `InputManager::Update` ;
+   - `Scene::Update` -> `World::Update` ;
+   - `clear`, `Scene::Render` -> `World::Render`, `display`.
+3. `Game::CleanUp` appelle `Scene::CleanUp` puis
+   `AssetManager::CollectUnused`.
+
+Ordre dans `World::Update` :
+
+1. bascule de l'affichage debug de la physique (action `ToggleDebugPhysics`) ;
+2. `Update` de chaque entité non marquée pour destruction ;
+3. `PhysicsManager::Step` puis `DispatchEvents` ;
+4. destructions en attente (`FlushDestroy`) puis spawns en attente
+   (`FlushSpawn`) ;
+5. `CameraManager::Update`.
+
+`World::Render` applique la caméra, dessine les renderables, puis la debug
+physique si elle est activée.
+
+## GameContext
+
+`GameContext` (`src/core/GameContext.h`) est recréé à chaque frame par
+`Game::CreateContext` et passé à tous les `Initialize` / `Update` /
+`CleanUp`. Il donne accès à :
+
+| Champ         | Contenu                                      |
+| ------------- | -------------------------------------------- |
+| `ElapsedTime` | `sf::Time` écoulé depuis la frame précédente |
+| `Renderer`    | `RenderManager` du world                     |
+| `Input`       | `InputManager`                               |
+| `Physics`     | `PhysicsManager` du world                    |
+| `Cameras`     | `CameraManager` du world                     |
+| `Assets`      | `AssetManager`                               |
+
+Un component n'a donc pas besoin de stocker de pointeur vers les managers : il
+les récupère dans le contexte reçu.
+
+## Erreurs
+
+Les erreurs de programmation et de données passent par `Fatal(message)`
+(`src/core/Fatal.h`) : le message est affiché sur `stderr` avec l'emplacement
+dans le code, puis le programme s'arrête (`abort`). Les objets qui héritent de
+`FatalContext` (par exemple le lecteur YAML) ajoutent leur contexte au message.
+
+## Capacités fixes
+
+Aucune collection dynamique : chaque système a une capacité maximale déclarée
+en `static constexpr` (`World::MaxEntities`, `Entity::MaxComponents`,
+`RenderManager::MaxRenderables`, `AssetManager::MaxAssets`…). Dépasser une
+capacité déclenche un `Fatal`.
