@@ -5,6 +5,7 @@
 #include "components/TargetSensorComponent.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 
 namespace {
@@ -171,4 +172,22 @@ void zorynth::SlashComponent::SetVisualVisible(bool isVisible) {
   if (m_visual.IsValid()) {
     m_visual.Get().SetVisible(isVisible);
   }
+}
+
+void zorynth::SlashComponent::Describe(FieldVisitor &visitor) {
+  visitor.Field("damage", m_damage);
+  sf::Time cooldown = m_cooldown;
+  visitor.Field("cooldown", cooldown);
+  SetCooldown(cooldown);
+  sf::Time duration = m_duration;
+  visitor.Field("duration", duration);
+  SetDuration(duration);
+  sf::Angle minArc = m_minArc;
+  sf::Angle maxArc = m_maxArc;
+  visitor.Field("min_arc", minArc);
+  visitor.Field("max_arc", maxArc);
+  SetArcLimits(minArc, maxArc);
+  sf::Angle margin = m_margin;
+  visitor.Field("margin", margin);
+  SetMargin(margin);
 }
