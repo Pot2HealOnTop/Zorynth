@@ -5,6 +5,7 @@
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+#include "core/World.h"
 
 namespace {
 const zorynth::ComponentRegistration<zorynth::SpawnLinkedEntityComponent>
@@ -15,12 +16,11 @@ zorynth::SpawnLinkedEntityComponent::SpawnLinkedEntityComponent(
     Handle<Entity> owner)
     : Component(owner) {}
 
-void zorynth::SpawnLinkedEntityComponent::Initialize(
-    const GameContext &context) {
+void zorynth::SpawnLinkedEntityComponent::Initialize(const GameContext &) {
   if (!m_entity.IsValid()) {
     return;
   }
-  m_linked = m_entity->Spawn(GetOwner().Get().GetWorld(), context.Assets);
+  m_linked = GetOwner().Get().GetWorld().Spawn(m_entity);
   AttachToParent();
 }
 
