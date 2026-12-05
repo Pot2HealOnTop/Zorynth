@@ -14,12 +14,13 @@ class MovementComponent;
 
 class KnightAnimatorComponent : public Component {
 public:
-  KnightAnimatorComponent(Handle<Entity> owner,
-                          const AssetHandle<TextureAsset> &texture);
+  explicit KnightAnimatorComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
+
+  void SetTexture(const AssetHandle<TextureAsset> &texture);
 
   void SetMovement(Handle<MovementComponent> movement);
   Handle<MovementComponent> GetMovement() { return m_movement; }

@@ -47,9 +47,11 @@ MakeWalk(const zorynth::AssetHandle<zorynth::TextureAsset> &texture,
 }
 } // namespace
 
-zorynth::KnightAnimatorComponent::KnightAnimatorComponent(
-    Handle<Entity> owner, const AssetHandle<TextureAsset> &texture)
-    : Component(owner) {
+zorynth::KnightAnimatorComponent::KnightAnimatorComponent(Handle<Entity> owner)
+    : Component(owner) {}
+
+void zorynth::KnightAnimatorComponent::SetTexture(
+    const AssetHandle<TextureAsset> &texture) {
   for (int facing = 0; facing < FacingCount; facing++) {
     m_idleAnimations[facing] = MakeIdle(texture, facing);
     m_walkAnimations[facing] = MakeWalk(texture, facing);
