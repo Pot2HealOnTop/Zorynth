@@ -16,8 +16,7 @@ zorynth::Sword::Sword(World &world, const AssetHandle<TextureAsset> &texture,
       m_orbit(CreateComponent<OrbitComponent>()),
       m_sensor(CreateComponent<TargetSensorComponent>()),
       m_slash(CreateComponent<SlashComponent>()),
-      m_trail(CreateComponent<SlashTrailComponent>(m_pivot.GetHandle(),
-                                                   m_slash.GetHandle())) {
+      m_trail(CreateComponent<SlashTrailComponent>()) {
   const float bladeLength =
       static_cast<float>(stats.Area.size.y) * stats.TexelSize;
   m_blade->SetParent(m_pivot.GetHandle(), false);
@@ -40,6 +39,8 @@ zorynth::Sword::Sword(World &world, const AssetHandle<TextureAsset> &texture,
   m_slash->SetDuration(stats.SlashDuration);
   m_slash->SetArcLimits(stats.SlashMinArc, stats.SlashMaxArc);
   m_slash->SetMargin(stats.SlashMargin);
+  m_trail->SetTransform(m_pivot.GetHandle());
+  m_trail->SetSlash(m_slash.GetHandle());
   m_trail->SetZOrder(TrailZOrder);
   m_trail->SetColor(stats.TrailColor);
   m_trail->SetTexelSize(stats.TexelSize);

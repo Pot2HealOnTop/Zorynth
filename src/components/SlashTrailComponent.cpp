@@ -12,12 +12,14 @@ sf::Color Lighten(sf::Color color) {
 }
 } // namespace
 
-zorynth::SlashTrailComponent::SlashTrailComponent(Handle<Entity> owner,
-                                                  Handle<Transform> transform,
-                                                  Handle<SlashComponent> slash)
-    : RenderableComponent(owner), m_slash(slash),
-      m_vertices(sf::PrimitiveType::Triangles) {
-  SetTransform(transform);
+zorynth::SlashTrailComponent::SlashTrailComponent(Handle<Entity> owner)
+    : RenderableComponent(owner), m_vertices(sf::PrimitiveType::Triangles) {}
+
+void zorynth::SlashTrailComponent::SetSlash(Handle<SlashComponent> slash) {
+  if (slash.IsValid() && slash.Get().GetOwner() != GetOwner()) {
+    Fatal("SlashTrailComponent::SetSlash: slash owned by another entity");
+  }
+  m_slash = slash;
 }
 
 void zorynth::SlashTrailComponent::Initialize_impl(const GameContext &) {
