@@ -124,10 +124,44 @@ avec un drapeau modal (`SetModal`, champ `modal`).
   dernier écran modal (inclus) jusqu'au sommet sont mis à jour : `UIRoot`
   règle `SetUpdateEnabled` des écrans au début de chaque `Update`.
 
+### Focus et navigation
+
+Un élément est focusable avec `SetFocusable(true)` (champ `focusable`, faux
+par défaut). Il lit `IsFocused()` pour son rendu et surcharge les hooks
+`OnFocusGained`, `OnFocusLost` et `OnSubmit` (validation). Un écran surcharge
+`OnCancel` (rien par défaut).
+
+`UIRoot` garde un seul élément focusé (`GetFocus()`), choisi parmi les
+focusables visibles de l'écran du sommet (un élément caché cache aussi ses
+enfants). À chaque `Update`, après la mise en page :
+
+- si l'élément focusé n'est plus un de ces candidats (retiré, caché, devenu
+  non focusable, ou l'écran du sommet a changé), il perd le focus et le
+  premier candidat dans l'ordre de l'arbre le prend ; pas de candidat, pas de
+  focus. Un élément nettoyé (`CleanUp`) perd toujours son focus ;
+- la map `action::UI` est activée s'il y a au moins un candidat, désactivée
+  sinon : un écran sans focusable (HUD) ne bloque pas les actions de jeu ;
+- les actions UI sont appliquées :
+  - `Navigate`, quand sa direction change et n'est pas nulle (pas de
+    répétition tant qu'elle est maintenue) : focus sur le candidat dont le
+    centre est dans le demi-plan de la direction, avec le plus petit score
+    distance + 2 × écart latéral ; aucun, le focus ne bouge pas ;
+  - `Submit` : `OnSubmit` de l'élément focusé ;
+  - `Cancel` : `OnCancel` de l'écran du sommet ;
+  - souris (position convertie avec `MapWindowToUI`) : quand elle bouge, le
+    candidat survolé prend le focus ; `Click` donne le focus au candidat sous
+    la souris et appelle son `OnSubmit`. En cas de chevauchement, le dernier
+    dessiné (le plus profond) gagne.
+
+Les mêmes effets sont appelables par code : `Navigate(direction)`,
+`Submit()`, `Cancel()`, `PointAt(point)` et `ClickAt(point)` (points en
+coordonnées UI).
+
 ### Ordre dans la boucle
 
 `Game` possède un `UIRoot` :
 
 - `Initialize` après la scène, `CleanUp` avant la scène ;
-- `Update` après `InputManager::Update` et avant `Scene::Update` ;
+- `Update(context, window)` après `InputManager::Update` et avant
+  `Scene::Update` ; la fenêtre sert à lire la souris ;
 - `Render` après `Scene::Render`, donc par-dessus le monde.

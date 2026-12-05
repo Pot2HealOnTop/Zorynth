@@ -43,8 +43,10 @@ Seul `Movement` est bloquable par l'UI.
 | `Cancel`   | `Action<bool>`         | `Échap`                                   |
 | `Click`    | `Action<bool>`         | bouton gauche de la souris                |
 
-Désactivée par défaut : un écran qui veut l'input l'active avec
-`GetUIActionMap().Enable()` et la désactive en se fermant.
+Désactivée par défaut. `UIRoot` l'active à chaque frame tant que l'écran du
+sommet contient un élément focusable visible, et la désactive sinon (voir
+[Focus et navigation](ui.md#focus-et-navigation)). L'activation prend effet à
+la frame suivante, la map étant mise à jour avant l'UI.
 
 ## Consommation par l'UI
 
