@@ -1,0 +1,5 @@
+texture: assets/knight_sheet.png
+frame_size: [16, 32]
+frame_count: 4
+frame_duration: 0.2
+mode: loop

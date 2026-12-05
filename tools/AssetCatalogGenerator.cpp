@@ -21,16 +21,30 @@ constexpr std::size_t MaxTags = 32;
 
 struct AssetType {
   std::string_view ClassName;
+  std::string_view Declaration;
   std::string_view Suffix;
   std::string_view ListName;
   std::vector<std::string_view> Extensions;
 };
 
 const AssetType AssetTypes[] = {
-    {"TextureAsset", "Texture", "Textures", {".png", ".jpg", ".jpeg", ".bmp", ".tga"}},
-    {"ShaderAsset", "Shader", "Shaders", {".frag"}},
-    {"EntityAsset", "Entity", "Entities", {".entity.yaml"}},
-    {"SceneAsset", "Scene", "Scenes", {".scene.yaml"}},
+    {"TextureAsset",
+     "class TextureAsset;",
+     "Texture",
+     "Textures",
+     {".png", ".jpg", ".jpeg", ".bmp", ".tga"}},
+    {"ShaderAsset", "class ShaderAsset;", "Shader", "Shaders", {".frag"}},
+    {"EntityAsset",
+     "class EntityAsset;",
+     "Entity",
+     "Entities",
+     {".entity.yaml"}},
+    {"SceneAsset", "class SceneAsset;", "Scene", "Scenes", {".scene.yaml"}},
+    {"DataAsset<Animation>",
+     "template <typename T> class DataAsset;\nstruct Animation;",
+     "Animation",
+     "Animations",
+     {".animation.yaml"}},
 };
 
 constexpr std::string_view YamlExtension = ".yaml";
@@ -203,7 +217,7 @@ std::string Generate(const std::vector<Entry> &entries) {
          "\n"
          "namespace zorynth {\n";
   for (const AssetType &type : AssetTypes) {
-    out << "class " << type.ClassName << ";\n";
+    out << type.Declaration << "\n";
   }
   out << "\n"
          "enum class AssetTag : std::uint8_t {\n";

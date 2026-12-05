@@ -13,7 +13,7 @@
 namespace zorynth {
 class Wizard : public Entity {
 public:
-  Wizard(World &world, const AssetHandle<TextureAsset> &texture,
+  Wizard(World &world, const AssetHandle<AnimationAsset> &walkRight,
          sf::Vector2f position);
 
 protected:

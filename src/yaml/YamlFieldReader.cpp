@@ -190,6 +190,20 @@ void zorynth::YamlFieldReader::EndObject() {
   m_object.reset();
 }
 
+void zorynth::YamlFieldReader::TimeListField(std::string_view name,
+                                             sf::Time *values, int capacity) {
+  const YamlNode node = Take(name);
+  if (!node.IsValid()) {
+    return;
+  }
+  CheckItemCount(node, 0, capacity);
+  const int count = node.GetCount();
+  for (int index = 0; index < capacity; index++) {
+    values[index] = index < count ? sf::seconds(ParseFloat(node.GetItem(index)))
+                                  : sf::Time::Zero;
+  }
+}
+
 void zorynth::YamlFieldReader::AssetField(std::string_view name,
                                           std::uint64_t &key,
                                           AssetTypeId type) {
