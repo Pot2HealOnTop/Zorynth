@@ -16,8 +16,7 @@ public:
   static constexpr float DefaultFriction = 1800.f;
   static constexpr float DefaultStopThreshold = 5.f;
 
-  MovementComponent(Handle<Entity> owner, Handle<Transform> transform);
-  MovementComponent(Handle<Entity> owner, Handle<ColliderComponent> collider);
+  explicit MovementComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;

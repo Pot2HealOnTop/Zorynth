@@ -7,25 +7,35 @@
 #include "core/ICollisionListener.h"
 #include "physics/CollisionChannel.h"
 #include <memory>
+#include <utility>
 
 namespace zorynth {
 class ColliderComponent;
 
 class ContactHealComponent : public Component, public ICollisionListener {
 public:
-  ContactHealComponent(Handle<Entity> owner, Handle<ColliderComponent> collider,
-                       physics::CollisionChannel targetChannel,
-                       std::unique_ptr<Heal> heal);
+  explicit ContactHealComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
 
+  void SetCollider(Handle<ColliderComponent> collider);
+  Handle<ColliderComponent> GetCollider() { return m_collider; }
+  Handle<const ColliderComponent> GetCollider() const { return m_collider; }
+
+  void SetTargetChannel(physics::CollisionChannel channel) {
+    m_targetChannel = channel;
+  }
+  physics::CollisionChannel GetTargetChannel() const { return m_targetChannel; }
+
+  void SetHeal(std::unique_ptr<Heal> heal) { m_heal = std::move(heal); }
+
   void OnHit(const CollisionEvent &event) override;
 
 private:
   Handle<ColliderComponent> m_collider;
-  physics::CollisionChannel m_targetChannel;
+  physics::CollisionChannel m_targetChannel = physics::CollisionChannel::World;
   std::unique_ptr<Heal> m_heal;
 };
 } // namespace zorynth

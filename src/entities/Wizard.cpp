@@ -28,18 +28,19 @@ zorynth::Wizard::Wizard(World &world,
       m_sprite(CreateComponent<SpriteComponent>()),
       m_animation(CreateComponent<AnimationComponent>()),
       m_playerApplyMove(CreateComponent<PlayerApplyMoveComponent>()),
-      m_movement(
-          CreateComponent<MovementComponent>(m_transform.GetHandle())),
-      m_collider(CreateComponent<CircleColliderComponent>(
-          m_transform.GetHandle(), ColliderRadius)),
+      m_movement(CreateComponent<MovementComponent>()),
+      m_collider(CreateComponent<CircleColliderComponent>()),
       m_health(CreateComponent<HealthComponent>()) {
   m_transform->SetLocal(position, sf::Angle::Zero);
   m_sprite->SetTransform(m_transform.GetHandle());
   m_sprite->SetTexture(texture);
   m_sprite->SetTexelSize(TexelSize);
   m_animation->SetSprite(m_sprite.GetHandle());
+  m_collider->SetTransform(m_transform.GetHandle());
+  m_collider->SetRadius(ColliderRadius);
   m_collider->SetProfile(physics::profile::Player());
   m_collider->SetWeight(ColliderWeight);
+  m_movement->SetTransform(m_transform.GetHandle());
   m_movement->SetCollider(m_collider.GetHandle());
   m_playerApplyMove->SetMovement(m_movement.GetHandle());
   m_animation->Play(MakeWalkRight(texture));

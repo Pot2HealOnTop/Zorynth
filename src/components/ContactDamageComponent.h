@@ -7,6 +7,7 @@
 #include "core/ICollisionListener.h"
 #include "physics/CollisionChannel.h"
 #include <memory>
+#include <utility>
 
 namespace zorynth {
 class ColliderComponent;
@@ -16,14 +17,24 @@ public:
   static constexpr int MaxContacts = 4;
   static constexpr float DefaultInterval = 0.5f;
 
-  ContactDamageComponent(Handle<Entity> owner,
-                         Handle<ColliderComponent> collider,
-                         physics::CollisionChannel targetChannel,
-                         std::unique_ptr<Damage> damage);
+  explicit ContactDamageComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
+
+  void SetCollider(Handle<ColliderComponent> collider);
+  Handle<ColliderComponent> GetCollider() { return m_collider; }
+  Handle<const ColliderComponent> GetCollider() const { return m_collider; }
+
+  void SetTargetChannel(physics::CollisionChannel channel) {
+    m_targetChannel = channel;
+  }
+  physics::CollisionChannel GetTargetChannel() const { return m_targetChannel; }
+
+  void SetDamage(std::unique_ptr<Damage> damage) {
+    m_damage = std::move(damage);
+  }
 
   void OnHit(const CollisionEvent &event) override;
   void OnHitEnd(const CollisionEvent &event) override;
@@ -40,7 +51,7 @@ private:
   void RemoveContact(int index);
 
   Handle<ColliderComponent> m_collider;
-  physics::CollisionChannel m_targetChannel;
+  physics::CollisionChannel m_targetChannel = physics::CollisionChannel::World;
   std::unique_ptr<Damage> m_damage;
   float m_interval = DefaultInterval;
   Contact m_contacts[MaxContacts]{};

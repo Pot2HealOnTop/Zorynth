@@ -1,11 +1,8 @@
 #include "components/CircleColliderComponent.h"
 #include "core/Fatal.h"
 
-zorynth::CircleColliderComponent::CircleColliderComponent(
-    Handle<Entity> owner, Handle<Transform> transform, float radius)
-    : ColliderComponent(owner, transform) {
-  SetRadius(radius);
-}
+zorynth::CircleColliderComponent::CircleColliderComponent(Handle<Entity> owner)
+    : ColliderComponent(owner) {}
 
 void zorynth::CircleColliderComponent::SetRadius(float radius) {
   if (radius < 0.f) {

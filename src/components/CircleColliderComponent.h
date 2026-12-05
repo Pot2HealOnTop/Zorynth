@@ -6,8 +6,7 @@
 namespace zorynth {
 class CircleColliderComponent : public ColliderComponent {
 public:
-  CircleColliderComponent(Handle<Entity> owner, Handle<Transform> transform,
-                          float radius);
+  explicit CircleColliderComponent(Handle<Entity> owner);
 
   void SetRadius(float radius);
   float GetRadius() const { return m_radius; }

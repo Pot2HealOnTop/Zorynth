@@ -2,12 +2,8 @@
 #include "core/Fatal.h"
 
 zorynth::CapsuleColliderComponent::CapsuleColliderComponent(
-    Handle<Entity> owner, Handle<Transform> transform, float halfLength,
-    float radius)
-    : ColliderComponent(owner, transform) {
-  SetHalfLength(halfLength);
-  SetRadius(radius);
-}
+    Handle<Entity> owner)
+    : ColliderComponent(owner) {}
 
 void zorynth::CapsuleColliderComponent::SetHalfLength(float halfLength) {
   if (halfLength < 0.f) {

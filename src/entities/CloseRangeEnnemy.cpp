@@ -19,20 +19,23 @@ zorynth::CloseRangeEnnemy::CloseRangeEnnemy(
     : Entity(world), m_transform(CreateComponent<Transform>()),
       m_sprite(CreateComponent<SpriteComponent>()),
       m_moveTowardTarget(CreateComponent<MoveTowardTargetComponent>()),
-      m_movement(
-          CreateComponent<MovementComponent>(m_transform.GetHandle())),
-      m_collider(CreateComponent<CircleColliderComponent>(
-          m_transform.GetHandle(), ColliderRadius)),
-      m_contactDamage(CreateComponent<ContactDamageComponent>(
-          m_collider.GetHandle(), physics::CollisionChannel::Player,
-          std::make_unique<DirectDamage>(ContactDamageAmount))),
+      m_movement(CreateComponent<MovementComponent>()),
+      m_collider(CreateComponent<CircleColliderComponent>()),
+      m_contactDamage(CreateComponent<ContactDamageComponent>()),
       m_health(CreateComponent<HealthComponent>()) {
   m_transform->SetLocal(position, sf::Angle::Zero);
   m_sprite->SetTransform(m_transform.GetHandle());
   m_sprite->SetTexture(texture, SpriteArea);
   m_sprite->SetTexelSize(TexelSize);
+  m_collider->SetTransform(m_transform.GetHandle());
+  m_collider->SetRadius(ColliderRadius);
   m_collider->SetProfile(physics::profile::Enemy());
   m_collider->SetWeight(ColliderWeight);
+  m_contactDamage->SetCollider(m_collider.GetHandle());
+  m_contactDamage->SetTargetChannel(physics::CollisionChannel::Player);
+  m_contactDamage->SetDamage(
+      std::make_unique<DirectDamage>(ContactDamageAmount));
+  m_movement->SetTransform(m_transform.GetHandle());
   m_movement->SetCollider(m_collider.GetHandle());
   m_movement->SetMaxSpeed(MaxSpeed);
   m_moveTowardTarget->SetMovement(m_movement.GetHandle());

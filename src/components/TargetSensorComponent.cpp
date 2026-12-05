@@ -5,9 +5,8 @@
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
 
-zorynth::TargetSensorComponent::TargetSensorComponent(
-    Handle<Entity> owner, Handle<Transform> transform)
-    : Component(owner), m_transform(transform) {}
+zorynth::TargetSensorComponent::TargetSensorComponent(Handle<Entity> owner)
+    : Component(owner) {}
 
 void zorynth::TargetSensorComponent::Initialize(const GameContext &) {}
 
@@ -24,6 +23,14 @@ void zorynth::TargetSensorComponent::Update(const GameContext &context) {
 
 void zorynth::TargetSensorComponent::CleanUp(const GameContext &) {
   m_targetCount = 0;
+}
+
+void zorynth::TargetSensorComponent::SetTransform(Handle<Transform> transform) {
+  if (transform.IsValid() && transform.Get().GetOwner() != GetOwner()) {
+    Fatal("TargetSensorComponent::SetTransform: transform owned by another "
+          "entity");
+  }
+  m_transform = transform;
 }
 
 void zorynth::TargetSensorComponent::SetRadius(float radius) {

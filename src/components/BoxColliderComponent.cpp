@@ -1,12 +1,8 @@
 #include "components/BoxColliderComponent.h"
 #include "core/Fatal.h"
 
-zorynth::BoxColliderComponent::BoxColliderComponent(Handle<Entity> owner,
-                                                    Handle<Transform> transform,
-                                                    sf::Vector2f halfExtents)
-    : ColliderComponent(owner, transform) {
-  SetHalfExtents(halfExtents);
-}
+zorynth::BoxColliderComponent::BoxColliderComponent(Handle<Entity> owner)
+    : ColliderComponent(owner) {}
 
 void zorynth::BoxColliderComponent::SetHalfExtents(sf::Vector2f halfExtents) {
   if (halfExtents.x < 0.f || halfExtents.y < 0.f) {
