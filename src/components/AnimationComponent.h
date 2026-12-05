@@ -4,6 +4,7 @@
 #include "assets/Animation.h"
 #include "core/Component.h"
 #include "core/Handle.h"
+#include <SFML/System/Time.hpp>
 
 namespace zorynth {
 class SpriteComponent;
@@ -42,12 +43,14 @@ private:
   static bool IsValidAnimation(const Animation &animation);
   static sf::Vector2i GetSheetGridSize(const Animation &animation);
   static int GetFirstCellIndex(const Animation &animation);
+  sf::Time GetCurrentFrameDuration() const;
+  void AdvanceStep();
   int GetCycleLength() const;
   void ApplyFrame();
 
   Handle<SpriteComponent> m_sprite;
   Animation m_animation{};
-  float m_elapsedSeconds = 0.f;
+  sf::Time m_elapsed = sf::Time::Zero;
   float m_speed = 1.f;
   int m_step = 0;
   bool m_isReversed = false;

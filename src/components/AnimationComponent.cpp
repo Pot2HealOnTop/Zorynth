@@ -29,33 +29,16 @@ void zorynth::AnimationComponent::Update(const GameContext &context) {
     return;
   }
 
-  const float duration = m_animation.FrameDuration.asSeconds();
-  m_elapsedSeconds += context.ElapsedTime.asSeconds() * m_speed;
-  if (m_elapsedSeconds < duration) {
-    return;
+  m_elapsed += context.ElapsedTime * m_speed;
+  bool hasChangedFrame = false;
+  while (!m_isFinished && m_elapsed >= GetCurrentFrameDuration()) {
+    m_elapsed -= GetCurrentFrameDuration();
+    AdvanceStep();
+    hasChangedFrame = true;
   }
-
-  const float steps = std::floor(m_elapsedSeconds / duration);
-  m_elapsedSeconds = std::fmod(m_elapsedSeconds, duration);
-
-  if (m_animation.Mode == AnimationMode::Once) {
-    const int remaining =
-        m_isReversed ? m_step : m_animation.FrameCount - 1 - m_step;
-    if (steps > static_cast<float>(remaining)) {
-      m_step = m_isReversed ? 0 : m_animation.FrameCount - 1;
-      m_elapsedSeconds = 0.f;
-      m_isFinished = true;
-    } else {
-      m_step += m_isReversed ? -static_cast<int>(steps)
-                             : static_cast<int>(steps);
-    }
-  } else {
-    const int length = GetCycleLength();
-    const int offset =
-        static_cast<int>(std::fmod(steps, static_cast<float>(length)));
-    m_step = (m_step + (m_isReversed ? length - offset : offset)) % length;
+  if (hasChangedFrame) {
+    ApplyFrame();
   }
-  ApplyFrame();
 }
 
 void zorynth::AnimationComponent::CleanUp(const GameContext &) {}
@@ -75,7 +58,7 @@ void zorynth::AnimationComponent::Restart() {
     return;
   }
   m_step = m_isReversed ? m_animation.FrameCount - 1 : 0;
-  m_elapsedSeconds = 0.f;
+  m_elapsed = sf::Time::Zero;
   m_isPaused = false;
   m_isFinished = false;
   ApplyFrame();
@@ -156,6 +139,25 @@ int zorynth::AnimationComponent::GetFirstCellIndex(
     const Animation &animation) {
   const int columns = GetSheetGridSize(animation).x;
   return animation.FirstCell.y * columns + animation.FirstCell.x;
+}
+
+sf::Time zorynth::AnimationComponent::GetCurrentFrameDuration() const {
+  return m_animation.FrameDuration;
+}
+
+void zorynth::AnimationComponent::AdvanceStep() {
+  if (m_animation.Mode != AnimationMode::Once) {
+    const int length = GetCycleLength();
+    m_step = (m_step + (m_isReversed ? length - 1 : 1)) % length;
+    return;
+  }
+  const int lastStep = m_isReversed ? 0 : m_animation.FrameCount - 1;
+  if (m_step == lastStep) {
+    m_elapsed = sf::Time::Zero;
+    m_isFinished = true;
+    return;
+  }
+  m_step += m_isReversed ? -1 : 1;
 }
 
 int zorynth::AnimationComponent::GetCycleLength() const {
