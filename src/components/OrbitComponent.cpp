@@ -1,6 +1,7 @@
 #include "components/OrbitComponent.h"
 #include "components/Transform.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 
 zorynth::OrbitComponent::OrbitComponent(Handle<Entity> owner)
@@ -47,4 +48,18 @@ void zorynth::OrbitComponent::ApplyPose() {
     m_transform.Get().SetLocal(sf::Vector2f(m_radius, m_angle),
                                m_angle + m_facingOffset);
   }
+}
+
+void zorynth::OrbitComponent::Describe(FieldVisitor &visitor) {
+  float radius = m_radius;
+  visitor.Field("radius", radius);
+  SetRadius(radius);
+  visitor.Field("angular_speed", m_angularSpeed);
+  sf::Angle facingOffset = m_facingOffset;
+  visitor.Field("facing_offset", facingOffset);
+  SetFacingOffset(facingOffset);
+  sf::Angle angle = m_angle;
+  visitor.Field("angle", angle);
+  SetAngle(angle);
+  visitor.Field("paused", m_isPaused);
 }
