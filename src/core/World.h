@@ -10,7 +10,9 @@
 #include <cstddef>
 
 namespace zorynth {
+template <typename T> class AssetHandle;
 class AssetManager;
+class EntityAsset;
 struct GameContext;
 class World {
 public:
@@ -31,6 +33,7 @@ public:
   void CleanUp(GameContext &context);
 
   Handle<Entity> Spawn();
+  Handle<Entity> Spawn(const AssetHandle<EntityAsset> &asset);
 
   void Destroy(Handle<Entity> entity);
   bool IsPendingDestroy(Handle<const Entity> entity) const;

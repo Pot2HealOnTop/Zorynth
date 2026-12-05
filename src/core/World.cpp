@@ -1,4 +1,5 @@
 #include "core/World.h"
+#include "assets/EntityAsset.h"
 #include "core/Fatal.h"
 #include "core/GameContext.h"
 #include "core/InputManager.h"
@@ -37,6 +38,14 @@ zorynth::Handle<zorynth::Entity> zorynth::World::Spawn() {
   m_pendingSpawn[m_pendingSpawnCount] = std::move(entity);
   m_pendingSpawnCount++;
   return handle;
+}
+
+zorynth::Handle<zorynth::Entity>
+zorynth::World::Spawn(const AssetHandle<EntityAsset> &asset) {
+  if (!asset.IsValid()) {
+    Fatal("World::Spawn: invalid entity asset");
+  }
+  return asset->Spawn(*this, m_assets);
 }
 
 void zorynth::World::Initialize(GameContext &context) { FlushSpawn(context); }
