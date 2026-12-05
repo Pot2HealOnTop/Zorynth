@@ -2,6 +2,8 @@
 #define __ACTION_MAP
 
 namespace zorynth::action {
+class Input;
+
 class ActionMap {
 public:
   virtual ~ActionMap() = default;
@@ -10,7 +12,8 @@ public:
   void Disable() { m_enabled = false; }
   bool IsEnabled() const { return m_enabled; }
 
-  virtual void Update(bool focused) = 0;
+  virtual void Update(bool focused, const ActionMap *blockingMap) = 0;
+  virtual bool IsBoundTo(const Input &input) const = 0;
 
 protected:
   bool m_enabled = true;

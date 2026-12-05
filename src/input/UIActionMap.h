@@ -20,11 +20,16 @@ public:
     Disable();
   }
 
-  void Update(bool focused) override {
-    Navigate.Update(focused, m_enabled);
-    Submit.Update(focused, m_enabled);
-    Cancel.Update(focused, m_enabled);
-    Click.Update(focused, m_enabled);
+  void Update(bool focused, const ActionMap *blockingMap) override {
+    Navigate.Update(focused, m_enabled, blockingMap);
+    Submit.Update(focused, m_enabled, blockingMap);
+    Cancel.Update(focused, m_enabled, blockingMap);
+    Click.Update(focused, m_enabled, blockingMap);
+  }
+
+  bool IsBoundTo(const Input &input) const override {
+    return Navigate.IsBoundTo(input) || Submit.IsBoundTo(input) ||
+           Cancel.IsBoundTo(input) || Click.IsBoundTo(input);
   }
 
   Action<sf::Vector2f> Navigate;
