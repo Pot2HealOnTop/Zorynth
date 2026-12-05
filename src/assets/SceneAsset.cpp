@@ -4,6 +4,7 @@
 #include "assets/ComponentLayers.h"
 #include "components/Transform.h"
 #include "core/Entity.h"
+#include "core/EntityDirectory.h"
 #include <filesystem>
 #include <string>
 #include <system_error>
@@ -23,20 +24,32 @@ bool zorynth::SceneAsset::Load(std::string_view path, AssetManager &assets) {
 }
 
 void zorynth::SceneAsset::Spawn(World &world, AssetManager &assets) const {
+  EntityDirectory directory;
   Handle<Entity> spawned[MaxEntities];
   for (int index = 0; index < m_entryCount; index++) {
     const Entry &entry = m_entries[index];
     ComponentLayers layers;
-    if (entry.Reference.IsValid()) {
-      entry.Reference->AddLayersTo(layers);
-    }
-    layers.Add(entry.Description.Find(ComponentsKey));
-    spawned[index] = layers.Spawn(world, assets);
+    BuildLayers(entry, layers);
+    spawned[index] = layers.Create(world);
+    directory.Add(entry.Id.GetScalar(), spawned[index]);
     if (entry.ParentIndex >= 0) {
       AttachToParent(spawned[index], spawned[entry.ParentIndex],
                      entry.Description);
     }
   }
+  for (int index = 0; index < m_entryCount; index++) {
+    ComponentLayers layers;
+    BuildLayers(m_entries[index], layers);
+    layers.Apply(spawned[index], assets, &directory);
+  }
+}
+
+void zorynth::SceneAsset::BuildLayers(const Entry &entry,
+                                      ComponentLayers &layers) {
+  if (entry.Reference.IsValid()) {
+    entry.Reference->AddLayersTo(layers);
+  }
+  layers.Add(entry.Description.Find(ComponentsKey));
 }
 
 void zorynth::SceneAsset::CheckRoot(YamlNode root) {
