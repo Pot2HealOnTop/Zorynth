@@ -1,6 +1,7 @@
 #ifndef __PHYSICS_TYPES
 #define __PHYSICS_TYPES
 
+#include "core/EnumName.h"
 #include "physics/CollisionChannel.h"
 #include "physics/Geometry.h"
 #include <SFML/System/Angle.hpp>
@@ -20,6 +21,11 @@ struct BodyId {
 };
 
 enum class Mobility : std::uint8_t { Static, Movable };
+
+inline constexpr EnumName<Mobility> MobilityNames[] = {
+    {"static", Mobility::Static},
+    {"movable", Mobility::Movable},
+};
 
 struct BodyDesc {
   Shape LocalShape{};
