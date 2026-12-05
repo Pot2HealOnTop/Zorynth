@@ -6,6 +6,7 @@
 main ─> Game ─┬─ sf::RenderWindow
               ├─ InputManager
               ├─ AssetManager
+              ├─ DataSourceRegistry
               └─ Scene ── World ─┬─ ZObjectRegistry
                                  ├─ RenderManager
                                  ├─ PhysicsManager
@@ -15,7 +16,8 @@ main ─> Game ─┬─ sf::RenderWindow
 
 - `main` (`src/main.cpp`) lance le jeu, ou la validation des assets avec
   `--validate` (voir [assets.md](assets.md)).
-- `Game` possède la fenêtre, l'`InputManager`, l'`AssetManager` et la `Scene`.
+- `Game` possède la fenêtre, l'`InputManager`, l'`AssetManager`, le
+  `DataSourceRegistry` et la `Scene`.
 - `Scene` possède un `World` et le remplit au démarrage à partir de la scène
   `catalog::ScenesMainScene`.
 - `World` possède les entités et les managers qui ont besoin d'elles (rendu,
@@ -64,6 +66,7 @@ physique si elle est activée.
 | `Physics`     | `PhysicsManager` du world                    |
 | `Cameras`     | `CameraManager` du world                     |
 | `Assets`      | `AssetManager`                               |
+| `DataSources` | `DataSourceRegistry` (voir [data-sources.md](data-sources.md)) |
 
 Un component n'a donc pas besoin de stocker de pointeur vers les managers : il
 les récupère dans le contexte reçu.

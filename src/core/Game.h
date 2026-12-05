@@ -4,6 +4,7 @@
 #include "assets/AssetManager.h"
 #include "core/InputManager.h"
 #include "core/Scene.h"
+#include "data/DataSourceRegistry.h"
 #include "ui/UIRoot.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
@@ -31,6 +32,7 @@ private:
   sf::Clock m_frameClock{};
   InputManager m_inputManager;
   AssetManager m_assets;
+  DataSourceRegistry m_dataSources;
   Scene m_scene;
   UIRoot m_ui;
 };

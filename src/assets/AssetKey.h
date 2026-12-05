@@ -1,23 +1,12 @@
 #ifndef __ASSET_KEY
 #define __ASSET_KEY
 
+#include "core/Hash.h"
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
 
 namespace zorynth {
-constexpr std::uint64_t HashFnv1a(std::string_view text) {
-  constexpr std::uint64_t OffsetBasis = 0xcbf29ce484222325;
-  constexpr std::uint64_t Prime = 0x100000001b3;
-
-  std::uint64_t hash = OffsetBasis;
-  for (const char character : text) {
-    hash ^= static_cast<unsigned char>(character);
-    hash *= Prime;
-  }
-  return hash;
-}
-
 constexpr bool IsAssetPathCharacter(char character) {
   return (character >= 'a' && character <= 'z') ||
          (character >= '0' && character <= '9') || character == '_' ||

@@ -9,6 +9,7 @@ class InputManager;
 class PhysicsManager;
 class CameraManager;
 class AssetManager;
+class DataSourceRegistry;
 
 struct GameContext {
 public:
@@ -18,6 +19,7 @@ public:
   PhysicsManager &Physics;
   CameraManager &Cameras;
   AssetManager &Assets;
+  DataSourceRegistry &DataSources;
 };
 } // namespace zorynth
 
