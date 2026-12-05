@@ -2,6 +2,7 @@
 #define __INPUT_MANAGER
 
 #include "input/DefaultCharacterActionMap.h"
+#include "input/UIActionMap.h"
 
 namespace sf {
 class Window;
@@ -21,8 +22,11 @@ public:
 
   action::Default &GetActionMap() { return m_actionMap; }
   const action::Default &GetActionMap() const { return m_actionMap; }
+  action::UI &GetUIActionMap() { return m_uiActionMap; }
+  const action::UI &GetUIActionMap() const { return m_uiActionMap; }
 
 private:
+  action::UI m_uiActionMap;
   action::Default m_actionMap;
 };
 } // namespace zorynth
