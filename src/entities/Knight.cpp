@@ -41,8 +41,10 @@ zorynth::Knight::Knight(World &world, const AssetHandle<TextureAsset> &texture,
       m_transform(CreateComponent<Transform>()),
       m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
                                                 texture, FrontIdleCell)),
+      m_animation(CreateComponent<AnimationComponent>(m_sprite.GetHandle())),
       m_playerApplyMove(CreateComponent<PlayerApplyMoveComponent>()),
       m_movement(CreateComponent<MovementComponent>(m_transform.GetHandle())),
+      m_animator(CreateComponent<KnightAnimatorComponent>(texture)),
       m_collider(CreateComponent<CircleColliderComponent>(
           m_transform.GetHandle(), ColliderRadius)),
       m_health(CreateComponent<HealthComponent>()) {
@@ -53,6 +55,8 @@ zorynth::Knight::Knight(World &world, const AssetHandle<TextureAsset> &texture,
   m_collider->SetWeight(ColliderWeight);
   m_movement->SetCollider(m_collider.GetHandle());
   m_playerApplyMove->SetMovement(m_movement.GetHandle());
+  m_animator->SetMovement(m_movement.GetHandle());
+  m_animator->SetAnimation(m_animation.GetHandle());
   m_health->SetMaxHealth(MaxHealth);
   m_health->SetHealth(MaxHealth);
 }
