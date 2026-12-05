@@ -17,6 +17,7 @@ public:
   explicit SlashTrailComponent(Handle<Entity> owner);
 
   void Update(const GameContext &context) override;
+  void Describe(FieldVisitor &visitor) override;
 
   void SetSlash(Handle<SlashComponent> slash);
   Handle<SlashComponent> GetSlash() { return m_slash; }
