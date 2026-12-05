@@ -15,7 +15,8 @@ entités ni components.
 - Cycle de vie : `Initialize`, `Update` et `CleanUp` sont récursifs. Un enfant
   ajouté en cours de route est initialisé au prochain `Update` de son parent.
   Pour du comportement propre, surcharger `OnInitialize`, `OnUpdate` et
-  `OnCleanUp`.
+  `OnCleanUp`. `SetUpdateEnabled(false)` suspend l'`Update` de l'élément et de
+  ses descendants (retraits différés compris) ; ils restent dessinés.
 - Dessin : surcharger `DrawSelf`. L'élément se dessine puis dessine ses
   enfants dans l'ordre ; un élément invisible (`SetVisible(false)`) ne dessine
   ni lui ni ses enfants.
@@ -54,6 +55,27 @@ Au rendu, l'UI est dessinée avec sa propre `sf::View` (`CreateView`) :
 
 `MapWindowToUI(pixel, target)` convertit un pixel de la fenêtre en
 coordonnées UI avec la même vue (pour la souris).
+
+### Mise en page
+
+À chaque `Update`, après l'update de l'arbre, la racine est mise en page sur
+`(0, 0)` → taille de référence : les éléments ajoutés pendant la frame sont
+placés avant le rendu.
+
+### Pile d'écrans
+
+`UIScreen` (`src/ui/UIScreen.h`) est un élément plein cadre (ancres 0 → 1)
+avec un drapeau modal (`SetModal`, champ `modal`).
+
+- `PushScreen<T>()` ajoute l'écran comme enfant de la racine, donc dessiné
+  au-dessus des précédents, et renvoie son `Handle<T>`. Au plus
+  `UIRoot::MaxScreens` écrans.
+- `PopScreen()` retire l'écran du sommet : il est caché et suspendu tout de
+  suite, puis détruit au prochain `Update`. `Fatal` si la pile est vide.
+- `GetTopScreen()` (handle invalide si vide) et `GetScreenCount()`.
+- Tous les écrans de la pile sont dessinés, mais seuls ceux à partir du
+  dernier écran modal (inclus) jusqu'au sommet sont mis à jour : `UIRoot`
+  règle `SetUpdateEnabled` des écrans au début de chaque `Update`.
 
 ### Ordre dans la boucle
 
