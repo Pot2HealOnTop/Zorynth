@@ -13,6 +13,17 @@ struct FreeDeleter {
 };
 #endif
 
+const zorynth::FatalContext *Contexts[zorynth::FatalContext::MaxContexts]{};
+int ContextCount = 0;
+
+void PrintContexts() {
+  const int count = ContextCount;
+  ContextCount = 0;
+  for (int index = count - 1; index >= 0; index--) {
+    Contexts[index]->PrintContext();
+  }
+}
+
 void PrintLocation(const std::source_location &location) {
   std::fprintf(stderr, "  at %s:%u\n  in %s\n", location.file_name(),
                static_cast<unsigned>(location.line()),
@@ -25,10 +36,26 @@ void PrintLocation(const std::source_location &location) {
 }
 } // namespace
 
+zorynth::FatalContext::FatalContext() {
+  if (ContextCount >= MaxContexts) {
+    Fatal("FatalContext::FatalContext: too many nested contexts");
+  }
+  Contexts[ContextCount] = this;
+  ContextCount++;
+}
+
+zorynth::FatalContext::~FatalContext() {
+  if (ContextCount == 0 || Contexts[ContextCount - 1] != this) {
+    Fatal("FatalContext::~FatalContext: contexts must end in reverse order");
+  }
+  ContextCount--;
+}
+
 void zorynth::Fatal(std::string_view message,
                     const std::source_location &location) {
   std::fprintf(stderr, "[zorynth] FATAL: %.*s\n",
                static_cast<int>(message.size()), message.data());
+  PrintContexts();
   PrintLocation(location);
   Abort();
 }
@@ -55,6 +82,7 @@ void zorynth::FatalInvalidHandle(const std::type_info &type, ZObjectId id,
                  "generation %u): object was destroyed\n",
                  typeName, id.Index, id.Generation);
   }
+  PrintContexts();
   PrintLocation(location);
   Abort();
 }
