@@ -36,6 +36,12 @@ void zorynth::AssetManager::RegisterCatalog() {
   for (const AssetDeclaration<ShaderAsset> *declaration : catalog::Shaders) {
     Register(*declaration);
   }
+  for (const AssetDeclaration<EntityAsset> *declaration : catalog::Entities) {
+    Register(*declaration);
+  }
+  for (const AssetDeclaration<SceneAsset> *declaration : catalog::Scenes) {
+    Register(*declaration);
+  }
 }
 
 void zorynth::AssetManager::Register(std::uint64_t key, std::string_view path,
