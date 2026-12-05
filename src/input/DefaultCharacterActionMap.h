@@ -10,6 +10,7 @@ class Default final : public ActionMap {
 public:
   Default() {
     using Scan = sf::Keyboard::Scan;
+    Movement.BlockableByUI = true;
     Movement.Bind(Key(Scan::W), Key(Scan::S), Key(Scan::A), Key(Scan::D));
     Movement.Bind(Key(Scan::Up), Key(Scan::Down), Key(Scan::Left),
                   Key(Scan::Right));

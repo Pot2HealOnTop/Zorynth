@@ -14,6 +14,7 @@ public:
   static constexpr std::size_t MaxInput = 32;
 
   bool WorkUnfocused = false;
+  bool BlockableByUI = false;
 
   void Bind(std::unique_ptr<Input> input) {
     assert(m_count < MaxInput && "reach max input array size");
@@ -44,6 +45,7 @@ private:
 template <> class Action<float> {
 public:
   bool WorkUnfocused = false;
+  bool BlockableByUI = false;
 
   void Bind(std::unique_ptr<Input> negative, std::unique_ptr<Input> positive) {
     m_negative.Bind(std::move(negative));
@@ -51,6 +53,8 @@ public:
   }
 
   void Update(bool focused, bool enabled) {
+    m_negative.BlockableByUI = BlockableByUI;
+    m_positive.BlockableByUI = BlockableByUI;
     m_negative.Update(focused || WorkUnfocused, enabled);
     m_positive.Update(focused || WorkUnfocused, enabled);
   }
@@ -68,6 +72,7 @@ private:
 template <> class Action<sf::Vector2f> {
 public:
   bool WorkUnfocused = false;
+  bool BlockableByUI = false;
 
   void Bind(std::unique_ptr<Input> up, std::unique_ptr<Input> down,
             std::unique_ptr<Input> left, std::unique_ptr<Input> right) {
@@ -76,6 +81,8 @@ public:
   }
 
   void Update(bool focused, bool enabled) {
+    m_horizontal.BlockableByUI = BlockableByUI;
+    m_vertical.BlockableByUI = BlockableByUI;
     m_horizontal.Update(focused || WorkUnfocused, enabled);
     m_vertical.Update(focused || WorkUnfocused, enabled);
   }
