@@ -35,14 +35,26 @@ void zorynth::ComponentLayers::Add(YamlNode components) {
 
 zorynth::Handle<zorynth::Entity>
 zorynth::ComponentLayers::Spawn(World &world, AssetManager &assets) const {
+  const Handle<Entity> entity = Create(world);
+  Apply(entity, assets, nullptr);
+  return entity;
+}
+
+zorynth::Handle<zorynth::Entity>
+zorynth::ComponentLayers::Create(World &world) const {
   const Handle<Entity> entity = world.Spawn<Entity>();
   for (int layer = 0; layer < m_count; layer++) {
     AddComponents(entity.Get(), m_layers[layer]);
   }
-  for (int layer = 0; layer < m_count; layer++) {
-    ApplyComponents(entity, m_layers[layer], assets);
-  }
   return entity;
+}
+
+void zorynth::ComponentLayers::Apply(Handle<Entity> entity,
+                                     AssetManager &assets,
+                                     const EntityDirectory *directory) const {
+  for (int layer = 0; layer < m_count; layer++) {
+    ApplyComponents(entity, m_layers[layer], assets, directory);
+  }
 }
 
 void zorynth::ComponentLayers::AddComponents(Entity &entity,
@@ -57,14 +69,15 @@ void zorynth::ComponentLayers::AddComponents(Entity &entity,
   }
 }
 
-void zorynth::ComponentLayers::ApplyComponents(Handle<Entity> entity,
-                                               YamlNode components,
-                                               AssetManager &assets) {
+void zorynth::ComponentLayers::ApplyComponents(
+    Handle<Entity> entity, YamlNode components, AssetManager &assets,
+    const EntityDirectory *directory) {
   const int count = components.GetCount();
   for (int index = 0; index < count; index++) {
     const ComponentType &type =
         *ComponentRegistry::Find(components.GetKey(index).GetScalar());
-    YamlFieldReader reader(components.GetValue(index), assets, entity);
+    YamlFieldReader reader(components.GetValue(index), assets, entity,
+                           directory);
     type.Find(entity.Get()).Get().Describe(reader);
     reader.CheckAllFieldsRead();
   }
