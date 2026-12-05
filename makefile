@@ -35,6 +35,10 @@ CATALOG      := $(SRC_DIR)/generated/AssetCatalog.h
 CATALOG_SRC  := tools/AssetCatalogGenerator.cpp
 CATALOG_TOOL := $(OBJ_DIR)/tools/AssetCatalogGenerator
 
+ASSET_FILES := $(shell find $(ASSET_DIR) $(SHADER_DIR) -type f)
+VALIDATED   := $(BUILD_DIR)/assets.validated
+LSAN_OPTIONS_VALIDATE := suppressions=tools/LeakSuppressions.txt:print_suppressions=0
+
 # Tous les .cpp de src/ et de ses sous-dossiers sont compilés automatiquement
 SRCS := $(shell find $(SRC_DIR) -type f -name '*.cpp')
 OBJS := $(SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
@@ -42,7 +46,7 @@ DEPS := $(OBJS:.o=.d)
 
 .PHONY: all debug run run-debug clean re info check-libyaml FORCE
 
-all: $(TARGET)
+all: $(TARGET) $(VALIDATED)
 
 debug:
 	@$(MAKE) --no-print-directory MODE=debug
@@ -60,6 +64,10 @@ $(TARGET): $(OBJS) | check-libyaml
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(CATALOG) check-libyaml
 	@mkdir -p $(@D)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(DEPFLAGS) -c $< -o $@
+
+$(VALIDATED): $(TARGET) $(ASSET_FILES)
+	@LSAN_OPTIONS=$(LSAN_OPTIONS_VALIDATE) ./$(TARGET) --validate
+	@touch $@
 
 check-libyaml:
 	@sh ./tools/CheckLibyaml.sh
