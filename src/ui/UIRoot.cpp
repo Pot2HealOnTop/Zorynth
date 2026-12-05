@@ -37,6 +37,7 @@ void zorynth::UIRoot::Update(const GameContext &context,
   m_root->UpdateLayout(
       sf::FloatRect({0.f, 0.f}, sf::Vector2f(m_referenceSize)));
   RefreshFocus();
+  RefreshActionMap(context.Input.GetUIActionMap());
   HandleKeyboard(context.Input.GetUIActionMap());
   HandleMouse(context.Input.GetUIActionMap(), window);
 }
@@ -219,6 +220,14 @@ zorynth::UIRoot::FindFocusableToward(sf::Vector2f direction) const {
     }
   }
   return best;
+}
+
+void zorynth::UIRoot::RefreshActionMap(action::UI &actions) const {
+  if (m_focusableCount > 0) {
+    actions.Enable();
+  } else {
+    actions.Disable();
+  }
 }
 
 void zorynth::UIRoot::HandleKeyboard(const action::UI &actions) {

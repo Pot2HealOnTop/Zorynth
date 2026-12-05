@@ -84,6 +84,7 @@ private:
   void AddFocusables(UIElement &element);
   bool IsCollectedFocusable(Handle<const UIElement> element) const;
   Handle<UIElement> FindFocusableToward(sf::Vector2f direction) const;
+  void RefreshActionMap(action::UI &actions) const;
   void HandleKeyboard(const action::UI &actions);
   Handle<UIElement> FindFocusableAt(sf::Vector2f point) const;
   void HandleMouse(const action::UI &actions, const sf::RenderWindow &window);
