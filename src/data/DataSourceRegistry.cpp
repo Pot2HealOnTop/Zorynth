@@ -1,16 +1,6 @@
 #include "data/DataSourceRegistry.h"
 #include "core/Fatal.h"
-#include <cstddef>
 #include <string>
-
-namespace {
-void CopyName(std::string_view name, char *destination) {
-  for (std::size_t index = 0; index < name.size(); index++) {
-    destination[index] = name[index];
-  }
-  destination[name.size()] = '\0';
-}
-} // namespace
 
 zorynth::DataSourceRegistry::~DataSourceRegistry() {
   for (int index = 0; index < m_count; index++) {
@@ -18,28 +8,24 @@ zorynth::DataSourceRegistry::~DataSourceRegistry() {
   }
 }
 
-void zorynth::DataSourceRegistry::Register(std::string_view name,
-                                           DataSourceBase &source) {
-  if (name.empty()) {
-    Fatal("DataSourceRegistry::Register: name is empty");
-  }
-  if (name.size() > static_cast<std::size_t>(MaxNameLength)) {
-    Fatal("DataSourceRegistry::Register: name '" + std::string(name) +
-          "' is too long");
-  }
+void zorynth::DataSourceRegistry::RegisterSource(std::uint64_t key,
+                                                 std::string_view name,
+                                                 DataSourceBase &source) {
   if (source.m_registry != nullptr) {
     Fatal("DataSourceRegistry::Register: source '" + std::string(name) +
           "' is already registered");
   }
-  if (FindEntry(name) >= 0) {
-    Fatal("DataSourceRegistry::Register: name '" + std::string(name) +
-          "' is already used");
+  const int existing = FindEntry(key);
+  if (existing >= 0) {
+    Fatal("DataSourceRegistry::Register: key '" + std::string(name) +
+          "' collides with '" + std::string(m_entries[existing].Name) + "'");
   }
   if (m_count >= MaxSources) {
     Fatal("DataSourceRegistry::Register: too many sources");
   }
   Entry &entry = m_entries[m_count];
-  CopyName(name, entry.Name);
+  entry.Key = key;
+  entry.Name = name;
   entry.Source = &source;
   m_count++;
   source.m_registry = this;
@@ -57,9 +43,10 @@ void zorynth::DataSourceRegistry::Unregister(DataSourceBase &source) {
 }
 
 zorynth::DataSourceBase *
-zorynth::DataSourceRegistry::FindSource(std::string_view name,
+zorynth::DataSourceRegistry::FindSource(std::uint64_t key,
+                                        std::string_view name,
                                         DataSourceTypeId valueType) const {
-  const int entryIndex = FindEntry(name);
+  const int entryIndex = FindEntry(key);
   if (entryIndex < 0) {
     return nullptr;
   }
@@ -71,9 +58,9 @@ zorynth::DataSourceRegistry::FindSource(std::string_view name,
   return source;
 }
 
-int zorynth::DataSourceRegistry::FindEntry(std::string_view name) const {
+int zorynth::DataSourceRegistry::FindEntry(std::uint64_t key) const {
   for (int index = 0; index < m_count; index++) {
-    if (std::string_view(m_entries[index].Name) == name) {
+    if (m_entries[index].Key == key) {
       return index;
     }
   }

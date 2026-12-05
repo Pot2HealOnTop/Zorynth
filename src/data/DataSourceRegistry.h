@@ -3,13 +3,14 @@
 
 #include "data/DataSource.h"
 #include "data/DataSourceBase.h"
+#include "data/DataSourceKey.h"
+#include <cstdint>
 #include <string_view>
 
 namespace zorynth {
 class DataSourceRegistry {
 public:
   static constexpr int MaxSources = 128;
-  static constexpr int MaxNameLength = 63;
 
   DataSourceRegistry() = default;
   DataSourceRegistry(const DataSourceRegistry &) = delete;
@@ -18,25 +19,31 @@ public:
   DataSourceRegistry &operator=(DataSourceRegistry &&) = delete;
   ~DataSourceRegistry();
 
-  void Register(std::string_view name, DataSourceBase &source);
+  template <typename T>
+  void Register(DataSourceKey<T> key, DataSource<T> &source) {
+    RegisterSource(key.GetValue(), key.GetName(), source);
+  }
   void Unregister(DataSourceBase &source);
 
-  template <typename T> DataSource<T> *Find(std::string_view name) const {
+  template <typename T> DataSource<T> *Find(DataSourceKey<T> key) const {
     return static_cast<DataSource<T> *>(
-        FindSource(name, GetDataSourceTypeId<T>()));
+        FindSource(key.GetValue(), key.GetName(), GetDataSourceTypeId<T>()));
   }
 
   int GetCount() const { return m_count; }
 
 private:
   struct Entry {
-    char Name[MaxNameLength + 1]{};
+    std::uint64_t Key = 0;
+    std::string_view Name;
     DataSourceBase *Source = nullptr;
   };
 
-  DataSourceBase *FindSource(std::string_view name,
+  void RegisterSource(std::uint64_t key, std::string_view name,
+                      DataSourceBase &source);
+  DataSourceBase *FindSource(std::uint64_t key, std::string_view name,
                              DataSourceTypeId valueType) const;
-  int FindEntry(std::string_view name) const;
+  int FindEntry(std::uint64_t key) const;
   int FindEntry(const DataSourceBase &source) const;
 
   Entry m_entries[MaxSources]{};
