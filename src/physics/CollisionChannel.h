@@ -1,6 +1,7 @@
 #ifndef __COLLISION_CHANNEL
 #define __COLLISION_CHANNEL
 
+#include "core/EnumName.h"
 #include <cstdint>
 
 namespace zorynth::physics {
@@ -14,6 +15,15 @@ enum class CollisionChannel : std::uint8_t {
   PlayerProjectile,
   EnemyProjectile,
   Pickup,
+};
+
+inline constexpr EnumName<CollisionChannel> CollisionChannelNames[] = {
+    {"world", CollisionChannel::World},
+    {"player", CollisionChannel::Player},
+    {"enemy", CollisionChannel::Enemy},
+    {"player_projectile", CollisionChannel::PlayerProjectile},
+    {"enemy_projectile", CollisionChannel::EnemyProjectile},
+    {"pickup", CollisionChannel::Pickup},
 };
 
 // L'ordre compte : la réponse d'une paire est le minimum des deux réponses.
