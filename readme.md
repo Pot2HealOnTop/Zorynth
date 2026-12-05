@@ -97,6 +97,7 @@ Autres cibles :
 ```bash
 make clean      # supprime obj/ et bin/
 make debug      # compile avec -g -O0 et les sanitizers
+make catalog    # compile et lance le générateur de src/generated/AssetCatalog.h
 ```
 
 > Le jeu doit être lancé depuis la racine du projet afin de trouver le dossier `assets/`.
