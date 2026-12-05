@@ -1,5 +1,6 @@
 #include "assets/AssetManager.h"
 #include "assets/Animation.h"
+#include "assets/FontAsset.h"
 #include "assets/ShaderAsset.h"
 #include "core/Fatal.h"
 #include "generated/AssetCatalog.h"
@@ -35,6 +36,9 @@ void zorynth::AssetManager::RegisterCatalog() {
     Register(*declaration);
   }
   for (const AssetDeclaration<ShaderAsset> *declaration : catalog::Shaders) {
+    Register(*declaration);
+  }
+  for (const AssetDeclaration<FontAsset> *declaration : catalog::Fonts) {
     Register(*declaration);
   }
   for (const AssetDeclaration<EntityAsset> *declaration : catalog::Entities) {
