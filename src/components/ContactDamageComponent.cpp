@@ -5,11 +5,17 @@
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
 
-zorynth::ContactDamageComponent::ContactDamageComponent(
-    Handle<Entity> owner, Handle<ColliderComponent> collider,
-    physics::CollisionChannel targetChannel, std::unique_ptr<Damage> damage)
-    : Component(owner), m_collider(collider), m_targetChannel(targetChannel),
-      m_damage(std::move(damage)) {}
+zorynth::ContactDamageComponent::ContactDamageComponent(Handle<Entity> owner)
+    : Component(owner) {}
+
+void zorynth::ContactDamageComponent::SetCollider(
+    Handle<ColliderComponent> collider) {
+  if (collider.IsValid() && collider.Get().GetOwner() != GetOwner()) {
+    Fatal("ContactDamageComponent::SetCollider: collider owned by another "
+          "entity");
+  }
+  m_collider = collider;
+}
 
 void zorynth::ContactDamageComponent::Initialize(const GameContext &context) {
   context.Physics.Subscribe(m_collider, HandleOf(*this));
