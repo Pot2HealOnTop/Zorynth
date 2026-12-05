@@ -19,6 +19,8 @@ public:
   bool IsPressedThisFrame() const { return m_isPressed && !m_wasPressed; }
   bool IsReleasedThisFrame() const { return !m_isPressed && m_wasPressed; }
 
+  virtual bool IsSameAs(const Input &other) const = 0;
+
 protected:
   virtual bool ReadState() const = 0;
 
@@ -30,6 +32,11 @@ private:
 class KeyInput final : public Input {
 public:
   explicit KeyInput(sf::Keyboard::Scancode scancode) : m_scancode(scancode) {}
+
+  bool IsSameAs(const Input &other) const override {
+    const KeyInput *otherKey = dynamic_cast<const KeyInput *>(&other);
+    return otherKey != nullptr && otherKey->m_scancode == m_scancode;
+  }
 
 protected:
   bool ReadState() const override {
@@ -43,6 +50,11 @@ private:
 class MouseInput final : public Input {
 public:
   explicit MouseInput(sf::Mouse::Button button) : m_button(button) {}
+
+  bool IsSameAs(const Input &other) const override {
+    const MouseInput *otherMouse = dynamic_cast<const MouseInput *>(&other);
+    return otherMouse != nullptr && otherMouse->m_button == m_button;
+  }
 
 protected:
   bool ReadState() const override {

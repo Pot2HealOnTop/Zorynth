@@ -10,6 +10,7 @@ class Default final : public ActionMap {
 public:
   Default() {
     using Scan = sf::Keyboard::Scan;
+    Movement.BlockableByUI = true;
     Movement.Bind(Key(Scan::W), Key(Scan::S), Key(Scan::A), Key(Scan::D));
     Movement.Bind(Key(Scan::Up), Key(Scan::Down), Key(Scan::Left),
                   Key(Scan::Right));
@@ -17,10 +18,15 @@ public:
     DebugSwapPalette.Bind(Key(Scan::F2));
   }
 
-  void Update(bool focused) override {
-    Movement.Update(focused, m_enabled);
-    ToggleDebugPhysics.Update(focused, m_enabled);
-    DebugSwapPalette.Update(focused, m_enabled);
+  void Update(bool focused, const ActionMap *blockingMap) override {
+    Movement.Update(focused, m_enabled, blockingMap);
+    ToggleDebugPhysics.Update(focused, m_enabled, blockingMap);
+    DebugSwapPalette.Update(focused, m_enabled, blockingMap);
+  }
+
+  bool IsBoundTo(const Input &input) const override {
+    return Movement.IsBoundTo(input) || ToggleDebugPhysics.IsBoundTo(input) ||
+           DebugSwapPalette.IsBoundTo(input);
   }
 
   Action<sf::Vector2f> Movement;

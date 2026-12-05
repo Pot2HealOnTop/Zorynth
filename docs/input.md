@@ -1,8 +1,10 @@
 # Input
 
 `InputManager` (`src/core/InputManager.h`) est possédé par `Game` et mis à
-jour une fois par frame, avant la scène. Il contient une seule action map,
-`action::Default`, accessible via `context.Input.GetActionMap()`.
+jour une fois par frame, avant la scène. Il contient deux action maps :
+`action::Default` (le jeu, `context.Input.GetActionMap()`) et `action::UI`
+(l'interface, `context.Input.GetUIActionMap()`). La map UI est mise à jour en
+premier.
 
 ## Briques (`src/input/`)
 
@@ -17,8 +19,10 @@ jour une fois par frame, avant la scène. Il contient une seule action map,
     droite, normalisée.
   - Sans focus de la fenêtre, une action reste inactive sauf si
     `WorkUnfocused` est vrai.
+  - `BlockableByUI` : voir [Consommation par l'UI](#consommation-par-lui).
 - `ActionMap` : groupe d'actions activable / désactivable (`Enable`,
-  `Disable`).
+  `Disable`). `IsBoundTo(input)` dit si une de ses actions utilise cette
+  entrée (`Input::IsSameAs` : même touche ou même bouton).
 
 ## Actions existantes (`action::Default`)
 
@@ -27,6 +31,30 @@ jour une fois par frame, avant la scène. Il contient une seule action map,
 | `Movement`           | `Action<sf::Vector2f>` | `W` `A` `S` `D` (ZQSD en AZERTY), flèches |
 | `ToggleDebugPhysics` | `Action<bool>`         | `F1`                   |
 | `DebugSwapPalette`   | `Action<bool>`         | `F2`                   |
+
+Seul `Movement` est bloquable par l'UI.
+
+## Actions de l'UI (`action::UI`)
+
+| Action     | Type                   | Entrées                                   |
+| ---------- | ---------------------- | ----------------------------------------- |
+| `Navigate` | `Action<sf::Vector2f>` | `W` `A` `S` `D`, flèches                  |
+| `Submit`   | `Action<bool>`         | `Entrée`, `Espace`                        |
+| `Cancel`   | `Action<bool>`         | `Échap`                                   |
+| `Click`    | `Action<bool>`         | bouton gauche de la souris                |
+
+Désactivée par défaut : un écran qui veut l'input l'active avec
+`GetUIActionMap().Enable()` et la désactive en se fermant.
+
+## Consommation par l'UI
+
+Tant que la map UI est activée, une action de jeu marquée
+`BlockableByUI = true` ignore toute entrée aussi liée à une action de la map
+UI. Ses autres entrées marchent toujours. Les actions non bloquables ne sont
+jamais affectées.
+
+Exemple : UI activée, `Movement` ne réagit plus à `WASD` ni aux flèches (pris
+par `Navigate`) ; `F1` et `F2` marchent toujours.
 
 Les bindings utilisent des scancodes (`sf::Keyboard::Scan`) : la position
 physique de la touche, indépendante de la disposition du clavier.
@@ -38,5 +66,7 @@ const sf::Vector2f direction = context.Input.GetActionMap().Movement.GetValue();
 ```
 
 Ajouter une action : déclarer le membre dans `action::Default`
-(`src/input/DefaultCharacterActionMap.h`), le binder dans le constructeur et
-l'ajouter à `Default::Update`.
+(`src/input/DefaultCharacterActionMap.h`), le binder dans le constructeur
+(avec `BlockableByUI = true` si l'UI doit pouvoir la bloquer) et l'ajouter à
+`Default::Update` et `Default::IsBoundTo`. Même chose pour `action::UI`
+(`src/input/UIActionMap.h`).

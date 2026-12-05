@@ -1,0 +1,42 @@
+#ifndef __UI_ACTION_MAP
+#define __UI_ACTION_MAP
+
+#include "input/Action.h"
+#include "input/ActionMap.h"
+#include <SFML/System/Vector2.hpp>
+
+namespace zorynth::action {
+class UI final : public ActionMap {
+public:
+  UI() {
+    using Scan = sf::Keyboard::Scan;
+    Navigate.Bind(Key(Scan::W), Key(Scan::S), Key(Scan::A), Key(Scan::D));
+    Navigate.Bind(Key(Scan::Up), Key(Scan::Down), Key(Scan::Left),
+                  Key(Scan::Right));
+    Submit.Bind(Key(Scan::Enter));
+    Submit.Bind(Key(Scan::Space));
+    Cancel.Bind(Key(Scan::Escape));
+    Click.Bind(Mouse(sf::Mouse::Button::Left));
+    Disable();
+  }
+
+  void Update(bool focused, const ActionMap *blockingMap) override {
+    Navigate.Update(focused, m_enabled, blockingMap);
+    Submit.Update(focused, m_enabled, blockingMap);
+    Cancel.Update(focused, m_enabled, blockingMap);
+    Click.Update(focused, m_enabled, blockingMap);
+  }
+
+  bool IsBoundTo(const Input &input) const override {
+    return Navigate.IsBoundTo(input) || Submit.IsBoundTo(input) ||
+           Cancel.IsBoundTo(input) || Click.IsBoundTo(input);
+  }
+
+  Action<sf::Vector2f> Navigate;
+  Action<bool> Submit;
+  Action<bool> Cancel;
+  Action<bool> Click;
+};
+} // namespace zorynth::action
+
+#endif // __UI_ACTION_MAP
