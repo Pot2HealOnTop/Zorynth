@@ -1,5 +1,6 @@
 #include "components/AnimationComponent.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "components/SpriteComponent.h"
 #include <SFML/Graphics/Texture.hpp>
@@ -8,6 +9,20 @@
 
 zorynth::AnimationComponent::AnimationComponent(Handle<Entity> owner)
     : Component(owner) {}
+
+void zorynth::AnimationComponent::Describe(FieldVisitor &visitor) {
+  AssetHandle<AnimationAsset> animation;
+  visitor.Field("animation", animation);
+  if (animation.IsValid()) {
+    Play(animation->GetValue());
+  }
+  float speed = m_speed;
+  visitor.Field("speed", speed);
+  SetSpeed(speed);
+  bool isReversed = m_isReversed;
+  visitor.Field("reversed", isReversed);
+  SetReversed(isReversed);
+}
 
 void zorynth::AnimationComponent::SetSprite(Handle<SpriteComponent> sprite) {
   if (sprite.IsValid() && sprite.Get().GetOwner() != GetOwner()) {
