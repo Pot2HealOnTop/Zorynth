@@ -4,6 +4,7 @@
 #include "assets/AssetHandle.h"
 #include "assets/AssetManager.h"
 #include "assets/SoftAsset.h"
+#include "core/EnumName.h"
 #include "core/PolymorphicType.h"
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Rect.hpp>
@@ -17,11 +18,6 @@
 #include <type_traits>
 
 namespace zorynth {
-template <typename E> struct EnumName {
-  std::string_view Name;
-  E Value;
-};
-
 class FieldVisitor {
 public:
   virtual ~FieldVisitor() = default;
