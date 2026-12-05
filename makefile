@@ -27,6 +27,7 @@ endif
 BUILD_DIR := $(OBJ_DIR)/$(MODE)
 
 ASSET_DIR    := assets
+SHADER_DIR   := shader
 CATALOG      := $(SRC_DIR)/generated/AssetCatalog.h
 CATALOG_SRC  := tools/AssetCatalogGenerator.cpp
 CATALOG_TOOL := $(OBJ_DIR)/tools/AssetCatalogGenerator
@@ -62,7 +63,7 @@ $(CATALOG_TOOL): $(CATALOG_SRC) $(SRC_DIR)/assets/AssetKey.h
 	$(CXX) $(CXXSTD) $(CPPFLAGS) $(WARNINGS) -O2 $< -o $@
 
 $(CATALOG): $(CATALOG_TOOL) FORCE
-	@./$(CATALOG_TOOL) $(ASSET_DIR) $@
+	@./$(CATALOG_TOOL) $@ $(ASSET_DIR) $(SHADER_DIR)
 
 clean:
 	rm -rf $(OBJ_DIR) $(BIN_DIR) $(SRC_DIR)/generated

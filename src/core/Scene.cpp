@@ -29,6 +29,8 @@ void zorynth::Scene::Initialize(GameContext &context) {
 
   const Handle<Knight> knight = m_world.Spawn<Knight>(
       context.Assets.Load(catalog::KnightSheetTexture.GetKey()),
+      context.Assets.Load(catalog::KnightPaletteTexture.GetKey()),
+      context.Assets.Load(catalog::PaletteSwapShader.GetKey()),
       context.Assets.Load(catalog::SwordBaseTexture.GetKey()),
       sf::Vector2f{100.f, 100.f});
   // TODO: texture dédiée quand on aura un sprite d'ennemi

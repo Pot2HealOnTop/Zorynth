@@ -2,6 +2,7 @@
 #define __KNIGHT
 
 #include "assets/AssetHandle.h"
+#include "assets/ShaderAsset.h"
 #include "assets/TextureAsset.h"
 #include "components/CircleColliderComponent.h"
 #include "components/HealthComponent.h"
@@ -17,6 +18,8 @@ namespace zorynth {
 class Knight : public Entity {
 public:
   Knight(World &world, const AssetHandle<TextureAsset> &texture,
+         const AssetHandle<TextureAsset> &palette,
+         const AssetHandle<ShaderAsset> &paletteShader,
          const AssetHandle<TextureAsset> &swordTexture, sf::Vector2f position);
 
   Handle<Sword> GetSword() { return m_sword; }
