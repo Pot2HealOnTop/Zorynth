@@ -1,14 +1,21 @@
 #include "components/ContactHealComponent.h"
 #include "components/ColliderComponent.h"
 #include "core/Entity.h"
+#include "core/Fatal.h"
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
 
-zorynth::ContactHealComponent::ContactHealComponent(
-    Handle<Entity> owner, Handle<ColliderComponent> collider,
-    physics::CollisionChannel targetChannel, std::unique_ptr<Heal> heal)
-    : Component(owner), m_collider(collider), m_targetChannel(targetChannel),
-      m_heal(std::move(heal)) {}
+zorynth::ContactHealComponent::ContactHealComponent(Handle<Entity> owner)
+    : Component(owner) {}
+
+void zorynth::ContactHealComponent::SetCollider(
+    Handle<ColliderComponent> collider) {
+  if (collider.IsValid() && collider.Get().GetOwner() != GetOwner()) {
+    Fatal("ContactHealComponent::SetCollider: collider owned by another "
+          "entity");
+  }
+  m_collider = collider;
+}
 
 void zorynth::ContactHealComponent::Initialize(const GameContext &context) {
   context.Physics.Subscribe(m_collider, HandleOf(*this));
