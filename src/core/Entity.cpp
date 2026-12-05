@@ -58,6 +58,21 @@ void zorynth::Entity::RemoveComponent(Handle<Component> component) {
   m_pendingRemoveCount++;
 }
 
+std::size_t zorynth::Entity::FindComponents(
+    bool (*isInstance)(const Component &component),
+    Handle<Component> (&found)[MaxComponents]) const {
+  std::size_t foundCount = 0;
+  for (std::size_t index = 0; index < m_componentCount; index++) {
+    const Handle<Component> component = m_components[index];
+    if (component.IsValid() && !IsPendingRemove(component) &&
+        isInstance(component.Get())) {
+      found[foundCount] = component;
+      foundCount++;
+    }
+  }
+  return foundCount;
+}
+
 bool zorynth::Entity::IsValid() const { return !m_isPendingDestroy; }
 
 void zorynth::Entity::Destroy() { m_world.Destroy(HandleOf(*this)); }

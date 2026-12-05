@@ -61,6 +61,9 @@ public:
 
   void RemoveComponent(Handle<Component> component);
 
+  std::size_t FindComponents(bool (*isInstance)(const Component &component),
+                             Handle<Component> (&found)[MaxComponents]) const;
+
   World &GetWorld() { return m_world; }
   const World &GetWorld() const { return m_world; }
 
