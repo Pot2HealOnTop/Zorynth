@@ -45,6 +45,9 @@ void zorynth::ContactHealComponent::OnHit(const CollisionEvent &event) {
 }
 
 void zorynth::ContactHealComponent::Describe(FieldVisitor &visitor) {
+  Handle<ColliderComponent> collider = m_collider;
+  visitor.Field("collider", collider);
+  SetCollider(collider);
   visitor.Field("target_channel", m_targetChannel,
                 physics::CollisionChannelNames);
   visitor.Field("heal", m_heal);

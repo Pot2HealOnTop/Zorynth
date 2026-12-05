@@ -62,6 +62,9 @@ void zorynth::ColliderComponent::SetTransform(Handle<Transform> transform) {
 }
 
 void zorynth::ColliderComponent::Describe(FieldVisitor &visitor) {
+  Handle<Transform> transform = m_transform;
+  visitor.Field("transform", transform);
+  SetTransform(transform);
   sf::Vector2f offset = m_offset;
   visitor.Field("offset", offset);
   SetOffset(offset);

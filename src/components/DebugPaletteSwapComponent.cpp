@@ -2,6 +2,7 @@
 #include "components/SpriteComponent.h"
 #include "core/ComponentType.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/InputManager.h"
 
@@ -37,4 +38,10 @@ void zorynth::DebugPaletteSwapComponent::SetSprite(
           "entity");
   }
   m_sprite = sprite;
+}
+
+void zorynth::DebugPaletteSwapComponent::Describe(FieldVisitor &visitor) {
+  Handle<SpriteComponent> sprite = m_sprite;
+  visitor.Field("sprite", sprite);
+  SetSprite(sprite);
 }

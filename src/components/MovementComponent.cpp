@@ -133,6 +133,12 @@ void zorynth::MovementComponent::ClampVelocity() {
 }
 
 void zorynth::MovementComponent::Describe(FieldVisitor &visitor) {
+  Handle<Transform> transform = m_transform;
+  visitor.Field("transform", transform);
+  SetTransform(transform);
+  Handle<ColliderComponent> collider = m_collider;
+  visitor.Field("collider", collider);
+  SetCollider(collider);
   float acceleration = m_acceleration;
   visitor.Field("acceleration", acceleration);
   SetAcceleration(acceleration);

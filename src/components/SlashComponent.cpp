@@ -179,6 +179,15 @@ void zorynth::SlashComponent::SetVisualVisible(bool isVisible) {
 }
 
 void zorynth::SlashComponent::Describe(FieldVisitor &visitor) {
+  Handle<TargetSensorComponent> sensor = m_sensor;
+  visitor.Field("sensor", sensor);
+  SetSensor(sensor);
+  Handle<OrbitComponent> orbit = m_orbit;
+  visitor.Field("orbit", orbit);
+  SetOrbit(orbit);
+  Handle<RenderableComponent> visual = m_visual;
+  visitor.Field("visual", visual);
+  SetVisual(visual);
   visitor.Field("damage", m_damage);
   sf::Time cooldown = m_cooldown;
   visitor.Field("cooldown", cooldown);

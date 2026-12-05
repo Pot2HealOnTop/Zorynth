@@ -56,6 +56,9 @@ void zorynth::SlashTrailComponent::CleanUp_impl(const GameContext &) {
 
 void zorynth::SlashTrailComponent::Describe(FieldVisitor &visitor) {
   RenderableComponent::Describe(visitor);
+  Handle<SlashComponent> slash = m_slash;
+  visitor.Field("slash", slash);
+  SetSlash(slash);
   sf::Color color = m_color;
   visitor.Field("color", color);
   SetColor(color);
