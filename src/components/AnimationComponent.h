@@ -38,6 +38,7 @@ public:
 
 private:
   static bool HasValidSettings(const Animation &animation);
+  static bool HasValidDurations(const Animation &animation);
   static bool IsFirstCellInSheet(const Animation &animation);
   static bool HasEnoughCells(const Animation &animation);
   static bool IsValidAnimation(const Animation &animation);

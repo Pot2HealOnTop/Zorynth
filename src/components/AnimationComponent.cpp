@@ -3,6 +3,7 @@
 #include "core/GameContext.h"
 #include "components/SpriteComponent.h"
 #include <SFML/Graphics/Texture.hpp>
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 
@@ -102,8 +103,23 @@ bool zorynth::AnimationComponent::HasValidSettings(
   const bool hasFrameSize =
       animation.FrameSize.x > 0 && animation.FrameSize.y > 0;
   const bool hasFrames = animation.FrameCount > 0;
-  const bool hasDuration = animation.FrameDuration > sf::Time::Zero;
-  return hasTexture && hasFrameSize && hasFrames && hasDuration;
+  return hasTexture && hasFrameSize && hasFrames &&
+         HasValidDurations(animation);
+}
+
+bool zorynth::AnimationComponent::HasValidDurations(
+    const Animation &animation) {
+  const auto isPositive = [](sf::Time duration) {
+    return duration > sf::Time::Zero;
+  };
+  if (animation.FrameDurations.empty()) {
+    return isPositive(animation.FrameDuration);
+  }
+  const bool hasOneDurationPerFrame =
+      animation.FrameDurations.size() ==
+      static_cast<std::size_t>(animation.FrameCount);
+  return hasOneDurationPerFrame &&
+         std::ranges::all_of(animation.FrameDurations, isPositive);
 }
 
 bool zorynth::AnimationComponent::IsFirstCellInSheet(
@@ -142,7 +158,11 @@ int zorynth::AnimationComponent::GetFirstCellIndex(
 }
 
 sf::Time zorynth::AnimationComponent::GetCurrentFrameDuration() const {
-  return m_animation.FrameDuration;
+  if (m_animation.FrameDurations.empty()) {
+    return m_animation.FrameDuration;
+  }
+  const auto frame = static_cast<std::size_t>(GetCurrentFrame());
+  return m_animation.FrameDurations[frame];
 }
 
 void zorynth::AnimationComponent::AdvanceStep() {

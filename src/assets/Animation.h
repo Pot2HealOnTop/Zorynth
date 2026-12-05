@@ -5,6 +5,7 @@
 #include "assets/TextureAsset.h"
 #include <SFML/System/Time.hpp>
 #include <SFML/System/Vector2.hpp>
+#include <vector>
 
 namespace zorynth {
 enum class AnimationMode { Once, Loop, PingPong };
@@ -15,6 +16,7 @@ struct Animation {
   sf::Vector2i FirstCell{};
   int FrameCount = 1;
   sf::Time FrameDuration = sf::milliseconds(100);
+  std::vector<sf::Time> FrameDurations;
   AnimationMode Mode = AnimationMode::Loop;
 
   bool operator==(const Animation &) const = default;
