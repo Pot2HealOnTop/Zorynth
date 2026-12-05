@@ -2,6 +2,7 @@
 #include "components/ColliderComponent.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
 
@@ -35,4 +36,10 @@ void zorynth::ContactHealComponent::OnHit(const CollisionEvent &event) {
     return;
   }
   m_heal->Apply(event.OtherEntity.Get().GetComponent<HealthComponent>());
+}
+
+void zorynth::ContactHealComponent::Describe(FieldVisitor &visitor) {
+  visitor.Field("target_channel", m_targetChannel,
+                physics::CollisionChannelNames);
+  visitor.Field("heal", m_heal);
 }

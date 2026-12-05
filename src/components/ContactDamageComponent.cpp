@@ -2,6 +2,7 @@
 #include "components/ColliderComponent.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
 
@@ -83,4 +84,13 @@ void zorynth::ContactDamageComponent::RemoveContact(int index) {
   m_contactCount--;
   m_contacts[index] = m_contacts[m_contactCount];
   m_contacts[m_contactCount] = {};
+}
+
+void zorynth::ContactDamageComponent::Describe(FieldVisitor &visitor) {
+  visitor.Field("target_channel", m_targetChannel,
+                physics::CollisionChannelNames);
+  visitor.Field("damage", m_damage);
+  float interval = m_interval;
+  visitor.Field("interval", interval);
+  SetInterval(interval);
 }
