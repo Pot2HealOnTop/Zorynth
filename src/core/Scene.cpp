@@ -1,5 +1,6 @@
 #include "core/Scene.h"
 #include "assets/AssetManager.h"
+#include "assets/SceneAsset.h"
 #include "core/GameContext.h"
 #include "entities/CameraFollower.h"
 #include "entities/CloseRangeEnnemy.h"
@@ -39,6 +40,10 @@ void zorynth::Scene::Initialize(GameContext &context) {
   ennemy.Get().SetTarget(knight.Get().GetComponent<Transform>());
   const Handle<CameraFollower> camera = m_world.Spawn<CameraFollower>();
   camera.Get().SetTarget(knight.Get().GetComponent<Transform>());
+
+  const AssetHandle<SceneAsset> scene =
+      context.Assets.Load(catalog::ScenesMainScene.GetKey());
+  scene->Spawn(m_world, context.Assets);
 
   m_world.GetCameras().SetDefaultPose({{0.f, 0.f}});
   m_world.Initialize(context);
