@@ -7,6 +7,7 @@ m_window(),
 m_frameClock(), 
 m_inputManager(),
 m_assets(),
+m_dataSources(),
 m_scene(m_assets) {}
 
 zorynth::Game::~Game() {}
@@ -50,5 +51,5 @@ void zorynth::Game::CleanUp() {
 zorynth::GameContext zorynth::Game::CreateContext() {
   return GameContext{m_frameClock.restart(), m_scene.GetRenderer(),
                      m_inputManager, m_scene.GetPhysics(),
-                     m_scene.GetCameras(), m_assets};
+                     m_scene.GetCameras(), m_assets, m_dataSources};
 }
