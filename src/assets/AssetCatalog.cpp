@@ -1,11 +1,9 @@
 #include "assets/Animation.h"
-#include "entities/SwordStats.h"
 #include "generated/AssetCatalog.h"
 
 namespace {
 using zorynth::AnimationAsset;
 using zorynth::AssetDeclaration;
-using zorynth::SwordStatsAsset;
 using zorynth::EntityAsset;
 using zorynth::HasUniqueDeclarations;
 using zorynth::IsValidAssetName;
@@ -24,8 +22,6 @@ static_assert(HasUniqueDeclarations<SceneAsset>(catalog::Scenes),
               "catalog: duplicate scene path, name or key");
 static_assert(HasUniqueDeclarations<AnimationAsset>(catalog::Animations),
               "catalog: duplicate animation path, name or key");
-static_assert(HasUniqueDeclarations<SwordStatsAsset>(catalog::SwordStats),
-              "catalog: duplicate sword stats path, name or key");
 
 static_assert(IsValidAssetName("wizard_walk2"));
 static_assert(!IsValidAssetName(""));

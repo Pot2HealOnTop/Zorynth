@@ -20,7 +20,8 @@ void zorynth::TargetSensorComponent::Initialize(const GameContext &) {}
 
 void zorynth::TargetSensorComponent::Update(const GameContext &context) {
   m_targetCount = 0;
-  if (!m_transform.IsValid() || m_radius <= 0.f || m_channelMask == 0) {
+  if (!GetCenterTransform().IsValid() || m_radius <= 0.f ||
+      m_channelMask == 0) {
     return;
   }
   CollisionQueryFilter filter{};
@@ -48,9 +49,17 @@ void zorynth::TargetSensorComponent::SetRadius(float radius) {
   m_radius = radius;
 }
 
+zorynth::Handle<const zorynth::Transform>
+zorynth::TargetSensorComponent::GetCenterTransform() const {
+  if (m_isCenteredOnParent && m_transform.IsValid()) {
+    return m_transform.Get().GetParent();
+  }
+  return m_transform;
+}
+
 sf::Vector2f zorynth::TargetSensorComponent::GetCenter() const {
-  return m_transform.IsValid() ? m_transform.Get().GetPosition()
-                               : sf::Vector2f{};
+  const Handle<const Transform> center = GetCenterTransform();
+  return center.IsValid() ? center.Get().GetPosition() : sf::Vector2f{};
 }
 
 const zorynth::OverlapResult &
@@ -91,6 +100,7 @@ void zorynth::TargetSensorComponent::Describe(FieldVisitor &visitor) {
   Handle<Transform> transform = m_transform;
   visitor.Field("transform", transform);
   SetTransform(transform);
+  visitor.Field("centered_on_parent", m_isCenteredOnParent);
   float radius = m_radius;
   visitor.Field("radius", radius);
   SetRadius(radius);

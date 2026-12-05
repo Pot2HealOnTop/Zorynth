@@ -1,7 +1,7 @@
 #include "components/SlashComponent.h"
 #include "components/HealthComponent.h"
 #include "components/OrbitComponent.h"
-#include "components/RenderableComponent.h"
+#include "components/SpriteComponent.h"
 #include "components/TargetSensorComponent.h"
 #include "core/ComponentType.h"
 #include "core/Entity.h"
@@ -35,7 +35,7 @@ void zorynth::SlashComponent::SetOrbit(Handle<OrbitComponent> orbit) {
   m_orbit = orbit;
 }
 
-void zorynth::SlashComponent::SetVisual(Handle<RenderableComponent> visual) {
+void zorynth::SlashComponent::SetVisual(Handle<SpriteComponent> visual) {
   if (visual.IsValid() && visual.Get().GetOwner() != GetOwner()) {
     Fatal("SlashComponent::SetVisual: visual owned by another entity");
   }
@@ -185,7 +185,7 @@ void zorynth::SlashComponent::Describe(FieldVisitor &visitor) {
   Handle<OrbitComponent> orbit = m_orbit;
   visitor.Field("orbit", orbit);
   SetOrbit(orbit);
-  Handle<RenderableComponent> visual = m_visual;
+  Handle<SpriteComponent> visual = m_visual;
   visitor.Field("visual", visual);
   SetVisual(visual);
   visitor.Field("damage", m_damage);

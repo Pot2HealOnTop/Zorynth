@@ -31,6 +31,12 @@ public:
   void SetChannelMask(std::uint32_t mask) { m_channelMask = mask; }
   std::uint32_t GetChannelMask() const { return m_channelMask; }
 
+  void SetCenteredOnParent(bool isCenteredOnParent) {
+    m_isCenteredOnParent = isCenteredOnParent;
+  }
+  bool IsCenteredOnParent() const { return m_isCenteredOnParent; }
+
+  Handle<const Transform> GetCenterTransform() const;
   sf::Vector2f GetCenter() const;
   int GetTargetCount() const { return m_targetCount; }
   const OverlapResult &GetTarget(int index) const;
@@ -39,6 +45,7 @@ public:
 
 private:
   Handle<Transform> m_transform;
+  bool m_isCenteredOnParent = false;
   float m_radius = 0.f;
   std::uint32_t m_channelMask = 0;
   OverlapResult m_targets[MaxTargets]{};

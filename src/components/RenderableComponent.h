@@ -36,6 +36,7 @@ protected:
   void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
 
   virtual const sf::Drawable &GetDrawable() const = 0;
+  virtual Handle<const Transform> GetDrawTransform() const;
 
 private:
   friend class RenderManager;

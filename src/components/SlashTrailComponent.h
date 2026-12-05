@@ -23,6 +23,11 @@ public:
   Handle<SlashComponent> GetSlash() { return m_slash; }
   Handle<const SlashComponent> GetSlash() const { return m_slash; }
 
+  void SetCenteredOnParent(bool isCenteredOnParent) {
+    m_isCenteredOnParent = isCenteredOnParent;
+  }
+  bool IsCenteredOnParent() const { return m_isCenteredOnParent; }
+
   void SetColor(sf::Color color);
   sf::Color GetColor() const { return m_color; }
 
@@ -44,6 +49,7 @@ protected:
   void CleanUp_impl(const GameContext &context) override;
 
   const sf::Drawable &GetDrawable() const override { return m_vertices; }
+  Handle<const Transform> GetDrawTransform() const override;
 
 private:
   enum class Cell { Empty, Fill, Edge };
@@ -53,6 +59,7 @@ private:
   void AppendRun(int fromX, int toX, int y, Cell cell);
 
   Handle<SlashComponent> m_slash;
+  bool m_isCenteredOnParent = false;
   sf::VertexArray m_vertices;
   sf::Color m_color = sf::Color::White;
   sf::Color m_edgeColor = sf::Color::White;

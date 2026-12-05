@@ -45,13 +45,19 @@ void zorynth::RenderableComponent::SetZOrder(int zOrder) {
   m_isZOrderDirty = true;
 }
 
+zorynth::Handle<const zorynth::Transform>
+zorynth::RenderableComponent::GetDrawTransform() const {
+  return m_transform;
+}
+
 void zorynth::RenderableComponent::draw(sf::RenderTarget &target,
                                         sf::RenderStates states) const {
   if (!m_isVisible) {
     return;
   }
-  if (m_transform.IsValid()) {
-    states.transform *= m_transform.Get().GetWorldMatrix();
+  const Handle<const Transform> drawTransform = GetDrawTransform();
+  if (drawTransform.IsValid()) {
+    states.transform *= drawTransform.Get().GetWorldMatrix();
   }
   target.draw(GetDrawable(), states);
 }

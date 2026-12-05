@@ -1,0 +1,37 @@
+components:
+  Transform: {}
+  SpriteComponent:
+    transform: self
+    z_order: 2
+    texture: assets/sword_base.png
+    area: [16, 0, 16, 32]
+    texel_size: 3
+  OrbitComponent:
+    transform: self
+    radius: 56
+    angular_speed: 180
+    facing_offset: 90
+  TargetSensorComponent:
+    transform: self
+    centered_on_parent: true
+    radius: 104
+    target_channels: [enemy]
+  SlashComponent:
+    sensor: self
+    orbit: self
+    visual: self
+    damage: {type: DirectDamage, amount: 20}
+    cooldown: 0.8
+    duration: 0.1
+    min_arc: 90
+    max_arc: 180
+    margin: 20
+  SlashTrailComponent:
+    transform: self
+    z_order: 1
+    slash: self
+    centered_on_parent: true
+    color: [200, 225, 255]
+    texel_size: 3
+    inner_radius: 46.4
+    outer_radius: 104

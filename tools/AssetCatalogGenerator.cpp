@@ -41,11 +41,6 @@ const AssetType AssetTypes[] = {
      "Animation",
      "Animations",
      {".animation.yaml"}},
-    {"DataAsset<SwordStats>",
-     "entities/SwordStats.h",
-     "SwordStats",
-     "SwordStats",
-     {".sword.yaml"}},
 };
 
 constexpr std::string_view YamlExtension = ".yaml";

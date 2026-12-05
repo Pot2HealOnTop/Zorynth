@@ -11,7 +11,7 @@
 
 namespace zorynth {
 class OrbitComponent;
-class RenderableComponent;
+class SpriteComponent;
 class TargetSensorComponent;
 
 class SlashComponent : public Component {
@@ -31,9 +31,9 @@ public:
   Handle<OrbitComponent> GetOrbit() { return m_orbit; }
   Handle<const OrbitComponent> GetOrbit() const { return m_orbit; }
 
-  void SetVisual(Handle<RenderableComponent> visual);
-  Handle<RenderableComponent> GetVisual() { return m_visual; }
-  Handle<const RenderableComponent> GetVisual() const { return m_visual; }
+  void SetVisual(Handle<SpriteComponent> visual);
+  Handle<SpriteComponent> GetVisual() { return m_visual; }
+  Handle<const SpriteComponent> GetVisual() const { return m_visual; }
 
   void SetDamage(std::unique_ptr<Damage> damage) {
     m_damage = std::move(damage);
@@ -65,7 +65,7 @@ private:
 
   Handle<TargetSensorComponent> m_sensor;
   Handle<OrbitComponent> m_orbit;
-  Handle<RenderableComponent> m_visual;
+  Handle<SpriteComponent> m_visual;
   std::unique_ptr<Damage> m_damage;
   sf::Time m_cooldown = sf::seconds(1.f);
   sf::Time m_duration = sf::seconds(0.2f);
