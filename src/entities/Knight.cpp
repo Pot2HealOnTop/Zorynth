@@ -1,8 +1,11 @@
 #include "entities/Knight.h"
+#include "core/GameContext.h"
+#include "core/InputManager.h"
 #include "core/World.h"
 #include "physics/CollisionChannel.h"
 
 namespace {
+const sf::IntRect FrontIdleCell{{0, 0}, {16, 32}};
 constexpr float TexelSize = 3.f;
 constexpr float ColliderRadius = 22.f;
 constexpr float ColliderWeight = 10.f;
@@ -30,12 +33,14 @@ zorynth::SwordStats BaseSword() {
 } // namespace
 
 zorynth::Knight::Knight(World &world, const AssetHandle<TextureAsset> &texture,
+                        const AssetHandle<TextureAsset> &palette,
+                        const AssetHandle<ShaderAsset> &paletteShader,
                         const AssetHandle<TextureAsset> &swordTexture,
                         sf::Vector2f position)
     : Entity(world), m_swordTexture(swordTexture),
       m_transform(CreateComponent<Transform>()),
-      m_sprite(
-          CreateComponent<SpriteComponent>(m_transform.GetHandle(), texture)),
+      m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
+                                                texture, FrontIdleCell)),
       m_playerApplyMove(CreateComponent<PlayerApplyMoveComponent>()),
       m_movement(CreateComponent<MovementComponent>(m_transform.GetHandle())),
       m_collider(CreateComponent<CircleColliderComponent>(
@@ -43,6 +48,7 @@ zorynth::Knight::Knight(World &world, const AssetHandle<TextureAsset> &texture,
       m_health(CreateComponent<HealthComponent>()) {
   m_transform->SetLocal(position, sf::Angle::Zero);
   m_sprite->SetTexelSize(TexelSize);
+  m_sprite->SetPalette(paletteShader, palette);
   m_collider->SetProfile(physics::profile::Player());
   m_collider->SetWeight(ColliderWeight);
   m_movement->SetCollider(m_collider.GetHandle());
@@ -56,7 +62,13 @@ void zorynth::Knight::Initialize_impl(const GameContext &) {
   m_sword.Get().Attach(m_transform.GetHandle());
 }
 
-void zorynth::Knight::Update_impl(const GameContext &) {}
+void zorynth::Knight::Update_impl(const GameContext &context) {
+  const int rowCount = m_sprite->GetPaletteRowCount();
+  if (rowCount > 0 &&
+      context.Input.GetActionMap().DebugSwapPalette.IsPressedThisFrame()) {
+    m_sprite->SetPaletteRow((m_sprite->GetPaletteRow() + 1) % rowCount);
+  }
+}
 
 void zorynth::Knight::CleanUp_impl(const GameContext &) {
   if (m_sword.IsValid()) {

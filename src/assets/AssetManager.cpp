@@ -1,4 +1,5 @@
 #include "assets/AssetManager.h"
+#include "assets/ShaderAsset.h"
 #include "core/Fatal.h"
 #include "generated/AssetCatalog.h"
 #include <algorithm>
@@ -31,6 +32,9 @@ static_assert(zorynth::AssetManager::TableSize >
 void zorynth::AssetManager::RegisterCatalog() {
   for (const AssetDeclaration<TextureAsset> *declaration :
        catalog::Textures) {
+    Register(*declaration);
+  }
+  for (const AssetDeclaration<ShaderAsset> *declaration : catalog::Shaders) {
     Register(*declaration);
   }
 }

@@ -28,6 +28,7 @@ struct AssetType {
 
 const AssetType AssetTypes[] = {
     {"TextureAsset", "Texture", "Textures", {".png", ".jpg", ".jpeg", ".bmp", ".tga"}},
+    {"ShaderAsset", "Shader", "Shaders", {".frag"}},
 };
 
 struct Entry {
@@ -134,13 +135,12 @@ Entry MakeEntry(const AssetType &type, const fs::path &root,
   return entry;
 }
 
-std::vector<Entry> ScanAssets(const fs::path &root) {
+void ScanFolder(const fs::path &root, std::vector<Entry> &entries) {
   std::error_code error;
   if (!fs::is_directory(root, error)) {
     Fail("asset folder not found: " + root.string());
   }
 
-  std::vector<Entry> entries;
   for (const fs::directory_entry &file :
        fs::recursive_directory_iterator(root)) {
     if (!file.is_regular_file()) {
@@ -152,7 +152,9 @@ std::vector<Entry> ScanAssets(const fs::path &root) {
       entries.push_back(MakeEntry(*type, root, file.path()));
     }
   }
+}
 
+void CheckEntries(std::vector<Entry> &entries) {
   std::sort(entries.begin(), entries.end(),
             [](const Entry &a, const Entry &b) { return a.Path < b.Path; });
 
@@ -165,7 +167,6 @@ std::vector<Entry> ScanAssets(const fs::path &root) {
            " get the same name " + entry.Identifier);
     }
   }
-  return entries;
 }
 
 std::string Generate(const std::vector<Entry> &entries) {
@@ -265,15 +266,20 @@ void WriteIfChanged(const fs::path &path, const std::string &content) {
 } // namespace
 
 int main(int argc, char **argv) {
-  if (argc != 3) {
-    Fail("usage: AssetCatalogGenerator <asset folder> <output header>");
-  }
-  fs::path root = fs::path(argv[1]).lexically_normal();
-  if (!root.has_filename()) {
-    root = root.parent_path();
+  if (argc < 3) {
+    Fail("usage: AssetCatalogGenerator <output header> <asset folder>...");
   }
   try {
-    WriteIfChanged(argv[2], Generate(ScanAssets(root)));
+    std::vector<Entry> entries;
+    for (int index = 2; index < argc; index++) {
+      fs::path root = fs::path(argv[index]).lexically_normal();
+      if (!root.has_filename()) {
+        root = root.parent_path();
+      }
+      ScanFolder(root, entries);
+    }
+    CheckEntries(entries);
+    WriteIfChanged(argv[1], Generate(entries));
   } catch (const fs::filesystem_error &error) {
     Fail(error.what());
   }
