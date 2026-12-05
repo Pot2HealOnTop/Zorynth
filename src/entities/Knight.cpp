@@ -39,8 +39,7 @@ zorynth::Knight::Knight(World &world, const AssetHandle<TextureAsset> &texture,
                         sf::Vector2f position)
     : Entity(world), m_swordTexture(swordTexture),
       m_transform(CreateComponent<Transform>()),
-      m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
-                                                texture, FrontIdleCell)),
+      m_sprite(CreateComponent<SpriteComponent>()),
       m_animation(CreateComponent<AnimationComponent>(m_sprite.GetHandle())),
       m_playerApplyMove(CreateComponent<PlayerApplyMoveComponent>()),
       m_movement(CreateComponent<MovementComponent>(m_transform.GetHandle())),
@@ -49,6 +48,8 @@ zorynth::Knight::Knight(World &world, const AssetHandle<TextureAsset> &texture,
           m_transform.GetHandle(), ColliderRadius)),
       m_health(CreateComponent<HealthComponent>()) {
   m_transform->SetLocal(position, sf::Angle::Zero);
+  m_sprite->SetTransform(m_transform.GetHandle());
+  m_sprite->SetTexture(texture, FrontIdleCell);
   m_sprite->SetTexelSize(TexelSize);
   m_sprite->SetPalette(paletteShader, palette);
   m_collider->SetProfile(physics::profile::Player());

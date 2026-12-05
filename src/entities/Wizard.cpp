@@ -25,8 +25,7 @@ zorynth::Wizard::Wizard(World &world,
                         const AssetHandle<TextureAsset> &texture,
                         sf::Vector2f position)
     : Entity(world), m_transform(CreateComponent<Transform>()),
-      m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
-                                                texture)),
+      m_sprite(CreateComponent<SpriteComponent>()),
       m_animation(CreateComponent<AnimationComponent>(m_sprite.GetHandle())),
       m_playerApplyMove(CreateComponent<PlayerApplyMoveComponent>()),
       m_movement(
@@ -35,6 +34,8 @@ zorynth::Wizard::Wizard(World &world,
           m_transform.GetHandle(), ColliderRadius)),
       m_health(CreateComponent<HealthComponent>()) {
   m_transform->SetLocal(position, sf::Angle::Zero);
+  m_sprite->SetTransform(m_transform.GetHandle());
+  m_sprite->SetTexture(texture);
   m_sprite->SetTexelSize(TexelSize);
   m_collider->SetProfile(physics::profile::Player());
   m_collider->SetWeight(ColliderWeight);
