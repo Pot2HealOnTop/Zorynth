@@ -7,6 +7,20 @@
 #include <typeinfo>
 
 namespace zorynth {
+class FatalContext {
+public:
+  static constexpr int MaxContexts = 16;
+
+  FatalContext(const FatalContext &) = delete;
+  FatalContext &operator=(const FatalContext &) = delete;
+
+  virtual void PrintContext() const = 0;
+
+protected:
+  FatalContext();
+  ~FatalContext();
+};
+
 [[noreturn]] void
 Fatal(std::string_view message,
       const std::source_location &location = std::source_location::current());
