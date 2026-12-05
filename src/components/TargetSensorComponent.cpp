@@ -2,8 +2,10 @@
 #include "components/ColliderComponent.h"
 #include "components/Transform.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
+#include "physics/CollisionChannel.h"
 
 zorynth::TargetSensorComponent::TargetSensorComponent(Handle<Entity> owner)
     : Component(owner) {}
@@ -77,4 +79,12 @@ int zorynth::TargetSensorComponent::FindNearest() const {
     }
   }
   return nearest;
+}
+
+void zorynth::TargetSensorComponent::Describe(FieldVisitor &visitor) {
+  float radius = m_radius;
+  visitor.Field("radius", radius);
+  SetRadius(radius);
+  visitor.Field("target_channels", m_channelMask,
+                physics::CollisionChannelNames);
 }
