@@ -5,7 +5,7 @@ components:
     texture: assets/knight_sheet.png
     area: [0, 0, 16, 32]
     texel_size: 3
-    palette_shader: shader/palette_swap.frag
+    palette_shader: assets/shaders/palette_swap.frag
     palette: assets/knight_palette.png
   AnimationComponent: {sprite: self}
   DebugPaletteSwapComponent: {sprite: self}
