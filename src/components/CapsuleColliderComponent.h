@@ -8,8 +8,7 @@ namespace zorynth {
 // tourné avec le Transform.
 class CapsuleColliderComponent : public ColliderComponent {
 public:
-  CapsuleColliderComponent(Handle<Entity> owner, Handle<Transform> transform,
-                           float halfLength, float radius);
+  explicit CapsuleColliderComponent(Handle<Entity> owner);
 
   void SetHalfLength(float halfLength);
   float GetHalfLength() const { return m_halfLength; }

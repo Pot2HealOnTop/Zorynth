@@ -22,7 +22,7 @@ public:
   static constexpr float DefaultWeight = 1.f;
   static constexpr int MaxListeners = 4;
 
-  ColliderComponent(Handle<Entity> owner, Handle<Transform> transform);
+  explicit ColliderComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) final;
   void Update(const GameContext &context) override;

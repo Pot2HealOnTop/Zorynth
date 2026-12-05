@@ -4,11 +4,8 @@
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
 
-zorynth::ColliderComponent::ColliderComponent(Handle<Entity> owner,
-                                              Handle<Transform> transform)
-    : Component(owner) {
-  SetTransform(transform);
-}
+zorynth::ColliderComponent::ColliderComponent(Handle<Entity> owner)
+    : Component(owner) {}
 
 void zorynth::ColliderComponent::Initialize(const GameContext &context) {
   context.Physics.Register(HandleOf(*this));
