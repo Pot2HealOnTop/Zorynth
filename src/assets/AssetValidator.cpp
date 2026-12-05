@@ -29,7 +29,7 @@ int SpawnAll(
   for (std::size_t index = 0; index < Count; index++) {
     const zorynth::AssetHandle<T> asset =
         assets.Load(declarations[index]->GetKey());
-    zorynth::World world;
+    zorynth::World world(assets);
     asset->Spawn(world, assets);
   }
   return static_cast<int>(Count);

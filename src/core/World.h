@@ -3,16 +3,16 @@
 
 #include "core/CameraManager.h"
 #include "core/Entity.h"
-#include "core/Fatal.h"
 #include "core/Handle.h"
 #include "core/PhysicsManager.h"
 #include "core/RenderManager.h"
 #include "core/ZObjectRegistry.h"
 #include <cstddef>
-#include <type_traits>
-#include <utility>
 
 namespace zorynth {
+template <typename T> class AssetHandle;
+class AssetManager;
+class EntityAsset;
 struct GameContext;
 class World {
 public:
@@ -20,7 +20,7 @@ public:
   static constexpr std::size_t MaxPendingSpawn = 256;
   static constexpr std::size_t MaxPendingDestroy = 256;
 
-  World() = default;
+  explicit World(AssetManager &assets) : m_assets(assets) {}
   World(const World &) = delete;
   World(World &&) = delete;
   World &operator=(const World &) = delete;
@@ -32,22 +32,13 @@ public:
   void Render(sf::RenderTarget &target);
   void CleanUp(GameContext &context);
 
-  template <typename T, typename... Args> Handle<T> Spawn(Args &&...args) {
-    static_assert(std::is_base_of_v<Entity, T>,
-                  "T must derive from zorynth::Entity");
-    if (m_pendingSpawnCount >= MaxPendingSpawn) {
-      Fatal("World::Spawn: pending spawn capacity exceeded");
-    }
-    OwningHandle<T> entity =
-        OwningHandle<T>::Create(m_registry, *this, std::forward<Args>(args)...);
-    const Handle<T> handle = entity.GetHandle();
-    m_pendingSpawn[m_pendingSpawnCount] = std::move(entity);
-    m_pendingSpawnCount++;
-    return handle;
-  }
+  Handle<Entity> Spawn();
+  Handle<Entity> Spawn(const AssetHandle<EntityAsset> &asset);
 
   void Destroy(Handle<Entity> entity);
   bool IsPendingDestroy(Handle<const Entity> entity) const;
+
+  AssetManager &GetAssets() { return m_assets; }
 
   ZObjectRegistry &GetRegistry() { return m_registry; }
   const ZObjectRegistry &GetRegistry() const { return m_registry; }
@@ -65,6 +56,7 @@ private:
   void FlushDestroy(GameContext &context);
   void FlushSpawn(GameContext &context);
 
+  AssetManager &m_assets;
   ZObjectRegistry m_registry{};
   RenderManager m_renderer{};
   PhysicsManager m_physics{};

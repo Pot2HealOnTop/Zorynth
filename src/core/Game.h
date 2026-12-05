@@ -30,7 +30,7 @@ private:
   sf::Clock m_frameClock{};
   InputManager m_inputManager;
   AssetManager m_assets;
-  Scene m_scene{};
+  Scene m_scene;
 };
 } // namespace zorynth
 

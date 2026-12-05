@@ -1,6 +1,9 @@
 #include "core/World.h"
+#include "assets/EntityAsset.h"
+#include "core/Fatal.h"
 #include "core/GameContext.h"
 #include "core/InputManager.h"
+#include <utility>
 
 namespace {
 std::size_t FindEntity(const zorynth::OwningHandle<zorynth::Entity> *entities,
@@ -25,6 +28,25 @@ TakeEntity(zorynth::OwningHandle<zorynth::Entity> *entities, std::size_t &count,
   return taken;
 }
 } // namespace
+
+zorynth::Handle<zorynth::Entity> zorynth::World::Spawn() {
+  if (m_pendingSpawnCount >= MaxPendingSpawn) {
+    Fatal("World::Spawn: pending spawn capacity exceeded");
+  }
+  OwningHandle<Entity> entity = OwningHandle<Entity>::Create(m_registry, *this);
+  const Handle<Entity> handle = entity.GetHandle();
+  m_pendingSpawn[m_pendingSpawnCount] = std::move(entity);
+  m_pendingSpawnCount++;
+  return handle;
+}
+
+zorynth::Handle<zorynth::Entity>
+zorynth::World::Spawn(const AssetHandle<EntityAsset> &asset) {
+  if (!asset.IsValid()) {
+    Fatal("World::Spawn: invalid entity asset");
+  }
+  return asset->Spawn(*this, m_assets);
+}
 
 void zorynth::World::Initialize(GameContext &context) { FlushSpawn(context); }
 

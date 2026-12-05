@@ -4,10 +4,11 @@
 #include "core/World.h"
 
 namespace zorynth {
+class AssetManager;
 struct GameContext;
 class Scene {
 public:
-  Scene() = default;
+  explicit Scene(AssetManager &assets) : m_world(assets) {}
   Scene(const Scene &) = delete;
   Scene(Scene &&) = delete;
   Scene &operator=(const Scene &) = delete;
@@ -24,7 +25,7 @@ public:
   CameraManager &GetCameras() { return m_world.GetCameras(); }
 
 private:
-  World m_world{};
+  World m_world;
 };
 } // namespace zorynth
 
