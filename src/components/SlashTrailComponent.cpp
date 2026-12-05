@@ -1,5 +1,6 @@
 #include "components/SlashTrailComponent.h"
 #include "components/SlashComponent.h"
+#include "components/Transform.h"
 #include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
@@ -59,6 +60,7 @@ void zorynth::SlashTrailComponent::Describe(FieldVisitor &visitor) {
   Handle<SlashComponent> slash = m_slash;
   visitor.Field("slash", slash);
   SetSlash(slash);
+  visitor.Field("centered_on_parent", m_isCenteredOnParent);
   sf::Color color = m_color;
   visitor.Field("color", color);
   SetColor(color);
@@ -76,6 +78,15 @@ void zorynth::SlashTrailComponent::Describe(FieldVisitor &visitor) {
   sf::Time retractDuration = m_retractDuration;
   visitor.Field("retract_duration", retractDuration);
   SetRetractDuration(retractDuration);
+}
+
+zorynth::Handle<const zorynth::Transform>
+zorynth::SlashTrailComponent::GetDrawTransform() const {
+  const Handle<const Transform> transform = GetTransform();
+  if (m_isCenteredOnParent && transform.IsValid()) {
+    return transform.Get().GetParent();
+  }
+  return transform;
 }
 
 void zorynth::SlashTrailComponent::SetColor(sf::Color color) {
