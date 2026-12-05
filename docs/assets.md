@@ -1,0 +1,173 @@
+# Assets
+
+## Catalogue généré
+
+Les assets ne sont pas déclarés à la main. À chaque build, le makefile compile
+`tools/AssetCatalogGenerator.cpp` et l'exécute sur les dossiers d'assets. Il
+produit `src/generated/AssetCatalog.h` (réécrit seulement s'il change, supprimé
+par `make clean`).
+
+Le type d'un fichier est déduit de son extension :
+
+| Extension                              | Type C++               | Liste du catalogue    |
+| -------------------------------------- | ---------------------- | --------------------- |
+| `.png` `.jpg` `.jpeg` `.bmp` `.tga`    | `TextureAsset`         | `catalog::Textures`   |
+| `.frag`                                | `ShaderAsset`          | `catalog::Shaders`    |
+| `.entity.yaml`                         | `EntityAsset`          | `catalog::Entities`   |
+| `.scene.yaml`                          | `SceneAsset`           | `catalog::Scenes`     |
+| `.animation.yaml`                      | `DataAsset<Animation>` | `catalog::Animations` |
+
+Les fichiers YAML doivent donc s'appeler `nom.type.yaml` : un `.yaml` au type
+inconnu fait échouer le build.
+
+Règles de nommage :
+
+- chemins en ASCII, minuscules, chiffres, `_`, `-`, `.` ;
+- chaque nom de fichier et de dossier commence par une lettre.
+
+Pour chaque fichier, le catalogue contient une `AssetDeclaration<T>` :
+
+- **identifiant C++** : chemin relatif au dossier d'assets, sans extension, en
+  PascalCase, suivi du type. Ex. `entities/knight.entity.yaml` dans le dossier
+  `assets` -> `catalog::EntitiesKnightEntity` ;
+- **chemin** : chemin complet depuis la racine du projet
+  (`assets/entities/knight.entity.yaml`), c'est lui qu'on écrit dans le YAML ;
+- **nom** : chemin relatif en snake_case (`entities_knight`) ;
+- **tags** : un `AssetTag` par dossier traversé (ici `AssetTag::Entities`),
+  32 dossiers distincts au maximum.
+
+La clé (`AssetKey<T>`) est un hash FNV-1a du chemin, calculé à la compilation.
+
+## AssetManager
+
+`AssetManager` (`src/assets/AssetManager.h`) est possédé par `Game` et
+accessible via `context.Assets` ou `World::GetAssets()`.
+
+- `RegisterCatalog()` enregistre toutes les déclarations du catalogue.
+- `Load(key)` charge l'asset au premier appel et renvoie un `AssetHandle<T>`.
+  Un échec de chargement est fatal (le jeu doit être lancé depuis la racine du
+  projet, les chemins sont relatifs).
+- `Lock(key)` renvoie un handle seulement si l'asset est déjà chargé.
+- `FindByPath<T>(path)`, `FindByName<T>(name)`, `FindByTag<T>(tag, found)`
+  renvoient des `SoftAsset<T>` (résultats par tag triés par chemin).
+- `CollectUnused()` libère les assets qui ne sont plus référencés par aucun
+  `AssetHandle` (appelé au `CleanUp` du jeu).
+
+```cpp
+const AssetHandle<EntityAsset> knight =
+    context.Assets.Load(catalog::EntitiesKnightEntity.GetKey());
+```
+
+## AssetHandle et SoftAsset
+
+- `AssetHandle<T>` : référence forte, compte les utilisations de l'asset
+  (`AddUse` / `RemoveUse`). Accès en lecture seule (`const T &`). Tant qu'un
+  handle existe, `CollectUnused` ne libère pas l'asset.
+- `SoftAsset<T>` : simple clé, ne charge rien et ne retient rien.
+  `Load(assets)`, `Lock(assets)`, `IsLoaded(assets)` pour obtenir un handle
+  quand on en a besoin.
+
+Les deux peuvent être des champs de component décrits en YAML : on écrit le
+chemin du fichier (voir [format-yaml.md](format-yaml.md)).
+
+## Data assets
+
+`DataAsset<T>` (`src/assets/DataAsset.h`) charge un struct `T` depuis un
+fichier YAML : `T` doit être constructible par défaut et avoir une méthode
+`Describe(FieldVisitor &)`. La racine du fichier contient directement les
+champs. Le contenu est lu via `GetValue()`.
+
+Exemple existant : `using AnimationAsset = DataAsset<Animation>;`
+(`src/assets/Animation.h`), fichiers `*.animation.yaml`.
+
+Les data assets supportent l'héritage `parent:` (voir plus bas).
+
+Ajouter un nouveau type de data asset demande de l'ajouter dans `AssetTypes`
+de `tools/AssetCatalogGenerator.cpp` (classe, header, suffixe, nom de liste,
+extension), puis de brancher la nouvelle liste du catalogue dans
+`AssetManager::RegisterCatalog` et `AssetValidator::ValidateCatalog`.
+
+## Entity assets (`*.entity.yaml`)
+
+Un entity asset décrit les components d'une entité. Seules deux clés sont
+acceptées à la racine : `components` et `parent`.
+
+```yaml
+components:
+  Transform: {}
+  CircleColliderComponent:
+    transform: self
+    radius: 16
+  HealthComponent: {max_health: 50, health: 50}
+```
+
+- Chaque clé de `components` est le nom d'enregistrement d'un component
+  (`ComponentRegistration`), chaque valeur un mapping de ses champs (`{}` si
+  aucun).
+- Dans un entity asset, une référence de component ne peut viser que l'entité
+  elle-même : `self`.
+- Spawn en C++ : `world.Spawn(assetHandle)`.
+
+### Héritage `parent:`
+
+```yaml
+parent: assets/entities/enemy.entity.yaml
+components:
+  HealthComponent: {max_health: 200}
+```
+
+- `parent` est le chemin d'un fichier du même type (même suffixe).
+- Les fichiers sont appliqués du plus ancien ancêtre au fichier lui-même :
+  l'enfant ajoute des components et écrase les champs qu'il redéfinit.
+- Profondeur maximale `YamlHierarchy::MaxDepth` (8), les cycles sont
+  détectés.
+
+## Scene assets (`*.scene.yaml`)
+
+Une scène liste des entités sous une seule clé racine : `entities`. Chaque
+entrée est un id unique dans toute la scène (minuscules, chiffres, `_`) et
+accepte trois clés :
+
+- `entity` : chemin d'un entity asset à utiliser comme base ;
+- `components` : components ajoutés ou champs écrasés par rapport à l'entity
+  asset ;
+- `children` : entités enfants, même format, attachées à leur parent par leur
+  `Transform` (le parent et l'enfant doivent en avoir un ; la transform de
+  l'enfant devient locale au parent).
+
+```yaml
+entities:
+  player:
+    entity: assets/entities/knight.entity.yaml
+    components:
+      Transform: {position: [100, 100]}
+  camera:
+    components:
+      Transform: {}
+      FollowTargetComponent: {transform: self, target: player}
+      VirtualPoseComponent: {transform: self}
+```
+
+Le spawn d'une scène se fait en deux passes : toutes les entités sont créées
+avec leurs components, puis les champs sont appliqués. Une référence de
+component peut donc viser `self` ou l'id de n'importe quelle entité de la
+scène, même déclarée plus loin.
+
+La scène chargée au démarrage est `catalog::ScenesMainScene`
+(`Scene::Initialize`).
+
+## Validation
+
+`./bin/zorynth --validate` charge toutes les textures, shaders et animations,
+puis spawn chaque entity asset et chaque scène dans un `World` jetable. `make`
+la lance automatiquement après le build quand le binaire ou un fichier d'asset
+a changé : un asset invalide fait échouer le build.
+
+Les erreurs de données pointent l'emplacement exact dans le fichier :
+
+```
+[zorynth] FATAL: assets/entities/knight.entity.yaml:12:7: unknown field 'radus'
+```
+
+suivi si besoin d'une ligne de contexte `while reading fichier:ligne:col, near
+field '...'`.
