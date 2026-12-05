@@ -13,6 +13,7 @@ constexpr int FirstWalkCell = 8;
 const sf::Time IdleHoldDuration = sf::milliseconds(900);
 const sf::Time IdleBlinkDuration = sf::milliseconds(350);
 const sf::Time WalkFrameDuration = sf::milliseconds(200);
+const sf::Angle MinVerticalAngle = sf::degrees(80.f);
 
 sf::Vector2i CellAt(int index) {
   return {index % SheetColumns, index / SheetColumns};
@@ -92,9 +93,10 @@ void zorynth::KnightAnimatorComponent::SetAnimation(
 
 zorynth::KnightAnimatorComponent::Facing
 zorynth::KnightAnimatorComponent::FacingOf(sf::Vector2f velocity) {
-  const bool isHorizontal = std::abs(velocity.x) >= std::abs(velocity.y);
-  if (isHorizontal) {
-    return velocity.x > 0.f ? Right : Left;
+  const sf::Vector2f magnitude{std::abs(velocity.x), std::abs(velocity.y)};
+  const bool isVertical = magnitude.angle() >= MinVerticalAngle;
+  if (isVertical) {
+    return velocity.y > 0.f ? Front : Back;
   }
-  return velocity.y > 0.f ? Front : Back;
+  return velocity.x > 0.f ? Right : Left;
 }
