@@ -1,9 +1,15 @@
 #include "components/MoveTowardTargetComponent.h"
 #include "components/MovementComponent.h"
 #include "components/Transform.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+
+namespace {
+const zorynth::ComponentRegistration<zorynth::MoveTowardTargetComponent>
+    Registration("MoveTowardTargetComponent");
+} // namespace
 
 zorynth::MoveTowardTargetComponent::MoveTowardTargetComponent(
     Handle<Entity> owner)

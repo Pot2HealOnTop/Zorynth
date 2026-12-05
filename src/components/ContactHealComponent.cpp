@@ -1,10 +1,16 @@
 #include "components/ContactHealComponent.h"
 #include "components/ColliderComponent.h"
+#include "core/ComponentType.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
+
+namespace {
+const zorynth::ComponentRegistration<zorynth::ContactHealComponent>
+    Registration("ContactHealComponent");
+} // namespace
 
 zorynth::ContactHealComponent::ContactHealComponent(Handle<Entity> owner)
     : Component(owner) {}

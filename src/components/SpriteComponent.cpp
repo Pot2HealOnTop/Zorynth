@@ -1,4 +1,5 @@
 #include "components/SpriteComponent.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include <SFML/Graphics/Image.hpp>
@@ -20,6 +21,9 @@ const sf::Texture &EmptyTexture() {
   static const sf::Texture texture;
   return texture;
 }
+
+const zorynth::ComponentRegistration<zorynth::SpriteComponent>
+    Registration("SpriteComponent");
 } // namespace
 
 zorynth::SpriteComponent::SpriteComponent(Handle<Entity> owner)

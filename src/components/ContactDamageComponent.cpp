@@ -1,10 +1,16 @@
 #include "components/ContactDamageComponent.h"
 #include "components/ColliderComponent.h"
+#include "core/ComponentType.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
+
+namespace {
+const zorynth::ComponentRegistration<zorynth::ContactDamageComponent>
+    Registration("ContactDamageComponent");
+} // namespace
 
 zorynth::ContactDamageComponent::ContactDamageComponent(Handle<Entity> owner)
     : Component(owner) {}

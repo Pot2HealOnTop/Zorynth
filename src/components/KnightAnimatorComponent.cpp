@@ -1,12 +1,16 @@
 #include "components/KnightAnimatorComponent.h"
 #include "components/AnimationComponent.h"
 #include "components/MovementComponent.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include <cmath>
 
 namespace {
 const sf::Angle MinVerticalAngle = sf::degrees(80.f);
+
+const zorynth::ComponentRegistration<zorynth::KnightAnimatorComponent>
+    Registration("KnightAnimatorComponent");
 } // namespace
 
 zorynth::KnightAnimatorComponent::KnightAnimatorComponent(Handle<Entity> owner)

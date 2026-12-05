@@ -1,4 +1,5 @@
 #include "components/AnimationComponent.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
@@ -6,6 +7,11 @@
 #include <SFML/Graphics/Texture.hpp>
 #include <cassert>
 #include <cmath>
+
+namespace {
+const zorynth::ComponentRegistration<zorynth::AnimationComponent>
+    Registration("AnimationComponent");
+} // namespace
 
 zorynth::AnimationComponent::AnimationComponent(Handle<Entity> owner)
     : Component(owner) {}

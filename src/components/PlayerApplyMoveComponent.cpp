@@ -1,8 +1,14 @@
 #include "components/PlayerApplyMoveComponent.h"
 #include "components/MovementComponent.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/GameContext.h"
 #include "core/InputManager.h"
+
+namespace {
+const zorynth::ComponentRegistration<zorynth::PlayerApplyMoveComponent>
+    Registration("PlayerApplyMoveComponent");
+} // namespace
 
 zorynth::PlayerApplyMoveComponent::PlayerApplyMoveComponent(
     Handle<Entity> owner)

@@ -1,4 +1,5 @@
 #include "components/Transform.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 
@@ -6,6 +7,9 @@ namespace {
 constexpr sf::Vector2f Origin{0.f, 0.f};
 constexpr sf::Vector2f AxisX{1.f, 0.f};
 constexpr sf::Vector2f AxisY{0.f, 1.f};
+
+const zorynth::ComponentRegistration<zorynth::Transform>
+    Registration("Transform");
 } // namespace
 
 zorynth::Transform::~Transform() {

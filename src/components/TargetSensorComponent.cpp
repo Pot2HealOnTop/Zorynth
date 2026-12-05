@@ -1,11 +1,17 @@
 #include "components/TargetSensorComponent.h"
 #include "components/ColliderComponent.h"
 #include "components/Transform.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
 #include "physics/CollisionChannel.h"
+
+namespace {
+const zorynth::ComponentRegistration<zorynth::TargetSensorComponent>
+    Registration("TargetSensorComponent");
+} // namespace
 
 zorynth::TargetSensorComponent::TargetSensorComponent(Handle<Entity> owner)
     : Component(owner) {}

@@ -1,9 +1,15 @@
 #include "components/VirtualPoseComponent.h"
 #include "components/Transform.h"
 #include "core/CameraManager.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+
+namespace {
+const zorynth::ComponentRegistration<zorynth::VirtualPoseComponent>
+    Registration("VirtualPoseComponent");
+} // namespace
 
 zorynth::VirtualPoseComponent::VirtualPoseComponent(Handle<Entity> owner)
     : Component(owner) {}

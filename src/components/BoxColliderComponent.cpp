@@ -1,6 +1,12 @@
 #include "components/BoxColliderComponent.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
+
+namespace {
+const zorynth::ComponentRegistration<zorynth::BoxColliderComponent>
+    Registration("BoxColliderComponent");
+} // namespace
 
 zorynth::BoxColliderComponent::BoxColliderComponent(Handle<Entity> owner)
     : ColliderComponent(owner) {}

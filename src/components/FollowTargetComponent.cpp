@@ -1,5 +1,6 @@
 #include "components/FollowTargetComponent.h"
 #include "components/Transform.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
@@ -7,7 +8,10 @@
 
 namespace {
 const sf::Time MaxStep = sf::seconds(0.05f);
-}
+
+const zorynth::ComponentRegistration<zorynth::FollowTargetComponent>
+    Registration("FollowTargetComponent");
+} // namespace
 
 zorynth::FollowTargetComponent::FollowTargetComponent(Handle<Entity> owner)
     : Component(owner) {}
