@@ -1,8 +1,14 @@
 #include "components/DebugPaletteSwapComponent.h"
 #include "components/SpriteComponent.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/GameContext.h"
 #include "core/InputManager.h"
+
+namespace {
+const zorynth::ComponentRegistration<zorynth::DebugPaletteSwapComponent>
+    Registration("DebugPaletteSwapComponent");
+} // namespace
 
 zorynth::DebugPaletteSwapComponent::DebugPaletteSwapComponent(
     Handle<Entity> owner)

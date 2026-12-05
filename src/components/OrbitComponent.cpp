@@ -1,8 +1,14 @@
 #include "components/OrbitComponent.h"
 #include "components/Transform.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+
+namespace {
+const zorynth::ComponentRegistration<zorynth::OrbitComponent>
+    Registration("OrbitComponent");
+} // namespace
 
 zorynth::OrbitComponent::OrbitComponent(Handle<Entity> owner)
     : Component(owner) {}

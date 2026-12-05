@@ -1,5 +1,6 @@
 #include "components/SlashTrailComponent.h"
 #include "components/SlashComponent.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
@@ -11,6 +12,9 @@ sf::Color Lighten(sf::Color color) {
           static_cast<std::uint8_t>(color.g + (255 - color.g) / 2),
           static_cast<std::uint8_t>(color.b + (255 - color.b) / 2), color.a};
 }
+
+const zorynth::ComponentRegistration<zorynth::SlashTrailComponent>
+    Registration("SlashTrailComponent");
 } // namespace
 
 zorynth::SlashTrailComponent::SlashTrailComponent(Handle<Entity> owner)

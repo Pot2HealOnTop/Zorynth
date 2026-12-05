@@ -1,5 +1,11 @@
 #include "components/CircleShapeComponent.h"
+#include "core/ComponentType.h"
 #include "core/FieldVisitor.h"
+
+namespace {
+const zorynth::ComponentRegistration<zorynth::CircleShapeComponent>
+    Registration("CircleShapeComponent");
+} // namespace
 
 zorynth::CircleShapeComponent::CircleShapeComponent(Handle<Entity> owner)
     : RenderableComponent(owner) {}

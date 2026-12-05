@@ -2,6 +2,7 @@
 #include "components/ColliderComponent.h"
 #include "components/Transform.h"
 #include "core/Component.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
@@ -11,6 +12,9 @@ constexpr sf::Vector2f Zero{0.f, 0.f};
 constexpr float FullAlignment = 1.f;
 constexpr float DefaultAccelerationScale = 1.f;
 constexpr float ReverseAccelerationScale = 2.f;
+
+const zorynth::ComponentRegistration<zorynth::MovementComponent>
+    Registration("MovementComponent");
 } // namespace
 
 zorynth::MovementComponent::MovementComponent(Handle<Entity> owner)

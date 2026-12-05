@@ -3,6 +3,7 @@
 #include "components/OrbitComponent.h"
 #include "components/RenderableComponent.h"
 #include "components/TargetSensorComponent.h"
+#include "core/ComponentType.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
@@ -12,6 +13,9 @@ namespace {
 sf::Angle AngleOf(sf::Vector2f direction) {
   return direction == sf::Vector2f{} ? sf::Angle::Zero : direction.angle();
 }
+
+const zorynth::ComponentRegistration<zorynth::SlashComponent>
+    Registration("SlashComponent");
 } // namespace
 
 zorynth::SlashComponent::SlashComponent(Handle<Entity> owner)

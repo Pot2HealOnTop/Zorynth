@@ -1,6 +1,12 @@
 #include "components/CapsuleColliderComponent.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
+
+namespace {
+const zorynth::ComponentRegistration<zorynth::CapsuleColliderComponent>
+    Registration("CapsuleColliderComponent");
+} // namespace
 
 zorynth::CapsuleColliderComponent::CapsuleColliderComponent(
     Handle<Entity> owner)
