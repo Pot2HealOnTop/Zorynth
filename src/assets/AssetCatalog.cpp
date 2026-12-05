@@ -5,6 +5,7 @@ namespace {
 using zorynth::AnimationAsset;
 using zorynth::AssetDeclaration;
 using zorynth::EntityAsset;
+using zorynth::FontAsset;
 using zorynth::HasUniqueDeclarations;
 using zorynth::IsValidAssetName;
 using zorynth::SceneAsset;
@@ -16,6 +17,8 @@ static_assert(HasUniqueDeclarations<TextureAsset>(catalog::Textures),
               "catalog: duplicate texture path, name or key");
 static_assert(HasUniqueDeclarations<ShaderAsset>(catalog::Shaders),
               "catalog: duplicate shader path, name or key");
+static_assert(HasUniqueDeclarations<FontAsset>(catalog::Fonts),
+              "catalog: duplicate font path, name or key");
 static_assert(HasUniqueDeclarations<EntityAsset>(catalog::Entities),
               "catalog: duplicate entity path, name or key");
 static_assert(HasUniqueDeclarations<SceneAsset>(catalog::Scenes),

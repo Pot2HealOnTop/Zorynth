@@ -90,7 +90,8 @@ FollowTargetComponent: {transform: self, target: player}
 
 Un champ `AssetHandle<T>` ou `SoftAsset<T>` prend le chemin complet de
 l'asset, tel qu'il apparaît dans le catalogue. `AssetHandle` charge l'asset à
-la lecture, `SoftAsset` ne garde que la clé.
+la lecture, `SoftAsset` ne garde que la clé. Cela vaut pour tous les types du
+catalogue, polices comprises (`AssetHandle<FontAsset>` : `assets/fonts/x.ttf`).
 
 ```yaml
 AnimationComponent: {sprite: self, animation: assets/animations/knight_walk.animation.yaml}

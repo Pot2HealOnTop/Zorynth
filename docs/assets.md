@@ -13,6 +13,7 @@ Le type d'un fichier est déduit de son extension :
 | -------------------------------------- | ---------------------- | --------------------- |
 | `.png` `.jpg` `.jpeg` `.bmp` `.tga`    | `TextureAsset`         | `catalog::Textures`   |
 | `.frag`                                | `ShaderAsset`          | `catalog::Shaders`    |
+| `.ttf` `.otf`                          | `FontAsset`            | `catalog::Fonts`      |
 | `.entity.yaml`                         | `EntityAsset`          | `catalog::Entities`   |
 | `.scene.yaml`                          | `SceneAsset`           | `catalog::Scenes`     |
 | `.animation.yaml`                      | `DataAsset<Animation>` | `catalog::Animations` |
@@ -88,6 +89,13 @@ Tous les champs sont optionnels (`TextureSettings` dans
 `src/assets/TextureAsset.h`). Un réglage vaut pour toute la texture, donc pour
 tous les sprites qui l'utilisent. Le générateur du catalogue refuse un fichier
 de réglages sans image du même nom.
+
+## Polices
+
+Un fichier `.ttf` ou `.otf` donne un `FontAsset` (`src/assets/FontAsset.h`),
+qui ouvre la police avec `sf::Font::openFromFile` ; `GetFont()` renvoie le
+`sf::Font`. Une police est soumise à sa propre licence : l'ajouter au dépôt
+avec son fichier de licence.
 
 ## Data assets
 
@@ -177,10 +185,10 @@ La scène chargée au démarrage est `catalog::ScenesMainScene`
 
 ## Validation
 
-`./bin/zorynth --validate` charge toutes les textures, shaders et animations,
-puis spawn chaque entity asset et chaque scène dans un `World` jetable. `make`
-la lance automatiquement après le build quand le binaire ou un fichier d'asset
-a changé : un asset invalide fait échouer le build.
+`./bin/zorynth --validate` charge toutes les textures, shaders, polices et
+animations, puis spawn chaque entity asset et chaque scène dans un `World`
+jetable. `make` la lance automatiquement après le build quand le binaire ou un
+fichier d'asset a changé : un asset invalide fait échouer le build.
 
 Les erreurs de données pointent l'emplacement exact dans le fichier :
 
