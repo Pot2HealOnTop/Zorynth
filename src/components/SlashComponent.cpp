@@ -13,13 +13,29 @@ sf::Angle AngleOf(sf::Vector2f direction) {
 }
 } // namespace
 
-zorynth::SlashComponent::SlashComponent(Handle<Entity> owner,
-                                        Handle<TargetSensorComponent> sensor,
-                                        Handle<OrbitComponent> orbit,
-                                        Handle<RenderableComponent> visual,
-                                        std::unique_ptr<Damage> damage)
-    : Component(owner), m_sensor(sensor), m_orbit(orbit), m_visual(visual),
-      m_damage(std::move(damage)) {}
+zorynth::SlashComponent::SlashComponent(Handle<Entity> owner)
+    : Component(owner) {}
+
+void zorynth::SlashComponent::SetSensor(Handle<TargetSensorComponent> sensor) {
+  if (sensor.IsValid() && sensor.Get().GetOwner() != GetOwner()) {
+    Fatal("SlashComponent::SetSensor: sensor owned by another entity");
+  }
+  m_sensor = sensor;
+}
+
+void zorynth::SlashComponent::SetOrbit(Handle<OrbitComponent> orbit) {
+  if (orbit.IsValid() && orbit.Get().GetOwner() != GetOwner()) {
+    Fatal("SlashComponent::SetOrbit: orbit owned by another entity");
+  }
+  m_orbit = orbit;
+}
+
+void zorynth::SlashComponent::SetVisual(Handle<RenderableComponent> visual) {
+  if (visual.IsValid() && visual.Get().GetOwner() != GetOwner()) {
+    Fatal("SlashComponent::SetVisual: visual owned by another entity");
+  }
+  m_visual = visual;
+}
 
 void zorynth::SlashComponent::Initialize(const GameContext &) {
   m_cooldownElapsed = m_cooldown;

@@ -15,9 +15,7 @@ zorynth::Sword::Sword(World &world, const AssetHandle<TextureAsset> &texture,
       m_sprite(CreateComponent<SpriteComponent>()),
       m_orbit(CreateComponent<OrbitComponent>()),
       m_sensor(CreateComponent<TargetSensorComponent>()),
-      m_slash(CreateComponent<SlashComponent>(
-          m_sensor.GetHandle(), m_orbit.GetHandle(), m_sprite.GetHandle(),
-          std::make_unique<DirectDamage>(stats.DamageAmount))),
+      m_slash(CreateComponent<SlashComponent>()),
       m_trail(CreateComponent<SlashTrailComponent>(m_pivot.GetHandle(),
                                                    m_slash.GetHandle())) {
   const float bladeLength =
@@ -34,6 +32,10 @@ zorynth::Sword::Sword(World &world, const AssetHandle<TextureAsset> &texture,
   m_sensor->SetTransform(m_pivot.GetHandle());
   m_sensor->SetRadius(stats.HiltGap + bladeLength);
   m_sensor->SetChannelMask(stats.TargetMask);
+  m_slash->SetSensor(m_sensor.GetHandle());
+  m_slash->SetOrbit(m_orbit.GetHandle());
+  m_slash->SetVisual(m_sprite.GetHandle());
+  m_slash->SetDamage(std::make_unique<DirectDamage>(stats.DamageAmount));
   m_slash->SetCooldown(stats.Cooldown);
   m_slash->SetDuration(stats.SlashDuration);
   m_slash->SetArcLimits(stats.SlashMinArc, stats.SlashMaxArc);
