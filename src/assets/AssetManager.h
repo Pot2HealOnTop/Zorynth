@@ -86,6 +86,12 @@ public:
     return AssetHandle<T>(static_cast<const T &>(entry.Instance.Get()));
   }
 
+  template <typename T> SoftAsset<T> FindByPath(std::string_view path) const {
+    return SoftAsset<T>::FromKeyValue(FindKeyByPath(path, GetAssetTypeId<T>()));
+  }
+
+  std::uint64_t FindKeyByPath(std::string_view path, AssetTypeId type) const;
+
   template <typename T> SoftAsset<T> FindByName(std::string_view name) const {
     return SoftAsset<T>::FromKeyValue(
         FindKeyByName(name, GetAssetTypeId<T>()));

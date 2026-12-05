@@ -156,6 +156,15 @@ std::size_t zorynth::AssetManager::CollectUnused() {
   return collected;
 }
 
+std::uint64_t zorynth::AssetManager::FindKeyByPath(std::string_view path,
+                                                   AssetTypeId type) const {
+  const Entry *entry = Find(HashFnv1a(path), type);
+  if (entry == nullptr || entry->Path != path) {
+    return AssetKey<Asset>::NullValue;
+  }
+  return entry->Key;
+}
+
 std::uint64_t zorynth::AssetManager::FindKeyByName(std::string_view name,
                                                    AssetTypeId type) const {
   for (const Entry &entry : m_entries) {
