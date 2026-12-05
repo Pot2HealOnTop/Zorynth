@@ -36,6 +36,11 @@ public:
   virtual void Field(std::string_view name, sf::Color &value) = 0;
   virtual void Field(std::string_view name, sf::IntRect &value) = 0;
 
+  template <std::size_t Count>
+  void Field(std::string_view name, sf::Time (&values)[Count]) {
+    TimeListField(name, values, static_cast<int>(Count));
+  }
+
   template <typename E, std::size_t Count>
     requires std::is_enum_v<E>
   void Field(std::string_view name, E &value,
@@ -99,6 +104,8 @@ protected:
                                     const std::string_view *typeNames,
                                     int typeCount) = 0;
   virtual void EndObject() = 0;
+  virtual void TimeListField(std::string_view name, sf::Time *values,
+                             int capacity) = 0;
   virtual void AssetField(std::string_view name, std::uint64_t &key,
                           AssetTypeId type) = 0;
   virtual AssetManager &GetAssets() = 0;
