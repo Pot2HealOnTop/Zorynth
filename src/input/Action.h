@@ -1,7 +1,7 @@
 #ifndef __ACTION
 #define __ACTION
 
-#include "assets/Input.h"
+#include "input/Input.h"
 #include <SFML/System/Vector2.hpp>
 #include <cassert>
 #include <memory>
