@@ -1,0 +1,6 @@
+texture: assets/wizard.png
+frame_size: [32, 32]
+first_cell: [0, 2]
+frame_count: 4
+frame_duration: 0.15
+mode: loop
