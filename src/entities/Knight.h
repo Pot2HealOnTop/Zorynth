@@ -38,6 +38,7 @@ private:
   void SetAnimations(AssetManager &assets);
 
   AssetHandle<TextureAsset> m_swordTexture;
+  AssetHandle<SwordStatsAsset> m_swordStats;
   OwningHandle<Transform> m_transform;
   OwningHandle<SpriteComponent> m_sprite;
   OwningHandle<AnimationComponent> m_animation;

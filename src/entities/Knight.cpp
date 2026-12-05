@@ -10,26 +10,6 @@ constexpr float TexelSize = 3.f;
 constexpr float ColliderRadius = 22.f;
 constexpr float ColliderWeight = 10.f;
 constexpr float MaxHealth = 100.f;
-const sf::Vector2i SwordSlotSize{16, 32};
-constexpr int BaseSwordSlot = 1;
-
-zorynth::SwordStats BaseSword() {
-  zorynth::SwordStats stats{};
-  stats.Area = {{SwordSlotSize.x * BaseSwordSlot, 0}, SwordSlotSize};
-  stats.TexelSize = TexelSize;
-  stats.HiltGap = 8.f;
-  stats.DamageAmount = 20.f;
-  stats.Cooldown = sf::seconds(0.8f);
-  stats.SlashDuration = sf::seconds(0.1f);
-  stats.SlashMinArc = sf::degrees(90.f);
-  stats.SlashMaxArc = sf::degrees(180.f);
-  stats.SlashMargin = sf::degrees(20.f);
-  stats.OrbitSpeed = sf::degrees(180.f);
-  stats.TrailColor = sf::Color(200, 225, 255);
-  stats.TargetMask =
-      zorynth::physics::ToMask(zorynth::physics::CollisionChannel::Enemy);
-  return stats;
-}
 } // namespace
 
 zorynth::Knight::Knight(World &world, AssetManager &assets,
@@ -39,6 +19,7 @@ zorynth::Knight::Knight(World &world, AssetManager &assets,
                         const AssetHandle<TextureAsset> &swordTexture,
                         sf::Vector2f position)
     : Entity(world), m_swordTexture(swordTexture),
+      m_swordStats(assets.Load(catalog::SwordsBaseSwordStats.GetKey())),
       m_transform(CreateComponent<Transform>()),
       m_sprite(CreateComponent<SpriteComponent>()),
       m_animation(CreateComponent<AnimationComponent>()),
@@ -99,7 +80,7 @@ void zorynth::Knight::SetAnimations(AssetManager &assets) {
 }
 
 void zorynth::Knight::Initialize_impl(const GameContext &) {
-  m_sword = GetWorld().Spawn<Sword>(m_swordTexture, BaseSword());
+  m_sword = GetWorld().Spawn<Sword>(m_swordTexture, m_swordStats->GetValue());
   m_sword.Get().Attach(m_transform.GetHandle());
 }
 
@@ -111,4 +92,5 @@ void zorynth::Knight::CleanUp_impl(const GameContext &) {
   }
   m_sword.Reset();
   m_swordTexture.Reset();
+  m_swordStats.Reset();
 }
