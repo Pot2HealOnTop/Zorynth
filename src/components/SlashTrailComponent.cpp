@@ -15,8 +15,10 @@ sf::Color Lighten(sf::Color color) {
 zorynth::SlashTrailComponent::SlashTrailComponent(Handle<Entity> owner,
                                                   Handle<Transform> transform,
                                                   Handle<SlashComponent> slash)
-    : RenderableComponent(owner, transform), m_slash(slash),
-      m_vertices(sf::PrimitiveType::Triangles) {}
+    : RenderableComponent(owner), m_slash(slash),
+      m_vertices(sf::PrimitiveType::Triangles) {
+  SetTransform(transform);
+}
 
 void zorynth::SlashTrailComponent::Initialize_impl(const GameContext &) {
   m_retractElapsed = m_retractDuration;

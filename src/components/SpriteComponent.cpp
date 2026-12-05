@@ -19,8 +19,9 @@ int CountPaletteRows(const sf::Texture &palette) {
 zorynth::SpriteComponent::SpriteComponent(Handle<Entity> owner,
                                           Handle<Transform> transform,
                                           AssetHandle<TextureAsset> texture)
-    : RenderableComponent(owner, transform), m_texture(std::move(texture)),
+    : RenderableComponent(owner), m_texture(std::move(texture)),
       m_sprite(m_texture->GetTexture()) {
+  SetTransform(transform);
   m_sprite.setOrigin(m_sprite.getLocalBounds().getCenter());
 }
 
@@ -28,8 +29,9 @@ zorynth::SpriteComponent::SpriteComponent(Handle<Entity> owner,
                                           Handle<Transform> transform,
                                           AssetHandle<TextureAsset> texture,
                                           sf::IntRect area)
-    : RenderableComponent(owner, transform), m_texture(std::move(texture)),
+    : RenderableComponent(owner), m_texture(std::move(texture)),
       m_sprite(m_texture->GetTexture(), area) {
+  SetTransform(transform);
   m_sprite.setOrigin(m_sprite.getLocalBounds().getCenter());
 }
 

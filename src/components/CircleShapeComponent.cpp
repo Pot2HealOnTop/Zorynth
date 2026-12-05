@@ -4,7 +4,8 @@ zorynth::CircleShapeComponent::CircleShapeComponent(Handle<Entity> owner,
                                                     Handle<Transform> transform,
                                                     float radius,
                                                     sf::Color color)
-    : RenderableComponent(owner, transform), m_shape(radius) {
+    : RenderableComponent(owner), m_shape(radius) {
+  SetTransform(transform);
   m_shape.setFillColor(color);
   m_shape.setOrigin({radius, radius});
 }
