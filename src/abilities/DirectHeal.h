@@ -6,14 +6,16 @@
 namespace zorynth {
 class DirectHeal : public Heal {
 public:
+  DirectHeal() = default;
   explicit DirectHeal(float amount) : m_amount(amount) {}
   void SetAmount(float amount);
   float GetAmount() const;
 
   virtual bool Apply(Handle<HealthComponent> health);
+  void Describe(FieldVisitor &visitor) override;
 
 private:
-  float m_amount;
+  float m_amount = 0.f;
 };
 } // namespace zorynth
 

@@ -1,4 +1,5 @@
 #include "DirectDamage.h"
+#include "core/FieldVisitor.h"
 
 void zorynth::DirectDamage::SetAmount(float amount) { m_amount = amount; }
 
@@ -13,4 +14,8 @@ bool zorynth::DirectDamage::Apply(Handle<HealthComponent> health) {
   health.Get().SetHealth(healthAmount - m_amount);
 
   return true;
+}
+
+void zorynth::DirectDamage::Describe(FieldVisitor &visitor) {
+  visitor.Field("amount", m_amount);
 }
