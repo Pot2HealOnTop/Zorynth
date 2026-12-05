@@ -85,6 +85,10 @@ public:
 
   bool IsInitialized() const { return m_isInitialized; }
 
+  void SetFocusable(bool isFocusable) { m_isFocusable = isFocusable; }
+  bool IsFocusable() const { return m_isFocusable; }
+  bool IsFocused() const { return m_isFocused; }
+
 protected:
   virtual void OnInitialize(const GameContext &) {}
   virtual void OnUpdate(const GameContext &) {}
@@ -92,8 +96,14 @@ protected:
   virtual void DrawSelf(sf::RenderTarget &, sf::RenderStates) const {}
   virtual void LayoutChildren();
   void PlaceChild(std::size_t index, sf::FloatRect rect);
+  virtual void OnFocusGained() {}
+  virtual void OnFocusLost() {}
+  virtual void OnSubmit() {}
 
 private:
+  friend class UIRoot;
+
+  void SetFocused(bool isFocused);
   void draw(sf::RenderTarget &target, sf::RenderStates states) const final;
   void FlushRemove(const GameContext &context);
   std::size_t FindChildIndex(Handle<const UIElement> child) const;
@@ -113,6 +123,8 @@ private:
   bool m_isVisible = true;
   bool m_isUpdateEnabled = true;
   bool m_isInitialized = false;
+  bool m_isFocusable = false;
+  bool m_isFocused = false;
 };
 } // namespace zorynth
 

@@ -49,6 +49,7 @@ void zorynth::UIElement::CleanUp(const GameContext &context) {
   for (std::size_t index = m_childCount; index > 0; index--) {
     m_children[index - 1]->CleanUp(context);
   }
+  SetFocused(false);
   OnCleanUp(context);
   m_isInitialized = false;
 }
@@ -63,6 +64,7 @@ void zorynth::UIElement::Describe(FieldVisitor &visitor) {
   visitor.Field("pivot", m_pivot);
   visitor.Field("position", m_position);
   visitor.Field("size", m_size);
+  visitor.Field("focusable", m_isFocusable);
 }
 
 void zorynth::UIElement::SetAnchors(sf::Vector2f anchorMin,
@@ -137,6 +139,18 @@ zorynth::UIElement::GetChild(std::size_t index) const {
     Fatal("UIElement::GetChild: index out of range");
   }
   return m_children[index].GetHandle();
+}
+
+void zorynth::UIElement::SetFocused(bool isFocused) {
+  if (m_isFocused == isFocused) {
+    return;
+  }
+  m_isFocused = isFocused;
+  if (isFocused) {
+    OnFocusGained();
+  } else {
+    OnFocusLost();
+  }
 }
 
 void zorynth::UIElement::draw(sf::RenderTarget &target,

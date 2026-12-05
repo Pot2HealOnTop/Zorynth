@@ -13,7 +13,12 @@ public:
   void SetModal(bool isModal) { m_isModal = isModal; }
   bool IsModal() const { return m_isModal; }
 
+protected:
+  virtual void OnCancel() {}
+
 private:
+  friend class UIRoot;
+
   bool m_isModal = false;
 };
 } // namespace zorynth
