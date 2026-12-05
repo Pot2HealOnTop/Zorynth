@@ -24,6 +24,7 @@ void zorynth::UIRoot::Initialize(const GameContext &context) {
 }
 
 void zorynth::UIRoot::Update(const GameContext &context) {
+  RefreshScreenUpdates();
   m_root->Update(context);
   m_root->UpdateLayout(
       sf::FloatRect({0.f, 0.f}, sf::Vector2f(m_referenceSize)));
@@ -38,6 +39,47 @@ void zorynth::UIRoot::Render(sf::RenderTarget &target) {
 
 void zorynth::UIRoot::CleanUp(const GameContext &context) {
   m_root->CleanUp(context);
+}
+
+void zorynth::UIRoot::PopScreen() {
+  if (m_screenCount == 0) {
+    Fatal("UIRoot::PopScreen: screen stack is empty");
+  }
+  m_screenCount--;
+  const Handle<UIScreen> screen = m_screens[m_screenCount];
+  m_screens[m_screenCount].Reset();
+  if (!screen.IsValid()) {
+    return;
+  }
+  screen.Get().SetUpdateEnabled(false);
+  screen.Get().SetVisible(false);
+  m_root->RemoveChild(screen);
+}
+
+zorynth::Handle<zorynth::UIScreen> zorynth::UIRoot::GetTopScreen() {
+  if (m_screenCount == 0) {
+    return {};
+  }
+  return m_screens[m_screenCount - 1];
+}
+
+void zorynth::UIRoot::RefreshScreenUpdates() {
+  const std::size_t firstUpdatedScreen = FindFirstUpdatedScreen();
+  for (std::size_t index = 0; index < m_screenCount; index++) {
+    if (m_screens[index].IsValid()) {
+      m_screens[index].Get().SetUpdateEnabled(index >= firstUpdatedScreen);
+    }
+  }
+}
+
+std::size_t zorynth::UIRoot::FindFirstUpdatedScreen() const {
+  for (std::size_t index = m_screenCount; index > 0; index--) {
+    const Handle<UIScreen> &screen = m_screens[index - 1];
+    if (screen.IsValid() && screen.Get().IsModal()) {
+      return index - 1;
+    }
+  }
+  return 0;
 }
 
 void zorynth::UIRoot::SetReferenceSize(sf::Vector2u referenceSize) {
