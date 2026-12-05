@@ -38,6 +38,7 @@ public:
 
 private:
   friend class AssetManager;
+  friend class FieldVisitor;
 
   static SoftAsset FromKeyValue(std::uint64_t value) {
     return SoftAsset(AssetKey<T>::FromValue(value));

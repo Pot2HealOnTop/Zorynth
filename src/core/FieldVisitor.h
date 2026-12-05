@@ -1,12 +1,16 @@
 #ifndef __FIELD_VISITOR
 #define __FIELD_VISITOR
 
+#include "assets/AssetHandle.h"
+#include "assets/AssetManager.h"
+#include "assets/SoftAsset.h"
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Angle.hpp>
 #include <SFML/System/Time.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
+#include <cstdint>
 #include <string_view>
 #include <type_traits>
 
@@ -48,7 +52,26 @@ public:
     }
   }
 
+  template <typename T> void Field(std::string_view name, SoftAsset<T> &value) {
+    std::uint64_t key = value.GetKey().GetValue();
+    AssetField(name, key, GetAssetTypeId<T>());
+    value = SoftAsset<T>::FromKeyValue(key);
+  }
+
+  template <typename T>
+  void Field(std::string_view name, AssetHandle<T> &value) {
+    SoftAsset<T> asset = value;
+    const SoftAsset<T> previous = asset;
+    Field(name, asset);
+    if (!(asset == previous)) {
+      value = asset.Load(GetAssets());
+    }
+  }
+
 protected:
+  virtual void AssetField(std::string_view name, std::uint64_t &key,
+                          AssetTypeId type) = 0;
+  virtual AssetManager &GetAssets() = 0;
   virtual void EnumField(std::string_view name, int &index,
                          const std::string_view *names, int count) = 0;
 };

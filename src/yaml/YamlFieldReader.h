@@ -9,7 +9,7 @@ class YamlFieldReader final : public FieldVisitor {
 public:
   static constexpr int MaxFields = 64;
 
-  explicit YamlFieldReader(YamlNode fields);
+  YamlFieldReader(YamlNode fields, AssetManager &assets);
 
   using FieldVisitor::Field;
   void Field(std::string_view name, bool &value) override;
@@ -25,6 +25,9 @@ public:
   void CheckAllFieldsRead() const;
 
 protected:
+  void AssetField(std::string_view name, std::uint64_t &key,
+                  AssetTypeId type) override;
+  AssetManager &GetAssets() override { return m_assets; }
   void EnumField(std::string_view name, int &index,
                  const std::string_view *names, int count) override;
 
@@ -32,6 +35,7 @@ private:
   YamlNode Take(std::string_view name);
 
   YamlNode m_fields;
+  AssetManager &m_assets;
   bool m_isRead[MaxFields]{};
 };
 } // namespace zorynth
