@@ -62,7 +62,7 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(CATALOG) check-libyaml
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(DEPFLAGS) -c $< -o $@
 
 check-libyaml:
-	@./tools/CheckLibyaml.sh
+	@sh ./tools/CheckLibyaml.sh
 
 $(CATALOG_TOOL): $(CATALOG_SRC) $(SRC_DIR)/assets/AssetKey.h
 	@mkdir -p $(@D)
