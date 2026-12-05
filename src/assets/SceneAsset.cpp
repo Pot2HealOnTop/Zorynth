@@ -25,11 +25,6 @@ bool zorynth::SceneAsset::Load(std::string_view path, AssetManager &assets) {
 
 void zorynth::SceneAsset::Spawn(World &world, AssetManager &assets) const {
   EntityDirectory directory;
-  Spawn(world, assets, directory);
-}
-
-void zorynth::SceneAsset::Spawn(World &world, AssetManager &assets,
-                                EntityDirectory &directory) const {
   Handle<Entity> spawned[MaxEntities];
   for (int index = 0; index < m_entryCount; index++) {
     const Entry &entry = m_entries[index];
