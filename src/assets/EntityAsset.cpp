@@ -27,26 +27,40 @@ zorynth::Handle<zorynth::Entity>
 zorynth::EntityAsset::Spawn(World &world, AssetManager &assets) const {
   const Handle<Entity> entity = world.Spawn<Entity>();
   for (int level = 0; level < GetLevelCount(); level++) {
-    const YamlNode components = GetComponents(level);
-    if (components.IsValid()) {
-      ApplyComponents(entity.Get(), components, assets);
-    }
+    AddComponents(entity.Get(), GetComponents(level));
+  }
+  for (int level = 0; level < GetLevelCount(); level++) {
+    ApplyComponents(entity, GetComponents(level), assets);
   }
   return entity;
 }
 
-void zorynth::EntityAsset::ApplyComponents(Entity &entity, YamlNode components,
-                                           AssetManager &assets) {
+void zorynth::EntityAsset::AddComponents(Entity &entity, YamlNode components) {
+  if (!components.IsValid()) {
+    return;
+  }
   const int count = components.GetCount();
   for (int index = 0; index < count; index++) {
     const ComponentType &type =
         *ComponentRegistry::Find(components.GetKey(index).GetScalar());
-    Handle<Component> component = type.Find(entity);
-    if (!component.IsValid()) {
-      component = type.Add(entity);
+    if (!type.Find(entity).IsValid()) {
+      type.Add(entity);
     }
-    YamlFieldReader reader(components.GetValue(index), assets);
-    component.Get().Describe(reader);
+  }
+}
+
+void zorynth::EntityAsset::ApplyComponents(Handle<Entity> entity,
+                                           YamlNode components,
+                                           AssetManager &assets) {
+  if (!components.IsValid()) {
+    return;
+  }
+  const int count = components.GetCount();
+  for (int index = 0; index < count; index++) {
+    const ComponentType &type =
+        *ComponentRegistry::Find(components.GetKey(index).GetScalar());
+    YamlFieldReader reader(components.GetValue(index), assets, entity);
+    type.Find(entity.Get()).Get().Describe(reader);
     reader.CheckAllFieldsRead();
   }
 }

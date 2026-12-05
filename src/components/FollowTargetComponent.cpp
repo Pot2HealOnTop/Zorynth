@@ -86,6 +86,9 @@ void zorynth::FollowTargetComponent::Snap() {
 }
 
 void zorynth::FollowTargetComponent::Describe(FieldVisitor &visitor) {
+  Handle<Transform> transform = m_transform;
+  visitor.Field("transform", transform);
+  SetTransform(transform);
   float frequency = m_frequency;
   visitor.Field("frequency", frequency);
   SetFrequency(frequency);

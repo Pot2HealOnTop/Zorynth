@@ -14,6 +14,7 @@ public:
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
+  void Describe(FieldVisitor &visitor) override;
 
   void SetSprite(Handle<SpriteComponent> sprite);
   Handle<SpriteComponent> GetSprite() { return m_sprite; }

@@ -57,6 +57,9 @@ void zorynth::OrbitComponent::ApplyPose() {
 }
 
 void zorynth::OrbitComponent::Describe(FieldVisitor &visitor) {
+  Handle<Transform> transform = m_transform;
+  visitor.Field("transform", transform);
+  SetTransform(transform);
   float radius = m_radius;
   visitor.Field("radius", radius);
   SetRadius(radius);

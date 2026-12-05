@@ -17,6 +17,9 @@ zorynth::AnimationComponent::AnimationComponent(Handle<Entity> owner)
     : Component(owner) {}
 
 void zorynth::AnimationComponent::Describe(FieldVisitor &visitor) {
+  Handle<SpriteComponent> sprite = m_sprite;
+  visitor.Field("sprite", sprite);
+  SetSprite(sprite);
   AssetHandle<AnimationAsset> animation;
   visitor.Field("animation", animation);
   if (animation.IsValid()) {

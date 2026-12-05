@@ -2,6 +2,7 @@
 #include "components/MovementComponent.h"
 #include "core/ComponentType.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/InputManager.h"
 
@@ -33,4 +34,10 @@ void zorynth::PlayerApplyMoveComponent::SetMovement(
           "entity");
   }
   m_movement = movement;
+}
+
+void zorynth::PlayerApplyMoveComponent::Describe(FieldVisitor &visitor) {
+  Handle<MovementComponent> movement = m_movement;
+  visitor.Field("movement", movement);
+  SetMovement(movement);
 }

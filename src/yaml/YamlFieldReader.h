@@ -11,7 +11,10 @@ class YamlFieldReader final : public FieldVisitor, private FatalContext {
 public:
   static constexpr int MaxFields = 64;
 
-  YamlFieldReader(YamlNode fields, AssetManager &assets);
+  static constexpr std::string_view SelfReference = "self";
+
+  YamlFieldReader(YamlNode fields, AssetManager &assets,
+                  Handle<Entity> entity = {});
 
   using FieldVisitor::Field;
   void Field(std::string_view name, bool &value) override;
@@ -36,6 +39,9 @@ protected:
                      const std::string_view *names, int count) override;
   void TimeListField(std::string_view name, sf::Time *values,
                      int capacity) override;
+  bool ComponentField(std::string_view name,
+                      bool (*isInstance)(const Component &component),
+                      Handle<Component> &component) override;
   void AssetField(std::string_view name, std::uint64_t &key,
                   AssetTypeId type) override;
   AssetManager &GetAssets() override { return m_assets; }
@@ -50,6 +56,7 @@ private:
   std::string_view m_lastFieldName;
   YamlNode m_lastField;
   AssetManager &m_assets;
+  Handle<Entity> m_entity;
   std::unique_ptr<YamlFieldReader> m_object;
   bool m_isRead[MaxFields]{};
 };

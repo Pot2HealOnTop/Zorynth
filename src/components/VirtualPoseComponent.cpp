@@ -51,6 +51,9 @@ zorynth::CameraPose zorynth::VirtualPoseComponent::GetPose() const {
 }
 
 void zorynth::VirtualPoseComponent::Describe(FieldVisitor &visitor) {
+  Handle<const Transform> transform = m_transform;
+  visitor.Field("transform", transform);
+  SetTransform(transform);
   visitor.Field("priority", m_priority);
   float zoom = m_zoom;
   visitor.Field("zoom", zoom);

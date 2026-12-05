@@ -29,7 +29,8 @@ public:
 private:
   static void CheckLevel(YamlNode root);
   static void CheckComponents(YamlNode components);
-  static void ApplyComponents(Entity &entity, YamlNode components,
+  static void AddComponents(Entity &entity, YamlNode components);
+  static void ApplyComponents(Handle<Entity> entity, YamlNode components,
                               AssetManager &assets);
 
   YamlHierarchy m_hierarchy;

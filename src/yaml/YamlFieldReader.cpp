@@ -1,4 +1,5 @@
 #include "yaml/YamlFieldReader.h"
+#include "core/Entity.h"
 #include "yaml/YamlDocument.h"
 #include <charconv>
 #include <cmath>
@@ -79,8 +80,9 @@ std::uint8_t ParseColorComponent(zorynth::YamlNode node) {
 }
 } // namespace
 
-zorynth::YamlFieldReader::YamlFieldReader(YamlNode fields, AssetManager &assets)
-    : m_fields(fields), m_assets(assets) {
+zorynth::YamlFieldReader::YamlFieldReader(YamlNode fields, AssetManager &assets,
+                                          Handle<Entity> entity)
+    : m_fields(fields), m_assets(assets), m_entity(entity) {
   if (!m_fields.IsValid()) {
     return;
   }
@@ -177,7 +179,7 @@ zorynth::YamlFieldReader::BeginObject(std::string_view name, int &typeIndex,
   if (!node.IsValid()) {
     return nullptr;
   }
-  m_object = std::make_unique<YamlFieldReader>(node, m_assets);
+  m_object = std::make_unique<YamlFieldReader>(node, m_assets, m_entity);
   const YamlNode typeNode = m_object->Take(TypeKey);
   if (typeNode.IsValid()) {
     typeIndex = FindName(typeNode, typeNames, typeCount);
@@ -223,6 +225,34 @@ void zorynth::YamlFieldReader::TimeListField(std::string_view name,
     values[index] = index < count ? sf::seconds(ParseFloat(node.GetItem(index)))
                                   : sf::Time::Zero;
   }
+}
+
+bool zorynth::YamlFieldReader::ComponentField(
+    std::string_view name, bool (*isInstance)(const Component &component),
+    Handle<Component> &component) {
+  const YamlNode node = Take(name);
+  if (!node.IsValid()) {
+    return false;
+  }
+  if (node.GetScalar() != SelfReference) {
+    node.Fail("expected '" + std::string(SelfReference) + "'");
+  }
+  if (!m_entity.IsValid()) {
+    node.Fail("component references are only allowed in entities");
+  }
+  Handle<Component> found[Entity::MaxComponents];
+  const std::size_t foundCount =
+      m_entity.Get().FindComponents(isInstance, found);
+  if (foundCount == 0) {
+    node.Fail("the entity has no component of the type of '" +
+              std::string(name) + "'");
+  }
+  if (foundCount > 1) {
+    node.Fail("the entity has several components of the type of '" +
+              std::string(name) + "', the reference is ambiguous");
+  }
+  component = found[0];
+  return true;
 }
 
 void zorynth::YamlFieldReader::AssetField(std::string_view name,

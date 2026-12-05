@@ -17,6 +17,12 @@ zorynth::KnightAnimatorComponent::KnightAnimatorComponent(Handle<Entity> owner)
     : Component(owner) {}
 
 void zorynth::KnightAnimatorComponent::Describe(FieldVisitor &visitor) {
+  Handle<MovementComponent> movement = m_movement;
+  visitor.Field("movement", movement);
+  SetMovement(movement);
+  Handle<AnimationComponent> animation = m_animation;
+  visitor.Field("animation", animation);
+  SetAnimation(animation);
   visitor.Field("idle_front", m_idleAnimations[Front]);
   visitor.Field("idle_back", m_idleAnimations[Back]);
   visitor.Field("idle_right", m_idleAnimations[Right]);

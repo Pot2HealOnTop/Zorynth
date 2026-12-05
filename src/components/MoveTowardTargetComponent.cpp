@@ -61,6 +61,9 @@ void zorynth::MoveTowardTargetComponent::SetAcceptanceRadius(
 }
 
 void zorynth::MoveTowardTargetComponent::Describe(FieldVisitor &visitor) {
+  Handle<MovementComponent> movement = m_movement;
+  visitor.Field("movement", movement);
+  SetMovement(movement);
   float acceptanceRadius = m_acceptanceRadius;
   visitor.Field("acceptance_radius", acceptanceRadius);
   SetAcceptanceRadius(acceptanceRadius);

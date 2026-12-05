@@ -28,6 +28,9 @@ void zorynth::RenderableComponent::CleanUp(const GameContext &context) {
 }
 
 void zorynth::RenderableComponent::Describe(FieldVisitor &visitor) {
+  Handle<Transform> transform = m_transform;
+  visitor.Field("transform", transform);
+  SetTransform(transform);
   int zOrder = m_zOrder;
   visitor.Field("z_order", zOrder);
   SetZOrder(zOrder);
