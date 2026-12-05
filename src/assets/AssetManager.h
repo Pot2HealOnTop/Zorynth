@@ -12,7 +12,6 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
-#include <vector>
 
 namespace zorynth {
 enum class AssetTag : std::uint8_t;
@@ -93,12 +92,13 @@ public:
   }
 
   template <typename T>
-  std::vector<SoftAsset<T>> FindByTag(AssetTag tag) const {
-    std::vector<SoftAsset<T>> found;
-    for (const std::uint64_t key : FindKeysByTag(tag, GetAssetTypeId<T>())) {
-      found.push_back(SoftAsset<T>::FromKeyValue(key));
+  std::size_t FindByTag(AssetTag tag, SoftAsset<T> (&found)[MaxAssets]) const {
+    std::uint64_t keys[MaxAssets]{};
+    const std::size_t count = FindKeysByTag(tag, GetAssetTypeId<T>(), keys);
+    for (std::size_t index = 0; index < count; index++) {
+      found[index] = SoftAsset<T>::FromKeyValue(keys[index]);
     }
-    return found;
+    return count;
   }
 
   std::size_t CollectUnused();
@@ -122,8 +122,10 @@ private:
   const Entry &Get(std::uint64_t key, AssetTypeId type) const;
   Entry &GetEntry(std::uint64_t key, AssetTypeId type);
   std::uint64_t FindKeyByName(std::string_view name, AssetTypeId type) const;
-  std::vector<std::uint64_t> FindKeysByTag(AssetTag tag,
-                                           AssetTypeId type) const;
+  std::size_t FindKeysByTag(AssetTag tag, AssetTypeId type,
+                            std::uint64_t (&keys)[MaxAssets]) const;
+  static void InsertSortedByPath(const Entry *(&sorted)[MaxAssets],
+                                 std::size_t count, const Entry &entry);
   [[noreturn]] static void FatalLoadFailed(const Entry &entry);
 
   ZObjectRegistry m_registry;
