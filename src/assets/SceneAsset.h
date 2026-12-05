@@ -5,12 +5,14 @@
 #include "assets/AssetHandle.h"
 #include "assets/AssetKey.h"
 #include "assets/EntityAsset.h"
+#include "core/Handle.h"
 #include "yaml/YamlDocument.h"
 #include "yaml/YamlNode.h"
 #include <string_view>
 
 namespace zorynth {
 class AssetManager;
+class Entity;
 class World;
 
 class SceneAsset : public Asset {
@@ -19,23 +21,35 @@ public:
   static constexpr std::string_view EntitiesKey = "entities";
   static constexpr std::string_view EntityKey = "entity";
   static constexpr std::string_view ComponentsKey = "components";
+  static constexpr std::string_view ChildrenKey = "children";
 
   explicit SceneAsset(AssetKey<SceneAsset> key) : Asset(key) {}
 
   [[nodiscard]] bool Load(std::string_view path, AssetManager &assets);
 
-  YamlNode GetEntities() const;
-
   void Spawn(World &world, AssetManager &assets) const;
 
 private:
+  struct Entry {
+    YamlNode Id;
+    YamlNode Description;
+    int ParentIndex = -1;
+    AssetHandle<EntityAsset> Reference;
+  };
+
   static void CheckRoot(YamlNode root);
-  static void CheckEntities(YamlNode entities);
   static void CheckEntity(YamlNode entity);
-  void LoadEntityAssets(AssetManager &assets);
+  void CollectEntities(YamlNode entities, int parentIndex,
+                       AssetManager &assets);
+  void AddEntry(YamlNode id, YamlNode description, int parentIndex,
+                AssetManager &assets);
+  int FindEntry(std::string_view id) const;
+  static void AttachToParent(Handle<Entity> child, Handle<Entity> parent,
+                             YamlNode childDescription);
 
   YamlDocument m_document;
-  AssetHandle<EntityAsset> m_entityAssets[MaxEntities]{};
+  Entry m_entries[MaxEntities]{};
+  int m_entryCount = 0;
 };
 } // namespace zorynth
 
