@@ -6,11 +6,8 @@
 #include <cassert>
 #include <cmath>
 
-zorynth::AnimationComponent::AnimationComponent(
-    Handle<Entity> owner, Handle<SpriteComponent> sprite)
-    : Component(owner) {
-  SetSprite(sprite);
-}
+zorynth::AnimationComponent::AnimationComponent(Handle<Entity> owner)
+    : Component(owner) {}
 
 void zorynth::AnimationComponent::SetSprite(Handle<SpriteComponent> sprite) {
   if (sprite.IsValid() && sprite.Get().GetOwner() != GetOwner()) {

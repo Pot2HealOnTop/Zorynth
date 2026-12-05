@@ -11,7 +11,7 @@ class SpriteComponent;
 
 class AnimationComponent : public Component {
 public:
-  AnimationComponent(Handle<Entity> owner, Handle<SpriteComponent> sprite);
+  explicit AnimationComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
