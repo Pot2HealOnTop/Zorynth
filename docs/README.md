@@ -1,0 +1,14 @@
+# Documentation de Zorynth
+
+Guidelines sur le fonctionnement des systèmes du moteur. Ce n'est pas une
+référence d'API : en cas de doute, le code dans `src/` fait foi.
+
+| Fichier                                            | Sujet                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------ |
+| [architecture.md](architecture.md)                 | Game / Scene / World, boucle de jeu, `GameContext`, erreurs  |
+| [entites-et-components.md](entites-et-components.md) | `Entity`, `Component`, handles, cycle de vie, créer un component |
+| [assets.md](assets.md)                             | catalogue généré, `AssetManager`, entity / scene / data assets, validation |
+| [format-yaml.md](format-yaml.md)                   | `Describe`, types de champs, enums, références, types polymorphes |
+| [physique.md](physique.md)                         | colliders, canaux, mobilité, événements, requêtes            |
+| [rendu-et-camera.md](rendu-et-camera.md)           | `RenderManager`, renderables, sprites, palette swap, caméra  |
+| [input.md](input.md)                               | `InputManager`, actions, action map                          |
