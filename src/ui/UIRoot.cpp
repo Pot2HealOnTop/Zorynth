@@ -25,6 +25,8 @@ void zorynth::UIRoot::Initialize(const GameContext &context) {
 
 void zorynth::UIRoot::Update(const GameContext &context) {
   m_root->Update(context);
+  m_root->UpdateLayout(
+      sf::FloatRect({0.f, 0.f}, sf::Vector2f(m_referenceSize)));
 }
 
 void zorynth::UIRoot::Render(sf::RenderTarget &target) {
