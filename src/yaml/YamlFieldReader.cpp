@@ -1,0 +1,200 @@
+#include "yaml/YamlFieldReader.h"
+#include <charconv>
+#include <cmath>
+#include <cstdint>
+#include <string>
+
+namespace {
+constexpr int MaxColorComponent = 255;
+
+template <typename T> T ParseNumber(zorynth::YamlNode node) {
+  const std::string_view text = node.GetScalar();
+  T value{};
+  const char *end = text.data() + text.size();
+  const std::from_chars_result result =
+      std::from_chars(text.data(), end, value);
+  if (result.ec != std::errc{} || result.ptr != end) {
+    node.Fail("expected a number, got '" + std::string(text) + "'");
+  }
+  return value;
+}
+
+float ParseFloat(zorynth::YamlNode node) {
+  const float value = ParseNumber<float>(node);
+  if (!std::isfinite(value)) {
+    node.Fail("expected a finite number");
+  }
+  return value;
+}
+
+int ParseInt(zorynth::YamlNode node) { return ParseNumber<int>(node); }
+
+bool ParseBool(zorynth::YamlNode node) {
+  const std::string_view text = node.GetScalar();
+  if (text == "true") {
+    return true;
+  }
+  if (text != "false") {
+    node.Fail("expected true or false, got '" + std::string(text) + "'");
+  }
+  return false;
+}
+
+void CheckItemCount(zorynth::YamlNode node, int minCount, int maxCount) {
+  if (!node.IsSequence()) {
+    node.Fail("expected a sequence");
+  }
+  const int count = node.GetCount();
+  if (count < minCount || count > maxCount) {
+    node.Fail("expected " + std::to_string(minCount) +
+              (minCount == maxCount ? "" : " to " + std::to_string(maxCount)) +
+              " values, got " + std::to_string(count));
+  }
+}
+
+std::uint8_t ParseColorComponent(zorynth::YamlNode node) {
+  const int value = ParseInt(node);
+  if (value < 0 || value > MaxColorComponent) {
+    node.Fail("expected a color component between 0 and 255");
+  }
+  return static_cast<std::uint8_t>(value);
+}
+} // namespace
+
+zorynth::YamlFieldReader::YamlFieldReader(YamlNode fields) : m_fields(fields) {
+  if (!m_fields.IsValid()) {
+    return;
+  }
+  if (!m_fields.IsMapping()) {
+    m_fields.Fail("expected a mapping of fields");
+  }
+  if (m_fields.GetCount() > MaxFields) {
+    m_fields.Fail("too many fields (max " + std::to_string(MaxFields) + ")");
+  }
+}
+
+void zorynth::YamlFieldReader::Field(std::string_view name, bool &value) {
+  const YamlNode node = Take(name);
+  if (node.IsValid()) {
+    value = ParseBool(node);
+  }
+}
+
+void zorynth::YamlFieldReader::Field(std::string_view name, int &value) {
+  const YamlNode node = Take(name);
+  if (node.IsValid()) {
+    value = ParseInt(node);
+  }
+}
+
+void zorynth::YamlFieldReader::Field(std::string_view name, float &value) {
+  const YamlNode node = Take(name);
+  if (node.IsValid()) {
+    value = ParseFloat(node);
+  }
+}
+
+void zorynth::YamlFieldReader::Field(std::string_view name,
+                                     sf::Vector2f &value) {
+  const YamlNode node = Take(name);
+  if (node.IsValid()) {
+    CheckItemCount(node, 2, 2);
+    value = {ParseFloat(node.GetItem(0)), ParseFloat(node.GetItem(1))};
+  }
+}
+
+void zorynth::YamlFieldReader::Field(std::string_view name,
+                                     sf::Vector2i &value) {
+  const YamlNode node = Take(name);
+  if (node.IsValid()) {
+    CheckItemCount(node, 2, 2);
+    value = {ParseInt(node.GetItem(0)), ParseInt(node.GetItem(1))};
+  }
+}
+
+void zorynth::YamlFieldReader::Field(std::string_view name, sf::Angle &value) {
+  const YamlNode node = Take(name);
+  if (node.IsValid()) {
+    value = sf::degrees(ParseFloat(node));
+  }
+}
+
+void zorynth::YamlFieldReader::Field(std::string_view name, sf::Time &value) {
+  const YamlNode node = Take(name);
+  if (node.IsValid()) {
+    value = sf::seconds(ParseFloat(node));
+  }
+}
+
+void zorynth::YamlFieldReader::Field(std::string_view name, sf::Color &value) {
+  const YamlNode node = Take(name);
+  if (!node.IsValid()) {
+    return;
+  }
+  CheckItemCount(node, 3, 4);
+  const bool hasAlpha = node.GetCount() == 4;
+  value = {ParseColorComponent(node.GetItem(0)),
+           ParseColorComponent(node.GetItem(1)),
+           ParseColorComponent(node.GetItem(2)),
+           hasAlpha ? ParseColorComponent(node.GetItem(3))
+                    : static_cast<std::uint8_t>(MaxColorComponent)};
+}
+
+void zorynth::YamlFieldReader::Field(std::string_view name,
+                                     sf::IntRect &value) {
+  const YamlNode node = Take(name);
+  if (node.IsValid()) {
+    CheckItemCount(node, 4, 4);
+    value = {{ParseInt(node.GetItem(0)), ParseInt(node.GetItem(1))},
+             {ParseInt(node.GetItem(2)), ParseInt(node.GetItem(3))}};
+  }
+}
+
+void zorynth::YamlFieldReader::EnumField(std::string_view name, int &index,
+                                         const std::string_view *names,
+                                         int count) {
+  const YamlNode node = Take(name);
+  if (!node.IsValid()) {
+    return;
+  }
+  const std::string_view text = node.GetScalar();
+  for (int entry = 0; entry < count; entry++) {
+    if (names[entry] == text) {
+      index = entry;
+      return;
+    }
+  }
+  std::string expected;
+  for (int entry = 0; entry < count; entry++) {
+    expected += (entry == 0 ? "" : ", ") + std::string(names[entry]);
+  }
+  node.Fail("unknown value '" + std::string(text) + "', expected one of " +
+            expected);
+}
+
+void zorynth::YamlFieldReader::CheckAllFieldsRead() const {
+  if (!m_fields.IsValid()) {
+    return;
+  }
+  const int count = m_fields.GetCount();
+  for (int index = 0; index < count; index++) {
+    if (!m_isRead[index]) {
+      const YamlNode key = m_fields.GetKey(index);
+      key.Fail("unknown field '" + std::string(key.GetScalar()) + "'");
+    }
+  }
+}
+
+zorynth::YamlNode zorynth::YamlFieldReader::Take(std::string_view name) {
+  if (!m_fields.IsValid()) {
+    return {};
+  }
+  const int count = m_fields.GetCount();
+  for (int index = 0; index < count; index++) {
+    if (m_fields.GetKey(index).GetScalar() == name) {
+      m_isRead[index] = true;
+      return m_fields.GetValue(index);
+    }
+  }
+  return {};
+}
