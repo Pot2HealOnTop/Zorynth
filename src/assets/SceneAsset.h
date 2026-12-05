@@ -30,8 +30,6 @@ public:
   [[nodiscard]] bool Load(std::string_view path, AssetManager &assets);
 
   void Spawn(World &world, AssetManager &assets) const;
-  void Spawn(World &world, AssetManager &assets,
-             EntityDirectory &directory) const;
 
 private:
   struct Entry {
