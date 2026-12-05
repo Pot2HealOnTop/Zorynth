@@ -62,6 +62,7 @@ corrompt la faune. Les derniers défenseurs du royaume partent affronter la hord
 |-------|---------|
 | Compilateur C++ | GCC ≥ 12 ou Clang ≥ 15 (support **C++17** minimum, requis par SFML 3) |
 | SFML | **3.1** (modules `Graphics`, `Window`, `System`, `Audio`) |
+| libyaml | **0.2** (détectée via `pkg-config yaml-0.1` ; si elle manque, `make` affiche la commande d'installation et propose de la lancer) |
 | Build | `make` (ou CMake ≥ 3.24) |
 
 ### Installation de SFML
@@ -69,7 +70,7 @@ corrompt la faune. Les derniers défenseurs du royaume partent affronter la hord
 **Arch Linux**
 
 ```bash
-sudo pacman -S sfml base-devel
+sudo pacman -S sfml libyaml pkgconf base-devel
 pacman -Qi sfml | grep Version   # vérifier que la version est bien 3.x
 ```
 

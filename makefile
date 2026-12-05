@@ -10,7 +10,10 @@ CPPFLAGS := -I$(SRC_DIR)
 DEPFLAGS := -MMD -MP
 
 SFML_MODULES := graphics window system
-LDLIBS       := $(addprefix -lsfml-,$(SFML_MODULES))
+YAML_CFLAGS  := $(shell pkg-config --cflags yaml-0.1 2>/dev/null)
+YAML_LIBS    := $(shell pkg-config --libs yaml-0.1 2>/dev/null || echo -lyaml)
+CPPFLAGS     += $(YAML_CFLAGS)
+LDLIBS       := $(addprefix -lsfml-,$(SFML_MODULES)) $(YAML_LIBS)
 LDFLAGS      :=
 
 MODE ?= release
@@ -37,7 +40,7 @@ SRCS := $(shell find $(SRC_DIR) -type f -name '*.cpp')
 OBJS := $(SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
 DEPS := $(OBJS:.o=.d)
 
-.PHONY: all debug run run-debug clean re info FORCE
+.PHONY: all debug run run-debug clean re info check-libyaml FORCE
 
 all: $(TARGET)
 
@@ -50,13 +53,16 @@ run: all
 run-debug:
 	@$(MAKE) --no-print-directory MODE=debug run
 
-$(TARGET): $(OBJS)
+$(TARGET): $(OBJS) | check-libyaml
 	@mkdir -p $(@D)
 	$(CXX) $(LDFLAGS) $^ -o $@ $(LDLIBS)
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(CATALOG)
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(CATALOG) check-libyaml
 	@mkdir -p $(@D)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(DEPFLAGS) -c $< -o $@
+
+check-libyaml:
+	@./tools/CheckLibyaml.sh
 
 $(CATALOG_TOOL): $(CATALOG_SRC) $(SRC_DIR)/assets/AssetKey.h
 	@mkdir -p $(@D)
