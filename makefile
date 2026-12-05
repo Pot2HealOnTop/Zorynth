@@ -30,12 +30,11 @@ endif
 BUILD_DIR := $(OBJ_DIR)/$(MODE)
 
 ASSET_DIR    := assets
-SHADER_DIR   := shader
 CATALOG      := $(SRC_DIR)/generated/AssetCatalog.h
 CATALOG_SRC  := tools/AssetCatalogGenerator.cpp
 CATALOG_TOOL := $(OBJ_DIR)/tools/AssetCatalogGenerator
 
-ASSET_FILES := $(shell find $(ASSET_DIR) $(SHADER_DIR) -type f)
+ASSET_FILES := $(shell find $(ASSET_DIR) -type f)
 VALIDATED   := $(BUILD_DIR)/assets.validated
 LSAN_OPTIONS_VALIDATE := suppressions=tools/LeakSuppressions.txt:print_suppressions=0
 
@@ -77,7 +76,7 @@ $(CATALOG_TOOL): $(CATALOG_SRC) $(SRC_DIR)/assets/AssetKey.h
 	$(CXX) $(CXXSTD) $(CPPFLAGS) $(WARNINGS) -O2 $< -o $@
 
 $(CATALOG): $(CATALOG_TOOL) FORCE
-	@./$(CATALOG_TOOL) $@ $(ASSET_DIR) $(SHADER_DIR)
+	@./$(CATALOG_TOOL) $@ $(ASSET_DIR)
 
 catalog: $(CATALOG)
 
