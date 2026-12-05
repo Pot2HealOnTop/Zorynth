@@ -12,7 +12,7 @@ namespace zorynth {
 class World;
 class ZObjectRegistry;
 struct GameContext;
-class Entity : public ZObject {
+class Entity final : public ZObject {
 public:
   static constexpr std::size_t MaxComponents = 32;
 
@@ -21,7 +21,7 @@ public:
   Entity(Entity &&) = delete;
   Entity &operator=(const Entity &) = delete;
   Entity &operator=(Entity &&) = delete;
-  virtual ~Entity() = default;
+  ~Entity() override = default;
 
   void Initialize(const GameContext &context);
   void Update(const GameContext &context);
@@ -70,7 +70,9 @@ public:
   bool IsValid() const;
   void Destroy();
 
-protected:
+private:
+  friend class World;
+
   template <typename T, typename... Args>
   OwningHandle<T> CreateComponent(Args &&...args) {
     static_assert(std::is_base_of_v<Component, T>,
@@ -80,9 +82,6 @@ protected:
     Register(component.GetHandle());
     return component;
   }
-
-private:
-  friend class World;
 
   template <typename T> Handle<T> FindComponent() const {
     static_assert(std::is_base_of_v<Component, T>,
