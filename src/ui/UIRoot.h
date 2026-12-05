@@ -22,6 +22,7 @@ class UIRoot {
 public:
   static constexpr sf::Vector2u DefaultReferenceSize{800, 800};
   static constexpr std::size_t MaxScreens = 8;
+  static constexpr std::size_t MaxFocusables = 64;
 
   UIRoot();
   UIRoot(const UIRoot &) = delete;
@@ -62,15 +63,25 @@ public:
   Handle<UIScreen> GetTopScreen();
   std::size_t GetScreenCount() const { return m_screenCount; }
 
+  Handle<UIElement> GetFocus() const { return m_focus; }
+
 private:
   void RefreshScreenUpdates();
   std::size_t FindFirstUpdatedScreen() const;
+  void RefreshFocus();
+  void SetFocus(Handle<UIElement> element);
+  void CollectFocusables();
+  void AddFocusables(UIElement &element);
+  bool IsCollectedFocusable(Handle<const UIElement> element) const;
 
   ZObjectRegistry m_registry{};
   OwningHandle<UIElement> m_root;
   sf::Vector2u m_referenceSize = DefaultReferenceSize;
   Handle<UIScreen> m_screens[MaxScreens]{};
   std::size_t m_screenCount = 0;
+  Handle<UIElement> m_focus;
+  Handle<UIElement> m_focusables[MaxFocusables]{};
+  std::size_t m_focusableCount = 0;
 };
 } // namespace zorynth
 

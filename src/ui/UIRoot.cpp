@@ -28,6 +28,7 @@ void zorynth::UIRoot::Update(const GameContext &context) {
   m_root->Update(context);
   m_root->UpdateLayout(
       sf::FloatRect({0.f, 0.f}, sf::Vector2f(m_referenceSize)));
+  RefreshFocus();
 }
 
 void zorynth::UIRoot::Render(sf::RenderTarget &target) {
@@ -38,6 +39,7 @@ void zorynth::UIRoot::Render(sf::RenderTarget &target) {
 }
 
 void zorynth::UIRoot::CleanUp(const GameContext &context) {
+  SetFocus({});
   m_root->CleanUp(context);
 }
 
@@ -80,6 +82,67 @@ std::size_t zorynth::UIRoot::FindFirstUpdatedScreen() const {
     }
   }
   return 0;
+}
+
+void zorynth::UIRoot::RefreshFocus() {
+  CollectFocusables();
+  if (IsCollectedFocusable(m_focus)) {
+    return;
+  }
+  SetFocus(m_focusableCount > 0 ? m_focusables[0] : Handle<UIElement>());
+}
+
+void zorynth::UIRoot::SetFocus(Handle<UIElement> element) {
+  if (element == m_focus) {
+    return;
+  }
+  if (m_focus.IsValid()) {
+    m_focus.Get().SetFocused(false);
+  }
+  m_focus = element;
+  if (m_focus.IsValid()) {
+    m_focus.Get().SetFocused(true);
+  }
+}
+
+void zorynth::UIRoot::CollectFocusables() {
+  for (std::size_t index = 0; index < m_focusableCount; index++) {
+    m_focusables[index].Reset();
+  }
+  m_focusableCount = 0;
+  const Handle<UIScreen> topScreen = GetTopScreen();
+  if (topScreen.IsValid()) {
+    AddFocusables(topScreen.Get());
+  }
+}
+
+void zorynth::UIRoot::AddFocusables(UIElement &element) {
+  if (!element.IsVisible()) {
+    return;
+  }
+  if (element.IsFocusable()) {
+    if (m_focusableCount >= MaxFocusables) {
+      Fatal("UIRoot::AddFocusables: focusable capacity exceeded");
+    }
+    m_focusables[m_focusableCount] = HandleOf(element);
+    m_focusableCount++;
+  }
+  for (std::size_t index = 0; index < element.GetChildCount(); index++) {
+    AddFocusables(element.GetChild(index).Get());
+  }
+}
+
+bool zorynth::UIRoot::IsCollectedFocusable(
+    Handle<const UIElement> element) const {
+  if (!element.IsValid()) {
+    return false;
+  }
+  for (std::size_t index = 0; index < m_focusableCount; index++) {
+    if (m_focusables[index] == element) {
+      return true;
+    }
+  }
+  return false;
 }
 
 void zorynth::UIRoot::SetReferenceSize(sf::Vector2u referenceSize) {
