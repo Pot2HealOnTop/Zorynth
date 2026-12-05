@@ -4,7 +4,9 @@
 #include "assets/AssetHandle.h"
 #include "assets/AssetManager.h"
 #include "assets/SoftAsset.h"
+#include "core/Component.h"
 #include "core/EnumName.h"
+#include "core/Handle.h"
 #include "core/PolymorphicType.h"
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Rect.hpp>
@@ -78,6 +80,16 @@ public:
     }
   }
 
+  template <typename T> void Field(std::string_view name, Handle<T> &value) {
+    using Type = std::remove_const_t<T>;
+    static_assert(std::is_base_of_v<Component, Type>,
+                  "only component handles can be described");
+    Handle<Component> component;
+    if (ComponentField(name, IsComponentOf<Type>, component)) {
+      value = component.template Cast<Type>();
+    }
+  }
+
   template <typename T> void Field(std::string_view name, SoftAsset<T> &value) {
     std::uint64_t key = value.GetKey().GetValue();
     AssetField(name, key, GetAssetTypeId<T>());
@@ -127,11 +139,19 @@ protected:
                              const std::string_view *names, int count) = 0;
   virtual void TimeListField(std::string_view name, sf::Time *values,
                              int capacity) = 0;
+  virtual bool ComponentField(std::string_view name,
+                              bool (*isInstance)(const Component &component),
+                              Handle<Component> &component) = 0;
   virtual void AssetField(std::string_view name, std::uint64_t &key,
                           AssetTypeId type) = 0;
   virtual AssetManager &GetAssets() = 0;
   virtual void EnumField(std::string_view name, int &index,
                          const std::string_view *names, int count) = 0;
+
+private:
+  template <typename T> static bool IsComponentOf(const Component &component) {
+    return dynamic_cast<const T *>(&component) != nullptr;
+  }
 };
 } // namespace zorynth
 
