@@ -43,7 +43,10 @@ const AssetType AssetTypes[] = {
      {".animation.yaml"}},
 };
 
+const AssetType &TextureType = AssetTypes[0];
+
 constexpr std::string_view YamlExtension = ".yaml";
+constexpr std::string_view TextureSettingsExtension = ".texture.yaml";
 
 struct FileType {
   const AssetType *Type = nullptr;
@@ -156,6 +159,28 @@ Entry MakeEntry(const FileType &fileType, const fs::path &root,
   return entry;
 }
 
+bool HasTexture(const fs::path &settings, const std::string &fileName) {
+  const std::string stem =
+      fileName.substr(0, fileName.size() - TextureSettingsExtension.size());
+  for (const std::string_view extension : TextureType.Extensions) {
+    std::error_code error;
+    const fs::path texture =
+        settings.parent_path() / (stem + std::string(extension));
+    if (fs::is_regular_file(texture, error)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+void CheckTextureSettings(const fs::path &settings,
+                          const std::string &fileName) {
+  if (!HasTexture(settings, fileName)) {
+    Fail("texture settings without a texture of the same name: " +
+         ToAscii(settings));
+  }
+}
+
 void ScanFolder(const fs::path &root, std::vector<Entry> &entries) {
   std::error_code error;
   if (!fs::is_directory(root, error)) {
@@ -171,6 +196,8 @@ void ScanFolder(const fs::path &root, std::vector<Entry> &entries) {
     const FileType type = FindType(fileName);
     if (type.Type != nullptr) {
       entries.push_back(MakeEntry(type, root, file.path()));
+    } else if (fileName.ends_with(TextureSettingsExtension)) {
+      CheckTextureSettings(file.path(), fileName);
     } else if (fileName.ends_with(YamlExtension)) {
       Fail("unknown yaml asset type, expected name.type.yaml: " +
            ToAscii(file.path()));
