@@ -6,6 +6,16 @@
 namespace {
 const zorynth::UIElementRegistration<zorynth::UIElement>
     Registration("UIElement");
+
+bool IsInUnitRange(float value) { return value >= 0.f && value <= 1.f; }
+
+bool IsValidAnchor(sf::Vector2f anchor) {
+  return IsInUnitRange(anchor.x) && IsInUnitRange(anchor.y);
+}
+
+sf::Vector2f Scale(sf::Vector2f left, sf::Vector2f right) {
+  return {left.x * right.x, left.y * right.y};
+}
 } // namespace
 
 void zorynth::UIElement::Initialize(const GameContext &context) {
@@ -42,6 +52,44 @@ void zorynth::UIElement::CleanUp(const GameContext &context) {
 
 void zorynth::UIElement::Describe(FieldVisitor &visitor) {
   visitor.Field("visible", m_isVisible);
+  sf::Vector2f anchorMin = m_anchorMin;
+  sf::Vector2f anchorMax = m_anchorMax;
+  visitor.Field("anchor_min", anchorMin);
+  visitor.Field("anchor_max", anchorMax);
+  SetAnchors(anchorMin, anchorMax);
+  visitor.Field("pivot", m_pivot);
+  visitor.Field("position", m_position);
+  visitor.Field("size", m_size);
+}
+
+void zorynth::UIElement::SetAnchors(sf::Vector2f anchorMin,
+                                    sf::Vector2f anchorMax) {
+  if (!IsValidAnchor(anchorMin) || !IsValidAnchor(anchorMax)) {
+    Fatal("UIElement::SetAnchors: anchors must be between 0 and 1");
+  }
+  if (anchorMin.x > anchorMax.x || anchorMin.y > anchorMax.y) {
+    Fatal("UIElement::SetAnchors: anchor min must not exceed anchor max");
+  }
+  m_anchorMin = anchorMin;
+  m_anchorMax = anchorMax;
+}
+
+void zorynth::UIElement::UpdateLayout(sf::FloatRect parentRect) {
+  const sf::Vector2f anchorStart =
+      parentRect.position + Scale(parentRect.size, m_anchorMin);
+  const sf::Vector2f anchorSpan =
+      Scale(parentRect.size, m_anchorMax - m_anchorMin);
+  const sf::Vector2f size = anchorSpan + m_size;
+  const sf::Vector2f pivotPoint =
+      anchorStart + Scale(anchorSpan, m_pivot) + m_position;
+  m_rect = sf::FloatRect(pivotPoint - Scale(size, m_pivot), size);
+  LayoutChildren();
+}
+
+void zorynth::UIElement::LayoutChildren() {
+  for (std::size_t index = 0; index < m_childCount; index++) {
+    m_children[index]->UpdateLayout(m_rect);
+  }
 }
 
 void zorynth::UIElement::RemoveChild(Handle<UIElement> child) {

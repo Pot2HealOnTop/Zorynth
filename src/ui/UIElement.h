@@ -5,7 +5,9 @@
 #include "core/Handle.h"
 #include "core/ZObject.h"
 #include <SFML/Graphics/Drawable.hpp>
+#include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RenderStates.hpp>
+#include <SFML/System/Vector2.hpp>
 #include <cstddef>
 #include <type_traits>
 #include <utility>
@@ -57,6 +59,22 @@ public:
   Handle<UIElement> GetChild(std::size_t index);
   Handle<const UIElement> GetChild(std::size_t index) const;
 
+  void SetAnchors(sf::Vector2f anchorMin, sf::Vector2f anchorMax);
+  sf::Vector2f GetAnchorMin() const { return m_anchorMin; }
+  sf::Vector2f GetAnchorMax() const { return m_anchorMax; }
+
+  void SetPivot(sf::Vector2f pivot) { m_pivot = pivot; }
+  sf::Vector2f GetPivot() const { return m_pivot; }
+
+  void SetPosition(sf::Vector2f position) { m_position = position; }
+  sf::Vector2f GetPosition() const { return m_position; }
+
+  void SetSize(sf::Vector2f size) { m_size = size; }
+  sf::Vector2f GetSize() const { return m_size; }
+
+  void UpdateLayout(sf::FloatRect parentRect);
+  sf::FloatRect GetRect() const { return m_rect; }
+
   void SetVisible(bool isVisible) { m_isVisible = isVisible; }
   bool IsVisible() const { return m_isVisible; }
   bool IsInitialized() const { return m_isInitialized; }
@@ -66,6 +84,7 @@ protected:
   virtual void OnUpdate(const GameContext &) {}
   virtual void OnCleanUp(const GameContext &) {}
   virtual void DrawSelf(sf::RenderTarget &, sf::RenderStates) const {}
+  virtual void LayoutChildren();
 
 private:
   void draw(sf::RenderTarget &target, sf::RenderStates states) const final;
@@ -78,6 +97,12 @@ private:
   std::size_t m_childCount = 0;
   Handle<UIElement> m_pendingRemove[MaxChildren]{};
   std::size_t m_pendingRemoveCount = 0;
+  sf::Vector2f m_anchorMin{0.f, 0.f};
+  sf::Vector2f m_anchorMax{1.f, 1.f};
+  sf::Vector2f m_pivot{0.f, 0.f};
+  sf::Vector2f m_position{};
+  sf::Vector2f m_size{};
+  sf::FloatRect m_rect{};
   bool m_isVisible = true;
   bool m_isInitialized = false;
 };
