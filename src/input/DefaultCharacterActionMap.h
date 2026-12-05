@@ -1,8 +1,8 @@
 #ifndef __DEFAULT_CHARACTER_ACTION_MAP
 #define __DEFAULT_CHARACTER_ACTION_MAP
 
-#include "assets/Action.h"
-#include "assets/ActionMap.h"
+#include "input/Action.h"
+#include "input/ActionMap.h"
 #include <SFML/System/Vector2.hpp>
 
 namespace zorynth::action {

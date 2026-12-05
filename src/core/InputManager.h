@@ -1,7 +1,7 @@
 #ifndef __INPUT_MANAGER
 #define __INPUT_MANAGER
 
-#include "assets/DefaultCharacterActionMap.h"
+#include "input/DefaultCharacterActionMap.h"
 
 namespace sf {
 class Window;
