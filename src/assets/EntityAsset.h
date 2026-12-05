@@ -3,6 +3,7 @@
 
 #include "assets/Asset.h"
 #include "assets/AssetKey.h"
+#include "assets/ComponentLayers.h"
 #include "core/Handle.h"
 #include "yaml/YamlHierarchy.h"
 #include "yaml/YamlNode.h"
@@ -24,14 +25,11 @@ public:
   int GetLevelCount() const { return m_hierarchy.GetCount(); }
   YamlNode GetComponents(int level) const;
 
+  void AddLayersTo(ComponentLayers &layers) const;
   Handle<Entity> Spawn(World &world, AssetManager &assets) const;
 
 private:
   static void CheckLevel(YamlNode root);
-  static void CheckComponents(YamlNode components);
-  static void AddComponents(Entity &entity, YamlNode components);
-  static void ApplyComponents(Handle<Entity> entity, YamlNode components,
-                              AssetManager &assets);
 
   YamlHierarchy m_hierarchy;
 };

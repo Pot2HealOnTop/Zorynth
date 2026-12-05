@@ -1,7 +1,4 @@
 #include "assets/EntityAsset.h"
-#include "core/ComponentType.h"
-#include "core/World.h"
-#include "yaml/YamlFieldReader.h"
 #include <filesystem>
 #include <string>
 #include <system_error>
@@ -23,46 +20,17 @@ zorynth::YamlNode zorynth::EntityAsset::GetComponents(int level) const {
   return root.IsValid() ? root.Find(ComponentsKey) : YamlNode{};
 }
 
+void zorynth::EntityAsset::AddLayersTo(ComponentLayers &layers) const {
+  for (int level = 0; level < GetLevelCount(); level++) {
+    layers.Add(GetComponents(level));
+  }
+}
+
 zorynth::Handle<zorynth::Entity>
 zorynth::EntityAsset::Spawn(World &world, AssetManager &assets) const {
-  const Handle<Entity> entity = world.Spawn<Entity>();
-  for (int level = 0; level < GetLevelCount(); level++) {
-    AddComponents(entity.Get(), GetComponents(level));
-  }
-  for (int level = 0; level < GetLevelCount(); level++) {
-    ApplyComponents(entity, GetComponents(level), assets);
-  }
-  return entity;
-}
-
-void zorynth::EntityAsset::AddComponents(Entity &entity, YamlNode components) {
-  if (!components.IsValid()) {
-    return;
-  }
-  const int count = components.GetCount();
-  for (int index = 0; index < count; index++) {
-    const ComponentType &type =
-        *ComponentRegistry::Find(components.GetKey(index).GetScalar());
-    if (!type.Find(entity).IsValid()) {
-      type.Add(entity);
-    }
-  }
-}
-
-void zorynth::EntityAsset::ApplyComponents(Handle<Entity> entity,
-                                           YamlNode components,
-                                           AssetManager &assets) {
-  if (!components.IsValid()) {
-    return;
-  }
-  const int count = components.GetCount();
-  for (int index = 0; index < count; index++) {
-    const ComponentType &type =
-        *ComponentRegistry::Find(components.GetKey(index).GetScalar());
-    YamlFieldReader reader(components.GetValue(index), assets, entity);
-    type.Find(entity.Get()).Get().Describe(reader);
-    reader.CheckAllFieldsRead();
-  }
+  ComponentLayers layers;
+  AddLayersTo(layers);
+  return layers.Spawn(world, assets);
 }
 
 void zorynth::EntityAsset::CheckLevel(YamlNode root) {
@@ -74,28 +42,11 @@ void zorynth::EntityAsset::CheckLevel(YamlNode root) {
     const YamlNode key = root.GetKey(index);
     const std::string_view name = key.GetScalar();
     if (name == ComponentsKey) {
-      CheckComponents(root.GetValue(index));
+      ComponentLayers::Check(root.GetValue(index));
     } else if (name != YamlHierarchy::ParentKey) {
       key.Fail("unknown key '" + std::string(name) + "', expected '" +
                std::string(YamlHierarchy::ParentKey) + "' or '" +
                std::string(ComponentsKey) + "'");
-    }
-  }
-}
-
-void zorynth::EntityAsset::CheckComponents(YamlNode components) {
-  if (!components.IsMapping()) {
-    components.Fail("expected a mapping of component types");
-  }
-  const int count = components.GetCount();
-  for (int index = 0; index < count; index++) {
-    const YamlNode key = components.GetKey(index);
-    if (ComponentRegistry::Find(key.GetScalar()) == nullptr) {
-      key.Fail("unknown component type '" + std::string(key.GetScalar()) + "'");
-    }
-    if (!components.GetValue(index).IsMapping()) {
-      components.GetValue(index).Fail(
-          "expected a mapping of fields, write {} for none");
     }
   }
 }
