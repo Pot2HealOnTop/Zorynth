@@ -1,1 +1,5 @@
-entities: {}
+entities:
+  knight:
+    entity: assets/entities/knight.entity.yaml
+    components:
+      Transform: {position: [100, 100]}
