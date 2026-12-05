@@ -3,6 +3,7 @@
 #include "components/Transform.h"
 #include "core/Component.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 
 namespace {
@@ -125,4 +126,19 @@ void zorynth::MovementComponent::ClampVelocity() {
   if (m_velocity.lengthSquared() > m_maxSpeed * m_maxSpeed) {
     m_velocity = m_velocity.normalized() * m_maxSpeed;
   }
+}
+
+void zorynth::MovementComponent::Describe(FieldVisitor &visitor) {
+  float acceleration = m_acceleration;
+  visitor.Field("acceleration", acceleration);
+  SetAcceleration(acceleration);
+  float maxSpeed = m_maxSpeed;
+  visitor.Field("max_speed", maxSpeed);
+  SetMaxSpeed(maxSpeed);
+  float friction = m_friction;
+  visitor.Field("friction", friction);
+  SetFriction(friction);
+  float stopThreshold = m_stopThreshold;
+  visitor.Field("stop_threshold", stopThreshold);
+  SetStopThreshold(stopThreshold);
 }
