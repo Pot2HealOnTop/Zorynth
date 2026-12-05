@@ -6,7 +6,6 @@
 #include "core/Fatal.h"
 #include "core/GameContext.h"
 #include "entities/CameraFollower.h"
-#include "entities/CloseRangeEnnemy.h"
 #include "entities/SpriteEntity.h"
 #include "generated/AssetCatalog.h"
 #include <string_view>
@@ -22,8 +21,6 @@ constexpr std::string_view KnightId = "knight";
 void zorynth::Scene::Initialize(GameContext &context) {
   const AssetHandle<TextureAsset> grassTexture =
       context.Assets.Load(catalog::GrassTile64Texture.GetKey());
-  const AssetHandle<TextureAsset> wizardTexture =
-      context.Assets.Load(catalog::WizardTexture.GetKey());
 
   const Handle<SpriteEntity> background = m_world.Spawn<SpriteEntity>(
       grassTexture,
@@ -40,10 +37,6 @@ void zorynth::Scene::Initialize(GameContext &context) {
   if (!knight.IsValid()) {
     Fatal("Scene::Initialize: the main scene has no knight entity");
   }
-  // TODO: texture dédiée quand on aura un sprite d'ennemi
-  const Handle<CloseRangeEnnemy> ennemy = m_world.Spawn<CloseRangeEnnemy>(
-      wizardTexture, sf::Vector2f{600.f, 400.f});
-  ennemy.Get().SetTarget(knight.Get().GetComponent<Transform>());
   const Handle<CameraFollower> camera = m_world.Spawn<CameraFollower>();
   camera.Get().SetTarget(knight.Get().GetComponent<Transform>());
 
