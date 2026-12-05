@@ -4,6 +4,7 @@
 #include "assets/AssetManager.h"
 #include "core/InputManager.h"
 #include "core/Scene.h"
+#include "ui/UIRoot.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 
@@ -31,6 +32,7 @@ private:
   InputManager m_inputManager;
   AssetManager m_assets;
   Scene m_scene;
+  UIRoot m_ui;
 };
 } // namespace zorynth
 

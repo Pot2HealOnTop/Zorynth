@@ -12,3 +12,4 @@ référence d'API : en cas de doute, le code dans `src/` fait foi.
 | [physique.md](physique.md)                         | colliders, canaux, mobilité, événements, requêtes            |
 | [rendu-et-camera.md](rendu-et-camera.md)           | `RenderManager`, renderables, sprites, palette swap, caméra  |
 | [input.md](input.md)                               | `InputManager`, actions, action map                          |
+| [ui.md](ui.md)                                     | `UIElement`, `UIRoot`, résolution virtuelle                  |
