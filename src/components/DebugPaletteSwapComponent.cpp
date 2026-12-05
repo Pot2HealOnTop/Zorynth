@@ -1,0 +1,34 @@
+#include "components/DebugPaletteSwapComponent.h"
+#include "components/SpriteComponent.h"
+#include "core/Fatal.h"
+#include "core/GameContext.h"
+#include "core/InputManager.h"
+
+zorynth::DebugPaletteSwapComponent::DebugPaletteSwapComponent(
+    Handle<Entity> owner)
+    : Component(owner) {}
+
+void zorynth::DebugPaletteSwapComponent::Initialize(const GameContext &) {}
+
+void zorynth::DebugPaletteSwapComponent::Update(const GameContext &context) {
+  if (!m_sprite.IsValid() ||
+      !context.Input.GetActionMap().DebugSwapPalette.IsPressedThisFrame()) {
+    return;
+  }
+  SpriteComponent &sprite = m_sprite.Get();
+  const int rowCount = sprite.GetPaletteRowCount();
+  if (rowCount > 0) {
+    sprite.SetPaletteRow((sprite.GetPaletteRow() + 1) % rowCount);
+  }
+}
+
+void zorynth::DebugPaletteSwapComponent::CleanUp(const GameContext &) {}
+
+void zorynth::DebugPaletteSwapComponent::SetSprite(
+    Handle<SpriteComponent> sprite) {
+  if (sprite.IsValid() && sprite.Get().GetOwner() != GetOwner()) {
+    Fatal("DebugPaletteSwapComponent::SetSprite: sprite owned by another "
+          "entity");
+  }
+  m_sprite = sprite;
+}
