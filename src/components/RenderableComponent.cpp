@@ -1,6 +1,7 @@
 #include "components/RenderableComponent.h"
 #include "components/Transform.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/RenderManager.h"
 #include <SFML/Graphics/RenderTarget.hpp>
@@ -24,6 +25,13 @@ void zorynth::RenderableComponent::Initialize(const GameContext &context) {
 void zorynth::RenderableComponent::CleanUp(const GameContext &context) {
   CleanUp_impl(context);
   context.Renderer.Unregister(HandleOf(*this));
+}
+
+void zorynth::RenderableComponent::Describe(FieldVisitor &visitor) {
+  int zOrder = m_zOrder;
+  visitor.Field("z_order", zOrder);
+  SetZOrder(zOrder);
+  visitor.Field("visible", m_isVisible);
 }
 
 void zorynth::RenderableComponent::SetZOrder(int zOrder) {

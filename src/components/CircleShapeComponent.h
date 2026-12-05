@@ -11,6 +11,7 @@ public:
   explicit CircleShapeComponent(Handle<Entity> owner);
 
   void Update(const GameContext &context) override;
+  void Describe(FieldVisitor &visitor) override;
 
   void SetRadius(float radius);
   void SetColor(sf::Color color);
