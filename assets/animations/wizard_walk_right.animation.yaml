@@ -1,4 +1,4 @@
-texture: assets/wizard.png
+texture: assets/textures/wizard.png
 frame_size: [32, 32]
 first_cell: [0, 2]
 frame_count: 4

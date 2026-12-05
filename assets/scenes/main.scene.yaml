@@ -5,7 +5,7 @@ entities:
       SpriteComponent:
         transform: self
         z_order: -1
-        texture: assets/grass_tile_64.png
+        texture: assets/textures/grass_tile_64.png
         area: [0, 0, 10667, 10667]
         texel_size: 3
   knight:

@@ -2,7 +2,7 @@ components:
   Transform: {}
   SpriteComponent:
     transform: self
-    texture: assets/wizard.png
+    texture: assets/textures/wizard.png
     area: [0, 0, 32, 32]
     texel_size: 3
   CircleColliderComponent:
