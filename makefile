@@ -44,7 +44,7 @@ SRCS := $(shell find $(SRC_DIR) -type f -name '*.cpp')
 OBJS := $(SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
 DEPS := $(OBJS:.o=.d)
 
-.PHONY: all debug run run-debug clean re info check-libyaml FORCE
+.PHONY: all debug run run-debug catalog clean re info check-libyaml FORCE
 
 all: $(TARGET) $(VALIDATED)
 
@@ -78,6 +78,8 @@ $(CATALOG_TOOL): $(CATALOG_SRC) $(SRC_DIR)/assets/AssetKey.h
 
 $(CATALOG): $(CATALOG_TOOL) FORCE
 	@./$(CATALOG_TOOL) $@ $(ASSET_DIR) $(SHADER_DIR)
+
+catalog: $(CATALOG)
 
 clean:
 	rm -rf $(OBJ_DIR) $(BIN_DIR) $(SRC_DIR)/generated
