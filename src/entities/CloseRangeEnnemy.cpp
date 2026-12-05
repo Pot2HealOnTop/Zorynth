@@ -17,8 +17,7 @@ zorynth::CloseRangeEnnemy::CloseRangeEnnemy(
     World &world, const AssetHandle<TextureAsset> &texture,
     sf::Vector2f position)
     : Entity(world), m_transform(CreateComponent<Transform>()),
-      m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
-                                                texture, SpriteArea)),
+      m_sprite(CreateComponent<SpriteComponent>()),
       m_moveTowardTarget(CreateComponent<MoveTowardTargetComponent>()),
       m_movement(
           CreateComponent<MovementComponent>(m_transform.GetHandle())),
@@ -29,6 +28,8 @@ zorynth::CloseRangeEnnemy::CloseRangeEnnemy(
           std::make_unique<DirectDamage>(ContactDamageAmount))),
       m_health(CreateComponent<HealthComponent>()) {
   m_transform->SetLocal(position, sf::Angle::Zero);
+  m_sprite->SetTransform(m_transform.GetHandle());
+  m_sprite->SetTexture(texture, SpriteArea);
   m_sprite->SetTexelSize(TexelSize);
   m_collider->SetProfile(physics::profile::Enemy());
   m_collider->SetWeight(ColliderWeight);

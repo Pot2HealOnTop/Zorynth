@@ -39,22 +39,25 @@ zorynth::Knight::Knight(World &world, const AssetHandle<TextureAsset> &texture,
                         sf::Vector2f position)
     : Entity(world), m_swordTexture(swordTexture),
       m_transform(CreateComponent<Transform>()),
-      m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
-                                                texture, FrontIdleCell)),
-      m_animation(CreateComponent<AnimationComponent>(m_sprite.GetHandle())),
+      m_sprite(CreateComponent<SpriteComponent>()),
+      m_animation(CreateComponent<AnimationComponent>()),
       m_playerApplyMove(CreateComponent<PlayerApplyMoveComponent>()),
       m_movement(CreateComponent<MovementComponent>(m_transform.GetHandle())),
-      m_animator(CreateComponent<KnightAnimatorComponent>(texture)),
+      m_animator(CreateComponent<KnightAnimatorComponent>()),
       m_collider(CreateComponent<CircleColliderComponent>(
           m_transform.GetHandle(), ColliderRadius)),
       m_health(CreateComponent<HealthComponent>()) {
   m_transform->SetLocal(position, sf::Angle::Zero);
+  m_sprite->SetTransform(m_transform.GetHandle());
+  m_sprite->SetTexture(texture, FrontIdleCell);
   m_sprite->SetTexelSize(TexelSize);
+  m_animation->SetSprite(m_sprite.GetHandle());
   m_sprite->SetPalette(paletteShader, palette);
   m_collider->SetProfile(physics::profile::Player());
   m_collider->SetWeight(ColliderWeight);
   m_movement->SetCollider(m_collider.GetHandle());
   m_playerApplyMove->SetMovement(m_movement.GetHandle());
+  m_animator->SetTexture(texture);
   m_animator->SetMovement(m_movement.GetHandle());
   m_animator->SetAnimation(m_animation.GetHandle());
   m_health->SetMaxHealth(MaxHealth);

@@ -3,15 +3,19 @@
 zorynth::SpriteEntity::SpriteEntity(World &world,
                                     const AssetHandle<TextureAsset> &texture)
     : Entity(world), m_transform(CreateComponent<Transform>()),
-      m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
-                                                texture)) {}
+      m_sprite(CreateComponent<SpriteComponent>()) {
+  m_sprite->SetTransform(m_transform.GetHandle());
+  m_sprite->SetTexture(texture);
+}
 
 zorynth::SpriteEntity::SpriteEntity(World &world,
                                     const AssetHandle<TextureAsset> &texture,
                                     sf::IntRect area)
     : Entity(world), m_transform(CreateComponent<Transform>()),
-      m_sprite(CreateComponent<SpriteComponent>(m_transform.GetHandle(),
-                                                texture, area)) {}
+      m_sprite(CreateComponent<SpriteComponent>()) {
+  m_sprite->SetTransform(m_transform.GetHandle());
+  m_sprite->SetTexture(texture, area);
+}
 
 void zorynth::SpriteEntity::Initialize_impl(const GameContext &) {}
 

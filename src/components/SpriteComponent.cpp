@@ -1,7 +1,7 @@
 #include "components/SpriteComponent.h"
+#include "core/Fatal.h"
 #include <SFML/Graphics/Image.hpp>
 #include <cassert>
-#include <utility>
 
 namespace {
 int CountPaletteRows(const sf::Texture &palette) {
@@ -14,24 +14,15 @@ int CountPaletteRows(const sf::Texture &palette) {
   }
   return count;
 }
+
+const sf::Texture &EmptyTexture() {
+  static const sf::Texture texture;
+  return texture;
+}
 } // namespace
 
-zorynth::SpriteComponent::SpriteComponent(Handle<Entity> owner,
-                                          Handle<Transform> transform,
-                                          AssetHandle<TextureAsset> texture)
-    : RenderableComponent(owner, transform), m_texture(std::move(texture)),
-      m_sprite(m_texture->GetTexture()) {
-  m_sprite.setOrigin(m_sprite.getLocalBounds().getCenter());
-}
-
-zorynth::SpriteComponent::SpriteComponent(Handle<Entity> owner,
-                                          Handle<Transform> transform,
-                                          AssetHandle<TextureAsset> texture,
-                                          sf::IntRect area)
-    : RenderableComponent(owner, transform), m_texture(std::move(texture)),
-      m_sprite(m_texture->GetTexture(), area) {
-  m_sprite.setOrigin(m_sprite.getLocalBounds().getCenter());
-}
+zorynth::SpriteComponent::SpriteComponent(Handle<Entity> owner)
+    : RenderableComponent(owner), m_sprite(EmptyTexture()) {}
 
 void zorynth::SpriteComponent::Initialize_impl(const GameContext &) {}
 
@@ -40,7 +31,19 @@ void zorynth::SpriteComponent::Update(const GameContext &) {}
 void zorynth::SpriteComponent::CleanUp_impl(const GameContext &) {}
 
 void zorynth::SpriteComponent::SetTexture(
+    const AssetHandle<TextureAsset> &texture) {
+  if (!texture.IsValid()) {
+    Fatal("SpriteComponent::SetTexture: invalid texture");
+  }
+  const sf::Vector2i size(texture->GetTexture().getSize());
+  SetTexture(texture, sf::IntRect({0, 0}, size));
+}
+
+void zorynth::SpriteComponent::SetTexture(
     const AssetHandle<TextureAsset> &texture, sf::IntRect area) {
+  if (!texture.IsValid()) {
+    Fatal("SpriteComponent::SetTexture: invalid texture");
+  }
   if (!(texture == m_texture)) {
     m_sprite.setTexture(texture->GetTexture());
     m_texture = texture;

@@ -11,13 +11,11 @@
 namespace zorynth {
 class SpriteComponent : public RenderableComponent {
 public:
-  SpriteComponent(Handle<Entity> owner, Handle<Transform> transform,
-                  AssetHandle<TextureAsset> texture);
-  SpriteComponent(Handle<Entity> owner, Handle<Transform> transform,
-                  AssetHandle<TextureAsset> texture, sf::IntRect area);
+  explicit SpriteComponent(Handle<Entity> owner);
 
   void Update(const GameContext &context) override;
 
+  void SetTexture(const AssetHandle<TextureAsset> &texture);
   void SetTexture(const AssetHandle<TextureAsset> &texture, sf::IntRect area);
   const AssetHandle<TextureAsset> &GetTexture() const { return m_texture; }
 

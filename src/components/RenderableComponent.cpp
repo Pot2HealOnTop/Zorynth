@@ -5,11 +5,8 @@
 #include "core/RenderManager.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 
-zorynth::RenderableComponent::RenderableComponent(Handle<Entity> owner,
-                                                  Handle<Transform> transform)
-    : Component(owner) {
-  SetTransform(transform);
-}
+zorynth::RenderableComponent::RenderableComponent(Handle<Entity> owner)
+    : Component(owner) {}
 
 void zorynth::RenderableComponent::SetTransform(Handle<Transform> transform) {
   if (transform.IsValid() && transform.Get().GetOwner() != GetOwner()) {

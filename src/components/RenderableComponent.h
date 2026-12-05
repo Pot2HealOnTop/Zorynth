@@ -12,7 +12,7 @@ class RenderManager;
 
 class RenderableComponent : public Component, public sf::Drawable {
 public:
-  RenderableComponent(Handle<Entity> owner, Handle<Transform> transform);
+  explicit RenderableComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) final;
   void CleanUp(const GameContext &context) final;
