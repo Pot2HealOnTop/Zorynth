@@ -8,9 +8,16 @@ namespace {
 const sf::Time MaxStep = sf::seconds(0.05f);
 }
 
-zorynth::FollowTargetComponent::FollowTargetComponent(
-    Handle<Entity> owner, Handle<Transform> transform)
-    : Component(owner), m_transform(transform) {}
+zorynth::FollowTargetComponent::FollowTargetComponent(Handle<Entity> owner)
+    : Component(owner) {}
+
+void zorynth::FollowTargetComponent::SetTransform(Handle<Transform> transform) {
+  if (transform.IsValid() && transform.Get().GetOwner() != GetOwner()) {
+    Fatal("FollowTargetComponent::SetTransform: transform owned by another "
+          "entity");
+  }
+  m_transform = transform;
+}
 
 void zorynth::FollowTargetComponent::Initialize(const GameContext &) {
   Snap();

@@ -14,10 +14,13 @@ class SlashComponent;
 
 class SlashTrailComponent : public RenderableComponent {
 public:
-  SlashTrailComponent(Handle<Entity> owner, Handle<Transform> transform,
-                      Handle<SlashComponent> slash);
+  explicit SlashTrailComponent(Handle<Entity> owner);
 
   void Update(const GameContext &context) override;
+
+  void SetSlash(Handle<SlashComponent> slash);
+  Handle<SlashComponent> GetSlash() { return m_slash; }
+  Handle<const SlashComponent> GetSlash() const { return m_slash; }
 
   void SetColor(sf::Color color);
   sf::Color GetColor() const { return m_color; }

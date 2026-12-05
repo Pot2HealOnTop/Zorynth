@@ -14,11 +14,15 @@ public:
   static constexpr float DefaultDamping = 0.7f;
   static constexpr float DefaultMaxDistance = 80.f;
 
-  FollowTargetComponent(Handle<Entity> owner, Handle<Transform> transform);
+  explicit FollowTargetComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
+
+  void SetTransform(Handle<Transform> transform);
+  Handle<Transform> GetTransform() { return m_transform; }
+  Handle<const Transform> GetTransform() const { return m_transform; }
 
   void SetTarget(Handle<const Transform> target);
   Handle<const Transform> GetTarget() const { return m_target; }

@@ -7,6 +7,7 @@
 #include <SFML/System/Angle.hpp>
 #include <SFML/System/Time.hpp>
 #include <memory>
+#include <utility>
 
 namespace zorynth {
 class OrbitComponent;
@@ -15,14 +16,27 @@ class TargetSensorComponent;
 
 class SlashComponent : public Component {
 public:
-  SlashComponent(Handle<Entity> owner, Handle<TargetSensorComponent> sensor,
-                 Handle<OrbitComponent> orbit,
-                 Handle<RenderableComponent> visual,
-                 std::unique_ptr<Damage> damage);
+  explicit SlashComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
+
+  void SetSensor(Handle<TargetSensorComponent> sensor);
+  Handle<TargetSensorComponent> GetSensor() { return m_sensor; }
+  Handle<const TargetSensorComponent> GetSensor() const { return m_sensor; }
+
+  void SetOrbit(Handle<OrbitComponent> orbit);
+  Handle<OrbitComponent> GetOrbit() { return m_orbit; }
+  Handle<const OrbitComponent> GetOrbit() const { return m_orbit; }
+
+  void SetVisual(Handle<RenderableComponent> visual);
+  Handle<RenderableComponent> GetVisual() { return m_visual; }
+  Handle<const RenderableComponent> GetVisual() const { return m_visual; }
+
+  void SetDamage(std::unique_ptr<Damage> damage) {
+    m_damage = std::move(damage);
+  }
 
   void SetCooldown(sf::Time cooldown);
   sf::Time GetCooldown() const { return m_cooldown; }

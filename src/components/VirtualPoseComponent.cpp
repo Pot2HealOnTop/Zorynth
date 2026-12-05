@@ -4,9 +4,17 @@
 #include "core/Fatal.h"
 #include "core/GameContext.h"
 
-zorynth::VirtualPoseComponent::VirtualPoseComponent(
-    Handle<Entity> owner, Handle<const Transform> transform)
-    : Component(owner), m_transform(transform) {}
+zorynth::VirtualPoseComponent::VirtualPoseComponent(Handle<Entity> owner)
+    : Component(owner) {}
+
+void zorynth::VirtualPoseComponent::SetTransform(
+    Handle<const Transform> transform) {
+  if (transform.IsValid() && transform.Get().GetOwner() != GetOwner()) {
+    Fatal("VirtualPoseComponent::SetTransform: transform owned by another "
+          "entity");
+  }
+  m_transform = transform;
+}
 
 void zorynth::VirtualPoseComponent::Initialize(const GameContext &context) {
   context.Cameras.Register(HandleOf(*this));

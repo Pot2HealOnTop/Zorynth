@@ -13,13 +13,10 @@ zorynth::Sword::Sword(World &world, const AssetHandle<TextureAsset> &texture,
     : Entity(world), m_pivot(CreateComponent<Transform>()),
       m_blade(CreateComponent<Transform>()),
       m_sprite(CreateComponent<SpriteComponent>()),
-      m_orbit(CreateComponent<OrbitComponent>(m_blade.GetHandle())),
+      m_orbit(CreateComponent<OrbitComponent>()),
       m_sensor(CreateComponent<TargetSensorComponent>()),
-      m_slash(CreateComponent<SlashComponent>(
-          m_sensor.GetHandle(), m_orbit.GetHandle(), m_sprite.GetHandle(),
-          std::make_unique<DirectDamage>(stats.DamageAmount))),
-      m_trail(CreateComponent<SlashTrailComponent>(m_pivot.GetHandle(),
-                                                   m_slash.GetHandle())) {
+      m_slash(CreateComponent<SlashComponent>()),
+      m_trail(CreateComponent<SlashTrailComponent>()) {
   const float bladeLength =
       static_cast<float>(stats.Area.size.y) * stats.TexelSize;
   m_blade->SetParent(m_pivot.GetHandle(), false);
@@ -27,16 +24,23 @@ zorynth::Sword::Sword(World &world, const AssetHandle<TextureAsset> &texture,
   m_sprite->SetTexture(texture, stats.Area);
   m_sprite->SetTexelSize(stats.TexelSize);
   m_sprite->SetZOrder(BladeZOrder);
+  m_orbit->SetTransform(m_blade.GetHandle());
   m_orbit->SetRadius(stats.HiltGap + bladeLength / 2.f);
   m_orbit->SetFacingOffset(BladeFacing);
   m_orbit->SetAngularSpeed(stats.OrbitSpeed);
   m_sensor->SetTransform(m_pivot.GetHandle());
   m_sensor->SetRadius(stats.HiltGap + bladeLength);
   m_sensor->SetChannelMask(stats.TargetMask);
+  m_slash->SetSensor(m_sensor.GetHandle());
+  m_slash->SetOrbit(m_orbit.GetHandle());
+  m_slash->SetVisual(m_sprite.GetHandle());
+  m_slash->SetDamage(std::make_unique<DirectDamage>(stats.DamageAmount));
   m_slash->SetCooldown(stats.Cooldown);
   m_slash->SetDuration(stats.SlashDuration);
   m_slash->SetArcLimits(stats.SlashMinArc, stats.SlashMaxArc);
   m_slash->SetMargin(stats.SlashMargin);
+  m_trail->SetTransform(m_pivot.GetHandle());
+  m_trail->SetSlash(m_slash.GetHandle());
   m_trail->SetZOrder(TrailZOrder);
   m_trail->SetColor(stats.TrailColor);
   m_trail->SetTexelSize(stats.TexelSize);
