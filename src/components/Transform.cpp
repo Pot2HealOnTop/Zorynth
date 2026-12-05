@@ -1,5 +1,6 @@
 #include "components/Transform.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 
 namespace {
 constexpr sf::Vector2f Origin{0.f, 0.f};
@@ -41,6 +42,16 @@ zorynth::Transform::ExtractLossyScale(const sf::Transform &matrix) {
   const sf::Vector2f axisY =
       matrix.transformPoint(AxisY) - matrix.transformPoint(Origin);
   return {axisX.rotatedBy(-rotation).x, axisY.rotatedBy(-rotation).y};
+}
+
+void zorynth::Transform::Describe(FieldVisitor &visitor) {
+  sf::Vector2f position = GetLocalPosition();
+  sf::Angle rotation = GetLocalRotation();
+  sf::Vector2f scale = GetLocalScale();
+  visitor.Field("position", position);
+  visitor.Field("rotation", rotation);
+  visitor.Field("scale", scale);
+  SetLocal(position, rotation, scale);
 }
 
 void zorynth::Transform::SetLocalPosition(sf::Vector2f position) {
