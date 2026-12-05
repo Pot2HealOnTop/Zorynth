@@ -21,6 +21,7 @@ public:
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
+  void Describe(FieldVisitor &visitor) override;
 
   sf::Vector2f GetLocalPosition() const { return m_local.getPosition(); }
   sf::Angle GetLocalRotation() const { return m_local.getRotation(); }

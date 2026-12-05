@@ -1,5 +1,6 @@
 #include "components/BoxColliderComponent.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 
 zorynth::BoxColliderComponent::BoxColliderComponent(Handle<Entity> owner)
     : ColliderComponent(owner) {}
@@ -20,3 +21,10 @@ zorynth::physics::Shape zorynth::BoxColliderComponent::BuildLocalShape() const {
 void zorynth::BoxColliderComponent::Initialize_impl(const GameContext &) {}
 
 void zorynth::BoxColliderComponent::CleanUp_impl(const GameContext &) {}
+
+void zorynth::BoxColliderComponent::Describe(FieldVisitor &visitor) {
+  ColliderComponent::Describe(visitor);
+  sf::Vector2f halfExtents = m_halfExtents;
+  visitor.Field("half_extents", halfExtents);
+  SetHalfExtents(halfExtents);
+}

@@ -7,6 +7,7 @@ namespace zorynth {
 class BoxColliderComponent : public ColliderComponent {
 public:
   explicit BoxColliderComponent(Handle<Entity> owner);
+  void Describe(FieldVisitor &visitor) override;
 
   void SetHalfExtents(sf::Vector2f halfExtents);
   sf::Vector2f GetHalfExtents() const { return m_halfExtents; }

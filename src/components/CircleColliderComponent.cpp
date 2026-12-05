@@ -1,5 +1,6 @@
 #include "components/CircleColliderComponent.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 
 zorynth::CircleColliderComponent::CircleColliderComponent(Handle<Entity> owner)
     : ColliderComponent(owner) {}
@@ -20,3 +21,10 @@ zorynth::CircleColliderComponent::BuildLocalShape() const {
 void zorynth::CircleColliderComponent::Initialize_impl(const GameContext &) {}
 
 void zorynth::CircleColliderComponent::CleanUp_impl(const GameContext &) {}
+
+void zorynth::CircleColliderComponent::Describe(FieldVisitor &visitor) {
+  ColliderComponent::Describe(visitor);
+  float radius = m_radius;
+  visitor.Field("radius", radius);
+  SetRadius(radius);
+}

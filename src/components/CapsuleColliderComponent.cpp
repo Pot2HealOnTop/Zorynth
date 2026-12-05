@@ -1,5 +1,6 @@
 #include "components/CapsuleColliderComponent.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 
 zorynth::CapsuleColliderComponent::CapsuleColliderComponent(
     Handle<Entity> owner)
@@ -30,3 +31,13 @@ zorynth::CapsuleColliderComponent::BuildLocalShape() const {
 void zorynth::CapsuleColliderComponent::Initialize_impl(const GameContext &) {}
 
 void zorynth::CapsuleColliderComponent::CleanUp_impl(const GameContext &) {}
+
+void zorynth::CapsuleColliderComponent::Describe(FieldVisitor &visitor) {
+  ColliderComponent::Describe(visitor);
+  float halfLength = m_halfLength;
+  visitor.Field("half_length", halfLength);
+  SetHalfLength(halfLength);
+  float radius = m_radius;
+  visitor.Field("radius", radius);
+  SetRadius(radius);
+}

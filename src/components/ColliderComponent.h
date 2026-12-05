@@ -27,6 +27,7 @@ public:
   void Initialize(const GameContext &context) final;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) final;
+  void Describe(FieldVisitor &visitor) override;
 
   void SetTransform(Handle<Transform> transform);
   Handle<Transform> GetTransform() { return m_transform; }
@@ -89,6 +90,7 @@ protected:
 private:
   friend class PhysicsManager;
 
+  void DescribeProfile(FieldVisitor &visitor);
   bool ComputeBodyPose(sf::Vector2f &position, sf::Angle &rotation) const;
   void PushPoseToBody();
   void PullPositionFromBody();

@@ -1,8 +1,39 @@
 #include "components/ColliderComponent.h"
 #include "components/Transform.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
+
+namespace {
+std::uint32_t
+MaskOfResponse(const zorynth::physics::CollisionResponses &responses,
+               zorynth::physics::CollisionResponse response) {
+  std::uint32_t mask = 0;
+  for (int index = 0; index < zorynth::physics::MaxChannels; index++) {
+    if (responses.ByChannel[index] == response) {
+      mask |= 1u << index;
+    }
+  }
+  return mask;
+}
+
+zorynth::physics::CollisionResponses
+MakeResponsesFromMasks(std::uint32_t blockMask, std::uint32_t overlapMask) {
+  using zorynth::physics::CollisionResponse;
+  zorynth::physics::CollisionResponses responses =
+      zorynth::physics::MakeResponses(CollisionResponse::Ignore);
+  for (int index = 0; index < zorynth::physics::MaxChannels; index++) {
+    const std::uint32_t bit = 1u << index;
+    if ((blockMask & bit) != 0) {
+      responses.ByChannel[index] = CollisionResponse::Block;
+    } else if ((overlapMask & bit) != 0) {
+      responses.ByChannel[index] = CollisionResponse::Overlap;
+    }
+  }
+  return responses;
+}
+} // namespace
 
 zorynth::ColliderComponent::ColliderComponent(Handle<Entity> owner)
     : Component(owner) {}
@@ -28,6 +59,51 @@ void zorynth::ColliderComponent::SetTransform(Handle<Transform> transform) {
   if (IsRegistered()) {
     PushPoseToBody();
   }
+}
+
+void zorynth::ColliderComponent::Describe(FieldVisitor &visitor) {
+  sf::Vector2f offset = m_offset;
+  visitor.Field("offset", offset);
+  SetOffset(offset);
+  physics::Mobility mobility = m_mobility;
+  visitor.Field("mobility", mobility, physics::MobilityNames);
+  SetMobility(mobility);
+  bool isTrigger = m_isTrigger;
+  visitor.Field("trigger", isTrigger);
+  SetTrigger(isTrigger);
+  DescribeProfile(visitor);
+  float weight = m_weight;
+  visitor.Field("weight", weight);
+  SetWeight(weight);
+  bool generateOverlapEvents = m_generateOverlapEvents;
+  visitor.Field("generate_overlap_events", generateOverlapEvents);
+  SetGenerateOverlapEvents(generateOverlapEvents);
+  bool generateStayEvents = m_generateStayEvents;
+  visitor.Field("generate_stay_events", generateStayEvents);
+  SetGenerateStayEvents(generateStayEvents);
+  bool isEnabled = m_isEnabled;
+  visitor.Field("enabled", isEnabled);
+  SetEnabled(isEnabled);
+  bool isBullet = m_isBullet;
+  visitor.Field("bullet", isBullet);
+  SetBullet(isBullet);
+}
+
+void zorynth::ColliderComponent::DescribeProfile(FieldVisitor &visitor) {
+  physics::CollisionProfile profile = m_profile;
+  std::uint32_t blockMask =
+      MaskOfResponse(profile.Responses, physics::CollisionResponse::Block);
+  std::uint32_t overlapMask =
+      MaskOfResponse(profile.Responses, physics::CollisionResponse::Overlap);
+  visitor.Field("channel", profile.Channel, physics::CollisionChannelNames);
+  visitor.Field("blocks", blockMask, physics::CollisionChannelNames);
+  visitor.Field("overlaps", overlapMask, physics::CollisionChannelNames);
+  if ((blockMask & overlapMask) != 0) {
+    Fatal("ColliderComponent::DescribeProfile: a channel cannot be both "
+          "blocked and overlapped");
+  }
+  profile.Responses = MakeResponsesFromMasks(blockMask, overlapMask);
+  SetProfile(profile);
 }
 
 void zorynth::ColliderComponent::SetOffset(sf::Vector2f offset) {

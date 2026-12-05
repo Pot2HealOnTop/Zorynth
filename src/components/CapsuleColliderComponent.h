@@ -9,6 +9,7 @@ namespace zorynth {
 class CapsuleColliderComponent : public ColliderComponent {
 public:
   explicit CapsuleColliderComponent(Handle<Entity> owner);
+  void Describe(FieldVisitor &visitor) override;
 
   void SetHalfLength(float halfLength);
   float GetHalfLength() const { return m_halfLength; }
