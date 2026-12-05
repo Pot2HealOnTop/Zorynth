@@ -1,6 +1,7 @@
 #include "entities/Knight.h"
 #include "core/GameContext.h"
 #include "core/World.h"
+#include "generated/AssetCatalog.h"
 #include "physics/CollisionChannel.h"
 
 namespace {
@@ -31,7 +32,8 @@ zorynth::SwordStats BaseSword() {
 }
 } // namespace
 
-zorynth::Knight::Knight(World &world, const AssetHandle<TextureAsset> &texture,
+zorynth::Knight::Knight(World &world, AssetManager &assets,
+                        const AssetHandle<TextureAsset> &texture,
                         const AssetHandle<TextureAsset> &palette,
                         const AssetHandle<ShaderAsset> &paletteShader,
                         const AssetHandle<TextureAsset> &swordTexture,
@@ -60,11 +62,40 @@ zorynth::Knight::Knight(World &world, const AssetHandle<TextureAsset> &texture,
   m_movement->SetTransform(m_transform.GetHandle());
   m_movement->SetCollider(m_collider.GetHandle());
   m_playerApplyMove->SetMovement(m_movement.GetHandle());
-  m_animator->SetTexture(texture);
+  SetAnimations(assets);
   m_animator->SetMovement(m_movement.GetHandle());
   m_animator->SetAnimation(m_animation.GetHandle());
   m_health->SetMaxHealth(MaxHealth);
   m_health->SetHealth(MaxHealth);
+}
+
+void zorynth::Knight::SetAnimations(AssetManager &assets) {
+  using Facing = KnightAnimatorComponent::Facing;
+  KnightAnimatorComponent &animator = *m_animator;
+  animator.SetIdleAnimation(
+      Facing::Front,
+      assets.Load(catalog::AnimationsKnightIdleFrontAnimation.GetKey()));
+  animator.SetIdleAnimation(
+      Facing::Back,
+      assets.Load(catalog::AnimationsKnightIdleBackAnimation.GetKey()));
+  animator.SetIdleAnimation(
+      Facing::Right,
+      assets.Load(catalog::AnimationsKnightIdleRightAnimation.GetKey()));
+  animator.SetIdleAnimation(
+      Facing::Left,
+      assets.Load(catalog::AnimationsKnightIdleLeftAnimation.GetKey()));
+  animator.SetWalkAnimation(
+      Facing::Front,
+      assets.Load(catalog::AnimationsKnightWalkFrontAnimation.GetKey()));
+  animator.SetWalkAnimation(
+      Facing::Back,
+      assets.Load(catalog::AnimationsKnightWalkBackAnimation.GetKey()));
+  animator.SetWalkAnimation(
+      Facing::Right,
+      assets.Load(catalog::AnimationsKnightWalkRightAnimation.GetKey()));
+  animator.SetWalkAnimation(
+      Facing::Left,
+      assets.Load(catalog::AnimationsKnightWalkLeftAnimation.GetKey()));
 }
 
 void zorynth::Knight::Initialize_impl(const GameContext &) {

@@ -2,6 +2,7 @@
 #define __KNIGHT
 
 #include "assets/AssetHandle.h"
+#include "assets/AssetManager.h"
 #include "assets/ShaderAsset.h"
 #include "assets/TextureAsset.h"
 #include "components/AnimationComponent.h"
@@ -20,7 +21,8 @@
 namespace zorynth {
 class Knight : public Entity {
 public:
-  Knight(World &world, const AssetHandle<TextureAsset> &texture,
+  Knight(World &world, AssetManager &assets,
+         const AssetHandle<TextureAsset> &texture,
          const AssetHandle<TextureAsset> &palette,
          const AssetHandle<ShaderAsset> &paletteShader,
          const AssetHandle<TextureAsset> &swordTexture, sf::Vector2f position);
@@ -33,6 +35,8 @@ protected:
   void CleanUp_impl(const GameContext &context) override;
 
 private:
+  void SetAnimations(AssetManager &assets);
+
   AssetHandle<TextureAsset> m_swordTexture;
   OwningHandle<Transform> m_transform;
   OwningHandle<SpriteComponent> m_sprite;
