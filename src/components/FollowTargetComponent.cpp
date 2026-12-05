@@ -98,4 +98,7 @@ void zorynth::FollowTargetComponent::Describe(FieldVisitor &visitor) {
   float maxDistance = m_maxDistance;
   visitor.Field("max_distance", maxDistance);
   SetMaxDistance(maxDistance);
+  Handle<const Transform> target = m_target;
+  visitor.Field("target", target);
+  SetTarget(target);
 }

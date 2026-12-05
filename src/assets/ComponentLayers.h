@@ -8,6 +8,7 @@
 namespace zorynth {
 class AssetManager;
 class Entity;
+class EntityDirectory;
 class World;
 
 class ComponentLayers {
@@ -18,11 +19,15 @@ public:
 
   void Add(YamlNode components);
   Handle<Entity> Spawn(World &world, AssetManager &assets) const;
+  Handle<Entity> Create(World &world) const;
+  void Apply(Handle<Entity> entity, AssetManager &assets,
+             const EntityDirectory *directory) const;
 
 private:
   static void AddComponents(Entity &entity, YamlNode components);
   static void ApplyComponents(Handle<Entity> entity, YamlNode components,
-                              AssetManager &assets);
+                              AssetManager &assets,
+                              const EntityDirectory *directory);
 
   YamlNode m_layers[MaxLayers]{};
   int m_count = 0;

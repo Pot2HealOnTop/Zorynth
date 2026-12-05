@@ -5,6 +5,7 @@
 #include "assets/AssetHandle.h"
 #include "assets/AssetKey.h"
 #include "assets/EntityAsset.h"
+#include "core/EntityDirectory.h"
 #include "core/Handle.h"
 #include "yaml/YamlDocument.h"
 #include "yaml/YamlNode.h"
@@ -12,6 +13,7 @@
 
 namespace zorynth {
 class AssetManager;
+class ComponentLayers;
 class Entity;
 class World;
 
@@ -37,6 +39,7 @@ private:
     AssetHandle<EntityAsset> Reference;
   };
 
+  static void BuildLayers(const Entry &entry, ComponentLayers &layers);
   static void CheckRoot(YamlNode root);
   static void CheckEntity(YamlNode entity);
   void CollectEntities(YamlNode entities, int parentIndex,
@@ -46,6 +49,9 @@ private:
   int FindEntry(std::string_view id) const;
   static void AttachToParent(Handle<Entity> child, Handle<Entity> parent,
                              YamlNode childDescription);
+
+  static_assert(MaxEntities <= EntityDirectory::MaxEntries,
+                "every scene entity must fit in the entity directory");
 
   YamlDocument m_document;
   Entry m_entries[MaxEntities]{};

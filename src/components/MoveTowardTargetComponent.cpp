@@ -67,4 +67,7 @@ void zorynth::MoveTowardTargetComponent::Describe(FieldVisitor &visitor) {
   float acceptanceRadius = m_acceptanceRadius;
   visitor.Field("acceptance_radius", acceptanceRadius);
   SetAcceptanceRadius(acceptanceRadius);
+  Handle<const Transform> target = m_target;
+  visitor.Field("target", target);
+  SetTarget(target);
 }

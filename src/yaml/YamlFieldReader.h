@@ -7,6 +7,8 @@
 #include <memory>
 
 namespace zorynth {
+class EntityDirectory;
+
 class YamlFieldReader final : public FieldVisitor, private FatalContext {
 public:
   static constexpr int MaxFields = 64;
@@ -14,7 +16,8 @@ public:
   static constexpr std::string_view SelfReference = "self";
 
   YamlFieldReader(YamlNode fields, AssetManager &assets,
-                  Handle<Entity> entity = {});
+                  Handle<Entity> entity = {},
+                  const EntityDirectory *directory = nullptr);
 
   using FieldVisitor::Field;
   void Field(std::string_view name, bool &value) override;
@@ -50,6 +53,7 @@ protected:
 
 private:
   YamlNode Take(std::string_view name);
+  Handle<Entity> FindReferencedEntity(YamlNode reference) const;
   void PrintContext() const override;
 
   YamlNode m_fields;
@@ -57,6 +61,7 @@ private:
   YamlNode m_lastField;
   AssetManager &m_assets;
   Handle<Entity> m_entity;
+  const EntityDirectory *m_directory = nullptr;
   std::unique_ptr<YamlFieldReader> m_object;
   bool m_isRead[MaxFields]{};
 };
