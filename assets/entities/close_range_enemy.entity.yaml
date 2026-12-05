@@ -1,0 +1,21 @@
+components:
+  Transform: {}
+  SpriteComponent:
+    transform: self
+    texture: assets/wizard.png
+    area: [0, 0, 32, 32]
+    texel_size: 3
+  CircleColliderComponent:
+    transform: self
+    radius: 22
+    channel: enemy
+    blocks: [world, player, enemy]
+    overlaps: [player_projectile]
+    weight: 1
+  ContactDamageComponent:
+    collider: self
+    target_channel: player
+    damage: {type: DirectDamage, amount: 10}
+  MovementComponent: {transform: self, collider: self, max_speed: 150}
+  MoveTowardTargetComponent: {movement: self, acceptance_radius: 40}
+  HealthComponent: {max_health: 50, health: 50}

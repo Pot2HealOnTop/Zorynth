@@ -3,3 +3,8 @@ entities:
     entity: assets/entities/knight.entity.yaml
     components:
       Transform: {position: [100, 100]}
+  close_range_enemy:
+    entity: assets/entities/close_range_enemy.entity.yaml
+    components:
+      Transform: {position: [600, 400]}
+      MoveTowardTargetComponent: {target: knight}
