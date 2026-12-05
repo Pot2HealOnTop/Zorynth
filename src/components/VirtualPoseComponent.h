@@ -10,11 +10,14 @@ class Transform;
 
 class VirtualPoseComponent : public Component {
 public:
-  VirtualPoseComponent(Handle<Entity> owner, Handle<const Transform> transform);
+  explicit VirtualPoseComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) override;
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
+
+  void SetTransform(Handle<const Transform> transform);
+  Handle<const Transform> GetTransform() const { return m_transform; }
 
   void SetPriority(int priority) { m_priority = priority; }
   int GetPriority() const { return m_priority; }
