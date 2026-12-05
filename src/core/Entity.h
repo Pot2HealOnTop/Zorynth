@@ -71,10 +71,6 @@ public:
   void Destroy();
 
 protected:
-  virtual void Initialize_impl(const GameContext &) {}
-  virtual void Update_impl(const GameContext &) {}
-  virtual void CleanUp_impl(const GameContext &) {}
-
   template <typename T, typename... Args>
   OwningHandle<T> CreateComponent(Args &&...args) {
     static_assert(std::is_base_of_v<Component, T>,

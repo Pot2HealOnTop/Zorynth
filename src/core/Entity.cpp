@@ -6,7 +6,6 @@
 
 void zorynth::Entity::Initialize(const GameContext &context) {
   InitializePending(context);
-  Initialize_impl(context);
 }
 
 void zorynth::Entity::Update(const GameContext &context) {
@@ -17,13 +16,11 @@ void zorynth::Entity::Update(const GameContext &context) {
       m_components[index].Get().Update(context);
     }
   }
-  Update_impl(context);
   FlushRemove(context);
   InitializePending(context);
 }
 
 void zorynth::Entity::CleanUp(const GameContext &context) {
-  CleanUp_impl(context);
   for (std::size_t index = m_initializedCount; index > 0; index--) {
     if (m_components[index - 1].IsValid()) {
       m_components[index - 1].Get().CleanUp(context);
