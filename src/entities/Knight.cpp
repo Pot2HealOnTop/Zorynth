@@ -1,6 +1,5 @@
 #include "entities/Knight.h"
 #include "core/GameContext.h"
-#include "core/InputManager.h"
 #include "core/World.h"
 #include "physics/CollisionChannel.h"
 
@@ -45,13 +44,15 @@ zorynth::Knight::Knight(World &world, const AssetHandle<TextureAsset> &texture,
       m_movement(CreateComponent<MovementComponent>()),
       m_animator(CreateComponent<KnightAnimatorComponent>()),
       m_collider(CreateComponent<CircleColliderComponent>()),
-      m_health(CreateComponent<HealthComponent>()) {
+      m_health(CreateComponent<HealthComponent>()),
+      m_debugPaletteSwap(CreateComponent<DebugPaletteSwapComponent>()) {
   m_transform->SetLocal(position, sf::Angle::Zero);
   m_sprite->SetTransform(m_transform.GetHandle());
   m_sprite->SetTexture(texture, FrontIdleCell);
   m_sprite->SetTexelSize(TexelSize);
   m_animation->SetSprite(m_sprite.GetHandle());
   m_sprite->SetPalette(paletteShader, palette);
+  m_debugPaletteSwap->SetSprite(m_sprite.GetHandle());
   m_collider->SetTransform(m_transform.GetHandle());
   m_collider->SetRadius(ColliderRadius);
   m_collider->SetProfile(physics::profile::Player());
@@ -71,13 +72,7 @@ void zorynth::Knight::Initialize_impl(const GameContext &) {
   m_sword.Get().Attach(m_transform.GetHandle());
 }
 
-void zorynth::Knight::Update_impl(const GameContext &context) {
-  const int rowCount = m_sprite->GetPaletteRowCount();
-  if (rowCount > 0 &&
-      context.Input.GetActionMap().DebugSwapPalette.IsPressedThisFrame()) {
-    m_sprite->SetPaletteRow((m_sprite->GetPaletteRow() + 1) % rowCount);
-  }
-}
+void zorynth::Knight::Update_impl(const GameContext &) {}
 
 void zorynth::Knight::CleanUp_impl(const GameContext &) {
   if (m_sword.IsValid()) {

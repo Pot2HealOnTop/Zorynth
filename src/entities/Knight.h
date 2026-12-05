@@ -6,6 +6,7 @@
 #include "assets/TextureAsset.h"
 #include "components/AnimationComponent.h"
 #include "components/CircleColliderComponent.h"
+#include "components/DebugPaletteSwapComponent.h"
 #include "components/HealthComponent.h"
 #include "components/KnightAnimatorComponent.h"
 #include "components/MovementComponent.h"
@@ -41,6 +42,7 @@ private:
   OwningHandle<KnightAnimatorComponent> m_animator;
   OwningHandle<CircleColliderComponent> m_collider;
   OwningHandle<HealthComponent> m_health;
+  OwningHandle<DebugPaletteSwapComponent> m_debugPaletteSwap;
   Handle<Sword> m_sword;
 };
 } // namespace zorynth
