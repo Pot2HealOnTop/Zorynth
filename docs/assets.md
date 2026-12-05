@@ -18,7 +18,8 @@ Le type d'un fichier est déduit de son extension :
 | `.animation.yaml`                      | `DataAsset<Animation>` | `catalog::Animations` |
 
 Les fichiers YAML doivent donc s'appeler `nom.type.yaml` : un `.yaml` au type
-inconnu fait échouer le build.
+inconnu fait échouer le build. Seule exception : `nom.texture.yaml`, qui n'est
+pas un asset mais les réglages de la texture du même nom (voir plus bas).
 
 Règles de nommage :
 
@@ -69,6 +70,24 @@ const AssetHandle<EntityAsset> knight =
 
 Les deux peuvent être des champs de component décrits en YAML : on écrit le
 chemin du fichier (voir [format-yaml.md](format-yaml.md)).
+
+## Réglages des textures
+
+Par défaut une texture n'est ni répétée ni lissée. Pour changer ses réglages,
+on pose à côté de l'image un fichier compagnon du même nom en
+`.texture.yaml`, lu par `TextureAsset::Load` :
+
+```yaml
+# assets/textures/grass_tile_64.texture.yaml, pour grass_tile_64.png
+repeated: true
+smooth: false
+mipmap: false
+```
+
+Tous les champs sont optionnels (`TextureSettings` dans
+`src/assets/TextureAsset.h`). Un réglage vaut pour toute la texture, donc pour
+tous les sprites qui l'utilisent. Le générateur du catalogue refuse un fichier
+de réglages sans image du même nom.
 
 ## Data assets
 
