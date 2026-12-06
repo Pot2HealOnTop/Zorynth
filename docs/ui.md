@@ -47,7 +47,8 @@ counter:
   type: UIElement
   init: {command: add, params: [{source: demo.count}, 1]}
 ```
-- Dessin : surcharger `DrawSelf`. L'élément se dessine puis dessine ses
+- Dessin : surcharger `DrawSelf` (`DrawClipped(cible, états, rectangle,
+  dessin)` dessine découpé à un rectangle, en plus des découpes en cours). L'élément se dessine puis dessine ses
   enfants dans l'ordre, puis `DrawOverlay` (par-dessus ses enfants, hors de
   leur découpe) ; un élément invisible (`SetVisible(false)`) ne dessine ni
   lui ni ses enfants.
@@ -220,7 +221,10 @@ et édite une chaîne (`string`, UTF-8) :
 - `normal_color`, `focused_color` et `editing_color` : couleur de fond sans
   focus, avec focus et pendant l'édition. Elles remplacent `background_color`
   du panneau ;
-- le texte trop long dépasse du champ (pas de découpe pour l'instant).
+- le texte est découpé au bord du champ (moins `padding` de chaque côté).
+  Pendant l'édition, il défile horizontalement juste assez pour garder le
+  curseur visible, sans laisser de vide à droite (`GetTextOffset()`) ; hors
+  édition, il est montré depuis le début.
 
 ```yaml
 name:

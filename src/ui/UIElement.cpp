@@ -298,6 +298,18 @@ void zorynth::UIElement::draw(sf::RenderTarget &target,
   DrawOverlay(target, states);
 }
 
+void zorynth::UIElement::DrawClipped(sf::RenderTarget &target,
+                                     sf::RenderStates states,
+                                     sf::FloatRect clipRect,
+                                     const sf::Drawable &drawable) {
+  const sf::View previousView = target.getView();
+  sf::View clippedView = previousView;
+  clippedView.setScissor(ComputeScissor(target, states, clipRect));
+  target.setView(clippedView);
+  target.draw(drawable, states);
+  target.setView(previousView);
+}
+
 void zorynth::UIElement::DrawChildren(sf::RenderTarget &target,
                                       sf::RenderStates states) const {
   for (std::size_t index = 0; index < m_childCount; index++) {

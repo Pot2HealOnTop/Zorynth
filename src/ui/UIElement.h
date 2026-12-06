@@ -137,6 +137,8 @@ public:
   bool IsInteractive() const { return m_isInteractive; }
 
 protected:
+  static void DrawClipped(sf::RenderTarget &target, sf::RenderStates states,
+                          sf::FloatRect clipRect, const sf::Drawable &drawable);
   virtual void OnInitialize(const GameContext &) {}
   virtual void OnUpdate(const GameContext &) {}
   virtual void OnCleanUp(const GameContext &) {}
