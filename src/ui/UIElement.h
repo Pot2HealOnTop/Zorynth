@@ -143,6 +143,10 @@ protected:
   virtual void OnFocusLost() {}
   virtual void OnSubmit() {}
   virtual bool OnScroll(float) { return false; }
+  virtual bool OnPointerPressed(sf::Vector2f) { return false; }
+  virtual void OnPointerDragged(sf::Vector2f) {}
+  virtual void OnPointerReleased() {}
+  virtual void DrawOverlay(sf::RenderTarget &, sf::RenderStates) const {}
 
 private:
   static void BindCommands(const std::unique_ptr<UICommandList> &commands,

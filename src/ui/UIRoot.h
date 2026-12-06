@@ -87,6 +87,10 @@ public:
   void PointAt(sf::Vector2f point);
   void ClickAt(sf::Vector2f point);
   void ScrollAt(sf::Vector2f point, float delta);
+  bool PressAt(sf::Vector2f point);
+  void DragTo(sf::Vector2f point);
+  void ReleasePointer();
+  bool IsPointerCaptured() const { return m_pointerCapture.IsValid(); }
 
 private:
   static void ApplyLayout(UIScreen &screen, const UIAsset &layout,
@@ -107,6 +111,7 @@ private:
   Handle<UIElement> FindFocusableAt(sf::Vector2f point) const;
   void HandleMouse(const action::UI &actions);
   bool ScrollWithin(UIElement &element, sf::Vector2f point, float delta);
+  Handle<UIElement> PressWithin(UIElement &element, sf::Vector2f point);
 
   ZObjectRegistry m_registry{};
   OwningHandle<UIElement> m_root;
@@ -114,6 +119,7 @@ private:
   Handle<UIScreen> m_screens[MaxScreens]{};
   std::size_t m_screenCount = 0;
   Handle<UIElement> m_focus;
+  Handle<UIElement> m_pointerCapture;
   Handle<UIElement> m_focusables[MaxFocusables]{};
   std::size_t m_focusableCount = 0;
   sf::Vector2f m_previousNavigation{};

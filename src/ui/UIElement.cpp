@@ -286,6 +286,7 @@ void zorynth::UIElement::draw(sf::RenderTarget &target,
   DrawSelf(target, states);
   if (!m_isClippingChildren) {
     DrawChildren(target, states);
+    DrawOverlay(target, states);
     return;
   }
   const sf::View previousView = target.getView();
@@ -294,6 +295,7 @@ void zorynth::UIElement::draw(sf::RenderTarget &target,
   target.setView(clippedView);
   DrawChildren(target, states);
   target.setView(previousView);
+  DrawOverlay(target, states);
 }
 
 void zorynth::UIElement::DrawChildren(sf::RenderTarget &target,
