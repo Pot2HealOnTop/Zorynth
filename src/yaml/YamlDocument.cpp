@@ -39,6 +39,112 @@ std::string_view ScalarText(const yaml_node_t &node) {
   return {reinterpret_cast<const char *>(node.data.scalar.value),
           node.data.scalar.length};
 }
+
+int WriteToString(void *data, unsigned char *buffer, std::size_t size) {
+  static_cast<std::string *>(data)->append(reinterpret_cast<char *>(buffer),
+                                           size);
+  return 1;
+}
+
+yaml_sequence_style_t ChooseSequenceStyle(const yaml_node_t &node,
+                                          bool isFlow) {
+  return isFlow ? YAML_FLOW_SEQUENCE_STYLE : node.data.sequence.style;
+}
+
+yaml_mapping_style_t ChooseMappingStyle(const yaml_node_t &node, bool isFlow) {
+  return isFlow ? YAML_FLOW_MAPPING_STYLE : node.data.mapping.style;
+}
+
+void InitializeCopy(yaml_document_t &copy) {
+  if (yaml_document_initialize(&copy, nullptr, nullptr, nullptr, 1, 1) == 0) {
+    zorynth::Fatal("YamlDocument: cannot initialize the document");
+  }
+}
+
+int CopyNode(const yaml_document_t &source, int index, yaml_document_t &target,
+             bool isFlow) {
+  const yaml_node_t &node = source.nodes.start[index - 1];
+  if (node.type == YAML_SCALAR_NODE) {
+    const std::string_view text = ScalarText(node);
+    return yaml_document_add_scalar(
+        &target, node.tag, reinterpret_cast<const yaml_char_t *>(text.data()),
+        static_cast<int>(text.size()), node.data.scalar.style);
+  }
+  if (node.type == YAML_SEQUENCE_NODE) {
+    const int added = yaml_document_add_sequence(
+        &target, node.tag, ChooseSequenceStyle(node, isFlow));
+    const int count = static_cast<int>(node.data.sequence.items.top -
+                                       node.data.sequence.items.start);
+    for (int item = 0; item < count; item++) {
+      const int child = CopyNode(source, node.data.sequence.items.start[item],
+                                 target, isFlow);
+      yaml_document_append_sequence_item(&target, added, child);
+    }
+    return added;
+  }
+  const int added = yaml_document_add_mapping(&target, node.tag,
+                                              ChooseMappingStyle(node, isFlow));
+  const int count = static_cast<int>(node.data.mapping.pairs.top -
+                                     node.data.mapping.pairs.start);
+  for (int pair = 0; pair < count; pair++) {
+    const yaml_node_pair_t &entry = node.data.mapping.pairs.start[pair];
+    const int key = CopyNode(source, entry.key, target, isFlow);
+    const int value = CopyNode(source, entry.value, target, isFlow);
+    yaml_document_append_mapping_pair(&target, added, key, value);
+  }
+  return added;
+}
+
+bool Emit(yaml_document_t &document, yaml_write_handler_t *write, void *data) {
+  yaml_emitter_t emitter;
+  if (yaml_emitter_initialize(&emitter) == 0) {
+    zorynth::Fatal("YamlDocument: cannot initialize the emitter");
+  }
+  yaml_emitter_set_output(&emitter, write, data);
+  yaml_emitter_set_unicode(&emitter, 1);
+  yaml_emitter_set_width(&emitter, -1);
+  const bool isWritten = yaml_emitter_open(&emitter) != 0 &&
+                         yaml_emitter_dump(&emitter, &document) != 0 &&
+                         yaml_emitter_close(&emitter) != 0;
+  yaml_emitter_delete(&emitter);
+  return isWritten;
+}
+
+void TrimEmittedText(std::string &text) {
+  constexpr std::string_view DocumentEnd = "\n...";
+  while (!text.empty() && text.back() == '\n') {
+    text.pop_back();
+  }
+  if (text.ends_with(DocumentEnd)) {
+    text.resize(text.size() - DocumentEnd.size());
+  }
+}
+
+bool ParseText(std::string_view text, yaml_document_t &document) {
+  yaml_parser_t parser;
+  if (yaml_parser_initialize(&parser) == 0) {
+    zorynth::Fatal("YamlDocument: cannot initialize the parser");
+  }
+  yaml_parser_set_input_string(
+      &parser, reinterpret_cast<const unsigned char *>(text.data()),
+      text.size());
+  const bool isLoaded = yaml_parser_load(&parser, &document) != 0;
+  bool isValid = isLoaded && yaml_document_get_root_node(&document) != nullptr;
+  if (isValid) {
+    yaml_document_t next{};
+    if (yaml_parser_load(&parser, &next) == 0) {
+      isValid = false;
+    } else {
+      isValid = yaml_document_get_root_node(&next) == nullptr;
+      yaml_document_delete(&next);
+    }
+  }
+  if (isLoaded && !isValid) {
+    yaml_document_delete(&document);
+  }
+  yaml_parser_delete(&parser);
+  return isValid;
+}
 } // namespace
 
 zorynth::YamlDocument::~YamlDocument() { Clear(); }
@@ -218,26 +324,15 @@ void zorynth::YamlDocument::Save(std::string_view path) const {
     Fatal("YamlDocument::Save: nothing to save to '" + std::string(path) + "'");
   }
   yaml_document_t copy{};
-  if (yaml_document_initialize(&copy, nullptr, nullptr, nullptr, 1, 1) == 0) {
-    Fatal("YamlDocument::Save: cannot initialize the document");
-  }
-  CopyNode(copy, 1);
+  InitializeCopy(copy);
+  CopyNode(m_document, 1, copy, false);
   const std::string pathText(path);
   std::FILE *file = std::fopen(pathText.c_str(), "wb");
   if (file == nullptr) {
     yaml_document_delete(&copy);
     Fatal("YamlDocument::Save: cannot open '" + pathText + "'");
   }
-  yaml_emitter_t emitter;
-  if (yaml_emitter_initialize(&emitter) == 0) {
-    Fatal("YamlDocument::Save: cannot initialize the emitter");
-  }
-  yaml_emitter_set_output(&emitter, WriteToFile, file);
-  yaml_emitter_set_unicode(&emitter, 1);
-  const bool isWritten = yaml_emitter_open(&emitter) != 0 &&
-                         yaml_emitter_dump(&emitter, &copy) != 0 &&
-                         yaml_emitter_close(&emitter) != 0;
-  yaml_emitter_delete(&emitter);
+  const bool isWritten = Emit(copy, WriteToFile, file);
   const bool isClosed = std::fclose(file) == 0;
   if (!isWritten || !isClosed) {
     Fatal("YamlDocument::Save: cannot write '" + pathText + "'");
@@ -298,34 +393,39 @@ int zorynth::YamlDocument::FindPair(YamlNode mapping,
   return -1;
 }
 
-int zorynth::YamlDocument::CopyNode(yaml_document_t &copy, int index) const {
-  const yaml_node_t &node = GetNode(index);
-  if (node.type == YAML_SCALAR_NODE) {
-    const std::string_view text = ScalarText(node);
-    return yaml_document_add_scalar(
-        &copy, node.tag, reinterpret_cast<const yaml_char_t *>(text.data()),
-        static_cast<int>(text.size()), node.data.scalar.style);
+std::string zorynth::YamlDocument::FormatInline(YamlNode node) const {
+  if (!node.IsValid() || node.m_document != this) {
+    Fatal("YamlDocument::FormatInline: the node is not in this document");
   }
-  if (node.type == YAML_SEQUENCE_NODE) {
-    const int added =
-        yaml_document_add_sequence(&copy, node.tag, node.data.sequence.style);
-    const int count = static_cast<int>(node.data.sequence.items.top -
-                                       node.data.sequence.items.start);
-    for (int item = 0; item < count; item++) {
-      const int child = CopyNode(copy, node.data.sequence.items.start[item]);
-      yaml_document_append_sequence_item(&copy, added, child);
-    }
-    return added;
+  yaml_document_t copy{};
+  InitializeCopy(copy);
+  CopyNode(m_document, node.m_index, copy, true);
+  std::string text;
+  if (!Emit(copy, WriteToString, &text)) {
+    Fatal("YamlDocument::FormatInline: cannot format the node");
   }
-  const int added =
-      yaml_document_add_mapping(&copy, node.tag, node.data.mapping.style);
-  const int count = static_cast<int>(node.data.mapping.pairs.top -
-                                     node.data.mapping.pairs.start);
-  for (int pair = 0; pair < count; pair++) {
-    const yaml_node_pair_t &source = node.data.mapping.pairs.start[pair];
-    const int key = CopyNode(copy, source.key);
-    const int value = CopyNode(copy, source.value);
-    yaml_document_append_mapping_pair(&copy, added, key, value);
+  TrimEmittedText(text);
+  return text;
+}
+
+bool zorynth::YamlDocument::SetValueFromText(YamlNode mapping,
+                                             std::string_view key,
+                                             std::string_view text) {
+  yaml_node_t &node = GetEditableNode(mapping, YAML_MAPPING_NODE);
+  yaml_document_t parsed{};
+  if (!ParseText(text, parsed)) {
+    return false;
   }
-  return added;
+  const int value = CopyNode(parsed, 1, m_document, true);
+  yaml_document_delete(&parsed);
+  if (value == 0) {
+    Fatal("YamlDocument::SetValueFromText: cannot copy the value");
+  }
+  const int pairIndex = FindPair(mapping, key);
+  if (pairIndex >= 0) {
+    node.data.mapping.pairs.start[pairIndex].value = value;
+  } else {
+    AddPair(mapping, key, value);
+  }
+  return true;
 }
