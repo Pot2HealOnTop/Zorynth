@@ -66,6 +66,19 @@ void zorynth::UIText::SetCharacterSize(unsigned characterSize) {
   m_characterSize = characterSize;
 }
 
+float zorynth::UIText::MeasureContentWidth() const {
+  const float elementWidth = UIElement::MeasureContentWidth();
+  if (!m_font.IsValid() || m_string.empty()) {
+    return elementWidth;
+  }
+  const sf::Text text(m_font->GetFont(),
+                      sf::String::fromUtf8(m_string.begin(), m_string.end()),
+                      m_characterSize);
+  const sf::FloatRect bounds = text.getLocalBounds();
+  const float textWidth = bounds.position.x + bounds.size.x;
+  return textWidth > elementWidth ? textWidth : elementWidth;
+}
+
 void zorynth::UIText::DrawSelf(sf::RenderTarget &target,
                                sf::RenderStates states) const {
   if (!m_font.IsValid() || m_string.empty()) {

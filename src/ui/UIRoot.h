@@ -87,6 +87,7 @@ public:
   void PointAt(sf::Vector2f point);
   void ClickAt(sf::Vector2f point);
   void ScrollAt(sf::Vector2f point, float delta);
+  void ScrollHorizontallyAt(sf::Vector2f point, float delta);
   bool PressAt(sf::Vector2f point);
   void DragTo(sf::Vector2f point);
   void ReleasePointer();
@@ -110,7 +111,8 @@ private:
   void HandleKeyboard(const action::UI &actions);
   Handle<UIElement> FindFocusableAt(sf::Vector2f point) const;
   void HandleMouse(const action::UI &actions);
-  bool ScrollWithin(UIElement &element, sf::Vector2f point, float delta);
+  bool ScrollWithin(UIElement &element, sf::Vector2f point, float delta,
+                    bool isHorizontal);
   Handle<UIElement> PressWithin(UIElement &element, sf::Vector2f point);
 
   ZObjectRegistry m_registry{};

@@ -24,6 +24,7 @@ public:
   void SetExpanded(bool isExpanded);
   bool IsExpanded() const { return m_isExpanded; }
   bool HasChildNodes() const { return GetChildCount() > FirstChildNodeIndex; }
+  float MeasureContentWidth() const override;
 
   void OnButtonPressed(UIButton &button) override;
 
