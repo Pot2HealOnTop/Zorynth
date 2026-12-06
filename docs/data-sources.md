@@ -373,8 +373,12 @@ FilteredDataSourceDeclaration declaration("ui.health_ratio", ratio, params, 2);
   `AcquireDeclared` (`DataSourceRegistry::FindOrAdd`), comme une source
   déclarée en C++ ; elle garde un accès à chacun de ses paramètres.
 - Un nom déjà déclaré, en C++ ou à l'exécution : `Fatal`.
+  `DataSourceDeclaration::IsValidName(nom)` vérifie la forme d'un nom lu
+  (minuscules, chiffres, `_` et `.`).
 - Pour un autre genre de source, dériver de `DynamicDataSourceDeclaration` et
-  surcharger `CreateSource(registre)`.
+  surcharger `CreateSource(registre)`. Surcharger aussi `IsPersistent()` pour
+  que le registre ne collecte jamais la source (voir
+  [Durée de vie](#durée-de-vie)).
 
 ## Sources locales de l'UI
 
@@ -415,6 +419,39 @@ En C++, une valeur liable se résout dans une portée avec
 `FindLocalSource`), et un `YamlFieldReader` vérifie les liaisons dans la
 portée donnée par `SetDataSourceScope`.
 
+## Sources partagées de l'UI
+
+Une source que plusieurs écrans d'UI partagent, sans que le gameplay la lise
+ou l'écrive, se déclare dans un asset `*.sources.yaml`
+(`DataSourcesAsset`, `src/assets/DataSourcesAsset.h`) : par exemple la
+catégorie choisie dans un menu et affichée par un autre.
+
+```yaml
+menu.selected_category: {type: string, value: weapons}
+menu.progress: {type: float, value: 0.5}
+menu.max: {type: float, value: 2}
+menu.ratio: {filter: ratio, params: [menu.progress, menu.max]}
+menu.ratio_label: {filter: percent, params: [menu.ratio]}
+```
+
+- Même écriture que les [sources locales](#sources-locales-de-lui) : source
+  simple `{type, value}` ou filtrée `{filter, params}`, ici avec autant de
+  paramètres que le filtre en prend.
+- Les sources sont globales : déclarées par nom comme une source C++
+  (`DataSourcesAsset::ValueDeclaration` et `FilteredDataSourceDeclaration`),
+  elles se lient de la même façon (`{source: menu.selected_category}`) et
+  s'acquièrent par `AcquireDeclared`.
+- Une source simple est persistante : créée au premier accès avec sa valeur
+  de départ, elle n'est jamais collectée, donc garde la valeur écrite par un
+  écran même quand aucun écran ne la lit. Une source filtrée est collectée
+  normalement, puis recalculée.
+- Un paramètre doit être déclaré avant la source qui l'utilise : plus haut
+  dans le même fichier, en C++, ou dans un fichier chargé avant.
+- Au plus `DataSourcesAsset::MaxSources` (32) sources par fichier.
+- Vérifié au chargement, donc dès `--validate` : nom invalide ou déjà déclaré
+  (en C++ comme en YAML), type ou filtre inconnu, clé inconnue, paramètre
+  inconnu ou du mauvais type, mauvais nombre de paramètres.
+
 ## Sources du jeu
 
 Les clés partagées par plusieurs parties du jeu sont déclarées dans
@@ -443,6 +480,10 @@ Enregistrés par nom (voir [Filtres par nom](#filtres-par-nom)) dans
 | `rounded` | `float` → `string` | `20.4` → `20` |
 | `percent` | `float` → `string` | `0.75` → `75%` |
 
+`ratio` (`float`, `float` → `float`, `ComputeRatio`) est enregistré dans
+`src/data/PlayerDataSourceKeys.cpp` : valeur divisée par le maximum, `0` si
+le maximum n'est pas positif.
+
 ## Durée de vie
 
 - Une source sans accès n'est pas détruite tout de suite :
@@ -451,6 +492,9 @@ Enregistrés par nom (voir [Filtres par nom](#filtres-par-nom)) dans
   source n'est donc jamais détruite pendant qu'elle notifie, et un accès
   repris dans la même frame retrouve la même source et sa valeur.
 - Une source libérée puis redemandée est recréée avec la valeur par défaut.
+- Exception : une source créée depuis une déclaration persistante
+  (`DynamicDataSourceDeclaration::IsPersistent`, comme les sources simples
+  d'un `*.sources.yaml`) n'est jamais collectée.
 - S'abonner demande de garder un accès : un listener se désabonne
   (`Unsubscribe`) avant de lâcher son accès, en général dans son `CleanUp`.
 - Une source détruite alors que des listeners y sont encore abonnés : `Fatal`.

@@ -9,15 +9,16 @@ par `make clean`).
 
 Le type d'un fichier est déduit de son extension :
 
-| Extension                              | Type C++               | Liste du catalogue    |
-| -------------------------------------- | ---------------------- | --------------------- |
-| `.png` `.jpg` `.jpeg` `.bmp` `.tga`    | `TextureAsset`         | `catalog::Textures`   |
-| `.frag`                                | `ShaderAsset`          | `catalog::Shaders`    |
-| `.ttf` `.otf`                          | `FontAsset`            | `catalog::Fonts`      |
-| `.entity.yaml`                         | `EntityAsset`          | `catalog::Entities`   |
-| `.scene.yaml`                          | `SceneAsset`           | `catalog::Scenes`     |
-| `.ui.yaml`                             | `UIAsset`              | `catalog::UIs`        |
-| `.animation.yaml`                      | `DataAsset<Animation>` | `catalog::Animations` |
+| Extension                           | Type C++               | Liste du catalogue          |
+| ----------------------------------- | ---------------------- | --------------------------- |
+| `.png` `.jpg` `.jpeg` `.bmp` `.tga` | `TextureAsset`         | `catalog::Textures`         |
+| `.frag`                             | `ShaderAsset`          | `catalog::Shaders`          |
+| `.ttf` `.otf`                       | `FontAsset`            | `catalog::Fonts`            |
+| `.entity.yaml`                      | `EntityAsset`          | `catalog::Entities`         |
+| `.scene.yaml`                       | `SceneAsset`           | `catalog::Scenes`           |
+| `.ui.yaml`                          | `UIAsset`              | `catalog::UIs`              |
+| `.sources.yaml`                     | `DataSourcesAsset`     | `catalog::DataSourceAssets` |
+| `.animation.yaml`                   | `DataAsset<Animation>` | `catalog::Animations`       |
 
 Les fichiers YAML doivent donc s'appeler `nom.type.yaml` : un `.yaml` au type
 inconnu fait échouer le build. Seule exception : `nom.texture.yaml`, qui n'est
@@ -249,11 +250,19 @@ children:
   `UIRoot::PushScreen(layout, assets)` (voir [ui.md](ui.md#pile-décrans)).
 - Pas d'héritage `parent:` pour l'instant.
 
+## Data sources partagées (`*.sources.yaml`)
+
+Un `*.sources.yaml` déclare des data sources globales, partagées par
+plusieurs écrans d'UI, sans que le C++ les connaisse (voir
+[data-sources.md](data-sources.md#sources-partagées-de-lui)). Tous sont
+chargés au démarrage par `Game` (au plus `Game::MaxSharedSourceAssets`) et
+restent chargés jusqu'à la fin.
+
 ## Validation
 
 `./bin/zorynth --validate` charge toutes les textures, shaders, polices et
 animations, spawn chaque entity asset et chaque scène dans un `World`
-jetable, puis applique chaque UI asset à un `UIScreen` d'un `UIRoot`
+jetable, charge les data sources partagées, puis applique chaque UI asset à un `UIScreen` d'un `UIRoot`
 jetable. `make` la lance automatiquement après le build quand le binaire ou un
 fichier d'asset a changé : un asset invalide fait échouer le build.
 
