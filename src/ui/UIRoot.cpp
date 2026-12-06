@@ -9,16 +9,6 @@
 
 namespace {
 constexpr float LateralDistancePenalty = 2.f;
-
-float ComputeCenteredOffset(unsigned targetLength, unsigned contentLength) {
-  const int offset =
-      (static_cast<int>(targetLength) - static_cast<int>(contentLength)) / 2;
-  return static_cast<float>(offset) / static_cast<float>(targetLength);
-}
-
-float ComputeRatio(unsigned contentLength, unsigned targetLength) {
-  return static_cast<float>(contentLength) / static_cast<float>(targetLength);
-}
 } // namespace
 
 zorynth::UIRoot::UIRoot()
@@ -33,7 +23,7 @@ void zorynth::UIRoot::Update(const GameContext &context) {
   RefreshScreenUpdates();
   m_root->Update(context);
   m_root->UpdateLayout(
-      sf::FloatRect({0.f, 0.f}, sf::Vector2f(m_referenceSize)));
+      sf::FloatRect({0.f, 0.f}, ComputeVirtualSize(m_targetSize)));
   RefreshFocus();
   RefreshActionMap(context.Input.GetUIActionMap());
   HandleKeyboard(context.Input.GetUIActionMap());
@@ -299,19 +289,16 @@ sf::View zorynth::UIRoot::CreateView(sf::Vector2u targetSize) const {
   if (targetSize.x == 0 || targetSize.y == 0) {
     Fatal("UIRoot::CreateView: target size must not be empty");
   }
-  const sf::Vector2u scaledSize = m_referenceSize * ComputeScale(targetSize);
-  sf::View view(sf::FloatRect({0.f, 0.f}, sf::Vector2f(m_referenceSize)));
-  view.setViewport(
-      sf::FloatRect({ComputeCenteredOffset(targetSize.x, scaledSize.x),
-                     ComputeCenteredOffset(targetSize.y, scaledSize.y)},
-                    {ComputeRatio(scaledSize.x, targetSize.x),
-                     ComputeRatio(scaledSize.y, targetSize.y)}));
-  return view;
+  return sf::View(sf::FloatRect({0.f, 0.f}, ComputeVirtualSize(targetSize)));
+}
+
+sf::Vector2f
+zorynth::UIRoot::ComputeVirtualSize(sf::Vector2u targetSize) const {
+  return sf::Vector2f(targetSize) /
+         static_cast<float>(ComputeScale(targetSize));
 }
 
 sf::Vector2f zorynth::UIRoot::MapPixelToUI(sf::Vector2i targetPixel) const {
-  const unsigned scale = ComputeScale(m_targetSize);
-  const sf::Vector2i scaledSize(m_referenceSize * scale);
-  const sf::Vector2i offset = (sf::Vector2i(m_targetSize) - scaledSize) / 2;
-  return sf::Vector2f(targetPixel - offset) / static_cast<float>(scale);
+  return sf::Vector2f(targetPixel) /
+         static_cast<float>(ComputeScale(m_targetSize));
 }
