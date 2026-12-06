@@ -17,9 +17,7 @@ zorynth::DebugPaletteSwapComponent::DebugPaletteSwapComponent(
 
 void zorynth::DebugPaletteSwapComponent::Initialize(const GameContext &) {}
 
-void zorynth::DebugPaletteSwapComponent::Update(
-    [[maybe_unused]] const GameContext &context) {
-#ifdef ZORYNTH_DEBUG
+void zorynth::DebugPaletteSwapComponent::Update(const GameContext &context) {
   if (!m_sprite.IsValid() ||
       !context.Input.GetDebugActionMap().SwapPalette.IsPressedThisFrame()) {
     return;
@@ -29,7 +27,6 @@ void zorynth::DebugPaletteSwapComponent::Update(
   if (rowCount > 0) {
     sprite.SetPaletteRow((sprite.GetPaletteRow() + 1) % rowCount);
   }
-#endif
 }
 
 void zorynth::DebugPaletteSwapComponent::CleanUp(const GameContext &) {}

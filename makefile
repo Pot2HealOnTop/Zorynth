@@ -39,8 +39,12 @@ ASSET_FILES := $(shell find $(ASSET_DIR) -type f)
 VALIDATED   := $(BUILD_DIR)/assets.validated
 LSAN_OPTIONS_VALIDATE := suppressions=tools/LeakSuppressions.txt:print_suppressions=0
 
-# Tous les .cpp de src/ et de ses sous-dossiers sont compilés automatiquement
+# Tous les .cpp de src/ et de ses sous-dossiers sont compilés automatiquement,
+# sauf src/debug/ en release : le code de debug est absent du binaire release
 SRCS := $(shell find $(SRC_DIR) -type f -name '*.cpp')
+ifneq ($(MODE),debug)
+    SRCS := $(filter-out $(SRC_DIR)/debug/%,$(SRCS))
+endif
 OBJS := $(SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
 DEPS := $(OBJS:.o=.d)
 

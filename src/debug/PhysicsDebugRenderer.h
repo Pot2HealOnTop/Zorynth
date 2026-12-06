@@ -1,7 +1,7 @@
 #ifndef __PHYSICS_DEBUG_RENDERER
 #define __PHYSICS_DEBUG_RENDERER
 
-#include "physics/PhysicsDebugDraw.h"
+#include "debug/PhysicsDebugDraw.h"
 
 namespace sf {
 class RenderTarget;
