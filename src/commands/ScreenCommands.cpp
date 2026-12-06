@@ -7,9 +7,9 @@
 #include "ui/UIScreen.h"
 
 namespace {
-void OpenScreen(zorynth::UIElement &opener,
-                const zorynth::AssetHandle<zorynth::UIAsset> &layout,
-                const zorynth::UIPassedSources &sources) {
+UI_COMMAND("open_screen", OpenScreen, zorynth::UIElement &opener,
+           const zorynth::AssetHandle<zorynth::UIAsset> &layout,
+           const zorynth::UIPassedSources &sources) {
   if (!layout.IsValid()) {
     zorynth::Fatal("open_screen: no UI asset to open");
   }
@@ -21,7 +21,7 @@ void OpenScreen(zorynth::UIElement &opener,
   sources.PassTo(screen.Get());
 }
 
-void CloseScreen(zorynth::UIElement &element) {
+UI_COMMAND("close_screen", CloseScreen, zorynth::UIElement &element) {
   zorynth::UIElement *current = &element;
   while (dynamic_cast<zorynth::UIScreen *>(current) == nullptr) {
     if (!current->GetParent().IsValid()) {
@@ -31,9 +31,4 @@ void CloseScreen(zorynth::UIElement &element) {
   }
   static_cast<zorynth::UIScreen *>(current)->Close();
 }
-
-const zorynth::UICommandRegistration OpenScreenRegistration("open_screen",
-                                                            OpenScreen);
-const zorynth::UICommandRegistration CloseScreenRegistration("close_screen",
-                                                             CloseScreen);
 } // namespace
