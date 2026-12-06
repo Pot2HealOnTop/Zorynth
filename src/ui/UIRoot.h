@@ -12,7 +12,6 @@
 
 namespace sf {
 class RenderTarget;
-class RenderWindow;
 class View;
 } // namespace sf
 
@@ -37,7 +36,7 @@ public:
   ~UIRoot() = default;
 
   void Initialize(const GameContext &context);
-  void Update(const GameContext &context, const sf::RenderWindow &window);
+  void Update(const GameContext &context);
   void Render(sf::RenderTarget &target);
   void CleanUp(const GameContext &context);
 
@@ -46,8 +45,7 @@ public:
 
   unsigned ComputeScale(sf::Vector2u targetSize) const;
   sf::View CreateView(sf::Vector2u targetSize) const;
-  sf::Vector2f MapWindowToUI(sf::Vector2i windowPixel,
-                             const sf::RenderTarget &target) const;
+  sf::Vector2f MapPixelToUI(sf::Vector2i targetPixel) const;
 
   Handle<UIElement> GetRoot() { return m_root.GetHandle(); }
   Handle<const UIElement> GetRoot() const { return m_root.GetHandle(); }
@@ -87,7 +85,7 @@ private:
   void RefreshActionMap(action::UI &actions) const;
   void HandleKeyboard(const action::UI &actions);
   Handle<UIElement> FindFocusableAt(sf::Vector2f point) const;
-  void HandleMouse(const action::UI &actions, const sf::RenderWindow &window);
+  void HandleMouse(const action::UI &actions);
 
   ZObjectRegistry m_registry{};
   OwningHandle<UIElement> m_root;
@@ -98,7 +96,7 @@ private:
   Handle<UIElement> m_focusables[MaxFocusables]{};
   std::size_t m_focusableCount = 0;
   sf::Vector2f m_previousNavigation{};
-  sf::Vector2i m_previousMousePixel{};
+  sf::Vector2u m_targetSize = DefaultReferenceSize;
 };
 } // namespace zorynth
 

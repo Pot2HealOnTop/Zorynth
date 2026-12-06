@@ -4,9 +4,7 @@
 #include "core/InputManager.h"
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
-#include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/View.hpp>
-#include <SFML/Window/Mouse.hpp>
 #include <cmath>
 
 namespace {
@@ -30,8 +28,7 @@ void zorynth::UIRoot::Initialize(const GameContext &context) {
   m_root->Initialize(context);
 }
 
-void zorynth::UIRoot::Update(const GameContext &context,
-                             const sf::RenderWindow &window) {
+void zorynth::UIRoot::Update(const GameContext &context) {
   RefreshScreenUpdates();
   m_root->Update(context);
   m_root->UpdateLayout(
@@ -39,12 +36,13 @@ void zorynth::UIRoot::Update(const GameContext &context,
   RefreshFocus();
   RefreshActionMap(context.Input.GetUIActionMap());
   HandleKeyboard(context.Input.GetUIActionMap());
-  HandleMouse(context.Input.GetUIActionMap(), window);
+  HandleMouse(context.Input.GetUIActionMap());
 }
 
 void zorynth::UIRoot::Render(sf::RenderTarget &target) {
+  m_targetSize = target.getSize();
   const sf::View previousView = target.getView();
-  target.setView(CreateView(target.getSize()));
+  target.setView(CreateView(m_targetSize));
   target.draw(*m_root);
   target.setView(previousView);
 }
@@ -255,14 +253,11 @@ zorynth::UIRoot::FindFocusableAt(sf::Vector2f point) const {
   return {};
 }
 
-void zorynth::UIRoot::HandleMouse(const action::UI &actions,
-                                  const sf::RenderWindow &window) {
-  const sf::Vector2i mousePixel = sf::Mouse::getPosition(window);
-  const sf::Vector2f point = MapWindowToUI(mousePixel, window);
-  if (mousePixel != m_previousMousePixel) {
+void zorynth::UIRoot::HandleMouse(const action::UI &actions) {
+  const sf::Vector2f point = MapPixelToUI(actions.Pointer.GetValue());
+  if (actions.Pointer.HasMovedThisFrame()) {
     PointAt(point);
   }
-  m_previousMousePixel = mousePixel;
   if (actions.Click.IsPressedThisFrame()) {
     ClickAt(point);
   }
@@ -297,8 +292,9 @@ sf::View zorynth::UIRoot::CreateView(sf::Vector2u targetSize) const {
   return view;
 }
 
-sf::Vector2f
-zorynth::UIRoot::MapWindowToUI(sf::Vector2i windowPixel,
-                               const sf::RenderTarget &target) const {
-  return target.mapPixelToCoords(windowPixel, CreateView(target.getSize()));
+sf::Vector2f zorynth::UIRoot::MapPixelToUI(sf::Vector2i targetPixel) const {
+  const unsigned scale = ComputeScale(m_targetSize);
+  const sf::Vector2i scaledSize(m_referenceSize * scale);
+  const sf::Vector2i offset = (sf::Vector2i(m_targetSize) - scaledSize) / 2;
+  return sf::Vector2f(targetPixel - offset) / static_cast<float>(scale);
 }

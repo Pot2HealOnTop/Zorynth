@@ -31,7 +31,7 @@ void zorynth::Game::Update() {
     }
 
     m_inputManager.Update(m_window);
-    m_ui.Update(context, m_window);
+    m_ui.Update(context);
     m_scene.Update(context);
 
     m_window.clear();
