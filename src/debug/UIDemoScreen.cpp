@@ -1,18 +1,17 @@
 #include "debug/UIDemoScreen.h"
 #include "core/Fatal.h"
+#include "data/ValueDataSource.h"
 #include "ui/UIButton.h"
-#include "ui/UIProgressBar.h"
+#include <cmath>
 #include <string>
 
 void zorynth::UIDemoScreen::OnInitialize(const GameContext &) {
-  m_progressBar = FindChild<UIProgressBar>("progress_bar");
-  if (!m_progressBar.IsValid()) {
-    Fatal("UIDemoScreen::OnInitialize: layout has no 'progress_bar'");
-  }
   m_decreaseButton = FindButton("decrease");
   m_increaseButton = FindButton("increase");
   m_closeButton = FindButton("close");
-  ChangeProgress(0);
+  const float progress = FindProgressSource().GetValue();
+  m_progressStep = static_cast<int>(
+      std::lround(progress * static_cast<float>(ProgressStepCount)));
 }
 
 void zorynth::UIDemoScreen::OnButtonPressed(UIButton &button) {
@@ -37,12 +36,23 @@ zorynth::UIDemoScreen::FindButton(std::string_view name) {
   return button;
 }
 
+zorynth::ValueDataSource<float> &
+zorynth::UIDemoScreen::FindProgressSource() const {
+  auto *source = dynamic_cast<ValueDataSource<float> *>(
+      FindLocalSource(ProgressSourceName));
+  if (source == nullptr) {
+    Fatal("UIDemoScreen::FindProgressSource: layout has no float source '" +
+          std::string(ProgressSourceName) + "'");
+  }
+  return *source;
+}
+
 void zorynth::UIDemoScreen::ChangeProgress(int stepDelta) {
   const int step = m_progressStep + stepDelta;
   if (step < 0 || step > ProgressStepCount) {
     return;
   }
   m_progressStep = step;
-  m_progressBar.Get().SetProgress(static_cast<float>(m_progressStep) /
-                                  static_cast<float>(ProgressStepCount));
+  FindProgressSource().Set(static_cast<float>(m_progressStep) /
+                           static_cast<float>(ProgressStepCount));
 }

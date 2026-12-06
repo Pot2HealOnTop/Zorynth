@@ -1,4 +1,7 @@
 modal: true
+sources:
+  demo.progress: {type: float, value: 0.5}
+  demo.progress_label: {filter: percent, params: [demo.progress]}
 children:
   backdrop:
     type: UIPanel
@@ -33,6 +36,14 @@ children:
                 type: UIProgressBar
                 size: [0, 16]
                 fill_color: [200, 60, 60]
+                progress: {source: demo.progress}
+                children:
+                  progress_label:
+                    type: UIText
+                    string: {source: demo.progress_label}
+                    font: assets/fonts/alagard.ttf
+                    character_size: 12
+                    alignment: [0.5, 0.5]
               step_buttons:
                 type: HorizontalContainer
                 size: [0, 40]

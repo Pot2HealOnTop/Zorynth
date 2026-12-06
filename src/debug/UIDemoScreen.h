@@ -8,11 +8,12 @@
 
 namespace zorynth {
 class UIButton;
-class UIProgressBar;
+template <typename T> class ValueDataSource;
 
 class UIDemoScreen : public UIScreen, public IUIButtonListener {
 public:
   static constexpr int ProgressStepCount = 10;
+  static constexpr std::string_view ProgressSourceName = "demo.progress";
 
   void OnButtonPressed(UIButton &button) override;
 
@@ -22,13 +23,13 @@ protected:
 
 private:
   Handle<UIButton> FindButton(std::string_view name);
+  ValueDataSource<float> &FindProgressSource() const;
   void ChangeProgress(int stepDelta);
 
-  Handle<UIProgressBar> m_progressBar;
   Handle<UIButton> m_decreaseButton;
   Handle<UIButton> m_increaseButton;
   Handle<UIButton> m_closeButton;
-  int m_progressStep = ProgressStepCount / 2;
+  int m_progressStep = 0;
 };
 } // namespace zorynth
 
