@@ -207,14 +207,14 @@ fonction :
 
 ```cpp
 namespace {
-std::string FormatLevel(const int &level) {
+DATA_SOURCE_FILTER("level_label", FormatLevel, std::string, const int &level) {
   return "Niveau " + std::to_string(level);
 }
-
-const zorynth::DataSourceFilterRegistration
-    LevelLabelRegistration("level_label", FormatLevel);
 } // namespace
 ```
+
+`DATA_SOURCE_FILTER(nom, fonction, type de retour, paramètres...)` déclare
+la fonction, l'enregistre sous `nom` puis ouvre sa définition.
 
 On la retrouve ensuite par son nom, sans connaître ses types à la compilation,
 pour créer une source filtrée locale :
@@ -250,11 +250,12 @@ fichier YAML), les types de valeur sont enregistrés sous un nom, en une ligne
 (`src/data/DataSourceValueType.h`) :
 
 ```cpp
-namespace {
-const zorynth::DataSourceValueTypeRegistration<float>
-    FloatRegistration("float");
-} // namespace
+REGISTER_DATA_SOURCE_VALUE_TYPE(float, float);
+REGISTER_DATA_SOURCE_VALUE_TYPE(texture,
+                                zorynth::AssetHandle<zorynth::TextureAsset>);
 ```
+
+Le premier argument est le nom (un identifiant), le reste le type C++.
 
 ```cpp
 const DataSourceValueType *type = DataSourceValueType::Find("float");
@@ -340,12 +341,8 @@ déclarer : sa clé s'enregistre depuis un `.cpp`, en une ligne, comme les types
 d'éléments d'UI (`src/data/DataSourceDeclaration.h`) :
 
 ```cpp
-namespace {
-const zorynth::DataSourceRegistration
-    PlayerHealthRegistration(zorynth::PlayerHealth);
-const zorynth::FilteredDataSourceRegistration
-    PlayerHealthRatioRegistration(zorynth::PlayerHealthRatio);
-} // namespace
+REGISTER_DATA_SOURCE(PlayerHealth);
+REGISTER_FILTERED_DATA_SOURCE(PlayerHealthRatio);
 ```
 
 ```cpp
