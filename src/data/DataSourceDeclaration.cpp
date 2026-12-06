@@ -58,6 +58,20 @@ zorynth::DataSourceDeclaration::Find(std::string_view name) {
   return nullptr;
 }
 
+bool zorynth::DataSourceDeclaration::IsValidName(std::string_view name) {
+  if (name.empty()) {
+    return false;
+  }
+  for (const char character : name) {
+    const bool isLower = character >= 'a' && character <= 'z';
+    const bool isDigit = character >= '0' && character <= '9';
+    if (!isLower && !isDigit && character != '_' && character != '.') {
+      return false;
+    }
+  }
+  return true;
+}
+
 int zorynth::DataSourceDeclaration::GetCount() { return GetTable().Count; }
 
 const zorynth::DataSourceDeclaration &
