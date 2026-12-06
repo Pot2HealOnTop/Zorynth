@@ -324,6 +324,24 @@ children:
 - Comme dans un fichier enfant, les ids d'une surcharge d'instance et `self`
   désignent l'intérieur de l'élément : les éléments de l'écran qui
   l'utilise n'y sont pas visibles.
+- `pass: {nom chez lui: source}` remplace des sources déclarées à la racine
+  de l'asset par des sources de l'endroit où on l'utilise (une source
+  locale d'un ancêtre ou une source globale), comme `PassSource` (voir
+  [data-sources.md](data-sources.md#sources-passées-par-le-créateur)).
+  `pass` fusionne par nom entre les niveaux de l'instance. Un nom que
+  l'asset ne déclare pas à sa racine, une source inconnue ou d'un autre
+  type est `Fatal` à l'application de l'asset (donc dès la validation).
+  Les noms sont résolus à l'`Initialize` de l'élément
+  (`PassSourceByName`), dans la portée de son parent.
+
+```yaml
+sources:
+  menu.volume: {type: float, value: 0.5}
+children:
+  volume: {type: assets/ui/labeled_bar.ui.yaml, pass: {bar.value: menu.volume}}
+  health: {type: assets/ui/labeled_bar.ui.yaml, pass: {bar.value: player.health_ratio}}
+```
+
 - `UILayout` (`src/assets/UILayout.h`) porte l'arbre fusionné d'un asset ;
   chaque instance a la sienne, construite au chargement de l'asset qui
   l'utilise (niveaux de l'asset utilisé puis surcharges). Au plus
