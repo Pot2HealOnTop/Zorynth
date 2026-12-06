@@ -15,14 +15,14 @@ children:
         type: UITreeView
         anchor_min: [0, 0.4]
         padding: 8
-        font: assets/fonts/alagard.ttf
+        font: assets/fonts/roboto_regular.ttf
   title:
     type: UIText
     anchor_max: [1, 0]
     position: [296, 8]
     size: [-440, 32]
-    font: assets/fonts/alagard.ttf
-    character_size: 24
+    font: assets/fonts/roboto_bold.ttf
+    character_size: 20
     alignment: [0, 0.5]
   status:
     type: UIText
@@ -31,7 +31,7 @@ children:
     pivot: [0, 1]
     position: [296, -8]
     size: [-304, 24]
-    font: assets/fonts/alagard.ttf
+    font: assets/fonts/roboto_regular.ttf
     color: [230, 120, 100]
     alignment: [0, 0.5]
   preview:
@@ -49,10 +49,10 @@ children:
     pivot: [1, 0]
     position: [-8, 48]
     size: [392, -88]
-    font: assets/fonts/alagard.ttf
+    font: assets/fonts/roboto_regular.ttf
     label_width: 130
   save:
-    type: assets/ui/text_button.ui.yaml
+    type: assets/editor/editor_button.ui.yaml
     anchor_min: [1, 0]
     anchor_max: [1, 0]
     pivot: [1, 0]

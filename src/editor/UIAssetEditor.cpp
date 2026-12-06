@@ -286,7 +286,7 @@ void zorynth::UIAssetEditor::ListAssets(AssetManager &assets) {
 void zorynth::UIAssetEditor::AddAssetButton(std::string_view path,
                                             AssetManager &assets) {
   const AssetHandle<UIAsset> layout =
-      assets.Load(catalog::UiTextButtonUI.GetKey());
+      assets.Load(catalog::EditorEditorButtonUI.GetKey());
   const Handle<UIButton> button =
       layout->Instantiate(m_assetList.Get(), assets).Cast<UIButton>();
   button.Get().SetSize({0.f, AssetButtonHeight});

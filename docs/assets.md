@@ -114,6 +114,8 @@ Polices du jeu (`assets/fonts/`) :
 
 - `alagard.ttf` : Alagard, par Hewett Tsoi, libre de droits avec crédit de
   l'auteur (`alagard_licence.md`).
+- `roboto_regular.ttf`, `roboto_bold.ttf` : Roboto, par Christian Robertson
+  (Google), licence Apache 2.0 (`roboto_licence.md`). Police de l'éditeur.
 
 ## Data assets
 

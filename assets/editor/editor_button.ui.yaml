@@ -1,0 +1,5 @@
+parent: assets/ui/text_button.ui.yaml
+children:
+  label:
+    font: assets/fonts/roboto_regular.ttf
+    character_size: 14
