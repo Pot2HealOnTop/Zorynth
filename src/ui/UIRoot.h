@@ -18,10 +18,15 @@ class View;
 namespace zorynth {
 struct GameContext;
 
+namespace action {
+class UI;
+}
+
 class UIRoot {
 public:
   static constexpr sf::Vector2u DefaultReferenceSize{800, 800};
   static constexpr std::size_t MaxScreens = 8;
+  static constexpr std::size_t MaxFocusables = 64;
 
   UIRoot();
   UIRoot(const UIRoot &) = delete;
@@ -40,8 +45,7 @@ public:
 
   unsigned ComputeScale(sf::Vector2u targetSize) const;
   sf::View CreateView(sf::Vector2u targetSize) const;
-  sf::Vector2f MapWindowToUI(sf::Vector2i windowPixel,
-                             const sf::RenderTarget &target) const;
+  sf::Vector2f MapPixelToUI(sf::Vector2i targetPixel) const;
 
   Handle<UIElement> GetRoot() { return m_root.GetHandle(); }
   Handle<const UIElement> GetRoot() const { return m_root.GetHandle(); }
@@ -62,15 +66,37 @@ public:
   Handle<UIScreen> GetTopScreen();
   std::size_t GetScreenCount() const { return m_screenCount; }
 
+  Handle<UIElement> GetFocus() const { return m_focus; }
+  void Navigate(sf::Vector2f direction);
+  void Submit();
+  void Cancel();
+  void PointAt(sf::Vector2f point);
+  void ClickAt(sf::Vector2f point);
+
 private:
   void RefreshScreenUpdates();
   std::size_t FindFirstUpdatedScreen() const;
+  void RefreshFocus();
+  void SetFocus(Handle<UIElement> element);
+  void CollectFocusables();
+  void AddFocusables(UIElement &element);
+  bool IsCollectedFocusable(Handle<const UIElement> element) const;
+  Handle<UIElement> FindFocusableToward(sf::Vector2f direction) const;
+  void RefreshActionMap(action::UI &actions) const;
+  void HandleKeyboard(const action::UI &actions);
+  Handle<UIElement> FindFocusableAt(sf::Vector2f point) const;
+  void HandleMouse(const action::UI &actions);
 
   ZObjectRegistry m_registry{};
   OwningHandle<UIElement> m_root;
   sf::Vector2u m_referenceSize = DefaultReferenceSize;
   Handle<UIScreen> m_screens[MaxScreens]{};
   std::size_t m_screenCount = 0;
+  Handle<UIElement> m_focus;
+  Handle<UIElement> m_focusables[MaxFocusables]{};
+  std::size_t m_focusableCount = 0;
+  sf::Vector2f m_previousNavigation{};
+  sf::Vector2u m_targetSize = DefaultReferenceSize;
 };
 } // namespace zorynth
 

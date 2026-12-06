@@ -1,6 +1,10 @@
 #ifndef __ACTION_MAP
 #define __ACTION_MAP
 
+namespace sf {
+class Window;
+}
+
 namespace zorynth::action {
 class Input;
 
@@ -12,7 +16,8 @@ public:
   void Disable() { m_enabled = false; }
   bool IsEnabled() const { return m_enabled; }
 
-  virtual void Update(bool focused, const ActionMap *blockingMap) = 0;
+  virtual void Update(const sf::Window &window,
+                      const ActionMap *blockingMap) = 0;
   virtual bool IsBoundTo(const Input &input) const = 0;
 
 protected:
