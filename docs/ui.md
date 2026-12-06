@@ -67,7 +67,9 @@ enfant avec `PlaceChild(index, rect)`.
 - `outline_color`, `outline_thickness` : contour dessiné à l'intérieur du
   rectangle (épaisseur 0 par défaut, jamais négative) ;
 - `texture` : texture optionnelle (`AssetHandle<TextureAsset>`), étirée sur
-  tout le rectangle et teintée par la couleur de fond.
+  tout le rectangle et teintée par la couleur de fond ; liable à une data
+  source de type `AssetHandle<TextureAsset>` (voir
+  [Liaison des champs](#liaison-des-champs)).
 
 ### Texte
 
@@ -153,7 +155,8 @@ bar.BindProgress(context.DataSources.Acquire(PlayerHealthRatio));
 
 ### Liaison des champs
 
-`string` (texte) et `progress` (barre) sont des valeurs liables
+`string` (texte), `progress` (barre) et `texture` (panneau, donc bouton)
+sont des valeurs liables
 (`BindableValue`, voir
 [data-sources.md](data-sources.md#valeur-liable-bindablevaluet)) : en YAML,
 une valeur brute, une data source déclarée par nom, ou une source passée par
@@ -171,6 +174,9 @@ health_bar: {type: UIProgressBar, progress: {source: player.health_ratio}}
 - Le texte se lie aussi par code : `BindString(accès)` ou
   `BindString(source)`, `UnbindString()`, `IsStringBound()`. `SetString` reste
   utilisable, mais un changement de la source liée l'écrase ensuite.
+- La texture aussi : `BindTexture(accès)` ou `BindTexture(source)`,
+  `UnbindTexture()`, `IsTextureBound()` ; `SetTexture` reste utilisable de la
+  même façon.
 
 ## UIRoot
 
