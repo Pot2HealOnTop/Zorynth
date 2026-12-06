@@ -20,6 +20,9 @@ premier.
   - Sans focus de la fenêtre, une action reste inactive sauf si
     `WorkUnfocused` est vrai.
   - `BlockableByUI` : voir [Consommation par l'UI](#consommation-par-lui).
+- `PointerAction` : position de la souris en pixels dans la fenêtre
+  (`GetValue()`), lue par l'action elle-même ; `HasMovedThisFrame()`. Hors
+  focus ou map désactivée, la position ne bouge plus.
 - `ActionMap` : groupe d'actions activable / désactivable (`Enable`,
   `Disable`). `IsBoundTo(input)` dit si une de ses actions utilise cette
   entrée (`Input::IsSameAs` : même touche ou même bouton).
@@ -42,6 +45,7 @@ Seul `Movement` est bloquable par l'UI.
 | `Submit`   | `Action<bool>`         | `Entrée`, `Espace`                        |
 | `Cancel`   | `Action<bool>`         | `Échap`                                   |
 | `Click`    | `Action<bool>`         | bouton gauche de la souris                |
+| `Pointer`  | `PointerAction`        | position de la souris                     |
 
 Désactivée par défaut. `UIRoot` l'active à chaque frame tant que l'écran du
 sommet contient un élément focusable visible, et la désactive sinon (voir

@@ -100,8 +100,9 @@ Au rendu, l'UI est dessinée avec sa propre `sf::View` (`CreateView`) :
   référence, l'UI déborde de façon égale des deux côtés ;
 - la vue précédente de la fenêtre est restaurée après le dessin.
 
-`MapWindowToUI(pixel, target)` convertit un pixel de la fenêtre en
-coordonnées UI avec la même vue (pour la souris).
+`MapPixelToUI(pixel)` convertit un pixel de la cible en coordonnées UI avec
+la même échelle et le même centrage, d'après la taille de la cible du dernier
+`Render` (pour la souris). L'UI ne connaît pas la fenêtre.
 
 ### Mise en page
 
@@ -148,7 +149,7 @@ enfants). À chaque `Update`, après la mise en page :
     distance + 2 × écart latéral ; aucun, le focus ne bouge pas ;
   - `Submit` : `OnSubmit` de l'élément focusé ;
   - `Cancel` : `OnCancel` de l'écran du sommet ;
-  - souris (position convertie avec `MapWindowToUI`) : quand elle bouge, le
+  - souris (`Pointer`, converti avec `MapPixelToUI`) : quand elle bouge, le
     candidat survolé prend le focus ; `Click` donne le focus au candidat sous
     la souris et appelle son `OnSubmit`. En cas de chevauchement, le dernier
     dessiné (le plus profond) gagne.
@@ -162,6 +163,5 @@ coordonnées UI).
 `Game` possède un `UIRoot` :
 
 - `Initialize` après la scène, `CleanUp` avant la scène ;
-- `Update(context, window)` après `InputManager::Update` et avant
-  `Scene::Update` ; la fenêtre sert à lire la souris ;
+- `Update(context)` après `InputManager::Update` et avant `Scene::Update` ;
 - `Render` après `Scene::Render`, donc par-dessus le monde.
