@@ -21,6 +21,20 @@ protected:
   ~FatalContext();
 };
 
+class FatalListener {
+public:
+  static constexpr int MaxListeners = 8;
+
+  FatalListener(const FatalListener &) = delete;
+  FatalListener &operator=(const FatalListener &) = delete;
+
+  virtual void OnFatal() = 0;
+
+protected:
+  FatalListener();
+  ~FatalListener();
+};
+
 [[noreturn]] void
 Fatal(std::string_view message,
       const std::source_location &location = std::source_location::current());

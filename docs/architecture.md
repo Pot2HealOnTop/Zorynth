@@ -81,6 +81,9 @@ Les erreurs de programmation et de données passent par `Fatal(message)`
 (`src/core/Fatal.h`) : le message est affiché sur `stderr` avec l'emplacement
 dans le code, puis le programme s'arrête (`abort`). Les objets qui héritent de
 `FatalContext` (par exemple le lecteur YAML) ajoutent leur contexte au message.
+Les objets qui héritent de `FatalListener` (au plus 8) sont prévenus
+(`OnFatal`) juste avant l'arrêt, une seule fois, pour sauver ce qui peut
+l'être ; un `Fatal` pendant `OnFatal` ne les rappelle pas.
 
 ## Capacités fixes
 

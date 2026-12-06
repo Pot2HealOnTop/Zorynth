@@ -50,6 +50,7 @@ FindDirectChild(zorynth::Handle<zorynth::UIElement> parent,
 constexpr std::string_view CurrentExecutable = "/proc/self/exe";
 constexpr std::string_view ValidationArguments = " --validate 2>&1";
 constexpr std::string_view FatalMarker = "FATAL: ";
+constexpr std::string_view BackupExtension = ".backup";
 constexpr std::size_t ReadChunkSize = 4096;
 
 bool ReadFile(const std::string &path, std::string &content) {
@@ -193,6 +194,24 @@ void zorynth::UIAssetEditor::OnButtonPressed(UIButton &button) {
       RequestOpen(m_assetPaths[index]);
       return;
     }
+  }
+}
+
+void zorynth::UIAssetEditor::OnFatal() {
+  const bool hasPendingChange =
+      m_inspector.IsValid() && m_inspector.Get().ConsumeChange();
+  if (!IsOpen() || (!m_isModified && !hasPendingChange)) {
+    return;
+  }
+  const std::string backupPath = m_openedPath + std::string(BackupExtension);
+  if (m_document.TrySave(backupPath)) {
+    std::fprintf(stderr,
+                 "[zorynth] modifications non sauvegardées écrites "
+                 "dans %s\n",
+                 backupPath.c_str());
+  } else {
+    std::fprintf(stderr, "[zorynth] sauvegarde de secours impossible : %s\n",
+                 m_document.GetError().c_str());
   }
 }
 

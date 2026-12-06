@@ -19,7 +19,11 @@ build éditeur les valide.
 Une erreur récupérable (fichier illisible, YAML invalide, trop d'assets à
 lister…) ne plante pas l'éditeur : elle s'affiche dans sa ligne de statut.
 `Fatal` reste réservé aux bugs (par exemple une partie manquante dans le
-layout de l'éditeur).
+layout de l'éditeur). Si un `Fatal` arrive avec des modifications non
+sauvegardées, l'éditeur (un `FatalListener`) écrit le document à côté du
+fichier, avec l'extension `.backup` (`assets/ui/x.ui.yaml.backup`), sans
+toucher au fichier : il suffit de le renommer pour récupérer le travail. Les
+`.backup` sont ignorés par git et par le catalogue.
 
 ## Éditeur d'UI
 

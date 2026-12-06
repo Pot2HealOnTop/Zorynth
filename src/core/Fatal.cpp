@@ -15,6 +15,20 @@ struct FreeDeleter {
 
 const zorynth::FatalContext *Contexts[zorynth::FatalContext::MaxContexts]{};
 int ContextCount = 0;
+zorynth::FatalListener *Listeners[zorynth::FatalListener::MaxListeners]{};
+int ListenerCount = 0;
+
+void NotifyListeners() {
+  zorynth::FatalListener *listeners[zorynth::FatalListener::MaxListeners]{};
+  const int count = ListenerCount;
+  for (int index = 0; index < count; index++) {
+    listeners[index] = Listeners[index];
+  }
+  ListenerCount = 0;
+  for (int index = 0; index < count; index++) {
+    listeners[index]->OnFatal();
+  }
+}
 
 void PrintContexts() {
   const int count = ContextCount;
@@ -31,6 +45,7 @@ void PrintLocation(const std::source_location &location) {
 }
 
 [[noreturn]] void Abort() {
+  NotifyListeners();
   std::fflush(stderr);
   std::abort();
 }
@@ -49,6 +64,26 @@ zorynth::FatalContext::~FatalContext() {
     Fatal("FatalContext::~FatalContext: contexts must end in reverse order");
   }
   ContextCount--;
+}
+
+zorynth::FatalListener::FatalListener() {
+  if (ListenerCount >= MaxListeners) {
+    Fatal("FatalListener::FatalListener: too many listeners");
+  }
+  Listeners[ListenerCount] = this;
+  ListenerCount++;
+}
+
+zorynth::FatalListener::~FatalListener() {
+  for (int index = 0; index < ListenerCount; index++) {
+    if (Listeners[index] == this) {
+      for (int next = index + 1; next < ListenerCount; next++) {
+        Listeners[next - 1] = Listeners[next];
+      }
+      ListenerCount--;
+      return;
+    }
+  }
 }
 
 void zorynth::Fatal(std::string_view message,
