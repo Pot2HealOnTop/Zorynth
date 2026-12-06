@@ -17,6 +17,9 @@ un. Un côté peut donc être détruit sans casser l'autre.
   de setter.
 - `ValueDataSource<T>` : source simple modifiable. `Set(value)` ne notifie que
   si la valeur change (comparaison `==`).
+- `ConstantDataSource<T>` : valeur fixe donnée à la construction, ne notifie
+  jamais. Sert à passer une constante là où une `DataSource<T>` est attendue
+  (paramètre d'une source calculée, liaison d'un élément d'UI).
 - `DataSourceKey<T>` : clé typée d'une source, construite à la compilation à
   partir de son nom (hash FNV-1a 64 bits, comme `AssetKey`). Le registre
   compare des entiers ; le nom ne sert qu'aux messages d'erreur.
