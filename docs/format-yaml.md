@@ -158,3 +158,31 @@ Toute erreur de lecture est fatale et indique `fichier:ligne:colonne: raison`,
 suivie de `while reading fichier:ligne:colonne, near field '...'` quand elle
 survient pendant un `Describe`. Lancer `make` (ou `./bin/zorynth --validate`)
 suffit pour vérifier tous les fichiers.
+
+## Modifier et écrire un fichier
+
+`YamlDocument` (`src/yaml/YamlDocument.h`) peut aussi modifier un document
+chargé puis l'écrire, pour les éditeurs :
+
+```cpp
+YamlDocument document;
+document.Load("assets/ui/x.ui.yaml");
+const YamlNode bar = document.GetRoot().Find("children").Find("bar");
+document.SetScalarValue(bar, "progress", "0.75");
+document.RemoveKey(bar, "fill_color");
+document.Save("assets/ui/x.ui.yaml");
+```
+
+- `SetScalar(scalaire, valeur)` remplace la valeur d'un scalaire.
+- `SetScalarValue(mapping, clé, valeur)` remplace la valeur de la clé, ou
+  l'ajoute à la fin du mapping.
+- `AddMapping(mapping, clé)` et `AddSequence(mapping, clé)` ajoutent (ou
+  remplacent) une valeur vide sous la clé et la renvoient ;
+  `AppendScalar(séquence, valeur)` ajoute un élément à une séquence.
+- `RemoveKey(mapping, clé)` et `RemoveItem(séquence, index)` retirent une
+  valeur ; un `YamlNode` vers une valeur retirée ne doit plus être utilisé.
+- `Save(chemin)` écrit le document ; l'ordre des clés et le style des
+  collections (`{...}`, `[...]`) sont conservés, pas les commentaires ni la
+  mise en forme exacte. Les guillemets ne sont ajoutés que si nécessaire.
+- Un nœud d'un autre document, ou d'un genre qui ne correspond pas à
+  l'opération (par exemple `SetScalar` sur un mapping), est refusé (Fatal).
