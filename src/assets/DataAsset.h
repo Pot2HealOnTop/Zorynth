@@ -31,6 +31,14 @@ public:
 private:
   T m_value{};
 };
+
+template <typename T> struct DataAssetValue {
+  using Type = void;
+};
+
+template <typename T> struct DataAssetValue<DataAsset<T>> {
+  using Type = T;
+};
 } // namespace zorynth
 
 #endif // __DATA_ASSET

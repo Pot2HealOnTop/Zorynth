@@ -174,6 +174,10 @@ protected:
   virtual void EnumField(std::string_view name, int &index,
                          const std::string_view *names, int count) = 0;
 
+  template <typename T> static SoftAsset<T> MakeSoftAsset(std::uint64_t key) {
+    return SoftAsset<T>::FromKeyValue(key);
+  }
+
 private:
   template <typename T> static bool IsComponentOf(const Component &component) {
     return dynamic_cast<const T *>(&component) != nullptr;
