@@ -31,6 +31,23 @@ void zorynth::LocalDataSources::AddFiltered(std::string_view name,
   }
 }
 
+std::string_view zorynth::LocalDataSources::GetName(int index) const {
+  return GetEntry(index).Name;
+}
+
+zorynth::DataSourceTypeId
+zorynth::LocalDataSources::GetValueType(int index) const {
+  return GetEntry(index).ValueType;
+}
+
+const zorynth::LocalDataSources::Entry &
+zorynth::LocalDataSources::GetEntry(int index) const {
+  if (index < 0 || index >= m_count) {
+    Fatal("LocalDataSources::GetEntry: index out of range");
+  }
+  return m_entries[index];
+}
+
 zorynth::DataSourceTypeId
 zorynth::LocalDataSources::FindType(std::string_view name) const {
   const int index = FindEntry(name, m_count);

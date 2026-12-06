@@ -79,6 +79,9 @@ public:
   Handle<const UIElement> GetChild(std::size_t index) const;
 
   LocalDataSources &GetLocalSources();
+  const LocalDataSources *FindLocalSources() const {
+    return m_localSources.get();
+  }
   void PassSource(std::string_view name, DataSourceBase &source);
   void PassSource(std::string_view name, DataSourceAccess access);
   void PassSourceByName(std::string_view name, std::string_view sourceName);
