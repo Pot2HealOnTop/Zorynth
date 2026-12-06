@@ -13,6 +13,9 @@ public:
   void SetModal(bool isModal) { m_isModal = isModal; }
   bool IsModal() const { return m_isModal; }
 
+  void Close() { m_isCloseRequested = true; }
+  bool IsCloseRequested() const { return m_isCloseRequested; }
+
 protected:
   virtual void OnCancel() {}
 
@@ -20,6 +23,7 @@ private:
   friend class UIRoot;
 
   bool m_isModal = false;
+  bool m_isCloseRequested = false;
 };
 } // namespace zorynth
 
