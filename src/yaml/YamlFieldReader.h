@@ -20,6 +20,10 @@ public:
                   Handle<Entity> entity = {},
                   const EntityDirectory *directory = nullptr);
 
+  struct SingleValue {};
+
+  YamlFieldReader(SingleValue, YamlNode value, AssetManager &assets);
+
   using FieldVisitor::Field;
   void Field(std::string_view name, bool &value) override;
   void Field(std::string_view name, int &value) override;
@@ -73,6 +77,7 @@ private:
   const EntityDirectory *m_directory = nullptr;
   const IDataSourceScope *m_dataSourceScope = nullptr;
   std::unique_ptr<YamlFieldReader> m_object;
+  bool m_isSingleValue = false;
   bool m_isRead[MaxFields]{};
 };
 } // namespace zorynth

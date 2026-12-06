@@ -338,10 +338,14 @@ void zorynth::YamlFieldReader::EnumField(std::string_view name, int &index,
   }
 }
 
+zorynth::YamlFieldReader::YamlFieldReader(SingleValue, YamlNode value,
+                                          AssetManager &assets)
+    : m_fields(value), m_assets(assets), m_isSingleValue(true) {}
+
 void zorynth::YamlFieldReader::CheckAllFieldsRead() {
   m_lastFieldName = {};
   m_lastField = {};
-  if (!m_fields.IsValid()) {
+  if (!m_fields.IsValid() || m_isSingleValue) {
     return;
   }
   const int count = m_fields.GetCount();
@@ -358,6 +362,10 @@ zorynth::YamlNode zorynth::YamlFieldReader::Take(std::string_view name) {
   m_lastField = {};
   if (!m_fields.IsValid()) {
     return {};
+  }
+  if (m_isSingleValue) {
+    m_lastField = m_fields;
+    return m_lastField;
   }
   const int count = m_fields.GetCount();
   for (int index = 0; index < count; index++) {
