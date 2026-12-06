@@ -38,6 +38,7 @@ void zorynth::Game::Update() {
 #endif
     m_ui.Update(context);
     m_scene.Update(context);
+    m_dataSources.CollectUnused();
 
     m_window.clear();
     m_scene.Render(m_window);

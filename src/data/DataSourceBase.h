@@ -3,7 +3,7 @@
 
 namespace zorynth {
 class IDataSourceListener;
-class DataSourceRegistry;
+class DataSourceAccess;
 template <typename T> class DataSource;
 
 using DataSourceTypeId = const void *;
@@ -32,22 +32,25 @@ public:
 
   DataSourceTypeId GetValueType() const { return m_valueType; }
   int GetListenerCount() const { return m_listenerCount; }
-  bool IsRegistered() const { return m_registry != nullptr; }
+  int GetUseCount() const { return m_useCount; }
+  bool IsUsed() const { return m_useCount > 0; }
 
 protected:
   void Notify();
 
 private:
   template <typename T> friend class DataSource;
-  friend class DataSourceRegistry;
+  friend class DataSourceAccess;
 
   explicit DataSourceBase(DataSourceTypeId valueType);
   int FindListener(const IDataSourceListener &listener) const;
+  void AddUse() { m_useCount++; }
+  void RemoveUse();
 
   DataSourceTypeId m_valueType = nullptr;
   IDataSourceListener *m_listeners[MaxListeners]{};
   int m_listenerCount = 0;
-  DataSourceRegistry *m_registry = nullptr;
+  int m_useCount = 0;
 };
 } // namespace zorynth
 
