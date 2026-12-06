@@ -11,11 +11,14 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <string_view>
 #include <tuple>
 #include <utility>
 
 namespace zorynth {
+class DynamicDataSourceDeclaration;
+
 class DataSourceRegistry {
 public:
   static constexpr int MaxSources = 128;
@@ -70,6 +73,8 @@ public:
 
   [[nodiscard]] DataSourceAccess AcquireDeclared(std::string_view name);
 
+  DataSourceBase &FindOrAdd(const DynamicDataSourceDeclaration &declaration);
+
   template <typename T> bool Contains(DataSourceKey<T> key) const {
     return FindEntry(key.GetValue()) >= 0;
   }
@@ -80,7 +85,7 @@ public:
 private:
   struct Entry {
     std::uint64_t Key = 0;
-    std::string_view Name;
+    std::string Name;
     std::unique_ptr<DataSourceBase> Source;
   };
 

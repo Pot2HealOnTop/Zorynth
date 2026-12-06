@@ -1,6 +1,8 @@
 #include "data/DataSourceRegistry.h"
 #include "core/Fatal.h"
+#include "core/Hash.h"
 #include "data/DataSourceDeclaration.h"
+#include "data/DynamicDataSourceDeclaration.h"
 #include <string>
 #include <utility>
 
@@ -26,6 +28,17 @@ zorynth::DataSourceRegistry::AcquireDeclared(std::string_view name) {
           std::string(name) + "'");
   }
   return DataSourceAccess(declaration->FindOrCreate(*this));
+}
+
+zorynth::DataSourceBase &zorynth::DataSourceRegistry::FindOrAdd(
+    const DynamicDataSourceDeclaration &declaration) {
+  const std::string_view name = declaration.GetName();
+  const std::uint64_t key = HashFnv1a(name);
+  DataSourceBase *existing = FindSource(key, name, declaration.GetValueType());
+  if (existing != nullptr) {
+    return *existing;
+  }
+  return AddSource(key, name, declaration.CreateSource(*this));
 }
 
 zorynth::DataSourceBase &
