@@ -4,7 +4,7 @@
 #include "assets/Asset.h"
 #include "assets/AssetKey.h"
 #include "ui/UIElement.h"
-#include "yaml/YamlDocument.h"
+#include "yaml/YamlHierarchy.h"
 #include "yaml/YamlNode.h"
 #include <string_view>
 
@@ -43,7 +43,7 @@ private:
   void AddChildren(UIElement &parent, YamlNode children,
                    AssetManager &assets) const;
 
-  YamlDocument m_document;
+  YamlHierarchy m_hierarchy;
   YamlNode m_ids[MaxElements]{};
   int m_idCount = 0;
 };
