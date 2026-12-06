@@ -252,20 +252,28 @@ children:
   lit leurs champs, récursivement. En pratique on passe par
   `UIRoot::PushScreen(layout, assets)` (voir [ui.md](ui.md#pile-décrans)).
 - Héritage `parent:` sur la racine, comme les entity assets (voir
-  [Héritage `parent:`](#héritage-parent)) : `ApplyTo` applique les fichiers
-  du plus ancien ancêtre au fichier lui-même. Un champ redéfini écrase celui
-  du parent ; une liste redéfinie (commandes…) remplace tout son contenu,
-  sans fusion. Les ids d'éléments sont uniques dans toute la chaîne, et une
-  source ne peut pas être redéclarée sur le même élément : un fichier enfant
-  ajoute des enfants et des sources, il ne modifie pas ceux du parent.
-  `parent` n'est accepté qu'à la racine.
+  [Héritage `parent:`](#héritage-parent)) : les fichiers sont fusionnés du
+  plus ancien ancêtre au fichier lui-même, élément par élément.
+  - Un champ redéfini écrase celui du parent ; une liste redéfinie
+    (commandes…) remplace tout son contenu, sans fusion.
+  - `sources` fusionne par nom : redéclarer une source la remplace (à sa
+    place d'origine), une nouvelle s'ajoute à la fin.
+  - `children` fusionne par id : un id déjà déclaré par un parent reprend
+    ses champs et ses enfants, sans `type` (il ne change pas) et au même
+    endroit de l'arbre ; un nouvel id s'ajoute à la fin de son parent.
+  - `parent` n'est accepté qu'à la racine.
 
 ```yaml
 parent: assets/screens/base_menu.ui.yaml
 modal: false
+sources:
+  menu.title: {type: string, value: "Options"}
 on_cancel: {command: close_screen, params: [self]}
 children:
-  options: {type: UIButton}
+  panel:
+    children:
+      title: {font: assets/fonts/alagard.ttf}
+      options: {type: UIButton}
 ```
 
 ## Data sources partagées (`*.sources.yaml`)

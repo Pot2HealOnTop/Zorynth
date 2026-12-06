@@ -28,6 +28,16 @@ zorynth::DataSourceTypeId FindSourceType(const zorynth::UIElement &element,
       zorynth::DataSourceDeclaration::Find(name);
   return declaration != nullptr ? declaration->GetValueType() : nullptr;
 }
+
+int FindSourceName(const zorynth::YamlNode *names, int count,
+                   std::string_view name) {
+  for (int index = 0; index < count; index++) {
+    if (names[index].GetScalar() == name) {
+      return index;
+    }
+  }
+  return count;
+}
 } // namespace
 
 bool zorynth::UIAsset::Load(std::string_view path, AssetManager &) {
@@ -41,43 +51,41 @@ bool zorynth::UIAsset::Load(std::string_view path, AssetManager &) {
     if (!root.IsValid()) {
       continue;
     }
-    CheckElement(root, true);
+    CheckElement(root, ElementLayerKind::Root);
+    m_rootLayers[m_rootLayerCount] = root;
+    m_rootLayerCount++;
     const YamlNode children = root.Find(ChildrenKey);
     if (children.IsValid()) {
-      CollectChildren(children);
+      CollectChildren(children, RootIndex, level);
     }
   }
   return true;
 }
 
 void zorynth::UIAsset::ApplyTo(UIElement &element, AssetManager &assets) const {
-  for (int level = 0; level < m_hierarchy.GetCount(); level++) {
-    const YamlNode root = m_hierarchy.GetRoot(level);
-    if (!root.IsValid()) {
-      continue;
-    }
-    ApplyFields(element, root, assets);
-    const YamlNode children = root.Find(ChildrenKey);
-    if (children.IsValid()) {
-      AddChildren(element, children, assets);
-    }
-  }
+  ApplyLayers(element, m_rootLayers, m_rootLayerCount, assets);
+  AddChildren(element, RootIndex, assets);
 }
 
-void zorynth::UIAsset::CheckElement(YamlNode description, bool isRoot) {
+void zorynth::UIAsset::CheckElement(YamlNode description,
+                                    ElementLayerKind kind) {
   if (!description.IsMapping()) {
     description.Fail("expected a mapping describing the element");
   }
   const YamlNode type = description.Find(TypeKey);
-  if (isRoot && type.IsValid()) {
+  if (kind == ElementLayerKind::Root && type.IsValid()) {
     type.Fail("the root of a ui asset has no " + Quote(TypeKey) +
               ", it describes the element the asset is applied to");
   }
-  if (!isRoot && !type.IsValid()) {
+  if (kind == ElementLayerKind::Override && type.IsValid()) {
+    type.Fail("this element is declared by a parent asset, its " +
+              Quote(TypeKey) + " cannot change");
+  }
+  if (kind == ElementLayerKind::Declaration && !type.IsValid()) {
     description.Fail("missing " + Quote(TypeKey) + " key");
   }
   const YamlNode parent = description.Find(YamlHierarchy::ParentKey);
-  if (!isRoot && parent.IsValid()) {
+  if (kind != ElementLayerKind::Root && parent.IsValid()) {
     parent.Fail("only the root of a ui asset has a " +
                 Quote(YamlHierarchy::ParentKey));
   }
@@ -97,71 +105,117 @@ void zorynth::UIAsset::CheckElement(YamlNode description, bool isRoot) {
   }
 }
 
-void zorynth::UIAsset::CollectChildren(YamlNode children) {
+void zorynth::UIAsset::CollectChildren(YamlNode children, int parentIndex,
+                                       int level) {
   const int count = children.GetCount();
   for (int index = 0; index < count; index++) {
-    AddId(children.GetKey(index));
     const YamlNode description = children.GetValue(index);
-    CheckElement(description, false);
+    const int elementIndex =
+        AddLayer(children.GetKey(index), description, parentIndex, level);
     const YamlNode grandChildren = description.Find(ChildrenKey);
     if (grandChildren.IsValid()) {
-      CollectChildren(grandChildren);
+      CollectChildren(grandChildren, elementIndex, level);
     }
   }
 }
 
-void zorynth::UIAsset::AddId(YamlNode id) {
+int zorynth::UIAsset::AddLayer(YamlNode id, YamlNode description,
+                               int parentIndex, int level) {
   if (!IsValidAssetName(id.GetScalar())) {
     id.Fail("element id must be lowercase letters, digits or '_'");
   }
-  if (HasId(id.GetScalar())) {
+  const int existingIndex = FindElement(id.GetScalar());
+  if (existingIndex == NotFound) {
+    if (m_elementCount >= MaxElements) {
+      id.Fail("too many elements (max " + std::to_string(MaxElements) + ")");
+    }
+    CheckElement(description, ElementLayerKind::Declaration);
+    ElementLayers &element = m_elements[m_elementCount];
+    element.Id = id;
+    element.ParentIndex = parentIndex;
+    element.LastLevel = level;
+    element.Layers[0] = description;
+    element.LayerCount = 1;
+    m_elementCount++;
+    return m_elementCount - 1;
+  }
+  ElementLayers &element = m_elements[existingIndex];
+  if (element.LastLevel == level) {
     id.Fail("element id " + Quote(id.GetScalar()) +
             " is already used in this ui asset");
   }
-  if (m_idCount >= MaxElements) {
-    id.Fail("too many elements (max " + std::to_string(MaxElements) + ")");
+  if (element.ParentIndex != parentIndex) {
+    id.Fail("element id " + Quote(id.GetScalar()) +
+            " is declared under another parent by a parent asset");
   }
-  m_ids[m_idCount] = id;
-  m_idCount++;
+  CheckElement(description, ElementLayerKind::Override);
+  element.LastLevel = level;
+  element.Layers[element.LayerCount] = description;
+  element.LayerCount++;
+  return existingIndex;
+}
+
+int zorynth::UIAsset::FindElement(std::string_view id) const {
+  for (int index = 0; index < m_elementCount; index++) {
+    if (m_elements[index].Id.GetScalar() == id) {
+      return index;
+    }
+  }
+  return NotFound;
 }
 
 bool zorynth::UIAsset::HasId(std::string_view id) const {
-  for (int index = 0; index < m_idCount; index++) {
-    if (m_ids[index].GetScalar() == id) {
-      return true;
-    }
-  }
-  return false;
+  return FindElement(id) != NotFound;
 }
 
-void zorynth::UIAsset::AddSources(UIElement &element, YamlNode sources,
-                                  AssetManager &assets) {
-  if (!sources.IsMapping()) {
-    sources.Fail("expected a mapping of data source names");
+void zorynth::UIAsset::AddSources(UIElement &element, const YamlNode *layers,
+                                  int layerCount, AssetManager &assets) {
+  YamlNode names[LocalDataSources::MaxSources]{};
+  YamlNode descriptions[LocalDataSources::MaxSources]{};
+  int count = 0;
+  for (int layer = 0; layer < layerCount; layer++) {
+    const YamlNode sources = layers[layer].Find(SourcesKey);
+    if (!sources.IsValid()) {
+      continue;
+    }
+    if (!sources.IsMapping()) {
+      sources.Fail("expected a mapping of data source names");
+    }
+    for (int index = 0; index < sources.GetCount(); index++) {
+      const YamlNode name = sources.GetKey(index);
+      const int found = FindSourceName(names, count, name.GetScalar());
+      if (found == count) {
+        if (count >= LocalDataSources::MaxSources) {
+          name.Fail("too many data sources on this element (max " +
+                    std::to_string(LocalDataSources::MaxSources) + ")");
+        }
+        names[count] = name;
+        count++;
+      }
+      descriptions[found] = sources.GetValue(index);
+    }
   }
-  const int count = sources.GetCount();
   for (int index = 0; index < count; index++) {
-    const YamlNode name = sources.GetKey(index);
-    const YamlNode description = sources.GetValue(index);
-    if (!DataSourceDeclaration::IsValidName(name.GetScalar())) {
-      name.Fail("data source name must be lowercase letters, digits, '_' "
-                "or '.'");
-    }
-    if (element.GetLocalSources().FindType(name.GetScalar()) != nullptr) {
-      name.Fail("data source " + Quote(name.GetScalar()) +
-                " is already declared on this element");
-    }
-    if (!description.IsMapping()) {
-      description.Fail("expected a mapping describing the data source");
-    }
-    if (description.Find(SourceFilterKey).IsValid()) {
-      AddFilteredSource(element, name, description);
-    } else if (description.Find(TypeKey).IsValid()) {
-      AddValueSource(element, name, description, assets);
-    } else {
-      description.Fail("expected a " + Quote(TypeKey) + " or a " +
-                       Quote(SourceFilterKey) + " key");
-    }
+    AddSource(element, names[index], descriptions[index], assets);
+  }
+}
+
+void zorynth::UIAsset::AddSource(UIElement &element, YamlNode name,
+                                 YamlNode description, AssetManager &assets) {
+  if (!DataSourceDeclaration::IsValidName(name.GetScalar())) {
+    name.Fail("data source name must be lowercase letters, digits, '_' "
+              "or '.'");
+  }
+  if (!description.IsMapping()) {
+    description.Fail("expected a mapping describing the data source");
+  }
+  if (description.Find(SourceFilterKey).IsValid()) {
+    AddFilteredSource(element, name, description);
+  } else if (description.Find(TypeKey).IsValid()) {
+    AddValueSource(element, name, description, assets);
+  } else {
+    description.Fail("expected a " + Quote(TypeKey) + " or a " +
+                     Quote(SourceFilterKey) + " key");
   }
 }
 
@@ -230,12 +284,16 @@ void zorynth::UIAsset::AddFilteredSource(UIElement &element, YamlNode name,
                                         paramCount);
 }
 
+void zorynth::UIAsset::ApplyLayers(UIElement &element, const YamlNode *layers,
+                                   int layerCount, AssetManager &assets) const {
+  AddSources(element, layers, layerCount, assets);
+  for (int layer = 0; layer < layerCount; layer++) {
+    ApplyFields(element, layers[layer], assets);
+  }
+}
+
 void zorynth::UIAsset::ApplyFields(UIElement &element, YamlNode description,
                                    AssetManager &assets) const {
-  const YamlNode sources = description.Find(SourcesKey);
-  if (sources.IsValid()) {
-    AddSources(element, sources, assets);
-  }
   YamlFieldReader reader(description, assets);
   reader.SetDataSourceScope(&element);
   reader.SetUIAsset(this);
@@ -247,19 +305,18 @@ void zorynth::UIAsset::ApplyFields(UIElement &element, YamlNode description,
   reader.CheckAllFieldsRead();
 }
 
-void zorynth::UIAsset::AddChildren(UIElement &parent, YamlNode children,
+void zorynth::UIAsset::AddChildren(UIElement &parent, int parentIndex,
                                    AssetManager &assets) const {
-  const int count = children.GetCount();
-  for (int index = 0; index < count; index++) {
-    const YamlNode description = children.GetValue(index);
-    const UIElementType &type =
-        *UIElementRegistry::Find(description.Find(TypeKey).GetScalar());
-    const Handle<UIElement> child = type.AddTo(parent);
-    child.Get().SetName(children.GetKey(index).GetScalar());
-    ApplyFields(child.Get(), description, assets);
-    const YamlNode grandChildren = description.Find(ChildrenKey);
-    if (grandChildren.IsValid()) {
-      AddChildren(child.Get(), grandChildren, assets);
+  for (int index = 0; index < m_elementCount; index++) {
+    const ElementLayers &element = m_elements[index];
+    if (element.ParentIndex != parentIndex) {
+      continue;
     }
+    const UIElementType &type =
+        *UIElementRegistry::Find(element.Layers[0].Find(TypeKey).GetScalar());
+    const Handle<UIElement> child = type.AddTo(parent);
+    child.Get().SetName(element.Id.GetScalar());
+    ApplyLayers(child.Get(), element.Layers, element.LayerCount, assets);
+    AddChildren(child.Get(), index, assets);
   }
 }
