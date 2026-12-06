@@ -129,6 +129,9 @@ public:
   bool IsFocused() const { return m_isFocused; }
   virtual bool IsCapturingKeyboard() const { return false; }
 
+  void SetInteractive(bool isInteractive) { m_isInteractive = isInteractive; }
+  bool IsInteractive() const { return m_isInteractive; }
+
 protected:
   virtual void OnInitialize(const GameContext &) {}
   virtual void OnUpdate(const GameContext &) {}
@@ -176,6 +179,7 @@ private:
   sf::FloatRect m_rect{};
   bool m_isVisible = true;
   bool m_isClippingChildren = false;
+  bool m_isInteractive = true;
   bool m_isUpdateEnabled = true;
   bool m_isInitialized = false;
   bool m_isFocusable = false;

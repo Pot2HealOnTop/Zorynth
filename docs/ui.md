@@ -25,6 +25,9 @@ entités ni components.
   SFML, combiné avec celui d'un ancêtre qui découpe aussi). Un point hors
   de ce rectangle ne touche pas les enfants (`IsPointUnclipped`) : ni clic ni
   survol. L'élément lui-même n'est pas découpé.
+- Interaction : `SetInteractive(false)` rend l'élément et ses descendants
+  inertes pour l'utilisateur (ni focus, ni clic, ni molette) ; ils restent
+  dessinés et mis à jour (aperçu de l'éditeur, par exemple).
 - Retrait : `RemoveChild(child)` ou `Destroy()` sont différés au début du
   prochain `Update` du parent, qui nettoie puis détruit l'enfant.
 - Cycle de vie : `Initialize`, `Update` et `CleanUp` sont récursifs. Un enfant

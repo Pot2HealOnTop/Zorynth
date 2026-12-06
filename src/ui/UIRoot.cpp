@@ -241,7 +241,7 @@ void zorynth::UIRoot::CollectFocusables() {
 }
 
 void zorynth::UIRoot::AddFocusables(UIElement &element) {
-  if (!element.IsVisible()) {
+  if (!element.IsVisible() || !element.IsInteractive()) {
     return;
   }
   if (element.IsFocusable()) {
@@ -351,7 +351,8 @@ void zorynth::UIRoot::ScrollAt(sf::Vector2f point, float delta) {
 bool zorynth::UIRoot::ScrollWithin(UIElement &element, sf::Vector2f point,
                                    float delta) {
   const bool isInside = element.GetRect().contains(point);
-  if (!element.IsVisible() || (element.IsClippingChildren() && !isInside)) {
+  if (!element.IsVisible() || !element.IsInteractive() ||
+      (element.IsClippingChildren() && !isInside)) {
     return false;
   }
   for (std::size_t index = element.GetChildCount(); index > 0; index--) {
