@@ -2,6 +2,7 @@
 #define __UI_BUTTON
 
 #include "core/Handle.h"
+#include "ui/UICommandList.h"
 #include "ui/UIPanel.h"
 #include <SFML/Graphics/Color.hpp>
 #include <cstddef>
@@ -30,6 +31,8 @@ public:
   void Press();
 
 protected:
+  void OnInitialize(const GameContext &context) override;
+  void OnCleanUp(const GameContext &context) override;
   void OnFocusGained() override { RefreshBackgroundColor(); }
   void OnFocusLost() override { RefreshBackgroundColor(); }
   void OnSubmit() override { Press(); }
@@ -42,6 +45,7 @@ private:
   sf::Color m_focusedColor = DefaultFocusedColor;
   Handle<ZObject> m_listeners[MaxListeners]{};
   std::size_t m_listenerCount = 0;
+  UICommandList m_onPress;
 };
 } // namespace zorynth
 

@@ -5,7 +5,8 @@
 #include <cmath>
 #include <string>
 
-void zorynth::UIDemoScreen::OnInitialize(const GameContext &) {
+void zorynth::UIDemoScreen::OnInitialize(const GameContext &context) {
+  UIScreen::OnInitialize(context);
   m_decreaseButton = FindButton("decrease");
   m_increaseButton = FindButton("increase");
   m_closeButton = FindButton("close");
