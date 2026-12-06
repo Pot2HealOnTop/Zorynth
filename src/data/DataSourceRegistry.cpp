@@ -9,7 +9,7 @@
 int zorynth::DataSourceRegistry::CollectUnused() {
   int collected = 0;
   for (int index = m_count - 1; index >= 0; index--) {
-    if (m_entries[index].Source->IsUsed()) {
+    if (m_entries[index].IsPersistent || m_entries[index].Source->IsUsed()) {
       continue;
     }
     m_count--;
@@ -38,7 +38,10 @@ zorynth::DataSourceBase &zorynth::DataSourceRegistry::FindOrAdd(
   if (existing != nullptr) {
     return *existing;
   }
-  return AddSource(key, name, declaration.CreateSource(*this));
+  DataSourceBase &source =
+      AddSource(key, name, declaration.CreateSource(*this));
+  m_entries[m_count - 1].IsPersistent = declaration.IsPersistent();
+  return source;
 }
 
 zorynth::DataSourceBase &

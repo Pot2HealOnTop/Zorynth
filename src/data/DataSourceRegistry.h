@@ -87,6 +87,7 @@ private:
     std::uint64_t Key = 0;
     std::string Name;
     std::unique_ptr<DataSourceBase> Source;
+    bool IsPersistent = false;
   };
 
   template <typename T>
