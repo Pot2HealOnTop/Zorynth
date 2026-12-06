@@ -3,6 +3,7 @@
 
 #include "data/DataSource.h"
 #include "data/DataSourceBase.h"
+#include "data/DataSourceHandle.h"
 #include "data/FilteredDataSource.h"
 #include <cstddef>
 #include <memory>
@@ -26,6 +27,8 @@ public:
 
   virtual std::unique_ptr<DataSourceBase>
   CreateSource(DataSourceBase *const *params, int paramCount) const = 0;
+  virtual std::unique_ptr<DataSourceBase>
+  CreateSource(const DataSourceAccess *params, int paramCount) const = 0;
 
   static const DataSourceFilter *Find(std::string_view name);
   static int GetCount();
@@ -37,6 +40,7 @@ protected:
   ~DataSourceFilter() = default;
 
   void CheckParams(DataSourceBase *const *params, int paramCount) const;
+  void CheckParams(const DataSourceAccess *params, int paramCount) const;
 
 private:
   std::string_view m_name;
@@ -64,6 +68,12 @@ public:
     return CreateFiltered(params, std::index_sequence_for<TParams...>{});
   }
 
+  std::unique_ptr<DataSourceBase> CreateSource(const DataSourceAccess *params,
+                                               int paramCount) const override {
+    CheckParams(params, paramCount);
+    return CreateFiltered(params, std::index_sequence_for<TParams...>{});
+  }
+
 private:
   static constexpr DataSourceTypeId ParamTypes[] = {
       GetDataSourceTypeId<TParams>()...};
@@ -74,6 +84,14 @@ private:
                  std::index_sequence<Index...>) const {
     return std::make_unique<FilteredDataSource<TResult, TParams...>>(
         m_filter, static_cast<DataSource<TParams> &>(*params[Index])...);
+  }
+
+  template <std::size_t... Index>
+  std::unique_ptr<DataSourceBase>
+  CreateFiltered(const DataSourceAccess *params,
+                 std::index_sequence<Index...>) const {
+    return std::make_unique<FilteredDataSource<TResult, TParams...>>(
+        m_filter, params[Index].template As<TParams>()...);
   }
 
   Filter m_filter;

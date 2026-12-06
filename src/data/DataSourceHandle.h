@@ -9,6 +9,7 @@
 
 namespace zorynth {
 class DataSourceRegistry;
+template <typename T> class DataSourceHandle;
 
 class DataSourceAccess {
 public:
@@ -33,6 +34,8 @@ public:
 
   bool IsValid() const { return m_source != nullptr; }
   explicit operator bool() const { return IsValid(); }
+
+  template <typename T> DataSourceHandle<T> As() const;
 
   DataSourceBase &GetSource() const {
     if (m_source == nullptr) {
@@ -69,9 +72,18 @@ public:
 
 private:
   friend class DataSourceRegistry;
+  friend class DataSourceAccess;
 
   explicit DataSourceHandle(DataSource<T> &source) : DataSourceAccess(source) {}
 };
+
+template <typename T> DataSourceHandle<T> DataSourceAccess::As() const {
+  DataSourceBase &source = GetSource();
+  if (source.GetValueType() != GetDataSourceTypeId<T>()) {
+    Fatal("DataSourceAccess::As: source holds another value type");
+  }
+  return DataSourceHandle<T>(static_cast<DataSource<T> &>(source));
+}
 
 template <typename T> class ValueDataSourceHandle : public DataSourceAccess {
 public:
