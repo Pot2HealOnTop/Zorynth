@@ -3,6 +3,7 @@
 
 #include "input/Action.h"
 #include "input/ActionMap.h"
+#include "input/PointerAction.h"
 #include <SFML/System/Vector2.hpp>
 #include <SFML/Window/Window.hpp>
 
@@ -27,6 +28,7 @@ public:
     Submit.Update(focused, m_enabled, blockingMap);
     Cancel.Update(focused, m_enabled, blockingMap);
     Click.Update(focused, m_enabled, blockingMap);
+    Pointer.Update(window, m_enabled);
   }
 
   bool IsBoundTo(const Input &input) const override {
@@ -38,6 +40,7 @@ public:
   Action<bool> Submit;
   Action<bool> Cancel;
   Action<bool> Click;
+  PointerAction Pointer;
 };
 } // namespace zorynth::action
 
