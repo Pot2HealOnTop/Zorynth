@@ -151,6 +151,7 @@ Les clés partagées par plusieurs parties du jeu sont déclarées dans
 | ----------------- | ------------------- | ------- | -------------------------------- |
 | `PlayerHealth`    | `player.health`     | `float` | `PlayerHealthPublisherComponent` |
 | `PlayerMaxHealth` | `player.max_health` | `float` | `PlayerHealthPublisherComponent` |
+| `PlayerHealthRatio` | `player.health_ratio` | `float` | filtrée : `ComputeRatio(PlayerHealth, PlayerMaxHealth)` |
 
 `PlayerHealthPublisherComponent` (`{health: self}`, sur le knight) recopie à
 chaque frame la vie et la vie max de son `HealthComponent` dans ces sources ;
