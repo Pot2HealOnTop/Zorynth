@@ -1,0 +1,21 @@
+type: UIAssetEditor
+children:
+  sidebar:
+    type: UIPanel
+    anchor_max: [0, 1]
+    size: [280, 0]
+    background_color: [25, 25, 32]
+    children:
+      asset_list:
+        type: UIScrollView
+        padding: 8
+        spacing: 4
+  title:
+    type: UIText
+    anchor_max: [1, 0]
+    position: [296, 8]
+    size: [-304, 32]
+    string: "Aucun asset ouvert"
+    font: assets/fonts/alagard.ttf
+    character_size: 24
+    alignment: [0, 0.5]
