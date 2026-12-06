@@ -3,6 +3,7 @@
 #include "core/GameContext.h"
 #include "ui/UIElementType.h"
 #include <SFML/Graphics/RenderTarget.hpp>
+#include <utility>
 
 namespace {
 const zorynth::UIElementRegistration<zorynth::UIElement>
@@ -77,6 +78,29 @@ zorynth::LocalDataSources &zorynth::UIElement::GetLocalSources() {
     m_localSources = std::make_unique<LocalDataSources>();
   }
   return *m_localSources;
+}
+
+void zorynth::UIElement::CheckPassedSource(std::string_view name) const {
+  if (m_isInitialized) {
+    Fatal("UIElement::PassSource: element '" + m_name +
+          "' is already initialized, pass '" + std::string(name) + "' before");
+  }
+  if (m_localSources == nullptr || m_localSources->FindType(name) == nullptr) {
+    Fatal("UIElement::PassSource: element '" + m_name +
+          "' declares no source '" + std::string(name) + "'");
+  }
+}
+
+void zorynth::UIElement::PassSource(std::string_view name,
+                                    DataSourceBase &source) {
+  CheckPassedSource(name);
+  m_localSources->Pass(name, source);
+}
+
+void zorynth::UIElement::PassSource(std::string_view name,
+                                    DataSourceAccess access) {
+  CheckPassedSource(name);
+  m_localSources->Pass(name, std::move(access));
 }
 
 zorynth::DataSourceTypeId
