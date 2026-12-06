@@ -1,6 +1,7 @@
 #include "core/Game.h"
+#include "assets/UIAsset.h"
 #include "core/GameContext.h"
-#include "ui/UIHudScreen.h"
+#include "generated/AssetCatalog.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 
 zorynth::Game::Game() : 
@@ -20,7 +21,7 @@ void zorynth::Game::Initialize() {
   GameContext context = CreateContext();
   m_scene.Initialize(context);
   m_ui.Initialize(context);
-  m_ui.PushScreen<UIHudScreen>();
+  m_ui.PushScreen(*m_assets.Load(catalog::ScreensHudUI.GetKey()), m_assets);
 }
 
 void zorynth::Game::Update() {
