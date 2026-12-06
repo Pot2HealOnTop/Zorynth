@@ -1,6 +1,7 @@
 #include "yaml/YamlFieldReader.h"
 #include "core/Entity.h"
 #include "core/EntityDirectory.h"
+#include "data/BindableValue.h"
 #include "yaml/YamlDocument.h"
 #include <charconv>
 #include <cmath>
@@ -11,6 +12,8 @@
 namespace {
 constexpr int MaxColorComponent = 255;
 constexpr std::string_view TypeKey = "type";
+constexpr std::string_view SourceKey = "source";
+constexpr std::string_view FilterKey = "filter";
 
 template <typename T> T ParseNumber(zorynth::YamlNode node) {
   const std::string_view text = node.GetScalar();
@@ -180,6 +183,30 @@ void zorynth::YamlFieldReader::Field(std::string_view name,
   if (node.IsValid()) {
     value = node.GetScalar();
   }
+}
+
+zorynth::FieldVisitor::BindingFieldKind zorynth::YamlFieldReader::BindingField(
+    std::string_view name, std::string &sourceName, std::string &filterName,
+    DataSourceTypeId valueType) {
+  const YamlNode node = Take(name);
+  if (!node.IsValid()) {
+    return BindingFieldKind::Absent;
+  }
+  if (!node.IsMapping()) {
+    return BindingFieldKind::Value;
+  }
+  YamlFieldReader binding(node, m_assets);
+  binding.Field(SourceKey, sourceName);
+  binding.Field(FilterKey, filterName);
+  binding.CheckAllFieldsRead();
+  if (sourceName.empty()) {
+    node.Fail("missing '" + std::string(SourceKey) + "' key");
+  }
+  const std::string error = FindBindingError(sourceName, filterName, valueType);
+  if (!error.empty()) {
+    node.Fail(error);
+  }
+  return BindingFieldKind::Source;
 }
 
 zorynth::FieldVisitor *

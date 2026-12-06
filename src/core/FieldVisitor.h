@@ -8,6 +8,7 @@
 #include "core/EnumName.h"
 #include "core/Handle.h"
 #include "core/PolymorphicType.h"
+#include "data/DataSourceBase.h"
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Angle.hpp>
@@ -21,6 +22,8 @@
 #include <type_traits>
 
 namespace zorynth {
+template <typename T> class BindableValue;
+
 class FieldVisitor {
 public:
   virtual ~FieldVisitor() = default;
@@ -132,7 +135,28 @@ public:
     EndObject();
   }
 
+  template <typename T>
+  void Field(std::string_view name, BindableValue<T> &value) {
+    std::string sourceName;
+    std::string filterName;
+    const BindingFieldKind kind =
+        BindingField(name, sourceName, filterName, GetDataSourceTypeId<T>());
+    if (kind == BindingFieldKind::Source) {
+      value.SetSource(sourceName, filterName);
+    } else if (kind == BindingFieldKind::Value) {
+      T rawValue = value.GetValue();
+      Field(name, rawValue);
+      value.SetValue(rawValue);
+    }
+  }
+
 protected:
+  enum class BindingFieldKind { Absent, Value, Source };
+
+  virtual BindingFieldKind BindingField(std::string_view name,
+                                        std::string &sourceName,
+                                        std::string &filterName,
+                                        DataSourceTypeId valueType) = 0;
   virtual FieldVisitor *BeginObject(std::string_view name, int &typeIndex,
                                     const std::string_view *typeNames,
                                     int typeCount) = 0;
