@@ -4,11 +4,14 @@
 #include "core/Fatal.h"
 #include "core/Handle.h"
 #include "core/ZObject.h"
+#include "data/IDataSourceScope.h"
+#include "data/LocalDataSources.h"
 #include <SFML/Graphics/Drawable.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RenderStates.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -22,7 +25,7 @@ namespace zorynth {
 class FieldVisitor;
 struct GameContext;
 
-class UIElement : public ZObject, public sf::Drawable {
+class UIElement : public ZObject, public sf::Drawable, public IDataSourceScope {
 public:
   static constexpr std::size_t MaxChildren = 32;
 
@@ -73,6 +76,10 @@ public:
   std::size_t GetChildCount() const { return m_childCount; }
   Handle<UIElement> GetChild(std::size_t index);
   Handle<const UIElement> GetChild(std::size_t index) const;
+
+  LocalDataSources &GetLocalSources();
+  DataSourceTypeId FindLocalType(std::string_view name) const override;
+  DataSourceBase *FindLocalSource(std::string_view name) const override;
 
   void SetName(std::string_view name) { m_name = name; }
   const std::string &GetName() const { return m_name; }
@@ -130,6 +137,7 @@ private:
 
   std::string m_name;
   Handle<UIElement> m_parent;
+  std::unique_ptr<LocalDataSources> m_localSources;
   OwningHandle<UIElement> m_children[MaxChildren]{};
   std::size_t m_childCount = 0;
   Handle<UIElement> m_pendingRemove[MaxChildren]{};
