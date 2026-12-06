@@ -28,6 +28,7 @@ void zorynth::UIElement::Initialize(const GameContext &context) {
   if (m_localSources != nullptr) {
     const IDataSourceScope *parentScope =
         m_parent.IsValid() ? &m_parent.Get() : nullptr;
+    m_localSources->ResolvePassedNames(context.DataSources, parentScope);
     m_localSources->CreateFiltered(context.DataSources, parentScope);
   }
   OnInitialize(context);
@@ -101,6 +102,12 @@ void zorynth::UIElement::PassSource(std::string_view name,
                                     DataSourceAccess access) {
   CheckPassedSource(name);
   m_localSources->Pass(name, std::move(access));
+}
+
+void zorynth::UIElement::PassSourceByName(std::string_view name,
+                                          std::string_view sourceName) {
+  CheckPassedSource(name);
+  m_localSources->PassByName(name, sourceName);
 }
 
 zorynth::DataSourceTypeId

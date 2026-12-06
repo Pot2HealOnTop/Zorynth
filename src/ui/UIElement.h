@@ -81,6 +81,7 @@ public:
   LocalDataSources &GetLocalSources();
   void PassSource(std::string_view name, DataSourceBase &source);
   void PassSource(std::string_view name, DataSourceAccess access);
+  void PassSourceByName(std::string_view name, std::string_view sourceName);
   DataSourceTypeId FindLocalType(std::string_view name) const override;
   DataSourceBase *FindLocalSource(std::string_view name) const override;
   bool IsLocalWritable(std::string_view name) const override;

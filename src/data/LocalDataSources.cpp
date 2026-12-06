@@ -70,6 +70,36 @@ void zorynth::LocalDataSources::Pass(std::string_view name,
   entry.PassedAccess = std::move(access);
 }
 
+void zorynth::LocalDataSources::PassByName(std::string_view name,
+                                           std::string_view sourceName) {
+  const int index = FindEntry(name, m_count);
+  if (index < 0) {
+    Fatal("LocalDataSources::PassByName: no local source '" +
+          std::string(name) + "' to pass a source to");
+  }
+  m_entries[index].PassedSourceName = sourceName;
+}
+
+void zorynth::LocalDataSources::ResolvePassedNames(
+    DataSourceRegistry &registry, const IDataSourceScope *parentScope) {
+  for (int index = 0; index < m_count; index++) {
+    Entry &entry = m_entries[index];
+    if (entry.PassedSourceName.empty()) {
+      continue;
+    }
+    const std::string sourceName = std::move(entry.PassedSourceName);
+    entry.PassedSourceName.clear();
+    DataSourceBase *local = parentScope != nullptr
+                                ? parentScope->FindLocalSource(sourceName)
+                                : nullptr;
+    if (local != nullptr) {
+      Pass(entry.Name, *local);
+    } else {
+      Pass(entry.Name, registry.AcquireDeclared(sourceName));
+    }
+  }
+}
+
 void zorynth::LocalDataSources::CreateFiltered(
     DataSourceRegistry &registry, const IDataSourceScope *parentScope) {
   for (int index = 0; index < m_count; index++) {
