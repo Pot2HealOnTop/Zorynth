@@ -12,8 +12,10 @@
 #include "ui/UIScreen.h"
 #include "ui/UIScrollView.h"
 #include "ui/UIText.h"
+#include "ui/UITextField.h"
 #include "ui/UITreeNode.h"
 #include "ui/UITreeView.h"
+#include <cctype>
 #include <cstddef>
 #include <cstdio>
 #include <filesystem>
@@ -117,6 +119,27 @@ bool ValidateAssets(std::string &error) {
   return false;
 }
 
+char ToLower(char character) {
+  return static_cast<char>(std::tolower(static_cast<unsigned char>(character)));
+}
+
+bool ContainsIgnoringCase(std::string_view text, std::string_view pattern) {
+  if (pattern.size() > text.size()) {
+    return false;
+  }
+  for (std::size_t start = 0; start + pattern.size() <= text.size(); start++) {
+    std::size_t matched = 0;
+    while (matched < pattern.size() &&
+           ToLower(text[start + matched]) == ToLower(pattern[matched])) {
+      matched++;
+    }
+    if (matched == pattern.size()) {
+      return true;
+    }
+  }
+  return false;
+}
+
 std::string FormatNodeLabel(std::string_view id, zorynth::YamlNode element) {
   std::string label(id);
   if (!element.IsMapping()) {
@@ -215,6 +238,18 @@ void zorynth::UIAssetEditor::OnFatal() {
   }
 }
 
+void zorynth::UIAssetEditor::FilterAssets() {
+  const std::string filter = m_search.Get().GetTypedString();
+  if (filter == m_appliedFilter) {
+    return;
+  }
+  m_appliedFilter = filter;
+  for (int index = 0; index < m_assetCount; index++) {
+    m_assetButtons[index].Get().SetVisible(
+        ContainsIgnoringCase(m_assetPaths[index], filter));
+  }
+}
+
 void zorynth::UIAssetEditor::RequestOpen(std::string_view path) {
   if (m_isModified && m_discardConfirmationPath != path) {
     m_discardConfirmationPath = path;
@@ -252,6 +287,7 @@ void zorynth::UIAssetEditor::OnInitialize(const GameContext &context) {
   m_preview = FindPart<UIElement>("preview");
   m_inspector = FindPart<UIInspector>("inspector");
   m_saveButton = FindPart<UIButton>("save");
+  m_search = FindPart<UITextField>("search");
   m_saveButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_preview.Get().SetInteractive(false);
   m_assets = &context.Assets;
@@ -333,6 +369,7 @@ void zorynth::UIAssetEditor::RefreshModified() {
 
 void zorynth::UIAssetEditor::OnUpdate(const GameContext &) {
   RefreshModified();
+  FilterAssets();
   const Handle<UITreeNode> selected = m_tree.Get().GetSelected();
   if (selected != m_inspectedNode) {
     m_inspectedNode = selected;

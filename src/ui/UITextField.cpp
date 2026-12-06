@@ -63,6 +63,14 @@ void zorynth::UITextField::SetString(std::string_view string) {
   }
 }
 
+std::string zorynth::UITextField::GetTypedString() const {
+  if (!m_isEditing) {
+    return m_string;
+  }
+  const sf::U8String utf8 = m_editedString.toUtf8();
+  return std::string(utf8.begin(), utf8.end());
+}
+
 void zorynth::UITextField::SetCharacterSize(unsigned characterSize) {
   if (characterSize == 0) {
     Fatal("UITextField::SetCharacterSize: character size must be positive");

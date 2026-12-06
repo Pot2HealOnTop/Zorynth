@@ -31,6 +31,8 @@ toucher au fichier : il suffit de le renommer pour récupérer le travail. Les
 `assets/editor/ui_asset_editor.ui.yaml`. Il retrouve ses parties par id
 (`Fatal` si l'une manque) :
 
+- `search` (`UITextField`) : filtre la liste à chaque frappe, par sous-chaîne
+  du chemin, sans tenir compte de la casse ;
 - `asset_list` (`UIScrollView`) : un bouton par UI asset du catalogue (hors
   `assets/editor/`), créé depuis `assets/editor/editor_button.ui.yaml` ;
 - `title` (`UIText`) : chemin de l'asset ouvert ;

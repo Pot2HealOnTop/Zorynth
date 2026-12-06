@@ -191,6 +191,8 @@ et édite une chaîne (`string`, UTF-8) :
   champ `on_submit` sont exécutées. Perdre le focus (clic sur un autre
   élément) valide aussi ; Échap (`Cancel`) annule et garde l'ancienne chaîne.
   Par code : `StartEditing()`, `Submit()`, `CancelEditing()`, `IsEditing()` ;
+  `GetString()` donne la chaîne validée, `GetTypedString()` le texte affiché
+  (en cours de saisie pendant l'édition) ;
 - `font`, `character_size` (16 par défaut), `text_color` (blanc) et
   `padding` (marge à gauche, 4 par défaut) règlent le texte, centré
   verticalement ;
