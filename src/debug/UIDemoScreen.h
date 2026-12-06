@@ -1,12 +1,9 @@
 #ifndef __UI_DEMO_SCREEN
 #define __UI_DEMO_SCREEN
 
-#include "assets/AssetHandle.h"
-#include "assets/FontAsset.h"
 #include "core/Handle.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIScreen.h"
-#include <SFML/System/Vector2.hpp>
 #include <string_view>
 
 namespace zorynth {
@@ -17,8 +14,6 @@ class UIDemoScreen : public UIScreen, public IUIButtonListener {
 public:
   static constexpr int ProgressStepCount = 10;
 
-  UIDemoScreen() { SetModal(true); }
-
   void OnButtonPressed(UIButton &button) override;
 
 protected:
@@ -26,15 +21,9 @@ protected:
   void OnCancel() override { Close(); }
 
 private:
-  Handle<UIElement> AddWindow();
-  void AddTitle(UIElement &parent, std::string_view title);
-  Handle<UIButton> AddButton(UIElement &parent, std::string_view label,
-                             sf::Vector2f size);
-  void AddLabel(UIElement &parent, std::string_view label,
-                unsigned characterSize);
+  Handle<UIButton> FindButton(std::string_view name);
   void ChangeProgress(int stepDelta);
 
-  AssetHandle<FontAsset> m_font;
   Handle<UIProgressBar> m_progressBar;
   Handle<UIButton> m_decreaseButton;
   Handle<UIButton> m_increaseButton;

@@ -63,7 +63,8 @@ void zorynth::Game::ToggleUIDemo() {
     m_uiDemo.Get().Close();
     return;
   }
-  m_uiDemo = m_ui.PushScreen<UIDemoScreen>();
+  m_uiDemo = m_ui.PushScreen<UIDemoScreen>(
+      *m_assets.Load(catalog::ScreensUiDemoUI.GetKey()), m_assets);
 }
 #endif
 
