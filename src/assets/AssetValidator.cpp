@@ -6,8 +6,11 @@
 #include "assets/SceneAsset.h"
 #include "assets/ShaderAsset.h"
 #include "assets/TextureAsset.h"
+#include "assets/UIAsset.h"
 #include "core/World.h"
 #include "generated/AssetCatalog.h"
+#include "ui/UIRoot.h"
+#include "ui/UIScreen.h"
 #include <array>
 #include <cstddef>
 
@@ -35,6 +38,20 @@ int SpawnAll(
   }
   return static_cast<int>(Count);
 }
+
+template <std::size_t Count>
+int ApplyAll(
+    const std::array<const zorynth::AssetDeclaration<zorynth::UIAsset> *, Count>
+        &declarations,
+    zorynth::AssetManager &assets) {
+  for (std::size_t index = 0; index < Count; index++) {
+    const zorynth::AssetHandle<zorynth::UIAsset> asset =
+        assets.Load(declarations[index]->GetKey());
+    zorynth::UIRoot root;
+    asset->ApplyTo(root.PushScreen<zorynth::UIScreen>().Get(), assets);
+  }
+  return static_cast<int>(Count);
+}
 } // namespace
 
 int zorynth::AssetValidator::ValidateCatalog() {
@@ -47,5 +64,6 @@ int zorynth::AssetValidator::ValidateCatalog() {
   validated += LoadAll(catalog::Animations, assets);
   validated += SpawnAll(catalog::Entities, assets);
   validated += SpawnAll(catalog::Scenes, assets);
+  validated += ApplyAll(catalog::UIs, assets);
   return validated;
 }

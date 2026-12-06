@@ -2,6 +2,7 @@
 #include "assets/Animation.h"
 #include "assets/FontAsset.h"
 #include "assets/ShaderAsset.h"
+#include "assets/UIAsset.h"
 #include "core/Fatal.h"
 #include "generated/AssetCatalog.h"
 #include <cinttypes>
@@ -45,6 +46,9 @@ void zorynth::AssetManager::RegisterCatalog() {
     Register(*declaration);
   }
   for (const AssetDeclaration<SceneAsset> *declaration : catalog::Scenes) {
+    Register(*declaration);
+  }
+  for (const AssetDeclaration<UIAsset> *declaration : catalog::UIs) {
     Register(*declaration);
   }
   for (const AssetDeclaration<AnimationAsset> *declaration :
