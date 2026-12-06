@@ -12,6 +12,7 @@ namespace zorynth {
 struct UIElementType {
   std::string_view Name;
   Handle<UIElement> (*AddTo)(UIElement &parent) = nullptr;
+  bool (*IsInstance)(const UIElement &element) = nullptr;
 };
 
 class UIElementRegistry {
@@ -69,12 +70,16 @@ template <typename T> class UIElementRegistration {
 
 public:
   explicit UIElementRegistration(std::string_view name) {
-    UIElementRegistry::Register({name, AddTo});
+    UIElementRegistry::Register({name, AddTo, IsInstance});
   }
 
 private:
   static Handle<UIElement> AddTo(UIElement &parent) {
     return parent.AddChild<T>();
+  }
+
+  static bool IsInstance(const UIElement &element) {
+    return dynamic_cast<const T *>(&element) != nullptr;
   }
 };
 } // namespace zorynth

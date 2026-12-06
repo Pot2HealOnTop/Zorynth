@@ -242,8 +242,9 @@ children:
   (minuscules, chiffres, `_`). Au plus `UIElement::MaxChildren` enfants par
   élément et `UIAsset::MaxElements` (256) éléments en tout.
 - Chaque enfant a un `type` : le nom d'enregistrement de l'élément
-  (`UIElementRegistration`). Les autres clés sont ses champs (`Describe`),
-  plus `children` et `sources` ; la racine n'a pas de `type`.
+  (`UIElementRegistration`) ou le chemin d'un UI asset (voir
+  [Éléments en YAML](#éléments-en-yaml)). Les autres clés sont ses champs
+  (`Describe`), plus `children` et `sources`.
 - `sources` (sur n'importe quel élément, racine comprise) déclare des data
   sources locales à l'élément, visibles de lui et de ses descendants (voir
   [data-sources.md](data-sources.md#sources-locales-de-lui)).
@@ -275,6 +276,45 @@ children:
       title: {font: assets/fonts/alagard.ttf}
       options: {type: UIButton}
 ```
+
+### Éléments en YAML
+
+Un UI asset peut servir de type d'élément : `type: chemin/vers/x.ui.yaml`.
+L'élément créé est une racine d'asset (ses ids ne sont visibles que de
+lui, voir [ui.md](ui.md#uielement)) ; deux instances d'un même asset sont
+indépendantes (chacune a ses propres sources locales).
+
+```yaml
+# assets/ui/labeled_bar.ui.yaml
+type: UIPanel
+sources:
+  bar.value: {type: float, value: 0.5}
+  bar.label: {filter: percent, params: [bar.value]}
+children:
+  fill: {type: UIProgressBar, progress: {source: bar.value}}
+  label: {type: UIText, string: {source: bar.label}}
+```
+
+```yaml
+children:
+  health: {type: assets/ui/labeled_bar.ui.yaml}
+  mana: {type: assets/ui/labeled_bar.ui.yaml}
+```
+
+- La racine de l'asset peut déclarer `type` : la classe C++ de l'élément
+  créé (un nom enregistré, pas un chemin), `UIElement` sinon. Seul le
+  premier ancêtre d'une chaîne `parent:` la déclare, les autres en
+  héritent.
+- `Instantiate(parent, assets)` crée l'élément de ce type sous `parent` puis
+  lui applique l'asset. `ApplyTo` sur un élément d'un autre type est
+  `Fatal` : un asset avec un `type` de racine autre qu'un écran ne peut pas
+  être empilé comme écran.
+- Pour l'instant, l'élément ne prend que `type` : pas d'autre champ ni
+  d'enfants à l'endroit où on l'utilise.
+- Un asset qui se contient lui-même, directement ou non, est refusé ;
+  l'imbrication est limitée à `UIAsset::MaxNestingDepth` (16) assets.
+- La validation instancie les assets qui ont un `type` de racine au lieu de
+  les empiler comme écran.
 
 ## Data sources partagées (`*.sources.yaml`)
 
