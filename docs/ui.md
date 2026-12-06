@@ -290,6 +290,30 @@ inspector.Inspect(document, document.GetRoot().Find("children").Find("bar"),
   cachées), on peut donc changer de mapping à chaque frame. `Clear()` cache
   tout. `font` est obligatoire ; `character_size` (16), `row_height` (28).
 
+### Séparateur
+
+`UISplitter` (`src/ui/UISplitter.h`) est un panneau qu'on fait glisser à la
+souris (capture du pointeur, voir [Focus et navigation](#focus-et-navigation))
+le long d'un axe, pour redimensionner des panneaux voisins :
+
+- `axis` : `x` (glisse horizontalement, par défaut) ou `y` ;
+- `min_offset`, `max_offset` (0 par défaut) : bornes du décalage ;
+- glisser déplace le séparateur de son `position` d'origine du décalage
+  (`GetOffset()`, `SetOffset()` le borne). Il ne touche pas à ses voisins :
+  c'est à son propriétaire de les redimensionner en lisant le décalage
+  (l'éditeur le fait à chaque `Update`).
+
+```yaml
+splitter:
+  type: UISplitter
+  axis: x
+  min_offset: -120
+  max_offset: 400
+  anchor_max: [0, 1]
+  position: [284, 0]
+  size: [8, 0]
+```
+
 ### Barre de progression
 
 `UIProgressBar` (`src/ui/UIProgressBar.h`) dessine un fond puis un
