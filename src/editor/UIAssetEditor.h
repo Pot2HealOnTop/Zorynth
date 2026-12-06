@@ -1,6 +1,7 @@
 #ifndef __UI_ASSET_EDITOR
 #define __UI_ASSET_EDITOR
 
+#include "assets/AssetHandle.h"
 #include "core/Handle.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
@@ -12,6 +13,7 @@ namespace zorynth {
 class AssetManager;
 class UIButton;
 class UIScrollView;
+class UIAsset;
 class UIText;
 class UITreeNode;
 class UITreeView;
@@ -38,6 +40,8 @@ private:
   void ListAssets(AssetManager &assets);
   void AddAssetButton(std::string_view path, AssetManager &assets);
   void ShowStatus(std::string_view message);
+  void ClearPreview();
+  void ShowPreview();
   void ClearTree();
   void BuildTree();
   void AddChildNodes(Handle<UITreeNode> parent, YamlNode element);
@@ -47,6 +51,9 @@ private:
   Handle<UIText> m_title;
   Handle<UIText> m_status;
   Handle<UITreeView> m_tree;
+  Handle<UIElement> m_preview;
+  AssetManager *m_assets = nullptr;
+  AssetHandle<UIAsset> m_previewAsset;
   Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
   YamlNode m_treeMappings[MaxTreeNodes]{};
   int m_treeNodeCount = 0;
