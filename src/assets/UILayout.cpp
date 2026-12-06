@@ -47,6 +47,38 @@ void zorynth::UILayout::AddRoot(YamlNode root, int level,
                                 AssetManager &assets) {
   CheckElement(root, ElementLayerKind::Root);
   ReadRootType(root, level);
+  AddRootLayer(root, level, assets);
+}
+
+void zorynth::UILayout::AddInstanceRoot(YamlNode description, int level,
+                                        AssetManager &assets) {
+  CheckElement(description, ElementLayerKind::Instance);
+  AddRootLayer(description, level, assets);
+}
+
+void zorynth::UILayout::BuildInstances(AssetManager &assets) {
+  for (int index = 0; index < m_elementCount; index++) {
+    ElementLayers &element = m_elements[index];
+    if (!element.Reference.IsValid()) {
+      continue;
+    }
+    element.Instance = std::make_unique<UILayout>();
+    element.Reference->AddLevelsTo(*element.Instance, assets);
+    const int firstLevel = element.Reference->GetLevelCount();
+    for (int layer = 0; layer < element.LayerCount; layer++) {
+      element.Instance->AddInstanceRoot(element.Layers[layer],
+                                        firstLevel + layer, assets);
+    }
+    element.Instance->BuildInstances(assets);
+  }
+}
+
+void zorynth::UILayout::AddRootLayer(YamlNode root, int level,
+                                     AssetManager &assets) {
+  if (m_rootLayerCount >= MaxLayers) {
+    root.Fail("too many layers on the root of this element (max " +
+              std::to_string(MaxLayers) + ")");
+  }
   m_rootLayers[m_rootLayerCount] = root;
   m_rootLayerCount++;
   const YamlNode children = root.Find(ChildrenKey);
@@ -82,8 +114,8 @@ void zorynth::UILayout::CheckElement(YamlNode description,
   }
   const YamlNode type = description.Find(TypeKey);
   if (kind == ElementLayerKind::Override && type.IsValid()) {
-    type.Fail("this element is declared by a parent asset, its " +
-              Quote(TypeKey) + " cannot change");
+    type.Fail("this element is already declared, its " + Quote(TypeKey) +
+              " cannot change");
   }
   if (kind == ElementLayerKind::Declaration && !type.IsValid()) {
     description.Fail("missing " + Quote(TypeKey) + " key");
@@ -123,17 +155,6 @@ void zorynth::UILayout::ReadRootType(YamlNode root, int level) {
   }
 }
 
-void zorynth::UILayout::CheckReference(YamlNode description) {
-  const int count = description.GetCount();
-  for (int index = 0; index < count; index++) {
-    const YamlNode key = description.GetKey(index);
-    if (key.GetScalar() != TypeKey) {
-      key.Fail("an element made from a ui asset only takes a " +
-               Quote(TypeKey) + " key for now");
-    }
-  }
-}
-
 zorynth::AssetHandle<zorynth::UIAsset>
 zorynth::UILayout::FindReference(YamlNode type, AssetManager &assets) {
   if (UIElementRegistry::Find(type.GetScalar()) != nullptr) {
@@ -158,7 +179,8 @@ void zorynth::UILayout::CollectChildren(YamlNode children, int parentIndex,
     const int elementIndex = AddLayer(children.GetKey(index), description,
                                       parentIndex, level, assets);
     const YamlNode grandChildren = description.Find(ChildrenKey);
-    if (grandChildren.IsValid()) {
+    if (grandChildren.IsValid() &&
+        !m_elements[elementIndex].Reference.IsValid()) {
       CollectChildren(grandChildren, elementIndex, level, assets);
     }
   }
@@ -178,9 +200,6 @@ int zorynth::UILayout::AddLayer(YamlNode id, YamlNode description,
     CheckElement(description, ElementLayerKind::Declaration);
     ElementLayers &element = m_elements[m_elementCount];
     element.Reference = FindReference(description.Find(TypeKey), assets);
-    if (element.Reference.IsValid()) {
-      CheckReference(description);
-    }
     element.Id = id;
     element.ParentIndex = parentIndex;
     element.LastLevel = level;
@@ -199,8 +218,9 @@ int zorynth::UILayout::AddLayer(YamlNode id, YamlNode description,
             " is declared under another parent by a parent asset");
   }
   CheckElement(description, ElementLayerKind::Override);
-  if (element.Reference.IsValid()) {
-    CheckReference(description);
+  if (element.LayerCount >= MaxLayers) {
+    id.Fail("too many layers on element " + Quote(id.GetScalar()) + " (max " +
+            std::to_string(MaxLayers) + ")");
   }
   element.LastLevel = level;
   element.Layers[element.LayerCount] = description;
@@ -366,9 +386,9 @@ void zorynth::UILayout::AddChildren(UIElement &parent, int parentIndex,
     if (element.ParentIndex != parentIndex) {
       continue;
     }
-    if (element.Reference.IsValid()) {
+    if (element.Instance != nullptr) {
       const Handle<UIElement> instance =
-          element.Reference->Instantiate(parent, assets);
+          element.Instance->Instantiate(parent, assets);
       instance.Get().SetName(element.Id.GetScalar());
       continue;
     }

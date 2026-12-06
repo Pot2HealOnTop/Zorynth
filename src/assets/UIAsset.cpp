@@ -29,14 +29,20 @@ bool zorynth::UIAsset::Load(std::string_view path, AssetManager &assets) {
   loading.Paths[loading.Count] = path;
   loading.Count++;
   m_hierarchy.Load(path);
+  AddLevelsTo(m_layout, assets);
+  m_layout.BuildInstances(assets);
+  loading.Count--;
+  return true;
+}
+
+void zorynth::UIAsset::AddLevelsTo(UILayout &layout,
+                                   AssetManager &assets) const {
   for (int level = 0; level < m_hierarchy.GetCount(); level++) {
     const YamlNode root = m_hierarchy.GetRoot(level);
     if (root.IsValid()) {
-      m_layout.AddRoot(root, level, assets);
+      layout.AddRoot(root, level, assets);
     }
   }
-  loading.Count--;
-  return true;
 }
 
 bool zorynth::UIAsset::IsLoading(std::string_view path) {

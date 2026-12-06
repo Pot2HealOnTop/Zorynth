@@ -26,6 +26,8 @@ public:
     return m_layout.Instantiate(parent, assets);
   }
   bool HasRootType() const { return m_layout.HasRootType(); }
+  int GetLevelCount() const { return m_hierarchy.GetCount(); }
+  void AddLevelsTo(UILayout &layout, AssetManager &assets) const;
   static bool IsLoading(std::string_view path);
 
 private:
