@@ -31,7 +31,9 @@ const zorynth::UIElementRegistration<zorynth::MyElement>
 ```
 
 `Describe(FieldVisitor &)` décrit les champs de l'élément, comme pour les
-components (voir [format-yaml.md](format-yaml.md)).
+components (voir [format-yaml.md](format-yaml.md)). Un arbre d'éléments peut
+être décrit en YAML dans un UI asset (voir
+[assets.md](assets.md#ui-assets-uiyaml)).
 
 ## Conteneurs
 

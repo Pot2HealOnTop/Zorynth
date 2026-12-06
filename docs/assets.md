@@ -16,6 +16,7 @@ Le type d'un fichier est déduit de son extension :
 | `.ttf` `.otf`                          | `FontAsset`            | `catalog::Fonts`      |
 | `.entity.yaml`                         | `EntityAsset`          | `catalog::Entities`   |
 | `.scene.yaml`                          | `SceneAsset`           | `catalog::Scenes`     |
+| `.ui.yaml`                             | `UIAsset`              | `catalog::UIs`        |
 | `.animation.yaml`                      | `DataAsset<Animation>` | `catalog::Animations` |
 
 Les fichiers YAML doivent donc s'appeler `nom.type.yaml` : un `.yaml` au type
@@ -211,10 +212,43 @@ scène, même déclarée plus loin.
 La scène chargée au démarrage est `catalog::ScenesMainScene`
 (`Scene::Initialize`).
 
+## UI assets (`*.ui.yaml`)
+
+Un UI asset (`src/assets/UIAsset.h`) décrit un arbre d'éléments d'UI (voir
+[ui.md](ui.md)). La racine du fichier décrit l'élément sur lequel l'asset est
+appliqué (en pratique un écran) : ses champs, et ses enfants sous
+`children`.
+
+```yaml
+modal: true
+children:
+  panel:
+    type: UIPanel
+    anchor_min: [0.5, 0.5]
+    anchor_max: [0.5, 0.5]
+    pivot: [0.5, 0.5]
+    size: [300, 200]
+    children:
+      title: {type: UIText, string: "Pause", font: assets/fonts/alagard.ttf}
+      resume: {type: UIButton, size: [120, 32]}
+```
+
+- `children` est un mapping d'ids d'éléments, dans l'ordre d'ajout (donc de
+  dessin et de mise en page). Un id est unique dans tout le fichier
+  (minuscules, chiffres, `_`). Au plus `UIElement::MaxChildren` enfants par
+  élément et `UIAsset::MaxElements` (256) éléments en tout.
+- Chaque enfant a un `type` : le nom d'enregistrement de l'élément
+  (`UIElementRegistration`). Les autres clés sont ses champs (`Describe`),
+  plus `children` ; la racine n'a pas de `type`.
+- `ApplyTo(element, assets)` lit les champs de la racine dans `element`, puis
+  crée les enfants (`AddChild`) et lit leurs champs, récursivement.
+- Pas d'héritage `parent:` pour l'instant.
+
 ## Validation
 
 `./bin/zorynth --validate` charge toutes les textures, shaders, polices et
-animations, puis spawn chaque entity asset et chaque scène dans un `World`
+animations, spawn chaque entity asset et chaque scène dans un `World`
+jetable, puis applique chaque UI asset à un `UIScreen` d'un `UIRoot`
 jetable. `make` la lance automatiquement après le build quand le binaire ou un
 fichier d'asset a changé : un asset invalide fait échouer le build.
 
