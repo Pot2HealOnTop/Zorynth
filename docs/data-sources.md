@@ -221,6 +221,42 @@ std::unique_ptr<DataSourceBase> label = filter->CreateSource(params, 1);
 - De 1 à `DataSourceFilter::MaxParams` (4) paramètres ; un nom enregistré
   deux fois : `Fatal` au démarrage.
 
+## Types de valeur par nom
+
+Pour créer une source dont le type n'est connu qu'à l'exécution (lu dans un
+fichier YAML), les types de valeur sont enregistrés sous un nom, en une ligne
+(`src/data/DataSourceValueType.h`) :
+
+```cpp
+namespace {
+const zorynth::DataSourceValueTypeRegistration<float>
+    FloatRegistration("float");
+} // namespace
+```
+
+```cpp
+const DataSourceValueType *type = DataSourceValueType::Find("float");
+std::unique_ptr<DataSourceBase> source = type->CreateValue(visitor, "value");
+```
+
+- `CreateValue(visitor, champ)` crée une `ValueDataSource<T>` possédée par
+  l'appelant, dont la valeur de départ est lue dans le champ donné (valeur par
+  défaut de `T` si le champ est absent), comme tout champ décrit (voir
+  [format-yaml.md](format-yaml.md)).
+- `Find(nom)` et `FindByValueType(type)` renvoient `nullptr` si rien ne
+  correspond ; `GetCount()` et `Get(index)` les parcourent (au plus 32).
+- Un nom enregistré deux fois, ou un type de valeur qui a déjà un nom :
+  `Fatal` au démarrage.
+
+Types enregistrés (`src/data/DataSourceValueTypes.cpp`) :
+
+| Nom      | Type C++      |
+| -------- | ------------- |
+| `float`  | `float`       |
+| `int`    | `int`         |
+| `bool`   | `bool`        |
+| `string` | `std::string` |
+
 ## Accès par nom
 
 Une source peut aussi être retrouvée par son nom, connu seulement à
