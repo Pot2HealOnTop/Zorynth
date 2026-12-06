@@ -1,5 +1,6 @@
 #include "data/DataSourceRegistry.h"
 #include "core/Fatal.h"
+#include "data/DataSourceDeclaration.h"
 #include <string>
 #include <utility>
 
@@ -15,6 +16,21 @@ int zorynth::DataSourceRegistry::CollectUnused() {
     collected++;
   }
   return collected;
+}
+
+zorynth::DataSourceBase &
+zorynth::DataSourceRegistry::FindOrCreateDeclared(std::string_view name,
+                                                  DataSourceTypeId valueType) {
+  const DataSourceDeclaration *declaration = DataSourceDeclaration::Find(name);
+  if (declaration == nullptr) {
+    Fatal("DataSourceRegistry::AcquireByName: unknown source '" +
+          std::string(name) + "'");
+  }
+  if (declaration->GetValueType() != valueType) {
+    Fatal("DataSourceRegistry::AcquireByName: source '" + std::string(name) +
+          "' holds another value type");
+  }
+  return declaration->FindOrCreate(*this);
 }
 
 zorynth::DataSourceBase *

@@ -142,6 +142,37 @@ FilteredDataSource<float, float, float> m_ratio{ComputeRatio, m_value,
                                                 m_maximum};
 ```
 
+## Accès par nom
+
+Une source peut aussi être retrouvée par son nom, connu seulement à
+l'exécution (lu dans un fichier YAML, par exemple). Il faut pour cela la
+déclarer : sa clé s'enregistre depuis un `.cpp`, en une ligne, comme les types
+d'éléments d'UI (`src/data/DataSourceDeclaration.h`) :
+
+```cpp
+namespace {
+const zorynth::DataSourceRegistration
+    PlayerHealthRegistration(zorynth::PlayerHealth);
+const zorynth::FilteredDataSourceRegistration
+    PlayerHealthRatioRegistration(zorynth::PlayerHealthRatio);
+} // namespace
+```
+
+```cpp
+DataSourceHandle<float> ratio =
+    context.DataSources.AcquireByName<float>("player.health_ratio");
+```
+
+- `AcquireByName<T>(nom)` crée la source si besoin, comme un `Acquire` avec
+  la clé déclarée : une source filtrée déclarée est créée avec sa fonction et
+  ses paramètres.
+- Nom non déclaré, ou déclaré avec un autre type de valeur : `Fatal`.
+- Un nom déclaré deux fois : `Fatal` au démarrage.
+- `DataSourceDeclaration::Find(nom)` renvoie la déclaration (son nom et son
+  type de valeur) ou `nullptr`, sans rien créer ; `GetCount()` et `Get(index)`
+  les parcourent.
+- Au plus 128 déclarations.
+
 ## Sources du jeu
 
 Les clés partagées par plusieurs parties du jeu sont déclarées dans
@@ -152,6 +183,9 @@ Les clés partagées par plusieurs parties du jeu sont déclarées dans
 | `PlayerHealth`    | `player.health`     | `float` | `PlayerHealthPublisherComponent` |
 | `PlayerMaxHealth` | `player.max_health` | `float` | `PlayerHealthPublisherComponent` |
 | `PlayerHealthRatio` | `player.health_ratio` | `float` | filtrée : `ComputeRatio(PlayerHealth, PlayerMaxHealth)` |
+
+Elles sont toutes déclarées par nom (voir [Accès par nom](#accès-par-nom))
+dans `src/data/PlayerDataSourceKeys.cpp`.
 
 `PlayerHealthPublisherComponent` (`{health: self}`, sur le knight) recopie à
 chaque frame la vie et la vie max de son `HealthComponent` dans ces sources ;

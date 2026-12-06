@@ -62,6 +62,12 @@ public:
         static_cast<DataSource<TResult> &>(*source));
   }
 
+  template <typename T>
+  [[nodiscard]] DataSourceHandle<T> AcquireByName(std::string_view name) {
+    return DataSourceHandle<T>(static_cast<DataSource<T> &>(
+        FindOrCreateDeclared(name, GetDataSourceTypeId<T>())));
+  }
+
   template <typename T> bool Contains(DataSourceKey<T> key) const {
     return FindEntry(key.GetValue()) >= 0;
   }
@@ -95,6 +101,8 @@ private:
         key.GetFilter(), Acquire(std::get<Index>(key.GetParams()))...);
   }
 
+  DataSourceBase &FindOrCreateDeclared(std::string_view name,
+                                       DataSourceTypeId valueType);
   DataSourceBase *FindSource(std::uint64_t key, std::string_view name,
                              DataSourceTypeId valueType) const;
   DataSourceBase &AddSource(std::uint64_t key, std::string_view name,
