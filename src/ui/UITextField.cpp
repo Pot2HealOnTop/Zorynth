@@ -60,6 +60,7 @@ void zorynth::UITextField::SetString(std::string_view string) {
   if (m_isEditing) {
     m_editedString = sf::String::fromUtf8(m_string.begin(), m_string.end());
     m_cursor = m_editedString.getSize();
+    RefreshTextOffset();
   }
 }
 
@@ -83,6 +84,7 @@ void zorynth::UITextField::StartEditing() {
   m_editedString = sf::String::fromUtf8(m_string.begin(), m_string.end());
   m_cursor = m_editedString.getSize();
   RefreshBackgroundColor();
+  RefreshTextOffset();
 }
 
 void zorynth::UITextField::Submit() {
@@ -92,6 +94,7 @@ void zorynth::UITextField::Submit() {
   const sf::U8String utf8 = m_editedString.toUtf8();
   m_string.assign(utf8.begin(), utf8.end());
   m_isEditing = false;
+  m_textOffset = 0.f;
   RefreshBackgroundColor();
   if (m_onSubmit.IsBound()) {
     m_onSubmit.Execute();
@@ -100,6 +103,7 @@ void zorynth::UITextField::Submit() {
 
 void zorynth::UITextField::CancelEditing() {
   m_isEditing = false;
+  m_textOffset = 0.f;
   RefreshBackgroundColor();
 }
 
@@ -122,6 +126,7 @@ void zorynth::UITextField::OnUpdate(const GameContext &context) {
   for (int index = 0; index < input.GetEditKeyCount() && m_isEditing; index++) {
     ApplyEditKey(input.GetEditKey(index));
   }
+  RefreshTextOffset();
 }
 
 void zorynth::UITextField::OnCleanUp(const GameContext &context) {
@@ -136,18 +141,15 @@ void zorynth::UITextField::DrawSelf(sf::RenderTarget &target,
   if (!m_font.IsValid()) {
     return;
   }
-  const sf::Font &font = m_font->GetFont();
-  const sf::String displayed =
-      m_isEditing ? m_editedString
-                  : sf::String::fromUtf8(m_string.begin(), m_string.end());
-  sf::Text text(font, displayed, m_characterSize);
+  sf::Text text = BuildText();
   text.setFillColor(m_textColor);
   const sf::FloatRect rect = GetRect();
-  const float lineHeight = font.getLineSpacing(m_characterSize);
+  const float lineHeight = m_font->GetFont().getLineSpacing(m_characterSize);
   text.setPosition(
-      RoundToPixel({rect.position.x + m_padding,
+      RoundToPixel({rect.position.x + m_padding - m_textOffset,
                     rect.position.y + (rect.size.y - lineHeight) / 2.f}));
-  target.draw(text, states);
+  const sf::FloatRect textRect = GetTextRect();
+  DrawClipped(target, states, textRect, text);
   if (!m_isEditing) {
     return;
   }
@@ -155,7 +157,41 @@ void zorynth::UITextField::DrawSelf(sf::RenderTarget &target,
   caret.setPosition(RoundToPixel(
       text.getPosition() + sf::Vector2f(FindCaretOffset(text, m_cursor), 0.f)));
   caret.setFillColor(m_textColor);
-  target.draw(caret, states);
+  DrawClipped(target, states, textRect, caret);
+}
+
+sf::Text zorynth::UITextField::BuildText() const {
+  const sf::String displayed =
+      m_isEditing ? m_editedString
+                  : sf::String::fromUtf8(m_string.begin(), m_string.end());
+  return sf::Text(m_font->GetFont(), displayed, m_characterSize);
+}
+
+sf::FloatRect zorynth::UITextField::GetTextRect() const {
+  const sf::FloatRect rect = GetRect();
+  return sf::FloatRect({rect.position.x + m_padding, rect.position.y},
+                       {rect.size.x - 2.f * m_padding, rect.size.y});
+}
+
+void zorynth::UITextField::RefreshTextOffset() {
+  if (!m_isEditing || !m_font.IsValid()) {
+    m_textOffset = 0.f;
+    return;
+  }
+  const sf::Text text = BuildText();
+  const float caret = FindCaretOffset(text, m_cursor);
+  const float visibleWidth = GetTextRect().size.x - CaretWidth;
+  if (caret - m_textOffset > visibleWidth) {
+    m_textOffset = caret - visibleWidth;
+  }
+  if (caret < m_textOffset) {
+    m_textOffset = caret;
+  }
+  const float textEnd = FindCaretOffset(text, m_editedString.getSize());
+  const float maxOffset = textEnd - visibleWidth;
+  if (m_textOffset > maxOffset) {
+    m_textOffset = maxOffset > 0.f ? maxOffset : 0.f;
+  }
 }
 
 void zorynth::UITextField::OnFocusLost() {

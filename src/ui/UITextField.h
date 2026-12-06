@@ -7,6 +7,8 @@
 #include "ui/UICommandList.h"
 #include "ui/UIPanel.h"
 #include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Rect.hpp>
+#include <SFML/Graphics/Text.hpp>
 #include <SFML/System/String.hpp>
 #include <cstddef>
 #include <string>
@@ -43,6 +45,7 @@ public:
   void Submit();
   void CancelEditing();
   bool IsEditing() const { return m_isEditing; }
+  float GetTextOffset() const { return m_textOffset; }
   bool IsCapturingKeyboard() const override { return m_isEditing; }
 
 protected:
@@ -59,11 +62,15 @@ private:
   void InsertCharacters(const TextInput &input);
   void ApplyEditKey(TextEditKey key);
   void RefreshBackgroundColor();
+  sf::Text BuildText() const;
+  sf::FloatRect GetTextRect() const;
+  void RefreshTextOffset();
 
   std::string m_string;
   sf::String m_editedString;
   std::size_t m_cursor = 0;
   bool m_isEditing = false;
+  float m_textOffset = 0.f;
   AssetHandle<FontAsset> m_font;
   unsigned m_characterSize = DefaultCharacterSize;
   sf::Color m_textColor = sf::Color::White;
