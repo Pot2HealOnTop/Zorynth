@@ -122,8 +122,9 @@ extension), puis de brancher la nouvelle liste du catalogue dans
 
 ## Entity assets (`*.entity.yaml`)
 
-Un entity asset décrit les components d'une entité. Seules deux clés sont
-acceptées à la racine : `components` et `parent`.
+Un entity asset décrit les components d'une entité. Seules trois clés sont
+acceptées à la racine : `components`, `debug_components` (voir
+[Components de debug](#components-de-debug)) et `parent`.
 
 ```yaml
 components:
@@ -155,15 +156,36 @@ components:
 - Profondeur maximale `YamlHierarchy::MaxDepth` (8), les cycles sont
   détectés.
 
+### Components de debug
+
+`debug_components` a le même format que `components`, mais n'existe qu'en
+debug (define `ZORYNTH_DEBUG`, voir [Input](input.md#actions-de-debug-actiondebug)) :
+
+- en debug, la section est vérifiée et appliquée juste après `components` du
+  même fichier (ou de la même entrée de scène), donc elle peut ajouter des
+  components et écraser des champs ;
+- en release, elle est ignorée sans être lue : ses components peuvent ne pas
+  exister dans le binaire. Une erreur dedans n'est donc détectée que par la
+  validation de `make debug`.
+
+```yaml
+components:
+  SpriteComponent: {transform: self, texture: assets/textures/knight_sheet.png}
+debug_components:
+  DebugPaletteSwapComponent: {sprite: self}
+```
+
 ## Scene assets (`*.scene.yaml`)
 
 Une scène liste des entités sous une seule clé racine : `entities`. Chaque
 entrée est un id unique dans toute la scène (minuscules, chiffres, `_`) et
-accepte trois clés :
+accepte quatre clés :
 
 - `entity` : chemin d'un entity asset à utiliser comme base ;
 - `components` : components ajoutés ou champs écrasés par rapport à l'entity
   asset ;
+- `debug_components` : pareil, en debug seulement (voir
+  [Components de debug](#components-de-debug)) ;
 - `children` : entités enfants, même format, attachées à leur parent par leur
   `Transform` (le parent et l'enfant doivent en avoir un ; la transform de
   l'enfant devient locale au parent).
