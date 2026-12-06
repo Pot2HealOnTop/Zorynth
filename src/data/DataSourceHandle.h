@@ -34,11 +34,6 @@ public:
   bool IsValid() const { return m_source != nullptr; }
   explicit operator bool() const { return IsValid(); }
 
-protected:
-  explicit DataSourceAccess(DataSourceBase &source) : m_source(&source) {
-    AddUse();
-  }
-
   DataSourceBase &GetSource() const {
     if (m_source == nullptr) {
       Fatal("DataSourceAccess::GetSource: empty data source access");
@@ -46,7 +41,14 @@ protected:
     return *m_source;
   }
 
+protected:
+  explicit DataSourceAccess(DataSourceBase &source) : m_source(&source) {
+    AddUse();
+  }
+
 private:
+  friend class DataSourceRegistry;
+
   void AddUse() const {
     if (m_source != nullptr) {
       m_source->AddUse();

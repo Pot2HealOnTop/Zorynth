@@ -68,6 +68,8 @@ public:
         FindOrCreateDeclared(name, GetDataSourceTypeId<T>())));
   }
 
+  [[nodiscard]] DataSourceAccess AcquireDeclared(std::string_view name);
+
   template <typename T> bool Contains(DataSourceKey<T> key) const {
     return FindEntry(key.GetValue()) >= 0;
   }
