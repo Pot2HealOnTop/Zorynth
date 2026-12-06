@@ -101,8 +101,9 @@ if (m_progress.ConsumeChange()) {
 
 `BindableValue<T>` (`src/data/BindableValue.h`) est un champ qui vaut soit une
 valeur brute, soit une source déclarée par nom (voir
-[Accès par nom](#accès-par-nom)), éventuellement passée par un filtre
-enregistré par nom (voir [Filtres par nom](#filtres-par-nom)). Il est fait
+[Accès par nom](#accès-par-nom)), dont on peut extraire un champ de data asset
+(voir [Extraire un champ](#extraire-un-champ)) puis qu'on peut passer par un
+filtre enregistré par nom (voir [Filtres par nom](#filtres-par-nom)). Il est fait
 pour être décrit en YAML (voir
 [format-yaml.md](format-yaml.md#valeurs-liables)) :
 
@@ -111,26 +112,26 @@ BindableValue<std::string> m_string;
 
 visitor.Field("string", m_string);
 
-m_string.Bind(context.DataSources);
+m_string.Bind(context.DataSources, context.Assets);
 
 if (m_string.ConsumeChange()) {
   ApplyString(m_string.GetValue());
 }
 ```
 
-- `SetValue(valeur)` donne une valeur brute, `SetSource(source, filtre)` une
-  source (filtre vide : pas de filtre).
-- `Bind(registre)` résout le champ : valeur brute liée à une
-  `ConstantDataSource` interne, source acquise par `AcquireByName`, ou source
-  filtrée créée par le filtre et possédée par la valeur. Source ou filtre
-  inconnu, ou types incompatibles : `Fatal`.
+- `SetValue(valeur)` donne une valeur brute, `SetSource(source, champ,
+  filtre)` une source (champ ou filtre vide : pas de champ, pas de filtre).
+- `Bind(registre, assets)` résout le champ : valeur brute liée à une
+  `ConstantDataSource` interne, ou source acquise par `AcquireDeclared` ; le
+  champ extrait et la source filtrée sont créés et possédés par la valeur.
+  Source, champ ou filtre inconnu, ou types incompatibles : `Fatal`.
 - Comme `DataSourceBinding`, `ConsumeChange()` renvoie vrai une fois après
   `Bind`, puis à chaque changement ; `GetValue()` donne la valeur liée, ou la
   valeur brute avant `Bind`.
 - `Unbind()` (ou la destruction) se désabonne et lâche les accès : à appeler
   dans le `CleanUp` de l'objet, avant que le registre ne collecte.
-- `FindBindingError(source, filtre, type)` renvoie le message d'erreur d'une
-  liaison invalide (vide si elle est valide), sans rien créer.
+- `FindBindingError(source, champ, filtre, type)` renvoie le message d'erreur
+  d'une liaison invalide (vide si elle est valide), sans rien créer.
 
 `DataSourceRegistry::AcquireDeclared(nom)` donne un accès non typé
 (`DataSourceAccess`, `GetSource()` renvoie la `DataSourceBase`) à une source
@@ -284,6 +285,36 @@ Elle peut aussi être déclarée en C++ (par exemple une
 Pour un nouveau type d'asset, ajouter une ligne dans
 `src/data/DataSourceValueTypes.cpp`.
 
+### Extraire un champ
+
+Une liaison peut lire un champ du data asset que contient une source, avec la
+clé `field` : le nom du champ dans le `Describe` de l'asset.
+
+```yaml
+sources:
+  demo.animation:
+    type: animation
+    value: assets/animations/knight_walk.animation.yaml
+children:
+  sheet: {type: UIPanel, texture: {source: demo.animation, field: texture}}
+```
+
+- Marche pour tout data asset (`DataAsset<T>`) dont le type de valeur est
+  enregistré, sans code par asset : le champ est trouvé en appelant le
+  `Describe` de la valeur avec un visiteur (`DataAssetFieldVisitor`).
+- Le champ doit être d'un type de valeur enregistré (voir
+  [Types de valeur par nom](#types-de-valeur-par-nom)) : `frame_count` ou
+  `texture` d'une animation, mais pas `mode` (une énumération).
+- La source du champ (`AssetFieldDataSource<T>`) suit la source de l'asset :
+  quand l'asset change, le champ est relu ; asset vide, valeur par défaut.
+- Le filtre s'applique ensuite au champ : `{source, field, filter}`.
+- Vérifié à la lecture : source qui ne contient pas de data asset, champ
+  inconnu ou d'un type non enregistré, type incompatible avec le champ lié ou
+  le filtre.
+- En C++ : `DataSourceValueType::CreateAssetFieldSource(source, champ,
+  assets)`, et `FindAssetFieldType(type de la source, champ)` pour le type du
+  champ.
+
 ## Accès par nom
 
 Une source peut aussi être retrouvée par son nom, connu seulement à
@@ -380,7 +411,7 @@ children:
   de portée.
 
 En C++, une valeur liable se résout dans une portée avec
-`Bind(registre, portée)` (`IDataSourceScope` : `FindLocalType` et
+`Bind(registre, assets, portée)` (`IDataSourceScope` : `FindLocalType` et
 `FindLocalSource`), et un `YamlFieldReader` vérifie les liaisons dans la
 portée donnée par `SetDataSourceScope`.
 
