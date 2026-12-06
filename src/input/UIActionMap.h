@@ -4,6 +4,7 @@
 #include "input/Action.h"
 #include "input/ActionMap.h"
 #include <SFML/System/Vector2.hpp>
+#include <SFML/Window/Window.hpp>
 
 namespace zorynth::action {
 class UI final : public ActionMap {
@@ -20,7 +21,8 @@ public:
     Disable();
   }
 
-  void Update(bool focused, const ActionMap *blockingMap) override {
+  void Update(const sf::Window &window, const ActionMap *blockingMap) override {
+    const bool focused = window.hasFocus();
     Navigate.Update(focused, m_enabled, blockingMap);
     Submit.Update(focused, m_enabled, blockingMap);
     Cancel.Update(focused, m_enabled, blockingMap);

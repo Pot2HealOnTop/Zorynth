@@ -4,6 +4,7 @@
 #include "input/Action.h"
 #include "input/ActionMap.h"
 #include <SFML/System/Vector2.hpp>
+#include <SFML/Window/Window.hpp>
 
 namespace zorynth::action {
 class Default final : public ActionMap {
@@ -18,7 +19,8 @@ public:
     DebugSwapPalette.Bind(Key(Scan::F2));
   }
 
-  void Update(bool focused, const ActionMap *blockingMap) override {
+  void Update(const sf::Window &window, const ActionMap *blockingMap) override {
+    const bool focused = window.hasFocus();
     Movement.Update(focused, m_enabled, blockingMap);
     ToggleDebugPhysics.Update(focused, m_enabled, blockingMap);
     DebugSwapPalette.Update(focused, m_enabled, blockingMap);
