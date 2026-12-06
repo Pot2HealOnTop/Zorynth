@@ -17,6 +17,7 @@ public:
 
   virtual std::unique_ptr<DataSourceBase>
   CreateSource(DataSourceRegistry &registry) const = 0;
+  virtual bool IsPersistent() const { return false; }
 
 protected:
   DynamicDataSourceDeclaration(std::string_view name,

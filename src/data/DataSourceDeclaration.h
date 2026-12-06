@@ -22,6 +22,7 @@ public:
   virtual DataSourceBase &FindOrCreate(DataSourceRegistry &registry) const = 0;
 
   static const DataSourceDeclaration *Find(std::string_view name);
+  static bool IsValidName(std::string_view name);
   static int GetCount();
   static const DataSourceDeclaration &Get(int index);
 

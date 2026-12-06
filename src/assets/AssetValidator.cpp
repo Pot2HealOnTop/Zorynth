@@ -1,6 +1,7 @@
 #include "assets/AssetValidator.h"
 #include "assets/Animation.h"
 #include "assets/AssetManager.h"
+#include "assets/DataSourcesAsset.h"
 #include "assets/EntityAsset.h"
 #include "assets/FontAsset.h"
 #include "assets/SceneAsset.h"
@@ -64,6 +65,7 @@ int zorynth::AssetValidator::ValidateCatalog() {
   validated += LoadAll(catalog::Animations, assets);
   validated += SpawnAll(catalog::Entities, assets);
   validated += SpawnAll(catalog::Scenes, assets);
+  validated += LoadAll(catalog::DataSourceAssets, assets);
   validated += ApplyAll(catalog::UIs, assets);
   return validated;
 }

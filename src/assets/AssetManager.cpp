@@ -1,5 +1,6 @@
 #include "assets/AssetManager.h"
 #include "assets/Animation.h"
+#include "assets/DataSourcesAsset.h"
 #include "assets/FontAsset.h"
 #include "assets/ShaderAsset.h"
 #include "assets/UIAsset.h"
@@ -49,6 +50,10 @@ void zorynth::AssetManager::RegisterCatalog() {
     Register(*declaration);
   }
   for (const AssetDeclaration<UIAsset> *declaration : catalog::UIs) {
+    Register(*declaration);
+  }
+  for (const AssetDeclaration<DataSourcesAsset> *declaration :
+       catalog::DataSourceAssets) {
     Register(*declaration);
   }
   for (const AssetDeclaration<AnimationAsset> *declaration :

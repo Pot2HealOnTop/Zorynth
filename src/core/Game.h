@@ -1,6 +1,7 @@
 #ifndef __GAME
 #define __GAME
 
+#include "assets/AssetHandle.h"
 #include "assets/AssetManager.h"
 #include "core/InputManager.h"
 #include "core/Scene.h"
@@ -13,10 +14,13 @@
 #include <SFML/System/Clock.hpp>
 
 namespace zorynth {
+class DataSourcesAsset;
 struct GameContext;
 
 class Game {
 public:
+  static constexpr int MaxSharedSourceAssets = 8;
+
   Game();
   Game(const Game &) = delete;
   Game &operator=(const Game &) = delete;
@@ -30,6 +34,7 @@ public:
 
 private:
   GameContext CreateContext();
+  void LoadSharedSources();
 #ifdef ZORYNTH_DEBUG
   void ToggleUIDemo();
 #endif
@@ -39,6 +44,7 @@ private:
   InputManager m_inputManager;
   AssetManager m_assets;
   DataSourceRegistry m_dataSources;
+  AssetHandle<DataSourcesAsset> m_sharedSources[MaxSharedSourceAssets]{};
   Scene m_scene;
   UIRoot m_ui;
 #ifdef ZORYNTH_DEBUG

@@ -18,20 +18,6 @@ std::string Quote(std::string_view text) {
   return "'" + std::string(text) + "'";
 }
 
-bool IsValidSourceName(std::string_view name) {
-  if (name.empty()) {
-    return false;
-  }
-  for (const char character : name) {
-    const bool isLower = character >= 'a' && character <= 'z';
-    const bool isDigit = character >= '0' && character <= '9';
-    if (!isLower && !isDigit && character != '_' && character != '.') {
-      return false;
-    }
-  }
-  return true;
-}
-
 zorynth::DataSourceTypeId FindSourceType(const zorynth::UIElement &element,
                                          std::string_view name) {
   const zorynth::DataSourceTypeId local = element.FindLocalType(name);
@@ -148,7 +134,7 @@ void zorynth::UIAsset::AddSources(UIElement &element, YamlNode sources,
   for (int index = 0; index < count; index++) {
     const YamlNode name = sources.GetKey(index);
     const YamlNode description = sources.GetValue(index);
-    if (!IsValidSourceName(name.GetScalar())) {
+    if (!DataSourceDeclaration::IsValidName(name.GetScalar())) {
       name.Fail("data source name must be lowercase letters, digits, '_' "
                 "or '.'");
     }

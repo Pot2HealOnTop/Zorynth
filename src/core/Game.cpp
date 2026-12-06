@@ -1,8 +1,10 @@
 #include "core/Game.h"
+#include "assets/DataSourcesAsset.h"
 #include "assets/UIAsset.h"
 #include "core/GameContext.h"
 #include "generated/AssetCatalog.h"
 #include <SFML/Graphics/RenderWindow.hpp>
+#include <cstddef>
 
 zorynth::Game::Game() : 
 m_window(),
@@ -17,6 +19,7 @@ zorynth::Game::~Game() {}
 void zorynth::Game::Initialize() {
   m_window.create(sf::VideoMode({800, 800}), "Zorynth");
   m_assets.RegisterCatalog();
+  LoadSharedSources();
   m_frameClock.restart();
   GameContext context = CreateContext();
   m_scene.Initialize(context);
@@ -47,6 +50,16 @@ void zorynth::Game::Update() {
     m_scene.Render(m_window);
     m_ui.Render(m_window);
     m_window.display();
+  }
+}
+
+void zorynth::Game::LoadSharedSources() {
+  static_assert(catalog::DataSourceAssets.size() <= MaxSharedSourceAssets,
+                "too many shared data source assets");
+  const int count = static_cast<int>(catalog::DataSourceAssets.size());
+  for (int index = 0; index < count; index++) {
+    m_sharedSources[index] = m_assets.Load(
+        catalog::DataSourceAssets[static_cast<std::size_t>(index)]->GetKey());
   }
 }
 
