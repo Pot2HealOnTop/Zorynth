@@ -50,6 +50,7 @@ void zorynth::SceneAsset::BuildLayers(const Entry &entry,
     entry.Reference->AddLayersTo(layers);
   }
   layers.Add(entry.Description.Find(ComponentsKey));
+  layers.AddDebug(entry.Description.Find(ComponentLayers::DebugComponentsKey));
 }
 
 void zorynth::SceneAsset::CheckRoot(YamlNode root) {
@@ -78,10 +79,13 @@ void zorynth::SceneAsset::CheckEntity(YamlNode entity) {
     const YamlNode key = entity.GetKey(index);
     if (key.GetScalar() == ComponentsKey) {
       ComponentLayers::Check(entity.GetValue(index));
+    } else if (key.GetScalar() == ComponentLayers::DebugComponentsKey) {
+      ComponentLayers::CheckDebug(entity.GetValue(index));
     } else if (key.GetScalar() != EntityKey && key.GetScalar() != ChildrenKey) {
       key.Fail("unknown key '" + std::string(key.GetScalar()) +
                "', expected '" + std::string(EntityKey) + "', '" +
-               std::string(ComponentsKey) + "' or '" +
+               std::string(ComponentsKey) + "', '" +
+               std::string(ComponentLayers::DebugComponentsKey) + "' or '" +
                std::string(ChildrenKey) + "'");
     }
   }

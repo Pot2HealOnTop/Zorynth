@@ -4,6 +4,7 @@
 #include "core/Handle.h"
 #include "yaml/YamlHierarchy.h"
 #include "yaml/YamlNode.h"
+#include <string_view>
 
 namespace zorynth {
 class AssetManager;
@@ -13,11 +14,16 @@ class World;
 
 class ComponentLayers {
 public:
-  static constexpr int MaxLayers = YamlHierarchy::MaxDepth + 1;
+  static constexpr std::string_view DebugComponentsKey = "debug_components";
+  static constexpr int LayersPerLevel = 2;
+  static constexpr int MaxLayers =
+      LayersPerLevel * (YamlHierarchy::MaxDepth + 1);
 
   static void Check(YamlNode components);
+  static void CheckDebug(YamlNode debugComponents);
 
   void Add(YamlNode components);
+  void AddDebug(YamlNode debugComponents);
   Handle<Entity> Spawn(World &world, AssetManager &assets) const;
   Handle<Entity> Create(World &world) const;
   void Apply(Handle<Entity> entity, AssetManager &assets,

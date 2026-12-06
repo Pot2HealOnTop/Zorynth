@@ -22,6 +22,20 @@ void zorynth::ComponentLayers::Check(YamlNode components) {
   }
 }
 
+void zorynth::ComponentLayers::CheckDebug(
+    [[maybe_unused]] YamlNode debugComponents) {
+#ifdef ZORYNTH_DEBUG
+  Check(debugComponents);
+#endif
+}
+
+void zorynth::ComponentLayers::AddDebug(
+    [[maybe_unused]] YamlNode debugComponents) {
+#ifdef ZORYNTH_DEBUG
+  Add(debugComponents);
+#endif
+}
+
 void zorynth::ComponentLayers::Add(YamlNode components) {
   if (!components.IsValid()) {
     return;

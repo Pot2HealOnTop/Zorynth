@@ -16,13 +16,17 @@ bool zorynth::EntityAsset::Load(std::string_view path, AssetManager &) {
 }
 
 zorynth::YamlNode zorynth::EntityAsset::GetComponents(int level) const {
-  const YamlNode root = m_hierarchy.GetRoot(level);
-  return root.IsValid() ? root.Find(ComponentsKey) : YamlNode{};
+  return FindInLevel(level, ComponentsKey);
+}
+
+zorynth::YamlNode zorynth::EntityAsset::GetDebugComponents(int level) const {
+  return FindInLevel(level, ComponentLayers::DebugComponentsKey);
 }
 
 void zorynth::EntityAsset::AddLayersTo(ComponentLayers &layers) const {
   for (int level = 0; level < GetLevelCount(); level++) {
     layers.Add(GetComponents(level));
+    layers.AddDebug(GetDebugComponents(level));
   }
 }
 
@@ -43,10 +47,19 @@ void zorynth::EntityAsset::CheckLevel(YamlNode root) {
     const std::string_view name = key.GetScalar();
     if (name == ComponentsKey) {
       ComponentLayers::Check(root.GetValue(index));
+    } else if (name == ComponentLayers::DebugComponentsKey) {
+      ComponentLayers::CheckDebug(root.GetValue(index));
     } else if (name != YamlHierarchy::ParentKey) {
       key.Fail("unknown key '" + std::string(name) + "', expected '" +
-               std::string(YamlHierarchy::ParentKey) + "' or '" +
-               std::string(ComponentsKey) + "'");
+               std::string(YamlHierarchy::ParentKey) + "', '" +
+               std::string(ComponentsKey) + "' or '" +
+               std::string(ComponentLayers::DebugComponentsKey) + "'");
     }
   }
+}
+
+zorynth::YamlNode
+zorynth::EntityAsset::FindInLevel(int level, std::string_view key) const {
+  const YamlNode root = m_hierarchy.GetRoot(level);
+  return root.IsValid() ? root.Find(key) : YamlNode{};
 }
