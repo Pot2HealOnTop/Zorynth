@@ -49,7 +49,11 @@ int ApplyAll(
     const zorynth::AssetHandle<zorynth::UIAsset> asset =
         assets.Load(declarations[index]->GetKey());
     zorynth::UIRoot root;
-    root.PushScreen(*asset, assets);
+    if (asset->HasRootType()) {
+      asset->Instantiate(root.GetRoot().Get(), assets);
+    } else {
+      root.PushScreen(*asset, assets);
+    }
   }
   return static_cast<int>(Count);
 }
