@@ -3,6 +3,8 @@
 
 #include "assets/AssetHandle.h"
 #include "assets/FontAsset.h"
+#include "data/BindableValue.h"
+#include "data/DataSourceHandle.h"
 #include "ui/UIElement.h"
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/System/Vector2.hpp>
@@ -19,6 +21,11 @@ public:
   void SetString(std::string_view string) { m_string = string; }
   const std::string &GetString() const { return m_string; }
 
+  void BindString(const DataSourceHandle<std::string> &string);
+  void BindString(DataSource<std::string> &string);
+  void UnbindString() { m_stringValue.Unbind(); }
+  bool IsStringBound() const { return m_stringValue.IsBound(); }
+
   void SetFont(const AssetHandle<FontAsset> &font) { m_font = font; }
   const AssetHandle<FontAsset> &GetFont() const { return m_font; }
 
@@ -32,11 +39,15 @@ public:
   sf::Vector2f GetAlignment() const { return m_alignment; }
 
 protected:
+  void OnInitialize(const GameContext &context) override;
+  void OnUpdate(const GameContext &context) override;
+  void OnCleanUp(const GameContext &context) override;
   void DrawSelf(sf::RenderTarget &target,
                 sf::RenderStates states) const override;
 
 private:
   std::string m_string;
+  BindableValue<std::string> m_stringValue;
   AssetHandle<FontAsset> m_font;
   unsigned m_characterSize = DefaultCharacterSize;
   sf::Color m_color = sf::Color::White;

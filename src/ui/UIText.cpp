@@ -1,6 +1,8 @@
 #include "ui/UIText.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
+#include "core/GameContext.h"
+#include "data/DataSourceRegistry.h"
 #include "ui/UIElementType.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 #include <SFML/Graphics/Text.hpp>
@@ -17,7 +19,11 @@ sf::Vector2f RoundToPixel(sf::Vector2f position) {
 
 void zorynth::UIText::Describe(FieldVisitor &visitor) {
   UIElement::Describe(visitor);
-  visitor.Field("string", m_string);
+  m_stringValue.SetValue(m_string);
+  visitor.Field("string", m_stringValue);
+  if (!m_stringValue.HasSource()) {
+    m_string = m_stringValue.GetValue();
+  }
   visitor.Field("font", m_font);
   int characterSize = static_cast<int>(m_characterSize);
   visitor.Field("character_size", characterSize);
@@ -28,6 +34,28 @@ void zorynth::UIText::Describe(FieldVisitor &visitor) {
   visitor.Field("color", m_color);
   visitor.Field("alignment", m_alignment);
 }
+
+void zorynth::UIText::BindString(const DataSourceHandle<std::string> &string) {
+  m_stringValue.Bind(string);
+}
+
+void zorynth::UIText::BindString(DataSource<std::string> &string) {
+  m_stringValue.Bind(string);
+}
+
+void zorynth::UIText::OnInitialize(const GameContext &context) {
+  if (m_stringValue.HasSource()) {
+    m_stringValue.Bind(context.DataSources);
+  }
+}
+
+void zorynth::UIText::OnUpdate(const GameContext &) {
+  if (m_stringValue.ConsumeChange()) {
+    m_string = m_stringValue.GetValue();
+  }
+}
+
+void zorynth::UIText::OnCleanUp(const GameContext &) { m_stringValue.Unbind(); }
 
 void zorynth::UIText::SetCharacterSize(unsigned characterSize) {
   if (characterSize == 0) {

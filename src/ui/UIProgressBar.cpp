@@ -1,5 +1,7 @@
 #include "ui/UIProgressBar.h"
 #include "core/FieldVisitor.h"
+#include "core/GameContext.h"
+#include "data/DataSourceRegistry.h"
 #include "ui/UIElementType.h"
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
@@ -33,9 +35,11 @@ void DrawRect(sf::RenderTarget &target, sf::RenderStates states,
 
 void zorynth::UIProgressBar::Describe(FieldVisitor &visitor) {
   UIElement::Describe(visitor);
-  float progress = m_progress;
-  visitor.Field("progress", progress);
-  SetProgress(progress);
+  m_progressValue.SetValue(m_progress);
+  visitor.Field("progress", m_progressValue);
+  if (!m_progressValue.HasSource()) {
+    SetProgress(m_progressValue.GetValue());
+  }
   visitor.Field("background_color", m_backgroundColor);
   visitor.Field("fill_color", m_fillColor);
   visitor.Field("fill_direction", m_fillDirection, FillDirectionNames);
@@ -43,21 +47,27 @@ void zorynth::UIProgressBar::Describe(FieldVisitor &visitor) {
 
 void zorynth::UIProgressBar::BindProgress(
     const DataSourceHandle<float> &progress) {
-  m_progressBinding.Bind(progress);
+  m_progressValue.Bind(progress);
 }
 
 void zorynth::UIProgressBar::BindProgress(DataSource<float> &progress) {
-  m_progressBinding.Bind(progress);
+  m_progressValue.Bind(progress);
+}
+
+void zorynth::UIProgressBar::OnInitialize(const GameContext &context) {
+  if (m_progressValue.HasSource()) {
+    m_progressValue.Bind(context.DataSources);
+  }
 }
 
 void zorynth::UIProgressBar::OnUpdate(const GameContext &) {
-  if (m_progressBinding.ConsumeChange()) {
-    m_progress = ClampProgress(m_progressBinding.GetValue());
+  if (m_progressValue.ConsumeChange()) {
+    m_progress = ClampProgress(m_progressValue.GetValue());
   }
 }
 
 void zorynth::UIProgressBar::OnCleanUp(const GameContext &) {
-  m_progressBinding.Unbind();
+  m_progressValue.Unbind();
 }
 
 void zorynth::UIProgressBar::SetProgress(float progress) {

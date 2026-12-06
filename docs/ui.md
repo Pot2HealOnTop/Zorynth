@@ -69,7 +69,8 @@ enfant avec `PlaceChild(index, rect)`.
 
 `UIText` (`src/ui/UIText.h`) dessine une ligne de texte dans son rectangle :
 
-- `string` : le texte, en UTF-8 ;
+- `string` : le texte, en UTF-8 ; liable à une data source (voir
+  [Liaison des champs](#liaison-des-champs)) ;
 - `font` : la police (`AssetHandle<FontAsset>`), par exemple
   `assets/fonts/alagard.ttf` ; sans police ou sans texte, rien n'est dessiné ;
 - `character_size` : taille en pixels virtuels (16 par défaut, toujours
@@ -123,7 +124,8 @@ remplissage sur son rectangle.
 | `fill_direction`   | `SetFillDirection`   | `left_to_right` |
 
 - `progress` va de 0 (vide) à 1 (pleine) ; une valeur hors de cet
-  intervalle est une erreur fatale.
+  intervalle est une erreur fatale. Liable à une data source (voir
+  [Liaison des champs](#liaison-des-champs)).
 - `fill_direction` : `left_to_right`, `right_to_left`, `bottom_to_top` ou
   `top_to_bottom` (`UIFillDirection`).
 
@@ -144,6 +146,27 @@ bar.BindProgress(context.DataSources.Acquire(PlayerHealthRatio));
   d'erreur fatale, la source ne dépend pas de la barre).
 - `SetProgress` reste utilisable, mais un changement de la source liée
   l'écrase ensuite.
+
+### Liaison des champs
+
+`string` (texte) et `progress` (barre) sont des valeurs liables
+(`BindableValue`, voir
+[data-sources.md](data-sources.md#valeur-liable-bindablevaluet)) : en YAML,
+une valeur brute, une data source déclarée par nom, ou une source passée par
+un filtre (voir [format-yaml.md](format-yaml.md#valeurs-liables)).
+
+```yaml
+health: {type: UIText, string: {source: player.health, filter: rounded}}
+health_bar: {type: UIProgressBar, progress: {source: player.health_ratio}}
+```
+
+- Une valeur brute est appliquée tout de suite, à la lecture.
+- Une source est liée à l'`Initialize` de l'élément, appliquée à chaque
+  `Update` où elle a changé, et déliée à son `CleanUp`, comme
+  `BindProgress` / `BindString` en C++.
+- Le texte se lie aussi par code : `BindString(accès)` ou
+  `BindString(source)`, `UnbindString()`, `IsStringBound()`. `SetString` reste
+  utilisable, mais un changement de la source liée l'écrase ensuite.
 
 ## UIRoot
 

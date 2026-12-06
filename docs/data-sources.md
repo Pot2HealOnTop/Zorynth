@@ -270,6 +270,16 @@ dans `src/data/PlayerDataSourceKeys.cpp`.
 chaque frame la vie et la vie max de son `HealthComponent` dans ces sources ;
 les abonnés ne sont prévenus que si une valeur change.
 
+## Filtres du jeu
+
+Enregistrés par nom (voir [Filtres par nom](#filtres-par-nom)) dans
+`src/data/TextFilters.cpp`, pour afficher des nombres dans un texte :
+
+| Nom       | Type               | Exemple       |
+| --------- | ------------------ | ------------- |
+| `rounded` | `float` → `string` | `20.4` → `20` |
+| `percent` | `float` → `string` | `0.75` → `75%` |
+
 ## Durée de vie
 
 - Une source sans accès n'est pas détruite tout de suite :

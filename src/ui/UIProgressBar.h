@@ -1,7 +1,7 @@
 #ifndef __UI_PROGRESS_BAR
 #define __UI_PROGRESS_BAR
 
-#include "data/DataSourceBinding.h"
+#include "data/BindableValue.h"
 #include "data/DataSourceHandle.h"
 #include "ui/UIElement.h"
 #include <SFML/Graphics/Color.hpp>
@@ -23,8 +23,8 @@ public:
 
   void BindProgress(const DataSourceHandle<float> &progress);
   void BindProgress(DataSource<float> &progress);
-  void UnbindProgress() { m_progressBinding.Unbind(); }
-  bool IsProgressBound() const { return m_progressBinding.IsBound(); }
+  void UnbindProgress() { m_progressValue.Unbind(); }
+  bool IsProgressBound() const { return m_progressValue.IsBound(); }
 
   void SetBackgroundColor(sf::Color color) { m_backgroundColor = color; }
   sf::Color GetBackgroundColor() const { return m_backgroundColor; }
@@ -40,6 +40,7 @@ public:
   sf::FloatRect GetFillRect() const;
 
 protected:
+  void OnInitialize(const GameContext &context) override;
   void OnUpdate(const GameContext &context) override;
   void OnCleanUp(const GameContext &context) override;
   void DrawSelf(sf::RenderTarget &target,
@@ -47,7 +48,7 @@ protected:
 
 private:
   float m_progress = 0.f;
-  DataSourceBinding<float> m_progressBinding;
+  BindableValue<float> m_progressValue;
   sf::Color m_backgroundColor = sf::Color::Black;
   sf::Color m_fillColor = sf::Color::White;
   UIFillDirection m_fillDirection = UIFillDirection::LeftToRight;
