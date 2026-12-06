@@ -32,6 +32,7 @@ void zorynth::Game::Update() {
       if (event->is<sf::Event::Closed>()) {
         m_window.close();
       }
+      m_inputManager.HandleEvent(*event);
     }
 
     m_inputManager.Update(m_window);
