@@ -1,0 +1,50 @@
+#ifndef __UI_CONTAINER
+#define __UI_CONTAINER
+
+#include "ui/UIElement.h"
+#include <SFML/Graphics/Rect.hpp>
+#include <SFML/System/Vector2.hpp>
+
+namespace zorynth {
+class FieldVisitor;
+
+class UIContainer : public UIElement {
+public:
+  enum class Axis { Horizontal, Vertical };
+
+  void Describe(FieldVisitor &visitor) override;
+
+  void SetPadding(float padding);
+  float GetPadding() const { return m_padding; }
+
+  void SetSpacing(float spacing);
+  float GetSpacing() const { return m_spacing; }
+
+  Axis GetAxis() const { return m_axis; }
+
+protected:
+  explicit UIContainer(Axis axis) : m_axis(axis) {}
+
+  void LayoutChildren() override;
+
+private:
+  sf::FloatRect ComputeSlot(sf::FloatRect innerRect, float offset,
+                            sf::Vector2f childSize) const;
+
+  Axis m_axis;
+  float m_padding = 0.f;
+  float m_spacing = 0.f;
+};
+
+class VerticalContainer : public UIContainer {
+public:
+  VerticalContainer() : UIContainer(Axis::Vertical) {}
+};
+
+class HorizontalContainer : public UIContainer {
+public:
+  HorizontalContainer() : UIContainer(Axis::Horizontal) {}
+};
+} // namespace zorynth
+
+#endif // __UI_CONTAINER

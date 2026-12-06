@@ -33,6 +33,24 @@ const zorynth::UIElementRegistration<zorynth::MyElement>
 `Describe(FieldVisitor &)` décrit les champs de l'élément, comme pour les
 components (voir [format-yaml.md](format-yaml.md)).
 
+## Conteneurs
+
+`VerticalContainer` (haut → bas) et `HorizontalContainer` (gauche → droite)
+(`src/ui/UIContainer.h`) empilent leurs enfants visibles dans l'ordre d'ajout.
+Ils partagent la base `UIContainer` et deux champs :
+
+- `padding` : marge intérieure entre le bord du conteneur et les enfants ;
+- `spacing` : écart entre deux enfants consécutifs.
+
+Chaque enfant reçoit un emplacement : sur l'axe d'empilement, sa propre taille
+(`GetSize()`) ; sur l'autre axe, toute la taille intérieure du conteneur
+(taille moins deux fois le padding). Ancres, pivot et position de l'enfant sont
+ignorés ; ses propres enfants sont mis en page dans cet emplacement. Un enfant
+invisible ne prend pas de place.
+
+Pour écrire un autre conteneur, surcharger `LayoutChildren()` et placer chaque
+enfant avec `PlaceChild(index, rect)`.
+
 ## Éléments
 
 ### Panneau

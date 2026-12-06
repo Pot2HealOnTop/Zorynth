@@ -95,6 +95,15 @@ void zorynth::UIElement::LayoutChildren() {
   }
 }
 
+void zorynth::UIElement::PlaceChild(std::size_t index, sf::FloatRect rect) {
+  if (index >= m_childCount) {
+    Fatal("UIElement::PlaceChild: index out of range");
+  }
+  UIElement &child = m_children[index].Get();
+  child.m_rect = rect;
+  child.LayoutChildren();
+}
+
 void zorynth::UIElement::RemoveChild(Handle<UIElement> child) {
   if (FindChildIndex(child) >= m_childCount) {
     Fatal("UIElement::RemoveChild: element is not a child");

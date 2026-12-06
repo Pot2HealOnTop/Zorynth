@@ -91,6 +91,7 @@ protected:
   virtual void OnCleanUp(const GameContext &) {}
   virtual void DrawSelf(sf::RenderTarget &, sf::RenderStates) const {}
   virtual void LayoutChildren();
+  void PlaceChild(std::size_t index, sf::FloatRect rect);
 
 private:
   void draw(sf::RenderTarget &target, sf::RenderStates states) const final;
