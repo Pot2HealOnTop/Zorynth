@@ -29,13 +29,15 @@ public:
   static constexpr int MaxListedAssets = static_cast<int>(MaxChildren);
   static constexpr std::string_view EditorAssetFolder = "assets/editor/";
   static constexpr int MaxTreeNodes = 256;
-  static constexpr int MaxResizedParts = 8;
+  static constexpr int MaxResizedParts = 16;
   static constexpr float MinPreviewWidth = 160.f;
 
   bool Open(std::string_view path);
   bool Save();
   bool CreateScreen(std::string_view name);
   bool CreateElement(std::string_view name);
+  bool AddChildElement(std::string_view id, std::string_view type);
+  bool RemoveSelectedElement();
   bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
@@ -78,10 +80,13 @@ private:
   void InspectSelection();
   void ClearTree();
   void BuildTree(Handle<UIElement> previewRoot);
-  void AddChildNodes(Handle<UITreeNode> parent, YamlNode element,
-                     Handle<UIElement> previewElement);
-  void RegisterTreeNode(Handle<UITreeNode> node, YamlNode mapping,
-                        Handle<UIElement> previewElement);
+  void AddChildNodes(Handle<UITreeNode> parent, int parentIndex,
+                     YamlNode element, Handle<UIElement> previewElement);
+  int RegisterTreeNode(Handle<UITreeNode> node, YamlNode mapping,
+                       Handle<UIElement> previewElement, int parentIndex,
+                       std::string_view id);
+  bool IsKnownElementType(std::string_view type) const;
+  int FindChildNodeIndex(int parentIndex, std::string_view id) const;
 
   Handle<UIScrollView> m_assetList;
   Handle<UIText> m_title;
@@ -105,6 +110,13 @@ private:
   Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
   YamlNode m_treeMappings[MaxTreeNodes]{};
   Handle<UIElement> m_treeElements[MaxTreeNodes]{};
+  int m_treeParentIndices[MaxTreeNodes]{};
+  std::string m_treeIds[MaxTreeNodes];
+  Handle<UITextField> m_childId;
+  Handle<UITextField> m_childType;
+  Handle<UIButton> m_addChildButton;
+  Handle<UIButton> m_removeElementButton;
+  int m_elementToolsPart = 0;
   Handle<UIInspector> m_inspector;
   Handle<UITreeNode> m_inspectedNode;
   Handle<UIButton> m_saveButton;
