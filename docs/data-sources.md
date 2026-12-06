@@ -132,6 +132,22 @@ if (m_string.ConsumeChange()) {
   dans le `CleanUp` de l'objet, avant que le registre ne collecte.
 - `FindBindingError(source, champ, filtre, type)` renvoie le message d'erreur
   d'une liaison invalide (vide si elle est valide), sans rien créer.
+- `FindWritableSourceError(source, type, portée)` fait de même pour une source
+  qu'on veut écrire (paramètre écrit d'une commande d'UI) : source inconnue,
+  d'un autre type, ou calculée par un filtre.
+
+### Sources inscriptibles
+
+Seule une source simple (`ValueDataSource<T>`) s'écrit. Une source filtrée
+est calculée à partir de ses paramètres : on écrit dans ses paramètres.
+
+- `DataSourceDeclaration::IsWritable()` : vrai pour `DataSourceRegistration`
+  et les sources simples d'un `*.sources.yaml`, faux pour les sources
+  filtrées (`FilteredDataSourceRegistration`,
+  `FilteredDataSourceDeclaration`).
+- Pour une source locale : `LocalDataSources::IsWritable(nom)` et
+  `IDataSourceScope::IsLocalWritable(nom)`, qui cherche dans l'élément puis
+  ses ancêtres, comme `FindLocalType`.
 
 `DataSourceRegistry::AcquireDeclared(nom)` donne un accès non typé
 (`DataSourceAccess`, `GetSource()` renvoie la `DataSourceBase`) à une source
@@ -415,8 +431,8 @@ children:
   de portée.
 
 En C++, une valeur liable se résout dans une portée avec
-`Bind(registre, assets, portée)` (`IDataSourceScope` : `FindLocalType` et
-`FindLocalSource`), et un `YamlFieldReader` vérifie les liaisons dans la
+`Bind(registre, assets, portée)` (`IDataSourceScope` : `FindLocalType`,
+`FindLocalSource` et `IsLocalWritable`), et un `YamlFieldReader` vérifie les liaisons dans la
 portée donnée par `SetDataSourceScope`.
 
 ## Sources partagées de l'UI
