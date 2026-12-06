@@ -12,13 +12,14 @@
 
 namespace zorynth {
 class DataSourcesAsset;
+class SceneAsset;
 struct GameContext;
 
 class Game {
 public:
   static constexpr int MaxSharedSourceAssets = 8;
 
-  Game();
+  explicit Game(AssetKey<SceneAsset> startScene);
   Game(const Game &) = delete;
   Game &operator=(const Game &) = delete;
   Game(Game &&) = delete;
@@ -36,6 +37,7 @@ private:
   void ToggleUIDemo();
 #endif
 
+  AssetKey<SceneAsset> m_startScene;
   sf::RenderWindow m_window{};
   sf::Clock m_frameClock{};
   InputManager m_inputManager;

@@ -1,5 +1,6 @@
 #include "assets/AssetValidator.h"
 #include "core/Game.h"
+#include "generated/AssetCatalog.h"
 #include <cstdio>
 #include <string_view>
 
@@ -12,8 +13,8 @@ int RunValidation() {
   return 0;
 }
 
-int RunGame() {
-  static zorynth::Game game;
+int RunGame(zorynth::AssetKey<zorynth::SceneAsset> startScene) {
+  static zorynth::Game game(startScene);
   game.Initialize();
   game.Update();
   game.CleanUp();
@@ -29,5 +30,9 @@ int main(int argc, char **argv) {
     std::fprintf(stderr, "usage: %s [%s]\n", argv[0], ValidateOption.data());
     return 1;
   }
-  return RunGame();
+#ifdef ZORYNTH_EDITOR
+  return RunGame(zorynth::catalog::ScenesEditorScene.GetKey());
+#else
+  return RunGame(zorynth::catalog::ScenesMainScene.GetKey());
+#endif
 }
