@@ -5,16 +5,11 @@
 namespace {
 constexpr float PercentScale = 100.f;
 
-std::string FormatRounded(const float &value) {
+DATA_SOURCE_FILTER("rounded", FormatRounded, std::string, const float &value) {
   return std::to_string(std::lround(value));
 }
 
-std::string FormatPercent(const float &ratio) {
+DATA_SOURCE_FILTER("percent", FormatPercent, std::string, const float &ratio) {
   return std::to_string(std::lround(ratio * PercentScale)) + "%";
 }
-
-const zorynth::DataSourceFilterRegistration RoundedRegistration("rounded",
-                                                                FormatRounded);
-const zorynth::DataSourceFilterRegistration PercentRegistration("percent",
-                                                                FormatPercent);
 } // namespace

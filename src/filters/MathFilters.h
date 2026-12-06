@@ -2,9 +2,7 @@
 #define __MATH_FILTERS
 
 namespace zorynth {
-inline float ComputeRatio(const float &value, const float &maximum) {
-  return maximum > 0.f ? value / maximum : 0.f;
-}
+float ComputeRatio(const float &value, const float &maximum);
 } // namespace zorynth
 
 #endif // __MATH_FILTERS

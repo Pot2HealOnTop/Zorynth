@@ -98,4 +98,10 @@ private:
 };
 } // namespace zorynth
 
+#define DATA_SOURCE_FILTER(name, function, result, ...)                        \
+  result function(__VA_ARGS__);                                                \
+  const zorynth::DataSourceFilterRegistration function##Registration(          \
+      name, function);                                                         \
+  result function(__VA_ARGS__)
+
 #endif // __DATA_SOURCE_FILTER
