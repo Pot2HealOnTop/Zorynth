@@ -2,6 +2,7 @@
 #define __UI_ASSET_EDITOR
 
 #include "assets/AssetHandle.h"
+#include "core/Fatal.h"
 #include "core/Handle.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
@@ -19,7 +20,9 @@ class UIText;
 class UITreeNode;
 class UITreeView;
 
-class UIAssetEditor : public UIElement, public IUIButtonListener {
+class UIAssetEditor : public UIElement,
+                      public IUIButtonListener,
+                      public FatalListener {
 public:
   static constexpr int MaxListedAssets = static_cast<int>(MaxChildren);
   static constexpr std::string_view EditorAssetFolder = "assets/editor/";
@@ -34,6 +37,7 @@ public:
   YamlNode GetSelectedMapping() const;
 
   void OnButtonPressed(UIButton &button) override;
+  void OnFatal() override;
 
 protected:
   void OnInitialize(const GameContext &context) override;
