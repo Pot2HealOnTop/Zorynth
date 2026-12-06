@@ -95,6 +95,9 @@ de l'UI, `DebugPaletteSwapComponent`) n'existent que dans le build debug, pour
 qu'on ne puisse pas les réactiver en modifiant le binaire release :
 
 - `make debug` ajoute le define `ZORYNTH_DEBUG` ;
+- `make editor` construit l'éditeur (`bin/zorynth-editor`) : comme
+  `make debug`, plus le define `ZORYNTH_EDITOR` et les sources de
+  `src/editor/`, absentes des autres builds ;
 - tout `.cpp` réservé au debug va dans `src/debug/`, que le makefile ne compile
   pas en release ;
 - ailleurs, ce qui utilise du code de debug (include, membre, méthode, appel)
