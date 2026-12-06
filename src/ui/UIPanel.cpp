@@ -17,7 +17,9 @@ void zorynth::UIPanel::Describe(FieldVisitor &visitor) {
   float outlineThickness = m_outlineThickness;
   visitor.Field("outline_thickness", outlineThickness);
   SetOutlineThickness(outlineThickness);
-  m_textureValue.SetValue(m_texture);
+  if (!m_textureValue.HasSource()) {
+    m_textureValue.SetValue(m_texture);
+  }
   visitor.Field("texture", m_textureValue);
   if (!m_textureValue.HasSource()) {
     m_texture = m_textureValue.GetValue();

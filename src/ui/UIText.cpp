@@ -19,7 +19,9 @@ sf::Vector2f RoundToPixel(sf::Vector2f position) {
 
 void zorynth::UIText::Describe(FieldVisitor &visitor) {
   UIElement::Describe(visitor);
-  m_stringValue.SetValue(m_string);
+  if (!m_stringValue.HasSource()) {
+    m_stringValue.SetValue(m_string);
+  }
   visitor.Field("string", m_stringValue);
   if (!m_stringValue.HasSource()) {
     m_string = m_stringValue.GetValue();

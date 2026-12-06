@@ -35,7 +35,9 @@ void DrawRect(sf::RenderTarget &target, sf::RenderStates states,
 
 void zorynth::UIProgressBar::Describe(FieldVisitor &visitor) {
   UIElement::Describe(visitor);
-  m_progressValue.SetValue(m_progress);
+  if (!m_progressValue.HasSource()) {
+    m_progressValue.SetValue(m_progress);
+  }
   visitor.Field("progress", m_progressValue);
   if (!m_progressValue.HasSource()) {
     SetProgress(m_progressValue.GetValue());
