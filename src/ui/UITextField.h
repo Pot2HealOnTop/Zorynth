@@ -28,6 +28,7 @@ public:
 
   void SetString(std::string_view string);
   const std::string &GetString() const { return m_string; }
+  std::string GetTypedString() const;
 
   void SetFont(const AssetHandle<FontAsset> &font) { m_font = font; }
   const AssetHandle<FontAsset> &GetFont() const { return m_font; }
