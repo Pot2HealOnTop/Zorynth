@@ -340,24 +340,34 @@ void zorynth::YamlDocument::RemoveItem(YamlNode sequence, int index) {
   node.data.sequence.items.top--;
 }
 
-void zorynth::YamlDocument::Save(std::string_view path) const {
+void zorynth::YamlDocument::Save(std::string_view path) {
+  if (!TrySave(path)) {
+    Fatal(m_error);
+  }
+}
+
+bool zorynth::YamlDocument::TrySave(std::string_view path) {
+  const std::string pathText(path);
   if (!m_isLoaded || GetNodeCount() == 0) {
-    Fatal("YamlDocument::Save: nothing to save to '" + std::string(path) + "'");
+    m_error = "YamlDocument::Save: nothing to save to '" + pathText + "'";
+    return false;
+  }
+  std::FILE *file = std::fopen(pathText.c_str(), "wb");
+  if (file == nullptr) {
+    m_error = "YamlDocument::Save: cannot open '" + pathText + "'";
+    return false;
   }
   yaml_document_t copy{};
   InitializeCopy(copy);
   CopyNode(m_document, 1, copy, false);
-  const std::string pathText(path);
-  std::FILE *file = std::fopen(pathText.c_str(), "wb");
-  if (file == nullptr) {
-    yaml_document_delete(&copy);
-    Fatal("YamlDocument::Save: cannot open '" + pathText + "'");
-  }
   const bool isWritten = Emit(copy, WriteToFile, file);
   const bool isClosed = std::fclose(file) == 0;
   if (!isWritten || !isClosed) {
-    Fatal("YamlDocument::Save: cannot write '" + pathText + "'");
+    m_error = "YamlDocument::Save: cannot write '" + pathText + "'";
+    return false;
   }
+  m_error.clear();
+  return true;
 }
 
 yaml_node_t &zorynth::YamlDocument::GetEditableNode(YamlNode node,
