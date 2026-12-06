@@ -2,7 +2,6 @@ modal: true
 on_cancel: {command: close_screen, params: [self]}
 sources:
   demo.progress: {type: float, value: 0.5}
-  demo.progress_label: {filter: percent, params: [demo.progress]}
 children:
   backdrop:
     type: UIPanel
@@ -34,53 +33,34 @@ children:
                     character_size: 32
                     alignment: [0.5, 0.5]
               progress_bar:
-                type: UIProgressBar
+                type: assets/ui/labeled_bar.ui.yaml
                 size: [0, 16]
                 fill_color: [200, 60, 60]
-                progress: {source: demo.progress}
-                children:
-                  progress_label:
-                    type: UIText
-                    string: {source: demo.progress_label}
-                    font: assets/fonts/alagard.ttf
-                    character_size: 12
-                    alignment: [0.5, 0.5]
+                pass: {bar.value: demo.progress}
               step_buttons:
                 type: HorizontalContainer
                 size: [0, 40]
                 spacing: 12
                 children:
                   decrease:
-                    type: UIButton
+                    type: assets/ui/text_button.ui.yaml
                     size: [138, 0]
                     on_press:
                       command: add_clamped
                       params: [{source: demo.progress}, -0.1, 0, 1]
                     children:
-                      decrease_label:
-                        type: UIText
-                        string: "-"
-                        font: assets/fonts/alagard.ttf
-                        alignment: [0.5, 0.5]
+                      label: {string: "-"}
                   increase:
-                    type: UIButton
+                    type: assets/ui/text_button.ui.yaml
                     size: [138, 0]
                     on_press:
                       command: add_clamped
                       params: [{source: demo.progress}, 0.1, 0, 1]
                     children:
-                      increase_label:
-                        type: UIText
-                        string: "+"
-                        font: assets/fonts/alagard.ttf
-                        alignment: [0.5, 0.5]
+                      label: {string: "+"}
               close:
-                type: UIButton
+                type: assets/ui/text_button.ui.yaml
                 size: [0, 40]
                 on_press: {command: close_screen, params: [self]}
                 children:
-                  close_label:
-                    type: UIText
-                    string: "Fermer"
-                    font: assets/fonts/alagard.ttf
-                    alignment: [0.5, 0.5]
+                  label: {string: "Fermer"}
