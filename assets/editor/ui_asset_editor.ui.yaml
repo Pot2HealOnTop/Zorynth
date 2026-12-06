@@ -15,7 +15,16 @@ children:
     anchor_max: [1, 0]
     position: [296, 8]
     size: [-304, 32]
-    string: "Aucun asset ouvert"
     font: assets/fonts/alagard.ttf
     character_size: 24
+    alignment: [0, 0.5]
+  status:
+    type: UIText
+    anchor_min: [0, 1]
+    anchor_max: [1, 1]
+    pivot: [0, 1]
+    position: [296, -8]
+    size: [-304, 24]
+    font: assets/fonts/alagard.ttf
+    color: [230, 120, 100]
     alignment: [0, 0.5]

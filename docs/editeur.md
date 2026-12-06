@@ -15,6 +15,11 @@ fichiers réécrits sont perdus.
 Les assets de `assets/editor/` utilisent les types de `src/editor/` : seul le
 build éditeur les valide.
 
+Une erreur récupérable (fichier illisible, YAML invalide, trop d'assets à
+lister…) ne plante pas l'éditeur : elle s'affiche dans sa ligne de statut.
+`Fatal` reste réservé aux bugs (par exemple une partie manquante dans le
+layout de l'éditeur).
+
 ## Éditeur d'UI
 
 `UIAssetEditor` (`src/editor/UIAssetEditor.h`) est le type racine de
@@ -23,7 +28,12 @@ build éditeur les valide.
 
 - `asset_list` (`UIScrollView`) : un bouton par UI asset du catalogue (hors
   `assets/editor/`), créé depuis `assets/ui/text_button.ui.yaml` ;
-- `title` (`UIText`) : chemin de l'asset ouvert.
+- `title` (`UIText`) : chemin de l'asset ouvert ;
+- `status` (`UIText`) : dernier avertissement ou dernière erreur.
 
-Cliquer un bouton ouvre l'asset (`Open(path)`) : son fichier est chargé dans
-le `YamlDocument` de l'éditeur (`GetDocument()`), et son chemin s'affiche.
+Au plus `MaxListedAssets` (32) assets sont listés ; au-delà, le statut le
+signale. Cliquer un bouton ouvre l'asset (`Open(path)`) : son fichier est
+chargé dans le `YamlDocument` de l'éditeur (`GetDocument()`, avec
+`YamlDocument::TryLoad`), et son chemin s'affiche. Si le fichier ne peut pas
+être lu, plus aucun asset n'est ouvert et l'erreur s'affiche dans le
+statut.

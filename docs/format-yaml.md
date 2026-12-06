@@ -162,7 +162,10 @@ suffit pour vérifier tous les fichiers.
 ## Modifier et écrire un fichier
 
 `YamlDocument` (`src/yaml/YamlDocument.h`) peut aussi modifier un document
-chargé puis l'écrire, pour les éditeurs :
+chargé puis l'écrire, pour les éditeurs. `TryLoad(chemin)` charge sans
+`Fatal` : faux si le fichier est illisible ou invalide, avec le message dans
+`GetError()` (`Load` appelle `TryLoad` et termine en `Fatal` sur cette
+erreur).
 
 ```cpp
 YamlDocument document;
