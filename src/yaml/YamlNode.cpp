@@ -88,8 +88,13 @@ const zorynth::YamlDocument &zorynth::YamlNode::GetDocument() const {
 }
 
 void zorynth::YamlNode::Fail(std::string_view reason) const {
-  Fatal(std::string(GetDocument().GetPath()) + ":" + std::to_string(GetLine()) +
-        ":" + std::to_string(GetColumn()) + ": " + std::string(reason));
+  Fatal(FormatError(reason));
+}
+
+std::string zorynth::YamlNode::FormatError(std::string_view reason) const {
+  return std::string(GetDocument().GetPath()) + ":" +
+         std::to_string(GetLine()) + ":" + std::to_string(GetColumn()) + ": " +
+         std::string(reason);
 }
 
 const yaml_node_t &zorynth::YamlNode::GetNode() const {

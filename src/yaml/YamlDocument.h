@@ -17,6 +17,8 @@ public:
   ~YamlDocument();
 
   void Load(std::string_view path);
+  bool TryLoad(std::string_view path);
+  const std::string &GetError() const { return m_error; }
 
   bool IsLoaded() const { return m_isLoaded; }
   std::string_view GetPath() const { return m_path; }
@@ -42,10 +44,10 @@ private:
   const yaml_node_t &GetNode(int index) const;
   int GetNodeCount() const;
   void Clear();
-  void Parse(yaml_parser_t &parser);
-  void CheckMappingKeys() const;
-  void CheckMappingKeys(YamlNode mapping) const;
-  [[noreturn]] void FailParse(const yaml_parser_t &parser) const;
+  bool Parse(yaml_parser_t &parser);
+  bool CheckMappingKeys();
+  bool CheckMappingKeys(YamlNode mapping);
+  void SetParseError(const yaml_parser_t &parser);
   yaml_node_t &GetEditableNode(YamlNode node, yaml_node_type_t type);
   int AddScalarNode(std::string_view value);
   int AddCollectionNode(yaml_node_type_t type);
@@ -55,6 +57,7 @@ private:
   yaml_document_t m_document{};
   bool m_isLoaded = false;
   std::string m_path;
+  std::string m_error;
 };
 } // namespace zorynth
 

@@ -1,6 +1,7 @@
 #ifndef __YAML_NODE
 #define __YAML_NODE
 
+#include <string>
 #include <string_view>
 #include <yaml.h>
 
@@ -31,6 +32,7 @@ public:
   const YamlDocument &GetDocument() const;
 
   [[noreturn]] void Fail(std::string_view reason) const;
+  std::string FormatError(std::string_view reason) const;
 
 private:
   friend class YamlDocument;

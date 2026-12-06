@@ -150,20 +150,32 @@ bool ParseText(std::string_view text, yaml_document_t &document) {
 zorynth::YamlDocument::~YamlDocument() { Clear(); }
 
 void zorynth::YamlDocument::Load(std::string_view path) {
+  if (!TryLoad(path)) {
+    Fatal(m_error);
+  }
+}
+
+bool zorynth::YamlDocument::TryLoad(std::string_view path) {
   Clear();
   m_path = path;
+  m_error.clear();
   sf::FileInputStream stream;
   if (!stream.open(std::filesystem::path(path))) {
-    Fatal("YamlDocument::Load: cannot open '" + m_path + "'");
+    m_error = "YamlDocument::Load: cannot open '" + m_path + "'";
+    return false;
   }
   yaml_parser_t parser;
   if (yaml_parser_initialize(&parser) == 0) {
     Fatal("YamlDocument::Load: cannot initialize the parser");
   }
   yaml_parser_set_input(&parser, ReadFromStream, &stream);
-  Parse(parser);
+  const bool isParsed = Parse(parser);
   yaml_parser_delete(&parser);
-  CheckMappingKeys();
+  if (!isParsed || !CheckMappingKeys()) {
+    Clear();
+    return false;
+  }
+  return true;
 }
 
 zorynth::YamlNode zorynth::YamlDocument::GetRoot() const {
@@ -192,52 +204,61 @@ void zorynth::YamlDocument::Clear() {
   m_document = {};
 }
 
-void zorynth::YamlDocument::Parse(yaml_parser_t &parser) {
+bool zorynth::YamlDocument::Parse(yaml_parser_t &parser) {
   if (yaml_parser_load(&parser, &m_document) == 0) {
-    FailParse(parser);
+    SetParseError(parser);
+    return false;
   }
   m_isLoaded = true;
 
   yaml_document_t next{};
   if (yaml_parser_load(&parser, &next) == 0) {
-    FailParse(parser);
+    SetParseError(parser);
+    return false;
   }
   const bool hasNext = yaml_document_get_root_node(&next) != nullptr;
   yaml_document_delete(&next);
   if (hasNext) {
-    Fatal(m_path + ": only one document per file is allowed");
+    m_error = m_path + ": only one document per file is allowed";
+    return false;
   }
+  return true;
 }
 
-void zorynth::YamlDocument::CheckMappingKeys() const {
+bool zorynth::YamlDocument::CheckMappingKeys() {
   const int count = GetNodeCount();
   for (int index = 1; index <= count; index++) {
     const YamlNode node(*this, index);
-    if (node.IsMapping()) {
-      CheckMappingKeys(node);
+    if (node.IsMapping() && !CheckMappingKeys(node)) {
+      return false;
     }
   }
+  return true;
 }
 
-void zorynth::YamlDocument::CheckMappingKeys(YamlNode mapping) const {
+bool zorynth::YamlDocument::CheckMappingKeys(YamlNode mapping) {
   const int count = mapping.GetCount();
   for (int index = 0; index < count; index++) {
     const YamlNode key = mapping.GetKey(index);
     if (!key.IsScalar()) {
-      key.Fail("mapping keys must be scalars");
+      m_error = key.FormatError("mapping keys must be scalars");
+      return false;
     }
     for (int previous = 0; previous < index; previous++) {
       if (mapping.GetKey(previous).GetScalar() == key.GetScalar()) {
-        key.Fail("duplicate key '" + std::string(key.GetScalar()) + "'");
+        m_error = key.FormatError("duplicate key '" +
+                                  std::string(key.GetScalar()) + "'");
+        return false;
       }
     }
   }
+  return true;
 }
 
-void zorynth::YamlDocument::FailParse(const yaml_parser_t &parser) const {
+void zorynth::YamlDocument::SetParseError(const yaml_parser_t &parser) {
   const char *problem = parser.problem != nullptr ? parser.problem : "error";
-  Fatal(m_path + ":" + std::to_string(parser.problem_mark.line + 1) + ":" +
-        std::to_string(parser.problem_mark.column + 1) + ": " + problem);
+  m_error = m_path + ":" + std::to_string(parser.problem_mark.line + 1) + ":" +
+            std::to_string(parser.problem_mark.column + 1) + ": " + problem;
 }
 
 void zorynth::YamlDocument::SetScalar(YamlNode scalar, std::string_view value) {
