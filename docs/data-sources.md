@@ -67,6 +67,33 @@ const float health = m_health->GetValue();
   le même hash : `Fatal`.
 - `Contains(key)` dit si la source existe en ce moment.
 
+## Liaison (`DataSourceBinding<T>`)
+
+`DataSourceBinding<T>` (`src/data/DataSourceBinding.h`) est le moyen simple
+de lire une source depuis un objet qui l'affiche, typiquement un élément
+d'UI. On le garde en membre ; il s'abonne lui-même et note les changements,
+et l'objet applique la valeur quand il veut (dans son `Update`) :
+
+```cpp
+DataSourceBinding<float> m_progress;
+
+m_progress.Bind(context.DataSources.Acquire(PlayerHealth));
+
+if (m_progress.ConsumeChange()) {
+  SetProgress(m_progress.GetValue());
+}
+```
+
+- `Bind(access)` garde l'accès : la source du registre vit tant que la
+  liaison existe.
+- `Bind(source)` lie une source possédée par l'appelant (une
+  `ConstantDataSource` membre, par exemple) ; elle doit vivre plus longtemps
+  que la liaison.
+- Juste après `Bind`, `ConsumeChange()` renvoie vrai une fois, pour appliquer
+  la valeur de départ.
+- `Unbind()` (ou un nouveau `Bind`, ou la destruction de la liaison) se
+  désabonne et lâche l'accès.
+
 ## Durée de vie
 
 - Une source sans accès n'est pas détruite tout de suite :
