@@ -181,7 +181,40 @@ std::size_t zorynth::AssetManager::CollectUnusedPass() {
       collected++;
     }
   }
+  return collected + CollectUnusedRetired();
+}
+
+std::size_t zorynth::AssetManager::CollectUnusedRetired() {
+  std::size_t kept = 0;
+  std::size_t collected = 0;
+  for (std::size_t index = 0; index < m_retiredCount; index++) {
+    if (m_retired[index]->IsUsed()) {
+      if (kept != index) {
+        m_retired[kept] = std::move(m_retired[index]);
+      }
+      kept++;
+    } else {
+      m_retired[index].Reset();
+      collected++;
+    }
+  }
+  m_retiredCount = kept;
   return collected;
+}
+
+void zorynth::AssetManager::Retire(Entry &entry) {
+  if (!entry.Instance.IsValid()) {
+    return;
+  }
+  if (!entry.Instance->IsUsed()) {
+    entry.Instance.Reset();
+    return;
+  }
+  if (m_retiredCount >= MaxRetiredAssets) {
+    Fatal("AssetManager::Reload: too many reloaded assets still in use");
+  }
+  m_retired[m_retiredCount] = std::move(entry.Instance);
+  m_retiredCount++;
 }
 
 std::uint64_t zorynth::AssetManager::FindKeyByPath(std::string_view path,

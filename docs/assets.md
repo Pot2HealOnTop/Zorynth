@@ -54,8 +54,18 @@ accessible via `context.Assets` ou `World::GetAssets()`.
 - `Lock(key)` renvoie un handle seulement si l'asset est déjà chargé.
 - `FindByPath<T>(path)`, `FindByName<T>(name)`, `FindByTag<T>(tag, found)`
   renvoient des `SoftAsset<T>` (résultats par tag triés par chemin).
-- `CollectUnused()` libère les assets qui ne sont plus référencés par aucun
-  `AssetHandle` (appelé au `CleanUp` du jeu).
+- `Reload(key)` relit le fichier de l'asset (après une modification par un
+  éditeur, par exemple) et renvoie la nouvelle version : les `Load` et
+  `Lock` suivants la renvoient. Les handles existants gardent l'ancienne
+  version, qui reste en mémoire tant qu'elle est utilisée
+  (`GetRetiredCount()`, au plus `MaxRetiredAssets` (64)) ; pour voir la
+  modification, il faut redemander l'asset. Seul cet asset est relu : un
+  asset qui l'utilise (`parent:`, type d'élément…) garde l'ancienne version
+  jusqu'à son propre rechargement. Un fichier `*.sources.yaml` ne peut pas
+  être rechargé tant que l'ancienne version est utilisée (ses sources
+  seraient déclarées deux fois).
+- `CollectUnused()` libère les assets, anciennes versions comprises, qui ne
+  sont plus référencés par aucun `AssetHandle` (appelé au `CleanUp` du jeu).
 
 ```cpp
 const AssetHandle<EntityAsset> knight =
