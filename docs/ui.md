@@ -11,9 +11,15 @@ entités ni components.
   enfants. `AddChild<T>()` crée l'enfant dans le registre du parent et
   renvoie un `Handle<T>` ; le parent possède ses enfants.
 - Nom : `SetName` / `GetName` (vide par défaut ; un élément créé par un UI
-  asset prend son id). `FindChild<T>(nom)` cherche parmi tous les
-  descendants, en profondeur dans l'ordre de l'arbre : handle invalide si
-  aucun n'a ce nom, `Fatal` si l'élément trouvé n'est pas un `T`.
+  asset prend son id). `FindChild<T>(nom)` cherche parmi les descendants,
+  en profondeur dans l'ordre de l'arbre : handle invalide si aucun n'a ce
+  nom, `Fatal` si l'élément trouvé n'est pas un `T`.
+- Racine d'asset : l'élément sur lequel un UI asset est appliqué
+  (`IsAssetRoot()`, posé par `UIAsset::ApplyTo`). Les ids d'un asset ne
+  valent qu'à l'intérieur : `FindChild` ne descend pas dans une autre racine
+  d'asset (il peut la trouver par son nom, pas ses enfants), et
+  `FindAssetRoot()` remonte à la plus proche racine d'asset parmi l'élément
+  et ses ancêtres (la racine de l'arbre sinon).
 - Retrait : `RemoveChild(child)` ou `Destroy()` sont différés au début du
   prochain `Update` du parent, qui nettoie puis détruit l'enfant.
 - Cycle de vie : `Initialize`, `Update` et `CleanUp` sont récursifs. Un enfant
@@ -255,8 +261,8 @@ on_press:
 - Tout est vérifié à la lecture, donc dès `--validate` : commande inconnue,
   mauvais nombre de paramètres, valeur invalide, source inconnue, d'un autre
   type ou non inscriptible, élément inconnu, clé inconnue.
-- En C++ : `Bind(registre, élément)` résout les sources et les éléments (le
-  plus proche `UIScreen` ancêtre sert de racine pour les ids), à faire dans
+- En C++ : `Bind(registre, élément)` résout les sources et les éléments (les
+  ids sont cherchés depuis `FindAssetRoot()` de l'élément), à faire dans
   l'`OnInitialize` de l'élément ; `Execute()` exécute les appels dans
   l'ordre ; `Unbind()` lâche les accès, dans l'`OnCleanUp`.
 
