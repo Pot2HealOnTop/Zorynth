@@ -2,6 +2,7 @@
 #define __SCENE
 
 #include "core/World.h"
+#include "ui/UIRoot.h"
 
 namespace zorynth {
 class AssetManager;
@@ -23,9 +24,11 @@ public:
   RenderManager &GetRenderer() { return m_world.GetRenderer(); }
   PhysicsManager &GetPhysics() { return m_world.GetPhysics(); }
   CameraManager &GetCameras() { return m_world.GetCameras(); }
+  UIRoot &GetUI() { return m_ui; }
 
 private:
   World m_world;
+  UIRoot m_ui;
 };
 } // namespace zorynth
 
