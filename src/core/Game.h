@@ -7,9 +7,6 @@
 #include "core/Scene.h"
 #include "data/DataSourceRegistry.h"
 #include "ui/UIRoot.h"
-#ifdef ZORYNTH_DEBUG
-#include "debug/UIDemoScreen.h"
-#endif
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 
@@ -48,7 +45,7 @@ private:
   Scene m_scene;
   UIRoot m_ui;
 #ifdef ZORYNTH_DEBUG
-  Handle<UIDemoScreen> m_uiDemo;
+  Handle<UIScreen> m_uiDemo;
 #endif
 };
 } // namespace zorynth

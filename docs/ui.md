@@ -265,6 +265,7 @@ Commandes du jeu (`src/ui/UICommands.cpp`) :
 | Nom            | Paramètres                                     | Effet                                          |
 | -------------- | ---------------------------------------------- | ---------------------------------------------- |
 | `add`          | `float` écrit, `float` lu                      | ajoute le second au premier                    |
+| `add_clamped`  | `float` écrit, `float` lu, minimum, maximum    | ajoute, puis borne entre le minimum et le maximum |
 | `open_screen`  | élément, `ui` lu, sources passées              | empile l'écran et lui passe les sources        |
 | `close_screen` | élément                                        | ferme l'écran qui contient l'élément           |
 
@@ -368,26 +369,21 @@ donc ni les actions de jeu ni l'update des écrans qu'il porte.
 
 ### Écran de démo
 
-`UIDemoScreen` (`src/debug/UIDemoScreen.h`) montre les éléments de base :
-écran modal, panneau centré, conteneurs, texte en Alagard, barre de
-progression et boutons (`-` et `+` changent la barre par dixièmes, `Fermer`
-ou `Échap` ferment l'écran). En debug, `F3` (`ToggleUIDemo`) l'ouvre ou le
-ferme ;
-ouvert, il prend `WASD` et les flèches au déplacement.
+L'écran de démo (`assets/screens/ui_demo.ui.yaml`) montre les éléments de
+base : écran modal, panneau centré, conteneurs, texte en Alagard, barre de
+progression et boutons (`-` et `+` changent la barre par dixièmes entre 0 et
+100 %, `Fermer` ou `Échap` ferment l'écran). En debug, `F3` (`ToggleUIDemo`)
+l'ouvre ou le ferme ; ouvert, il prend `WASD` et les flèches au déplacement.
 
-Sa mise en page est l'UI asset `assets/screens/ui_demo.ui.yaml`, empilé avec
-`PushScreen<UIDemoScreen>(layout, assets)`. La classe ne garde que le
-comportement : dans son `OnInitialize`, elle retrouve `decrease`, `increase`
-et `close` avec `FindChild` (`Fatal` s'il en manque un) et s'abonne aux
-boutons. C'est l'exemple d'un écran décrit en YAML avec du comportement en
-C++.
+Il est entièrement décrit en YAML, sans classe C++ : c'est un `UIScreen`
+empilé avec `PushScreen(layout, assets)`.
 
-La progression est une data source locale de l'écran, déclarée dans l'asset
-(`demo.progress`, un `float`), avec une source filtrée `demo.progress_label`
-(filtre `percent`) : la barre et son texte s'y lient en YAML. Les boutons
-écrivent seulement dans `demo.progress`, retrouvée avec `FindLocalSource`
-(voir [data-sources.md](data-sources.md#sources-locales-de-lui)) ; la barre
-et le texte suivent sans que la classe les connaisse.
+- La progression est une data source locale de l'écran (`demo.progress`, un
+  `float`), avec une source filtrée `demo.progress_label` (filtre
+  `percent`) : la barre et son texte s'y lient.
+- `-` et `+` appellent la commande `add_clamped` sur `demo.progress` dans
+  leur `on_press` ; `Fermer` appelle `close_screen`, comme le `on_cancel` de
+  l'écran (voir [Commandes](#commandes)).
 
 ### Focus et navigation
 
