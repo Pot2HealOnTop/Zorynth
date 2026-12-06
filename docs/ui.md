@@ -80,6 +80,34 @@ enfant avec `PlaceChild(index, rect)`.
 La taille du rectangle ne s'adapte pas au texte : un texte plus grand que son
 rectangle déborde.
 
+### Bouton
+
+`UIButton` (`src/ui/UIButton.h`) est un panneau focusable par défaut :
+
+- `normal_color`, `focused_color` : couleur de fond sans et avec le focus
+  (gris foncé et gris clair par défaut). Elles remplacent `background_color`
+  du panneau ; contour et texture restent ceux du panneau ;
+- le libellé n'est pas géré par le bouton : on lui ajoute un enfant (texte,
+  image…) ;
+- `Press()` notifie les abonnés ; la validation (`Submit` au clavier ou clic
+  de la souris) appelle `Press()`.
+
+Un abonné est un `ZObject` qui implémente `IUIButtonListener`
+(`OnButtonPressed(UIButton &)`), abonné avec `Subscribe(HandleOf(*this))` et
+désabonné avec `Unsubscribe` (4 abonnés au plus). Un abonné détruit est
+ignoré. Exemple dans un écran :
+
+```cpp
+class PauseScreen : public UIScreen, public IUIButtonListener {
+  void OnInitialize(const GameContext &) override {
+    m_resume = AddChild<UIButton>();
+    m_resume.Get().Subscribe(HandleOf(*this));
+  }
+  void OnButtonPressed(UIButton &button) override { ... }
+  Handle<UIButton> m_resume;
+};
+```
+
 ### Barre de progression
 
 `UIProgressBar` (`src/ui/UIProgressBar.h`) dessine un fond puis un
