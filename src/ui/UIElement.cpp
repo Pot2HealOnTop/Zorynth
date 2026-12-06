@@ -33,6 +33,10 @@ void zorynth::UIElement::Initialize(const GameContext &context) {
   for (std::size_t index = 0; index < m_childCount; index++) {
     m_children[index]->Initialize(context);
   }
+  BindCommands(m_initCommands, context, *this);
+  BindCommands(m_updateCommands, context, *this);
+  BindCommands(m_cleanUpCommands, context, *this);
+  ExecuteCommands(m_initCommands);
 }
 
 void zorynth::UIElement::Update(const GameContext &context) {
@@ -46,12 +50,17 @@ void zorynth::UIElement::Update(const GameContext &context) {
     child.Initialize(context);
     child.Update(context);
   }
+  ExecuteCommands(m_updateCommands);
 }
 
 void zorynth::UIElement::CleanUp(const GameContext &context) {
   if (!m_isInitialized) {
     return;
   }
+  ExecuteCommands(m_cleanUpCommands);
+  UnbindCommands(m_initCommands);
+  UnbindCommands(m_updateCommands);
+  UnbindCommands(m_cleanUpCommands);
   for (std::size_t index = m_childCount; index > 0; index--) {
     m_children[index - 1]->CleanUp(context);
   }
@@ -107,6 +116,31 @@ void zorynth::UIElement::Describe(FieldVisitor &visitor) {
   visitor.Field("position", m_position);
   visitor.Field("size", m_size);
   visitor.Field("focusable", m_isFocusable);
+  visitor.Field("init", m_initCommands);
+  visitor.Field("update", m_updateCommands);
+  visitor.Field("cleanup", m_cleanUpCommands);
+}
+
+void zorynth::UIElement::BindCommands(
+    const std::unique_ptr<UICommandList> &commands, const GameContext &context,
+    UIElement &self) {
+  if (commands != nullptr) {
+    commands->Bind(context.DataSources, self);
+  }
+}
+
+void zorynth::UIElement::ExecuteCommands(
+    const std::unique_ptr<UICommandList> &commands) {
+  if (commands != nullptr && commands->IsBound()) {
+    commands->Execute();
+  }
+}
+
+void zorynth::UIElement::UnbindCommands(
+    const std::unique_ptr<UICommandList> &commands) {
+  if (commands != nullptr) {
+    commands->Unbind();
+  }
 }
 
 void zorynth::UIElement::SetAnchors(sf::Vector2f anchorMin,

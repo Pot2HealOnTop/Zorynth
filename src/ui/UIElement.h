@@ -6,6 +6,7 @@
 #include "core/ZObject.h"
 #include "data/IDataSourceScope.h"
 #include "data/LocalDataSources.h"
+#include "ui/UICommandList.h"
 #include <SFML/Graphics/Drawable.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RenderStates.hpp>
@@ -127,6 +128,11 @@ protected:
   virtual void OnSubmit() {}
 
 private:
+  static void BindCommands(const std::unique_ptr<UICommandList> &commands,
+                           const GameContext &context, UIElement &self);
+  static void ExecuteCommands(const std::unique_ptr<UICommandList> &commands);
+  static void UnbindCommands(const std::unique_ptr<UICommandList> &commands);
+
   friend class UIRoot;
 
   void SetFocused(bool isFocused);
@@ -139,6 +145,9 @@ private:
   std::string m_name;
   Handle<UIElement> m_parent;
   std::unique_ptr<LocalDataSources> m_localSources;
+  std::unique_ptr<UICommandList> m_initCommands;
+  std::unique_ptr<UICommandList> m_updateCommands;
+  std::unique_ptr<UICommandList> m_cleanUpCommands;
   OwningHandle<UIElement> m_children[MaxChildren]{};
   std::size_t m_childCount = 0;
   Handle<UIElement> m_pendingRemove[MaxChildren]{};
