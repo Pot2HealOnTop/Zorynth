@@ -31,7 +31,7 @@ int main(int argc, char **argv) {
     return 1;
   }
 #ifdef ZORYNTH_EDITOR
-  return RunGame(zorynth::catalog::ScenesEditorScene.GetKey());
+  return RunGame(zorynth::catalog::EditorMainScene.GetKey());
 #else
   return RunGame(zorynth::catalog::ScenesMainScene.GetKey());
 #endif

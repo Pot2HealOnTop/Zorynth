@@ -99,8 +99,10 @@ qu'on ne puisse pas les réactiver en modifiant le binaire release :
 - `make editor` construit l'éditeur (`bin/zorynth-editor`) : comme
   `make debug`, plus le define `ZORYNTH_EDITOR` et les sources de
   `src/editor/`, absentes des autres builds. Il démarre sur la scène
-  `assets/scenes/editor.scene.yaml` (aucune entité, écran
-  `assets/screens/editor.ui.yaml`) au lieu de la scène du jeu ;
+  `assets/editor/main.scene.yaml` (aucune entité, écran
+  `assets/editor/editor_screen.ui.yaml`) au lieu de la scène du jeu. Les
+  assets de `assets/editor/` utilisent les types de `src/editor/` : seul le
+  build éditeur les valide ;
 - tout `.cpp` réservé au debug va dans `src/debug/`, que le makefile ne compile
   pas en release ;
 - ailleurs, ce qui utilise du code de debug (include, membre, méthode, appel)

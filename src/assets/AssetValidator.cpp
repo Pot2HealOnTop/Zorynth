@@ -14,30 +14,53 @@
 #include "ui/UIScreen.h"
 #include <array>
 #include <cstddef>
+#include <string_view>
 
 namespace {
+constexpr std::string_view EditorAssetFolder = "assets/editor/";
+
+#ifdef ZORYNTH_EDITOR
+constexpr bool IsEditorBuild = true;
+#else
+constexpr bool IsEditorBuild = false;
+#endif
+
+bool IsValidatedInThisBuild(std::string_view path) {
+  return IsEditorBuild || !path.starts_with(EditorAssetFolder);
+}
+
 template <typename T, std::size_t Count>
 int LoadAll(
     const std::array<const zorynth::AssetDeclaration<T> *, Count> &declarations,
     zorynth::AssetManager &assets) {
+  int validated = 0;
   for (std::size_t index = 0; index < Count; index++) {
+    if (!IsValidatedInThisBuild(declarations[index]->GetPath())) {
+      continue;
+    }
     const zorynth::AssetHandle<T> asset =
         assets.Load(declarations[index]->GetKey());
+    validated++;
   }
-  return static_cast<int>(Count);
+  return validated;
 }
 
 template <typename T, std::size_t Count>
 int SpawnAll(
     const std::array<const zorynth::AssetDeclaration<T> *, Count> &declarations,
     zorynth::AssetManager &assets) {
+  int validated = 0;
   for (std::size_t index = 0; index < Count; index++) {
+    if (!IsValidatedInThisBuild(declarations[index]->GetPath())) {
+      continue;
+    }
     const zorynth::AssetHandle<T> asset =
         assets.Load(declarations[index]->GetKey());
     zorynth::World world(assets);
     asset->Spawn(world, assets);
+    validated++;
   }
-  return static_cast<int>(Count);
+  return validated;
 }
 
 template <std::size_t Count>
@@ -45,7 +68,11 @@ int ApplyAll(
     const std::array<const zorynth::AssetDeclaration<zorynth::UIAsset> *, Count>
         &declarations,
     zorynth::AssetManager &assets) {
+  int validated = 0;
   for (std::size_t index = 0; index < Count; index++) {
+    if (!IsValidatedInThisBuild(declarations[index]->GetPath())) {
+      continue;
+    }
     const zorynth::AssetHandle<zorynth::UIAsset> asset =
         assets.Load(declarations[index]->GetKey());
     zorynth::UIRoot root;
@@ -54,8 +81,9 @@ int ApplyAll(
     } else {
       root.PushScreen(*asset, assets);
     }
+    validated++;
   }
-  return static_cast<int>(Count);
+  return validated;
 }
 } // namespace
 

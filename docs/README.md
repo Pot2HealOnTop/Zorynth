@@ -14,3 +14,4 @@ référence d'API : en cas de doute, le code dans `src/` fait foi.
 | [input.md](input.md)                               | `InputManager`, actions, action map                          |
 | [ui.md](ui.md)                                     | `UIElement`, `UIRoot`, résolution virtuelle                  |
 | [data-sources.md](data-sources.md)                 | valeurs observables partagées entre World et UI, registre    |
+| [editeur.md](editeur.md)                           | build éditeur, édition au niveau du YAML, éditeur d'UI       |

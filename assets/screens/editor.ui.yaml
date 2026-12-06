@@ -1,9 +1,0 @@
-children:
-  title:
-    type: UIText
-    anchor_max: [1, 0]
-    position: [16, 16]
-    size: [-32, 32]
-    string: "Editeur"
-    font: assets/fonts/alagard.ttf
-    character_size: 32
