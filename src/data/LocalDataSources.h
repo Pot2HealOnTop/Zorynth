@@ -25,6 +25,8 @@ public:
                    const std::string_view *paramNames, int paramCount);
 
   int GetCount() const { return m_count; }
+  std::string_view GetName(int index) const;
+  DataSourceTypeId GetValueType(int index) const;
   DataSourceTypeId FindType(std::string_view name) const;
   DataSourceBase *FindSource(std::string_view name) const;
   bool IsWritable(std::string_view name) const;
@@ -53,6 +55,7 @@ private:
     std::string PassedSourceName;
   };
 
+  const Entry &GetEntry(int index) const;
   Entry &AddEntry(std::string_view name, DataSourceTypeId valueType);
   Entry &FindPassedEntry(std::string_view name, const DataSourceBase &source);
   void ForgetPassed(Entry &entry);
