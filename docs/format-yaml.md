@@ -50,6 +50,7 @@ Règles de lecture :
 | `Handle<XxxComponent>`       | `self` ou id d'entité        | voir ci-dessous                       |
 | `AssetHandle<T>` / `SoftAsset<T>` | chemin du fichier       | le type d'asset doit correspondre     |
 | `std::unique_ptr<Base>`      | mapping avec `type:`         | voir ci-dessous                       |
+| `BindableValue<T>`           | valeur, ou `{source: nom}`   | voir ci-dessous                       |
 
 ## Enums et masques
 
@@ -123,6 +124,26 @@ ContactDamageComponent:
 
 - `type` peut être omis si la valeur a déjà un type (par exemple défini dans
   un fichier `parent:`) : seuls les champs sont alors relus.
+
+## Valeurs liables
+
+Un champ `BindableValue<T>` (voir
+[data-sources.md](data-sources.md#valeur-liable-bindablevaluet)) accepte trois
+écritures :
+
+```yaml
+string: "Jouer"
+string: {source: player.name}
+string: {source: player.level, filter: level_label}
+```
+
+- une valeur brute, écrite comme un champ `T` ;
+- `{source: nom}` : une data source déclarée par nom, du type `T` ;
+- `{source: nom, filter: nom}` : la source passe par un filtre enregistré par
+  nom, qui prend le type de la source et donne `T`.
+
+Source ou filtre inconnu, type qui ne correspond pas, filtre à plusieurs
+paramètres ou clé inconnue : erreur à la lecture, donc dès `--validate`.
 
 ## Messages d'erreur
 

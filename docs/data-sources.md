@@ -97,6 +97,46 @@ if (m_progress.ConsumeChange()) {
 - `Unbind()` (ou un nouveau `Bind`, ou la destruction de la liaison) se
   désabonne et lâche l'accès.
 
+## Valeur liable (`BindableValue<T>`)
+
+`BindableValue<T>` (`src/data/BindableValue.h`) est un champ qui vaut soit une
+valeur brute, soit une source déclarée par nom (voir
+[Accès par nom](#accès-par-nom)), éventuellement passée par un filtre
+enregistré par nom (voir [Filtres par nom](#filtres-par-nom)). Il est fait
+pour être décrit en YAML (voir
+[format-yaml.md](format-yaml.md#valeurs-liables)) :
+
+```cpp
+BindableValue<std::string> m_string;
+
+visitor.Field("string", m_string);
+
+m_string.Bind(context.DataSources);
+
+if (m_string.ConsumeChange()) {
+  ApplyString(m_string.GetValue());
+}
+```
+
+- `SetValue(valeur)` donne une valeur brute, `SetSource(source, filtre)` une
+  source (filtre vide : pas de filtre).
+- `Bind(registre)` résout le champ : valeur brute liée à une
+  `ConstantDataSource` interne, source acquise par `AcquireByName`, ou source
+  filtrée créée par le filtre et possédée par la valeur. Source ou filtre
+  inconnu, ou types incompatibles : `Fatal`.
+- Comme `DataSourceBinding`, `ConsumeChange()` renvoie vrai une fois après
+  `Bind`, puis à chaque changement ; `GetValue()` donne la valeur liée, ou la
+  valeur brute avant `Bind`.
+- `Unbind()` (ou la destruction) se désabonne et lâche les accès : à appeler
+  dans le `CleanUp` de l'objet, avant que le registre ne collecte.
+- `FindBindingError(source, filtre, type)` renvoie le message d'erreur d'une
+  liaison invalide (vide si elle est valide), sans rien créer.
+
+`DataSourceRegistry::AcquireDeclared(nom)` donne un accès non typé
+(`DataSourceAccess`, `GetSource()` renvoie la `DataSourceBase`) à une source
+déclarée : c'est ainsi qu'une valeur liable acquiert le paramètre de son
+filtre, dont le type n'est connu qu'à l'exécution.
+
 ## Sources filtrées
 
 Une `FilteredDataSource<TResult, TParams...>` (`src/data/FilteredDataSource.h`)
