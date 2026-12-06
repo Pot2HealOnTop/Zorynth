@@ -3,10 +3,12 @@
 #include "assets/SoftAsset.h"
 #include "assets/UIAsset.h"
 #include "core/Fatal.h"
+#include "core/FieldNameCollector.h"
 #include "core/GameContext.h"
 #include "generated/AssetCatalog.h"
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
+#include "ui/UIInspector.h"
 #include "ui/UIScreen.h"
 #include "ui/UIScrollView.h"
 #include "ui/UIText.h"
@@ -25,6 +27,22 @@ constexpr std::string_view TypeKey = "type";
 constexpr std::string_view RootLabel = "racine";
 constexpr int MaxChildNodes = static_cast<int>(
     zorynth::UIElement::MaxChildren - zorynth::UITreeNode::FirstChildNodeIndex);
+
+zorynth::Handle<zorynth::UIElement>
+FindDirectChild(zorynth::Handle<zorynth::UIElement> parent,
+                std::string_view name) {
+  if (!parent.IsValid()) {
+    return {};
+  }
+  for (std::size_t index = 0; index < parent.Get().GetChildCount(); index++) {
+    const zorynth::Handle<zorynth::UIElement> child =
+        parent.Get().GetChild(index);
+    if (child.Get().GetName() == name) {
+      return child;
+    }
+  }
+  return {};
+}
 
 std::string FormatNodeLabel(std::string_view id, zorynth::YamlNode element) {
   std::string label(id);
@@ -51,8 +69,7 @@ bool zorynth::UIAssetEditor::Open(std::string_view path) {
   m_openedPath = path;
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
-  BuildTree();
-  ShowPreview();
+  BuildTree(ShowPreview());
   return true;
 }
 
@@ -81,6 +98,7 @@ void zorynth::UIAssetEditor::OnInitialize(const GameContext &context) {
   m_status = FindPart<UIText>("status");
   m_tree = FindPart<UITreeView>("tree");
   m_preview = FindPart<UIElement>("preview");
+  m_inspector = FindPart<UIInspector>("inspector");
   m_preview.Get().SetInteractive(false);
   m_assets = &context.Assets;
   m_title.Get().SetString(NoAssetTitle);
@@ -137,31 +155,60 @@ void zorynth::UIAssetEditor::ClearPreview() {
   m_previewAsset.Reset();
 }
 
-void zorynth::UIAssetEditor::ShowPreview() {
+zorynth::Handle<zorynth::UIElement> zorynth::UIAssetEditor::ShowPreview() {
   const SoftAsset<UIAsset> asset = m_assets->FindByPath<UIAsset>(m_openedPath);
   if (asset.GetKey().IsNull()) {
     ShowStatus("Aperçu impossible : l'asset n'est pas dans le catalogue");
-    return;
+    return {};
   }
   m_previewAsset = m_assets->Load(asset.GetKey());
   if (m_previewAsset->HasRootType()) {
-    m_previewAsset->Instantiate(m_preview.Get(), *m_assets);
+    return m_previewAsset->Instantiate(m_preview.Get(), *m_assets);
+  }
+  const Handle<UIScreen> screen = m_preview.Get().AddChild<UIScreen>();
+  m_previewAsset->ApplyTo(screen.Get(), *m_assets);
+  return screen;
+}
+
+void zorynth::UIAssetEditor::OnUpdate(const GameContext &) {
+  const Handle<UITreeNode> selected = m_tree.Get().GetSelected();
+  if (selected != m_inspectedNode) {
+    m_inspectedNode = selected;
+    InspectSelection();
+  }
+}
+
+void zorynth::UIAssetEditor::InspectSelection() {
+  for (int index = 0; index < m_treeNodeCount; index++) {
+    if (m_treeNodes[index] != m_inspectedNode) {
+      continue;
+    }
+    if (!m_treeElements[index].IsValid()) {
+      m_inspector.Get().Clear();
+      ShowStatus("Élément introuvable dans l'aperçu : rien à inspecter");
+      return;
+    }
+    FieldNameCollector fields(*m_assets);
+    m_treeElements[index].Get().Describe(fields);
+    m_inspector.Get().Inspect(m_document, m_treeMappings[index], fields);
     return;
   }
-  UIScreen &screen = m_preview.Get().AddChild<UIScreen>().Get();
-  m_previewAsset->ApplyTo(screen, *m_assets);
+  m_inspector.Get().Clear();
 }
 
 void zorynth::UIAssetEditor::ClearTree() {
   m_tree.Get().Clear();
+  m_inspector.Get().Clear();
+  m_inspectedNode.Reset();
   for (int index = 0; index < m_treeNodeCount; index++) {
     m_treeNodes[index].Reset();
     m_treeMappings[index] = {};
+    m_treeElements[index].Reset();
   }
   m_treeNodeCount = 0;
 }
 
-void zorynth::UIAssetEditor::BuildTree() {
+void zorynth::UIAssetEditor::BuildTree(Handle<UIElement> previewRoot) {
   const YamlNode root = m_document.GetRoot();
   if (!root.IsValid() || !root.IsMapping()) {
     ShowStatus("La racine de l'asset n'est pas un mapping");
@@ -169,12 +216,13 @@ void zorynth::UIAssetEditor::BuildTree() {
   }
   const Handle<UITreeNode> rootNode =
       m_tree.Get().AddNode(FormatNodeLabel(RootLabel, root));
-  RegisterTreeNode(rootNode, root);
-  AddChildNodes(rootNode, root);
+  RegisterTreeNode(rootNode, root, previewRoot);
+  AddChildNodes(rootNode, root, previewRoot);
 }
 
 void zorynth::UIAssetEditor::AddChildNodes(Handle<UITreeNode> parent,
-                                           YamlNode element) {
+                                           YamlNode element,
+                                           Handle<UIElement> previewElement) {
   const YamlNode children = element.Find(ChildrenKey);
   if (!children.IsValid()) {
     return;
@@ -188,19 +236,24 @@ void zorynth::UIAssetEditor::AddChildNodes(Handle<UITreeNode> parent,
       ShowStatus("Arbre tronqué : trop d'éléments à afficher");
       return;
     }
+    const std::string_view id = children.GetKey(index).GetScalar();
     const YamlNode child = children.GetValue(index);
-    const Handle<UITreeNode> node = parent.Get().AddNode(
-        FormatNodeLabel(children.GetKey(index).GetScalar(), child));
+    const Handle<UITreeNode> node =
+        parent.Get().AddNode(FormatNodeLabel(id, child));
     if (child.IsMapping()) {
-      RegisterTreeNode(node, child);
-      AddChildNodes(node, child);
+      const Handle<UIElement> previewChild =
+          FindDirectChild(previewElement, id);
+      RegisterTreeNode(node, child, previewChild);
+      AddChildNodes(node, child, previewChild);
     }
   }
 }
 
-void zorynth::UIAssetEditor::RegisterTreeNode(Handle<UITreeNode> node,
-                                              YamlNode mapping) {
+void zorynth::UIAssetEditor::RegisterTreeNode(
+    Handle<UITreeNode> node, YamlNode mapping,
+    Handle<UIElement> previewElement) {
   m_treeNodes[m_treeNodeCount] = node;
   m_treeMappings[m_treeNodeCount] = mapping;
+  m_treeElements[m_treeNodeCount] = previewElement;
   m_treeNodeCount++;
 }

@@ -14,6 +14,7 @@ class AssetManager;
 class UIButton;
 class UIScrollView;
 class UIAsset;
+class UIInspector;
 class UIText;
 class UITreeNode;
 class UITreeView;
@@ -34,6 +35,7 @@ public:
 
 protected:
   void OnInitialize(const GameContext &context) override;
+  void OnUpdate(const GameContext &context) override;
 
 private:
   template <typename T> Handle<T> FindPart(std::string_view name);
@@ -41,11 +43,14 @@ private:
   void AddAssetButton(std::string_view path, AssetManager &assets);
   void ShowStatus(std::string_view message);
   void ClearPreview();
-  void ShowPreview();
+  Handle<UIElement> ShowPreview();
+  void InspectSelection();
   void ClearTree();
-  void BuildTree();
-  void AddChildNodes(Handle<UITreeNode> parent, YamlNode element);
-  void RegisterTreeNode(Handle<UITreeNode> node, YamlNode mapping);
+  void BuildTree(Handle<UIElement> previewRoot);
+  void AddChildNodes(Handle<UITreeNode> parent, YamlNode element,
+                     Handle<UIElement> previewElement);
+  void RegisterTreeNode(Handle<UITreeNode> node, YamlNode mapping,
+                        Handle<UIElement> previewElement);
 
   Handle<UIScrollView> m_assetList;
   Handle<UIText> m_title;
@@ -56,6 +61,9 @@ private:
   AssetHandle<UIAsset> m_previewAsset;
   Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
   YamlNode m_treeMappings[MaxTreeNodes]{};
+  Handle<UIElement> m_treeElements[MaxTreeNodes]{};
+  Handle<UIInspector> m_inspector;
+  Handle<UITreeNode> m_inspectedNode;
   int m_treeNodeCount = 0;
   Handle<UIButton> m_assetButtons[MaxListedAssets]{};
   std::string_view m_assetPaths[MaxListedAssets]{};
