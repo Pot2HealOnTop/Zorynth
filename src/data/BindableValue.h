@@ -1,0 +1,99 @@
+#ifndef __BINDABLE_VALUE
+#define __BINDABLE_VALUE
+
+#include "core/Fatal.h"
+#include "data/ConstantDataSource.h"
+#include "data/DataSource.h"
+#include "data/DataSourceBase.h"
+#include "data/DataSourceBinding.h"
+#include "data/DataSourceFilter.h"
+#include "data/DataSourceHandle.h"
+#include "data/DataSourceRegistry.h"
+#include <memory>
+#include <string>
+#include <string_view>
+#include <utility>
+
+namespace zorynth {
+std::string FindBindingError(std::string_view sourceName,
+                             std::string_view filterName,
+                             DataSourceTypeId valueType);
+
+template <typename T> class BindableValue {
+public:
+  BindableValue() = default;
+  explicit BindableValue(const T &value) : m_value(value) {}
+  BindableValue(const BindableValue &) = delete;
+  BindableValue &operator=(const BindableValue &) = delete;
+  BindableValue(BindableValue &&) = delete;
+  BindableValue &operator=(BindableValue &&) = delete;
+  ~BindableValue() { Unbind(); }
+
+  void SetValue(const T &value) {
+    m_value = value;
+    m_sourceName.clear();
+    m_filterName.clear();
+  }
+
+  void SetSource(std::string_view sourceName, std::string_view filterName) {
+    m_sourceName = sourceName;
+    m_filterName = filterName;
+  }
+
+  bool HasSource() const { return !m_sourceName.empty(); }
+  const std::string &GetSourceName() const { return m_sourceName; }
+  const std::string &GetFilterName() const { return m_filterName; }
+
+  void Bind(DataSourceRegistry &registry) {
+    Unbind();
+    if (!HasSource()) {
+      BindOwned(std::make_unique<ConstantDataSource<T>>(m_value));
+      return;
+    }
+    CheckBinding();
+    if (m_filterName.empty()) {
+      m_binding.Bind(registry.AcquireByName<T>(m_sourceName));
+      return;
+    }
+    m_paramAccess = registry.AcquireDeclared(m_sourceName);
+    DataSourceBase *params[] = {&m_paramAccess.GetSource()};
+    BindOwned(DataSourceFilter::Find(m_filterName)->CreateSource(params, 1));
+  }
+
+  void Unbind() {
+    m_binding.Unbind();
+    m_ownedSource.reset();
+    m_paramAccess.Reset();
+  }
+
+  bool IsBound() const { return m_binding.IsBound(); }
+  bool ConsumeChange() { return m_binding.ConsumeChange(); }
+
+  const T &GetValue() const {
+    return m_binding.IsBound() ? m_binding.GetValue() : m_value;
+  }
+
+private:
+  void BindOwned(std::unique_ptr<DataSourceBase> source) {
+    m_ownedSource = std::move(source);
+    m_binding.Bind(static_cast<DataSource<T> &>(*m_ownedSource));
+  }
+
+  void CheckBinding() const {
+    const std::string error =
+        FindBindingError(m_sourceName, m_filterName, GetDataSourceTypeId<T>());
+    if (!error.empty()) {
+      Fatal("BindableValue::Bind: " + error);
+    }
+  }
+
+  T m_value{};
+  std::string m_sourceName;
+  std::string m_filterName;
+  DataSourceAccess m_paramAccess;
+  std::unique_ptr<DataSourceBase> m_ownedSource;
+  DataSourceBinding<T> m_binding;
+};
+} // namespace zorynth
+
+#endif // __BINDABLE_VALUE
