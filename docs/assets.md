@@ -377,7 +377,9 @@ restent chargés jusqu'à la fin.
 animations, spawn chaque entity asset et chaque scène dans un `World`
 jetable, charge les data sources partagées, puis applique chaque UI asset à un `UIScreen` d'un `UIRoot`
 jetable. `make` la lance automatiquement après le build quand le binaire ou un
-fichier d'asset a changé : un asset invalide fait échouer le build.
+fichier d'asset a changé : un asset invalide fait échouer le build. Les assets
+de `assets/editor/` ne sont validés que par le build éditeur (`make editor`),
+le seul qui connaît leurs types (`src/editor/`).
 
 Les erreurs de données pointent l'emplacement exact dans le fichier :
 
