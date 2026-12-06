@@ -60,7 +60,7 @@ dessiné avec ce shader, qui reçoit les uniforms `texture`, `palette`,
 `paletteSize` et `paletteRow`. Le nombre de lignes de la palette est compté
 depuis le haut sur la première colonne, jusqu'au premier pixel transparent.
 `SetPaletteRow(row)` change de ligne à l'exécution (`DebugPaletteSwapComponent`
-le fait avec la touche `F2`).
+le fait avec la touche `F2`, en debug).
 
 ## Caméra
 

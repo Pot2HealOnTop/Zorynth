@@ -1,10 +1,11 @@
 # Input
 
 `InputManager` (`src/core/InputManager.h`) est possédé par `Game` et mis à
-jour une fois par frame, avant la scène. Il contient deux action maps :
-`action::Default` (le jeu, `context.Input.GetActionMap()`) et `action::UI`
-(l'interface, `context.Input.GetUIActionMap()`). La map UI est mise à jour en
-premier.
+jour une fois par frame, avant la scène. Il contient les action maps
+`action::Default` (le jeu, `context.Input.GetActionMap()`), `action::UI`
+(l'interface, `context.Input.GetUIActionMap()`) et, en debug seulement,
+`action::Debug` (`context.Input.GetDebugActionMap()`). La map UI est mise à
+jour en premier.
 
 ## Briques (`src/input/`)
 
@@ -32,11 +33,21 @@ premier.
 | Action               | Type                   | Touches                |
 | -------------------- | ---------------------- | ---------------------- |
 | `Movement`           | `Action<sf::Vector2f>` | `W` `A` `S` `D` (ZQSD en AZERTY), flèches |
-| `ToggleDebugPhysics` | `Action<bool>`         | `F1`                   |
-| `DebugSwapPalette`   | `Action<bool>`         | `F2`                   |
-| `ToggleUIDemo`       | `Action<bool>`         | `F3`                   |
 
-Seul `Movement` est bloquable par l'UI.
+`Movement` est bloquable par l'UI.
+
+## Actions de debug (`action::Debug`)
+
+| Action               | Type           | Touche | Effet                                  |
+| -------------------- | -------------- | ------ | -------------------------------------- |
+| `ToggleDebugPhysics` | `Action<bool>` | `F1`   | affichage debug de la physique         |
+| `SwapPalette`        | `Action<bool>` | `F2`   | ligne de palette suivante (`DebugPaletteSwapComponent`) |
+| `ToggleUIDemo`       | `Action<bool>` | `F3`   | écran de démo de l'UI                  |
+
+Cette map n'existe qu'avec le define `ZORYNTH_DEBUG`, ajouté par `make debug`
+(`src/input/DebugActionMap.h`, `src/core/InputManager.h`). Tout code qui la lit
+doit être entre `#ifdef ZORYNTH_DEBUG` et `#endif` : en release, ni la map ni
+ses touches n'existent. Elle n'est jamais bloquée par l'UI.
 
 ## Actions de l'UI (`action::UI`)
 
@@ -61,7 +72,7 @@ UI. Ses autres entrées marchent toujours. Les actions non bloquables ne sont
 jamais affectées.
 
 Exemple : UI activée, `Movement` ne réagit plus à `WASD` ni aux flèches (pris
-par `Navigate`) ; `F1`, `F2` et `F3` marchent toujours.
+par `Navigate`) ; les touches de debug marchent toujours.
 
 Les bindings utilisent des scancodes (`sf::Keyboard::Scan`) : la position
 physique de la touche, indépendante de la disposition du clavier.

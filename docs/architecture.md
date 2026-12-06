@@ -42,7 +42,8 @@ Chaque niveau expose les mêmes étapes et les délègue au niveau inférieur.
 
 Ordre dans `World::Update` :
 
-1. bascule de l'affichage debug de la physique (action `ToggleDebugPhysics`) ;
+1. en debug, bascule de l'affichage debug de la physique (action
+   `ToggleDebugPhysics`) ;
 2. `Update` de chaque entité non marquée pour destruction ;
 3. `PhysicsManager::Step` puis `DispatchEvents` ;
 4. destructions en attente (`FlushDestroy`) puis spawns en attente
