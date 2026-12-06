@@ -3,6 +3,8 @@
 
 #include "assets/AssetHandle.h"
 #include "assets/TextureAsset.h"
+#include "data/BindableValue.h"
+#include "data/DataSourceHandle.h"
 #include "ui/UIElement.h"
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
@@ -26,7 +28,15 @@ public:
   }
   const AssetHandle<TextureAsset> &GetTexture() const { return m_texture; }
 
+  void BindTexture(const DataSourceHandle<AssetHandle<TextureAsset>> &texture);
+  void BindTexture(DataSource<AssetHandle<TextureAsset>> &texture);
+  void UnbindTexture() { m_textureValue.Unbind(); }
+  bool IsTextureBound() const { return m_textureValue.IsBound(); }
+
 protected:
+  void OnInitialize(const GameContext &context) override;
+  void OnUpdate(const GameContext &context) override;
+  void OnCleanUp(const GameContext &context) override;
   void DrawSelf(sf::RenderTarget &target,
                 sf::RenderStates states) const override;
 
@@ -37,6 +47,7 @@ private:
   sf::Color m_outlineColor = sf::Color::Transparent;
   float m_outlineThickness = 0.f;
   AssetHandle<TextureAsset> m_texture;
+  BindableValue<AssetHandle<TextureAsset>> m_textureValue;
   mutable sf::RectangleShape m_shape;
 };
 } // namespace zorynth
