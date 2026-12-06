@@ -251,7 +251,22 @@ children:
   crée les enfants (`AddChild`), leur donne leur id comme nom (`SetName`) et
   lit leurs champs, récursivement. En pratique on passe par
   `UIRoot::PushScreen(layout, assets)` (voir [ui.md](ui.md#pile-décrans)).
-- Pas d'héritage `parent:` pour l'instant.
+- Héritage `parent:` sur la racine, comme les entity assets (voir
+  [Héritage `parent:`](#héritage-parent)) : `ApplyTo` applique les fichiers
+  du plus ancien ancêtre au fichier lui-même. Un champ redéfini écrase celui
+  du parent ; une liste redéfinie (commandes…) remplace tout son contenu,
+  sans fusion. Les ids d'éléments sont uniques dans toute la chaîne, et une
+  source ne peut pas être redéclarée sur le même élément : un fichier enfant
+  ajoute des enfants et des sources, il ne modifie pas ceux du parent.
+  `parent` n'est accepté qu'à la racine.
+
+```yaml
+parent: assets/screens/base_menu.ui.yaml
+modal: false
+on_cancel: {command: close_screen, params: [self]}
+children:
+  options: {type: UIButton}
+```
 
 ## Data sources partagées (`*.sources.yaml`)
 
