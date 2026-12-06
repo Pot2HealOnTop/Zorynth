@@ -17,6 +17,7 @@ public:
                   Key(Scan::Right));
     ToggleDebugPhysics.Bind(Key(Scan::F1));
     DebugSwapPalette.Bind(Key(Scan::F2));
+    ToggleUIDemo.Bind(Key(Scan::F3));
   }
 
   void Update(const sf::Window &window, const ActionMap *blockingMap) override {
@@ -24,16 +25,18 @@ public:
     Movement.Update(focused, m_enabled, blockingMap);
     ToggleDebugPhysics.Update(focused, m_enabled, blockingMap);
     DebugSwapPalette.Update(focused, m_enabled, blockingMap);
+    ToggleUIDemo.Update(focused, m_enabled, blockingMap);
   }
 
   bool IsBoundTo(const Input &input) const override {
     return Movement.IsBoundTo(input) || ToggleDebugPhysics.IsBoundTo(input) ||
-           DebugSwapPalette.IsBoundTo(input);
+           DebugSwapPalette.IsBoundTo(input) || ToggleUIDemo.IsBoundTo(input);
   }
 
   Action<sf::Vector2f> Movement;
   Action<bool> ToggleDebugPhysics;
   Action<bool> DebugSwapPalette;
+  Action<bool> ToggleUIDemo;
 };
 } // namespace zorynth::action
 
