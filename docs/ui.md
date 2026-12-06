@@ -272,10 +272,17 @@ ouvert, il prend `WASD` et les flèches au déplacement.
 
 Sa mise en page est l'UI asset `assets/screens/ui_demo.ui.yaml`, empilé avec
 `PushScreen<UIDemoScreen>(layout, assets)`. La classe ne garde que le
-comportement : dans son `OnInitialize`, elle retrouve `progress_bar`,
-`decrease`, `increase` et `close` avec `FindChild` (`Fatal` s'il en manque un)
-et s'abonne aux boutons. C'est l'exemple d'un écran décrit en YAML avec du
-comportement en C++.
+comportement : dans son `OnInitialize`, elle retrouve `decrease`, `increase`
+et `close` avec `FindChild` (`Fatal` s'il en manque un) et s'abonne aux
+boutons. C'est l'exemple d'un écran décrit en YAML avec du comportement en
+C++.
+
+La progression est une data source locale de l'écran, déclarée dans l'asset
+(`demo.progress`, un `float`), avec une source filtrée `demo.progress_label`
+(filtre `percent`) : la barre et son texte s'y lient en YAML. Les boutons
+écrivent seulement dans `demo.progress`, retrouvée avec `FindLocalSource`
+(voir [data-sources.md](data-sources.md#sources-locales-de-lui)) ; la barre
+et le texte suivent sans que la classe les connaisse.
 
 ### Focus et navigation
 
