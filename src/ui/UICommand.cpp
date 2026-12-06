@@ -1,4 +1,5 @@
 #include "ui/UICommand.h"
+#include "ui/UIElement.h"
 
 namespace {
 constexpr int MaxCommands = 64;
@@ -61,6 +62,16 @@ const zorynth::UICommand *zorynth::UICommand::Find(std::string_view name) {
 
 int zorynth::UICommand::GetCount() { return GetTable().Count; }
 
+void zorynth::UIPassedSources::PassTo(UIElement &element) const {
+  for (int index = 0; index < Count; index++) {
+    if (Accesses[index] != nullptr) {
+      element.PassSource(Names[index], *Accesses[index]);
+    } else {
+      element.PassSource(Names[index], *Sources[index]);
+    }
+  }
+}
+
 const zorynth::UICommand &zorynth::UICommand::Get(int index) {
   if (index < 0 || index >= GetCount()) {
     Fatal("UICommand::Get: index out of range");
@@ -79,6 +90,13 @@ void zorynth::UICommand::CheckArguments(const UICommandArgument *arguments,
   for (int index = 0; index < argumentCount; index++) {
     const UICommandParam &param = m_params[index];
     const UICommandArgument &argument = arguments[index];
+    if (param.Kind == UICommandParamKind::Sources) {
+      if (argument.PassedSources == nullptr) {
+        Fatal("UICommand::Execute: command '" + name + "' param " +
+              std::to_string(index + 1) + " needs passed sources");
+      }
+      continue;
+    }
     if (param.Kind == UICommandParamKind::Element) {
       if (argument.Element == nullptr) {
         Fatal("UICommand::Execute: command '" + name + "' param " +
