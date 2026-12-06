@@ -1,17 +1,39 @@
 #include "data/BindableValue.h"
+#include "core/Fatal.h"
 #include "data/DataSourceDeclaration.h"
+#include "data/IDataSourceScope.h"
+
+zorynth::DataSourceBase *
+zorynth::FindScopedSource(const IDataSourceScope *scope,
+                          std::string_view sourceName) {
+  if (scope == nullptr || scope->FindLocalType(sourceName) == nullptr) {
+    return nullptr;
+  }
+  DataSourceBase *source = scope->FindLocalSource(sourceName);
+  if (source == nullptr) {
+    Fatal("FindScopedSource: local data source '" + std::string(sourceName) +
+          "' is not created yet");
+  }
+  return source;
+}
 
 std::string zorynth::FindBindingError(std::string_view sourceName,
                                       std::string_view filterName,
-                                      DataSourceTypeId valueType) {
+                                      DataSourceTypeId valueType,
+                                      const IDataSourceScope *scope) {
   const std::string source(sourceName);
-  const DataSourceDeclaration *declaration =
-      DataSourceDeclaration::Find(sourceName);
-  if (declaration == nullptr) {
-    return "unknown data source '" + source + "'";
+  DataSourceTypeId sourceType =
+      scope != nullptr ? scope->FindLocalType(sourceName) : nullptr;
+  if (sourceType == nullptr) {
+    const DataSourceDeclaration *declaration =
+        DataSourceDeclaration::Find(sourceName);
+    if (declaration == nullptr) {
+      return "unknown data source '" + source + "'";
+    }
+    sourceType = declaration->GetValueType();
   }
   if (filterName.empty()) {
-    if (declaration->GetValueType() != valueType) {
+    if (sourceType != valueType) {
       return "data source '" + source +
              "' holds another value type than this field";
     }
@@ -31,7 +53,7 @@ std::string zorynth::FindBindingError(std::string_view sourceName,
            std::to_string(filter->GetParamCount()) +
            " params, a binding gives only one";
   }
-  if (filter->GetParamType(0) != declaration->GetValueType()) {
+  if (filter->GetParamType(0) != sourceType) {
     return "filter '" + filterText + "' does not take the value type of '" +
            source + "'";
   }

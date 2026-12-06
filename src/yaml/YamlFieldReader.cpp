@@ -202,7 +202,8 @@ zorynth::FieldVisitor::BindingFieldKind zorynth::YamlFieldReader::BindingField(
   if (sourceName.empty()) {
     node.Fail("missing '" + std::string(SourceKey) + "' key");
   }
-  const std::string error = FindBindingError(sourceName, filterName, valueType);
+  const std::string error =
+      FindBindingError(sourceName, filterName, valueType, m_dataSourceScope);
   if (!error.empty()) {
     node.Fail(error);
   }
@@ -219,6 +220,7 @@ zorynth::YamlFieldReader::BeginObject(std::string_view name, int &typeIndex,
   }
   m_object =
       std::make_unique<YamlFieldReader>(node, m_assets, m_entity, m_directory);
+  m_object->SetDataSourceScope(m_dataSourceScope);
   const YamlNode typeNode = m_object->Take(TypeKey);
   if (typeNode.IsValid()) {
     typeIndex = FindName(typeNode, typeNames, typeCount);

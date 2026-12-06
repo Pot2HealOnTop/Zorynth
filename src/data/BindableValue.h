@@ -15,9 +15,14 @@
 #include <utility>
 
 namespace zorynth {
+class IDataSourceScope;
+
 std::string FindBindingError(std::string_view sourceName,
                              std::string_view filterName,
-                             DataSourceTypeId valueType);
+                             DataSourceTypeId valueType,
+                             const IDataSourceScope *scope = nullptr);
+DataSourceBase *FindScopedSource(const IDataSourceScope *scope,
+                                 std::string_view sourceName);
 
 template <typename T> class BindableValue {
 public:
@@ -44,19 +49,28 @@ public:
   const std::string &GetSourceName() const { return m_sourceName; }
   const std::string &GetFilterName() const { return m_filterName; }
 
-  void Bind(DataSourceRegistry &registry) {
+  void Bind(DataSourceRegistry &registry,
+            const IDataSourceScope *scope = nullptr) {
     Unbind();
     if (!HasSource()) {
       BindOwned(std::make_unique<ConstantDataSource<T>>(m_value));
       return;
     }
-    CheckBinding();
+    CheckBinding(scope);
+    DataSourceBase *local = FindScopedSource(scope, m_sourceName);
     if (m_filterName.empty()) {
-      m_binding.Bind(registry.AcquireByName<T>(m_sourceName));
+      if (local != nullptr) {
+        m_binding.Bind(static_cast<DataSource<T> &>(*local));
+      } else {
+        m_binding.Bind(registry.AcquireByName<T>(m_sourceName));
+      }
       return;
     }
-    m_paramAccess = registry.AcquireDeclared(m_sourceName);
-    DataSourceBase *params[] = {&m_paramAccess.GetSource()};
+    if (local == nullptr) {
+      m_paramAccess = registry.AcquireDeclared(m_sourceName);
+      local = &m_paramAccess.GetSource();
+    }
+    DataSourceBase *params[] = {local};
     BindOwned(DataSourceFilter::Find(m_filterName)->CreateSource(params, 1));
   }
 
@@ -89,9 +103,9 @@ private:
     m_binding.Bind(static_cast<DataSource<T> &>(*m_ownedSource));
   }
 
-  void CheckBinding() const {
-    const std::string error =
-        FindBindingError(m_sourceName, m_filterName, GetDataSourceTypeId<T>());
+  void CheckBinding(const IDataSourceScope *scope) const {
+    const std::string error = FindBindingError(m_sourceName, m_filterName,
+                                               GetDataSourceTypeId<T>(), scope);
     if (!error.empty()) {
       Fatal("BindableValue::Bind: " + error);
     }
