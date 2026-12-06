@@ -266,7 +266,9 @@ on_press:
   l'`OnInitialize` de l'élément ; `Execute()` exécute les appels dans
   l'ordre ; `Unbind()` lâche les accès, dans l'`OnCleanUp`.
 
-Commandes du jeu (`src/ui/UICommands.cpp`) :
+Commandes du jeu, rangées par scope dans `src/commands/<Scope>Commands.cpp`
+(`ValueCommands.cpp` : `add`, `add_clamped` ; `ScreenCommands.cpp` :
+`open_screen`, `close_screen`) :
 
 | Nom            | Paramètres                                     | Effet                                          |
 | -------------- | ---------------------------------------------- | ---------------------------------------------- |
