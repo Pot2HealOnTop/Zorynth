@@ -1,5 +1,6 @@
 #include "core/Game.h"
 #include "core/GameContext.h"
+#include "ui/UIHudScreen.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 
 zorynth::Game::Game() : 
@@ -19,6 +20,7 @@ void zorynth::Game::Initialize() {
   GameContext context = CreateContext();
   m_scene.Initialize(context);
   m_ui.Initialize(context);
+  m_ui.PushScreen<UIHudScreen>();
 }
 
 void zorynth::Game::Update() {
