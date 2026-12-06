@@ -259,6 +259,13 @@ ou `Échap` ferment l'écran). En debug, `F3` (`ToggleUIDemo`) l'ouvre ou le
 ferme ;
 ouvert, il prend `WASD` et les flèches au déplacement.
 
+Sa mise en page est l'UI asset `assets/screens/ui_demo.ui.yaml`, empilé avec
+`PushScreen<UIDemoScreen>(layout, assets)`. La classe ne garde que le
+comportement : dans son `OnInitialize`, elle retrouve `progress_bar`,
+`decrease`, `increase` et `close` avec `FindChild` (`Fatal` s'il en manque un)
+et s'abonne aux boutons. C'est l'exemple d'un écran décrit en YAML avec du
+comportement en C++.
+
 ### Focus et navigation
 
 Un élément est focusable avec `SetFocusable(true)` (champ `focusable`, faux
