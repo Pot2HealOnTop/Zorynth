@@ -35,6 +35,16 @@ components (voir [format-yaml.md](format-yaml.md)).
 
 ## Éléments
 
+### Panneau
+
+`UIPanel` (`src/ui/UIPanel.h`) remplit son rectangle :
+
+- `background_color` : couleur de fond (blanc par défaut) ;
+- `outline_color`, `outline_thickness` : contour dessiné à l'intérieur du
+  rectangle (épaisseur 0 par défaut, jamais négative) ;
+- `texture` : texture optionnelle (`AssetHandle<TextureAsset>`), étirée sur
+  tout le rectangle et teintée par la couleur de fond.
+
 ### Barre de progression
 
 `UIProgressBar` (`src/ui/UIProgressBar.h`) dessine un fond puis un
