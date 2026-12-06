@@ -32,7 +32,8 @@ public:
   YamlNode AppendScalar(YamlNode sequence, std::string_view value);
   void RemoveKey(YamlNode mapping, std::string_view key);
   void RemoveItem(YamlNode sequence, int index);
-  void Save(std::string_view path) const;
+  void Save(std::string_view path);
+  bool TrySave(std::string_view path);
 
   std::string FormatInline(YamlNode node) const;
   bool SetValueFromText(YamlNode mapping, std::string_view key,

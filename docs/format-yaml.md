@@ -184,7 +184,8 @@ document.Save("assets/ui/x.ui.yaml");
   `AppendScalar(séquence, valeur)` ajoute un élément à une séquence.
 - `RemoveKey(mapping, clé)` et `RemoveItem(séquence, index)` retirent une
   valeur ; un `YamlNode` vers une valeur retirée ne doit plus être utilisé.
-- `Save(chemin)` écrit le document ; l'ordre des clés et le style des
+- `Save(chemin)` écrit le document (`TrySave` : sans `Fatal`, faux avec le
+  message dans `GetError()` si le fichier ne peut pas être écrit) ; l'ordre des clés et le style des
   collections (`{...}`, `[...]`) sont conservés, pas les commentaires ni la
   mise en forme exacte. Les guillemets ne sont ajoutés que si nécessaire.
 - `FormatInline(nœud)` renvoie le texte YAML d'une valeur sur une ligne
