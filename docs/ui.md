@@ -243,6 +243,12 @@ on_press:
   `{source: nom}` ; un paramètre écrit est forcément `{source: nom}`, d'une
   source simple ; un paramètre élément est `self` (l'élément qui porte le
   champ) ou l'id d'un élément du même UI asset.
+- Un paramètre `const UIPassedSources &` reçoit des sources à passer à un
+  autre élément : un mapping `{nom chez lui: nom d'une source}`, la source
+  étant cherchée comme une liaison (`{}` pour n'en passer aucune). Au plus
+  `UIPassedSources::MaxSources` (8) par liste ; `PassTo(élément)` les passe
+  avec `PassSource` (voir
+  [data-sources.md](data-sources.md#sources-passées-par-le-créateur)).
 - Les sources sont cherchées comme pour une liaison : sources locales de
   l'élément et de ses ancêtres, puis sources déclarées.
 - Au plus `UICommandList::MaxCalls` (8) appels.
@@ -256,9 +262,31 @@ on_press:
 
 Commandes du jeu (`src/ui/UICommands.cpp`) :
 
-| Nom   | Paramètres                        | Effet                        |
-| ----- | --------------------------------- | ---------------------------- |
-| `add` | `float` écrit, `float` lu         | ajoute le second au premier  |
+| Nom            | Paramètres                                     | Effet                                          |
+| -------------- | ---------------------------------------------- | ---------------------------------------------- |
+| `add`          | `float` écrit, `float` lu                      | ajoute le second au premier                    |
+| `open_screen`  | élément, `ui` lu, sources passées              | empile l'écran et lui passe les sources        |
+| `close_screen` | élément                                        | ferme l'écran qui contient l'élément           |
+
+```yaml
+open_options:
+  type: UIButton
+  on_press:
+    command: open_screen
+    params: [self, assets/screens/options.ui.yaml, {target.volume: menu.volume}]
+close:
+  type: UIButton
+  on_press: {command: close_screen, params: [self]}
+```
+
+- `open_screen` retrouve le `UIRoot` de l'élément (`UIRoot::FindOwner`) et
+  empile l'écran avec `UIRoot::OpenScreen(layout)`, qui demande un `UIRoot`
+  initialisé (il garde l'`AssetManager` du contexte). Les sources sont
+  passées avant l'initialisation de l'écran, au prochain `Update`. Un nom
+  passé que l'écran ouvert ne déclare pas n'est détecté qu'à l'ouverture
+  (`Fatal`), pas à la validation.
+- `close_screen` ferme le plus proche `UIScreen` parmi l'élément et ses
+  ancêtres (`Close()`, retiré au prochain `Update` du `UIRoot`).
 
 ## UIRoot
 
