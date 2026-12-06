@@ -17,6 +17,7 @@ public:
   static constexpr unsigned DefaultCharacterSize = 16;
 
   void Describe(FieldVisitor &visitor) override;
+  float MeasureContentWidth() const override;
 
   void SetString(std::string_view string) { m_string = string; }
   const std::string &GetString() const { return m_string; }

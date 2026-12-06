@@ -102,6 +102,7 @@ public:
   void SetPivot(sf::Vector2f pivot) { m_pivot = pivot; }
   sf::Vector2f GetPivot() const { return m_pivot; }
 
+  virtual float MeasureContentWidth() const;
   void SetPosition(sf::Vector2f position) { m_position = position; }
   sf::Vector2f GetPosition() const { return m_position; }
 
@@ -146,6 +147,7 @@ protected:
   virtual void OnFocusLost() {}
   virtual void OnSubmit() {}
   virtual bool OnScroll(float) { return false; }
+  virtual bool OnHorizontalScroll(float) { return false; }
   virtual bool OnPointerPressed(sf::Vector2f) { return false; }
   virtual void OnPointerDragged(sf::Vector2f) {}
   virtual void OnPointerReleased() {}

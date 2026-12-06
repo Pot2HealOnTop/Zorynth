@@ -347,12 +347,22 @@ void zorynth::UIRoot::HandleMouse(const action::UI &actions) {
   if (actions.Wheel.GetValue() != 0.f) {
     ScrollAt(point, actions.Wheel.GetValue());
   }
+  if (actions.HorizontalWheel.GetValue() != 0.f) {
+    ScrollHorizontallyAt(point, actions.HorizontalWheel.GetValue());
+  }
 }
 
 void zorynth::UIRoot::ScrollAt(sf::Vector2f point, float delta) {
   const Handle<UIScreen> topScreen = GetTopScreen();
   if (topScreen.IsValid()) {
-    ScrollWithin(topScreen.Get(), point, delta);
+    ScrollWithin(topScreen.Get(), point, delta, false);
+  }
+}
+
+void zorynth::UIRoot::ScrollHorizontallyAt(sf::Vector2f point, float delta) {
+  const Handle<UIScreen> topScreen = GetTopScreen();
+  if (topScreen.IsValid()) {
+    ScrollWithin(topScreen.Get(), point, delta, true);
   }
 }
 
@@ -399,18 +409,23 @@ zorynth::UIRoot::PressWithin(UIElement &element, sf::Vector2f point) {
 }
 
 bool zorynth::UIRoot::ScrollWithin(UIElement &element, sf::Vector2f point,
-                                   float delta) {
+                                   float delta, bool isHorizontal) {
   const bool isInside = element.GetRect().contains(point);
   if (!element.IsVisible() || !element.IsInteractive() ||
       (element.IsClippingChildren() && !isInside)) {
     return false;
   }
   for (std::size_t index = element.GetChildCount(); index > 0; index--) {
-    if (ScrollWithin(element.GetChild(index - 1).Get(), point, delta)) {
+    if (ScrollWithin(element.GetChild(index - 1).Get(), point, delta,
+                     isHorizontal)) {
       return true;
     }
   }
-  return isInside && element.OnScroll(delta);
+  if (!isInside) {
+    return false;
+  }
+  return isHorizontal ? element.OnHorizontalScroll(delta)
+                      : element.OnScroll(delta);
 }
 
 void zorynth::UIRoot::SetReferenceSize(sf::Vector2u referenceSize) {

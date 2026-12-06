@@ -305,6 +305,21 @@ void zorynth::UIElement::DrawChildren(sf::RenderTarget &target,
   }
 }
 
+float zorynth::UIElement::MeasureContentWidth() const {
+  float width = m_size.x;
+  for (std::size_t index = 0; index < m_childCount; index++) {
+    const UIElement &child = m_children[index].Get();
+    if (!child.m_isVisible) {
+      continue;
+    }
+    const float childWidth = child.m_position.x + child.MeasureContentWidth();
+    if (childWidth > width) {
+      width = childWidth;
+    }
+  }
+  return width;
+}
+
 bool zorynth::UIElement::IsPointUnclipped(sf::Vector2f point) const {
   for (Handle<const UIElement> ancestor = m_parent; ancestor.IsValid();
        ancestor = ancestor.Get().GetParent()) {

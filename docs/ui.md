@@ -106,7 +106,20 @@ sienne :
   ne pas en avoir). Sa poignée a une longueur proportionnelle à la part
   visible (au moins `MinThumbLength`, 16) ; la faire glisser fait défiler, et
   cliquer ailleurs sur la piste y centre la poignée puis la fait glisser.
-  Couleurs : `track_color` (piste) et `thumb_color` (poignée).
+  Couleurs : `track_color` (piste) et `thumb_color` (poignée) ;
+- `horizontal_scroll: true` (faux par défaut) : la largeur du contenu est
+  celle que mesurent les enfants (`MeasureContentWidth()`, padding compris,
+  `GetContentWidth()`). Si elle dépasse, les enfants prennent cette largeur
+  et une barre horizontale apparaît en bas (même règles que la verticale).
+  `HorizontalWheel` fait défiler (hook `OnHorizontalScroll`), et la molette
+  verticale aussi quand le contenu tient en hauteur. Par code :
+  `ScrollHorizontallyTo`, `ScrollHorizontallyBy`, `GetHorizontalScroll()`.
+  `GetViewSize()` donne la partie visible, sans les barres.
+
+`MeasureContentWidth()` est la largeur dont un élément a besoin : par défaut
+sa largeur (`size`) ou, si c'est plus, le plus large de ses enfants visibles
+(position comprise) ; un texte mesure sa chaîne, un nœud d'arbre son libellé
+et ses enfants décalés du retrait.
 
 ```yaml
 list:
@@ -585,7 +598,8 @@ enfants). À chaque `Update`, après la mise en page :
     dessiné (le plus profond) gagne. Un candidat découpé par un ancêtre
     (`clip_children`) n'est touché que dans la partie visible ;
   - molette (`Wheel`) : `OnScroll` du plus profond élément sous la souris
-    qui la prend (voir [Vue défilante](#vue-défilante)) ;
+    qui la prend (voir [Vue défilante](#vue-défilante)), et de même
+    `HorizontalWheel` avec `OnHorizontalScroll` ;
   - glisser : au clic, avant tout, le plus profond élément sous la souris
     qui le prend (`OnPointerPressed(point)` vrai) capture le pointeur ; tant
     que `Click` reste enfoncé, il reçoit `OnPointerDragged(point)` à chaque
@@ -594,7 +608,8 @@ enfants). À chaque `Update`, après la mise en page :
 
 Les mêmes effets sont appelables par code : `Navigate(direction)`,
 `Submit()`, `Cancel()`, `PointAt(point)`, `ClickAt(point)`,
-`ScrollAt(point, delta)`, `PressAt(point)`, `DragTo(point)` et
+`ScrollAt(point, delta)`, `ScrollHorizontallyAt(point, delta)`,
+`PressAt(point)`, `DragTo(point)` et
 `ReleasePointer()` (points en coordonnées UI).
 
 ### Ordre dans la boucle

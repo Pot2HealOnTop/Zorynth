@@ -101,6 +101,27 @@ void zorynth::UITreeNode::Setup(Handle<UITreeView> tree,
   RefreshToggle();
 }
 
+float zorynth::UITreeNode::MeasureContentWidth() const {
+  if (!m_tree.IsValid()) {
+    return UIElement::MeasureContentWidth();
+  }
+  const float indent = m_tree.Get().GetIndent();
+  float width =
+      m_tree.Get().GetRowHeight() + m_labelButton.Get().MeasureContentWidth();
+  for (std::size_t index = FirstChildNodeIndex; index < GetChildCount();
+       index++) {
+    const UIElement &child = GetChild(index).Get();
+    if (!child.IsVisible()) {
+      continue;
+    }
+    const float childWidth = indent + child.MeasureContentWidth();
+    if (childWidth > width) {
+      width = childWidth;
+    }
+  }
+  return width;
+}
+
 float zorynth::UITreeNode::RefreshHeight() {
   float height = m_tree.Get().GetRowHeight();
   for (std::size_t index = FirstChildNodeIndex; index < GetChildCount();

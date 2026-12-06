@@ -31,9 +31,13 @@ public:
     Click.Update(focused, m_enabled, blockingMap);
     Pointer.Update(window, m_enabled);
     Wheel.Update(m_enabled && focused);
+    HorizontalWheel.Update(m_enabled && focused);
   }
 
-  void HandleEvent(const sf::Event &event) { Wheel.HandleEvent(event); }
+  void HandleEvent(const sf::Event &event) {
+    Wheel.HandleEvent(event);
+    HorizontalWheel.HandleEvent(event);
+  }
 
   bool IsBoundTo(const Input &input) const override {
     return Navigate.IsBoundTo(input) || Submit.IsBoundTo(input) ||
@@ -45,7 +49,8 @@ public:
   Action<bool> Cancel;
   Action<bool> Click;
   PointerAction Pointer;
-  WheelAction Wheel;
+  WheelAction Wheel{sf::Mouse::Wheel::Vertical};
+  WheelAction HorizontalWheel{sf::Mouse::Wheel::Horizontal};
 };
 } // namespace zorynth::action
 
