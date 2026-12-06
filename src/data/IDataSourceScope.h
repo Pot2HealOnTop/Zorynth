@@ -1,5 +1,5 @@
-#ifndef __I_DATA_SOURCE_SCOPE
-#define __I_DATA_SOURCE_SCOPE
+#ifndef __IDATA_SOURCE_SCOPE
+#define __IDATA_SOURCE_SCOPE
 
 #include "data/DataSourceBase.h"
 #include <string_view>
@@ -14,4 +14,4 @@ public:
 };
 } // namespace zorynth
 
-#endif // __I_DATA_SOURCE_SCOPE
+#endif // __IDATA_SOURCE_SCOPE
