@@ -6,6 +6,14 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <cstddef>
 
+namespace {
+#ifdef ZORYNTH_EDITOR
+constexpr sf::Vector2u WindowSize{1600, 900};
+#else
+constexpr sf::Vector2u WindowSize{800, 800};
+#endif
+} // namespace
+
 zorynth::Game::Game(AssetKey<SceneAsset> startScene) : 
 m_startScene(startScene),
 m_window(),
@@ -18,7 +26,7 @@ m_scene(m_assets) {}
 zorynth::Game::~Game() {}
 
 void zorynth::Game::Initialize() {
-  m_window.create(sf::VideoMode({800, 800}), "Zorynth");
+  m_window.create(sf::VideoMode(WindowSize), "Zorynth");
   m_assets.RegisterCatalog();
   LoadSharedSources();
   m_frameClock.restart();

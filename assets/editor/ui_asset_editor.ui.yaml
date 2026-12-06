@@ -34,3 +34,11 @@ children:
     font: assets/fonts/alagard.ttf
     color: [230, 120, 100]
     alignment: [0, 0.5]
+  preview:
+    type: UIPanel
+    position: [296, 48]
+    size: [-704, -88]
+    background_color: [15, 15, 20]
+    outline_color: [70, 70, 90]
+    outline_thickness: 1
+    clip_children: true

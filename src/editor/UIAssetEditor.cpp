@@ -1,11 +1,13 @@
 #include "editor/UIAssetEditor.h"
 #include "assets/AssetManager.h"
+#include "assets/SoftAsset.h"
 #include "assets/UIAsset.h"
 #include "core/Fatal.h"
 #include "core/GameContext.h"
 #include "generated/AssetCatalog.h"
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
+#include "ui/UIScreen.h"
 #include "ui/UIScrollView.h"
 #include "ui/UIText.h"
 #include "ui/UITreeNode.h"
@@ -39,6 +41,7 @@ std::string FormatNodeLabel(std::string_view id, zorynth::YamlNode element) {
 
 bool zorynth::UIAssetEditor::Open(std::string_view path) {
   ClearTree();
+  ClearPreview();
   if (!m_document.TryLoad(path)) {
     m_openedPath.clear();
     m_title.Get().SetString(NoAssetTitle);
@@ -49,6 +52,7 @@ bool zorynth::UIAssetEditor::Open(std::string_view path) {
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
   BuildTree();
+  ShowPreview();
   return true;
 }
 
@@ -76,6 +80,9 @@ void zorynth::UIAssetEditor::OnInitialize(const GameContext &context) {
   m_title = FindPart<UIText>("title");
   m_status = FindPart<UIText>("status");
   m_tree = FindPart<UITreeView>("tree");
+  m_preview = FindPart<UIElement>("preview");
+  m_preview.Get().SetInteractive(false);
+  m_assets = &context.Assets;
   m_title.Get().SetString(NoAssetTitle);
   ListAssets(context.Assets);
 }
@@ -120,6 +127,29 @@ void zorynth::UIAssetEditor::AddAssetButton(std::string_view path,
 
 void zorynth::UIAssetEditor::ShowStatus(std::string_view message) {
   m_status.Get().SetString(message);
+}
+
+void zorynth::UIAssetEditor::ClearPreview() {
+  UIElement &preview = m_preview.Get();
+  for (std::size_t index = 0; index < preview.GetChildCount(); index++) {
+    preview.RemoveChild(preview.GetChild(index));
+  }
+  m_previewAsset.Reset();
+}
+
+void zorynth::UIAssetEditor::ShowPreview() {
+  const SoftAsset<UIAsset> asset = m_assets->FindByPath<UIAsset>(m_openedPath);
+  if (asset.GetKey().IsNull()) {
+    ShowStatus("Aperçu impossible : l'asset n'est pas dans le catalogue");
+    return;
+  }
+  m_previewAsset = m_assets->Load(asset.GetKey());
+  if (m_previewAsset->HasRootType()) {
+    m_previewAsset->Instantiate(m_preview.Get(), *m_assets);
+    return;
+  }
+  UIScreen &screen = m_preview.Get().AddChild<UIScreen>().Get();
+  m_previewAsset->ApplyTo(screen, *m_assets);
 }
 
 void zorynth::UIAssetEditor::ClearTree() {

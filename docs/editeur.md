@@ -4,7 +4,8 @@ L'éditeur est un build à part du jeu (`make editor`, `bin/zorynth-editor`,
 voir [architecture.md](architecture.md#code-de-debug)) : le build debug, plus
 le define `ZORYNTH_EDITOR` et les sources de `src/editor/`. Il démarre sur la
 scène `assets/editor/main.scene.yaml`, dont l'écran
-`assets/editor/editor_screen.ui.yaml` contient les éditeurs.
+`assets/editor/editor_screen.ui.yaml` contient les éditeurs. Sa fenêtre fait
+1600 × 900 (800 × 800 pour le jeu).
 
 Les éditeurs travaillent au niveau du YAML : ils modifient le fichier de
 l'asset (`YamlDocument`, voir
@@ -30,7 +31,8 @@ layout de l'éditeur).
   `assets/editor/`), créé depuis `assets/ui/text_button.ui.yaml` ;
 - `title` (`UIText`) : chemin de l'asset ouvert ;
 - `status` (`UIText`) : dernier avertissement ou dernière erreur ;
-- `tree` (`UITreeView`) : arbre des éléments de l'asset ouvert.
+- `tree` (`UITreeView`) : arbre des éléments de l'asset ouvert ;
+- `preview` (`UIElement`, `clip_children`) : aperçu de l'asset ouvert.
 
 Au plus `MaxListedAssets` (32) assets sont listés ; au-delà, le statut le
 signale. Cliquer un bouton ouvre l'asset (`Open(path)`) : son fichier est
@@ -46,3 +48,9 @@ reconstruit à chaque ouverture. `GetSelectedMapping()` renvoie le mapping
 YAML du nœud sélectionné (invalide sans sélection). Un `children` qui n'est
 pas un mapping, ou trop d'éléments (`MaxTreeNodes`, 256, ou plus que ce qu'un
 nœud peut contenir), est signalé dans le statut et l'arbre est tronqué.
+
+L'aperçu est une vraie instance de l'asset, mise à jour à chaque frame (data
+sources, commandes `update` comprises) : un UI asset avec un type racine est
+instancié (`Instantiate`), un écran est appliqué à un `UIScreen`. Il est
+inerte (`SetInteractive(false)`) : ni focus, ni clic, donc aucune commande
+`on_press` exécutée. Il est remplacé à chaque ouverture.
