@@ -94,8 +94,14 @@ de réglages sans image du même nom.
 
 Un fichier `.ttf` ou `.otf` donne un `FontAsset` (`src/assets/FontAsset.h`),
 qui ouvre la police avec `sf::Font::openFromFile` ; `GetFont()` renvoie le
-`sf::Font`. Une police est soumise à sa propre licence : l'ajouter au dépôt
-avec son fichier de licence.
+`sf::Font`. Le lissage est désactivé (`setSmooth(false)`) pour garder les
+polices bitmap nettes en pixel art. Une police est soumise à sa propre
+licence : l'ajouter au dépôt avec son fichier de licence.
+
+Polices du jeu (`assets/fonts/`) :
+
+- `alagard.ttf` : Alagard, par Hewett Tsoi, libre de droits avec crédit de
+  l'auteur (`alagard_licence.md`).
 
 ## Data assets
 

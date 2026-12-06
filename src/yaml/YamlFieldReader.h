@@ -29,6 +29,7 @@ public:
   void Field(std::string_view name, sf::Time &value) override;
   void Field(std::string_view name, sf::Color &value) override;
   void Field(std::string_view name, sf::IntRect &value) override;
+  void Field(std::string_view name, std::string &value) override;
 
   void Skip(std::string_view name) { Take(name); }
   void CheckAllFieldsRead();

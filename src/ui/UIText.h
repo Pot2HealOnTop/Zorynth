@@ -1,0 +1,47 @@
+#ifndef __UI_TEXT
+#define __UI_TEXT
+
+#include "assets/AssetHandle.h"
+#include "assets/FontAsset.h"
+#include "ui/UIElement.h"
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/System/Vector2.hpp>
+#include <string>
+#include <string_view>
+
+namespace zorynth {
+class UIText : public UIElement {
+public:
+  static constexpr unsigned DefaultCharacterSize = 16;
+
+  void Describe(FieldVisitor &visitor) override;
+
+  void SetString(std::string_view string) { m_string = string; }
+  const std::string &GetString() const { return m_string; }
+
+  void SetFont(const AssetHandle<FontAsset> &font) { m_font = font; }
+  const AssetHandle<FontAsset> &GetFont() const { return m_font; }
+
+  void SetCharacterSize(unsigned characterSize);
+  unsigned GetCharacterSize() const { return m_characterSize; }
+
+  void SetColor(sf::Color color) { m_color = color; }
+  sf::Color GetColor() const { return m_color; }
+
+  void SetAlignment(sf::Vector2f alignment) { m_alignment = alignment; }
+  sf::Vector2f GetAlignment() const { return m_alignment; }
+
+protected:
+  void DrawSelf(sf::RenderTarget &target,
+                sf::RenderStates states) const override;
+
+private:
+  std::string m_string;
+  AssetHandle<FontAsset> m_font;
+  unsigned m_characterSize = DefaultCharacterSize;
+  sf::Color m_color = sf::Color::White;
+  sf::Vector2f m_alignment{0.f, 0.f};
+};
+} // namespace zorynth
+
+#endif // __UI_TEXT
