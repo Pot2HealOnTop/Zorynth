@@ -1,5 +1,5 @@
 #include "yaml/YamlFieldReader.h"
-#include "assets/UIAsset.h"
+#include "assets/UILayout.h"
 #include "core/Entity.h"
 #include "core/EntityDirectory.h"
 #include "data/BindableValue.h"
@@ -485,11 +485,11 @@ void zorynth::YamlFieldReader::CheckElementName(YamlNode name) const {
   if (text == UICommandList::SelfReference) {
     return;
   }
-  if (m_uiAsset == nullptr) {
+  if (m_uiLayout == nullptr) {
     name.Fail("element ids can only be used in a UI asset, use '" +
               std::string(UICommandList::SelfReference) + "'");
   }
-  if (!m_uiAsset->HasId(text)) {
+  if (!m_uiLayout->HasId(text)) {
     name.Fail("unknown element '" + std::string(text) + "'");
   }
 }

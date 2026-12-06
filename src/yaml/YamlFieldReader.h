@@ -9,7 +9,7 @@
 namespace zorynth {
 class EntityDirectory;
 class IDataSourceScope;
-class UIAsset;
+class UILayout;
 struct UICommandParam;
 
 class YamlFieldReader final : public FieldVisitor, private FatalContext {
@@ -44,7 +44,7 @@ public:
   void SetDataSourceScope(const IDataSourceScope *scope) {
     m_dataSourceScope = scope;
   }
-  void SetUIAsset(const UIAsset *asset) { m_uiAsset = asset; }
+  void SetUILayout(const UILayout *layout) { m_uiLayout = layout; }
 
   void Skip(std::string_view name) { Take(name); }
   void CheckAllFieldsRead();
@@ -87,7 +87,7 @@ private:
   Handle<Entity> m_entity;
   const EntityDirectory *m_directory = nullptr;
   const IDataSourceScope *m_dataSourceScope = nullptr;
-  const UIAsset *m_uiAsset = nullptr;
+  const UILayout *m_uiLayout = nullptr;
   std::unique_ptr<YamlFieldReader> m_object;
   bool m_isSingleValue = false;
   bool m_isRead[MaxFields]{};
