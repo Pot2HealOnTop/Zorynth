@@ -109,6 +109,24 @@ void zorynth::AssetManager::Register(std::uint64_t key, std::string_view path,
   m_count++;
 }
 
+std::uint64_t zorynth::AssetManager::RegisterFile(std::string_view path,
+                                                  AssetTypeId type) {
+  if (!IsCanonicalAssetPath(path)) {
+    Fatal("AssetManager::RegisterFile: path " + Quote(path) +
+          " must be relative, lowercase, '/' separated");
+  }
+  if (m_runtimePathCount >= MaxRuntimeAssets) {
+    Fatal("AssetManager::RegisterFile: capacity exceeded (" +
+          std::to_string(MaxRuntimeAssets) + " assets)");
+  }
+  std::string &storedPath = m_runtimePaths[m_runtimePathCount];
+  storedPath = path;
+  const std::uint64_t key = HashFnv1a(storedPath);
+  Register(key, storedPath, storedPath, 0, type);
+  m_runtimePathCount++;
+  return key;
+}
+
 std::size_t zorynth::AssetManager::FindSlot(std::uint64_t key) const {
   constexpr std::size_t Mask = TableSize - 1;
   std::size_t slot = static_cast<std::size_t>(key) & Mask;

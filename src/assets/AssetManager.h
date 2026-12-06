@@ -9,6 +9,7 @@
 #include "core/ZObjectRegistry.h"
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <string_view>
 #include <type_traits>
 #include <utility>
@@ -32,6 +33,7 @@ public:
   static constexpr std::size_t MaxAssets = 512;
   static constexpr std::size_t TableSize = MaxAssets * 2;
   static constexpr std::size_t MaxRetiredAssets = 64;
+  static constexpr std::size_t MaxRuntimeAssets = 64;
 
   AssetManager() = default;
   AssetManager(const AssetManager &) = delete;
@@ -46,6 +48,10 @@ public:
     Register(declaration.GetKey().GetValue(), declaration.GetPath(),
              declaration.GetName(), declaration.GetTags(),
              GetAssetTypeId<T>());
+  }
+
+  template <typename T> SoftAsset<T> RegisterFile(std::string_view path) {
+    return SoftAsset<T>::FromKeyValue(RegisterFile(path, GetAssetTypeId<T>()));
   }
 
   template <typename T> bool Contains(AssetKey<T> key) const {
@@ -130,6 +136,7 @@ private:
 
   void Register(std::uint64_t key, std::string_view path, std::string_view name,
                 std::uint32_t tags, AssetTypeId type);
+  std::uint64_t RegisterFile(std::string_view path, AssetTypeId type);
   std::size_t FindSlot(std::uint64_t key) const;
   const Entry *Find(std::uint64_t key, AssetTypeId type) const;
   const Entry &Get(std::uint64_t key, AssetTypeId type) const;
@@ -146,6 +153,8 @@ private:
 
   ZObjectRegistry m_registry;
   Entry m_entries[TableSize]{};
+  std::string m_runtimePaths[MaxRuntimeAssets];
+  std::size_t m_runtimePathCount = 0;
   std::size_t m_count = 0;
   OwningHandle<Asset> m_retired[MaxRetiredAssets]{};
   std::size_t m_retiredCount = 0;
