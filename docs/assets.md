@@ -48,6 +48,11 @@ La clé (`AssetKey<T>`) est un hash FNV-1a du chemin, calculé à la compilation
 accessible via `context.Assets` ou `World::GetAssets()`.
 
 - `RegisterCatalog()` enregistre toutes les déclarations du catalogue.
+- `RegisterFile<T>(path)` enregistre un fichier absent du catalogue (créé
+  pendant l'exécution, par un éditeur par exemple) et renvoie son
+  `SoftAsset<T>`. La clé est le hash du chemin, comme pour le catalogue ; le
+  nom est le chemin, l'asset n'a aucun tag. Au plus `MaxRuntimeAssets` (64) ;
+  un chemin non canonique ou déjà enregistré est fatal.
 - `Load(key)` charge l'asset au premier appel et renvoie un `AssetHandle<T>`.
   Un échec de chargement est fatal (le jeu doit être lancé depuis la racine du
   projet, les chemins sont relatifs).
