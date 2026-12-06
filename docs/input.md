@@ -88,3 +88,29 @@ Ajouter une action : déclarer le membre dans `action::Default`
 (avec `BlockableByUI = true` si l'UI doit pouvoir la bloquer) et l'ajouter à
 `Default::Update` et `Default::IsBoundTo`. Même chose pour `action::UI`
 (`src/input/UIActionMap.h`).
+
+## Saisie de texte (`TextInput`)
+
+`TextInput` (`src/input/TextInput.h`) donne ce qui a été tapé pendant la
+frame, pour les champs de texte de l'UI :
+
+```cpp
+const TextInput &text = context.Input.GetTextInput();
+for (int index = 0; index < text.GetCharacterCount(); index++) {
+  Insert(text.GetCharacter(index));
+}
+```
+
+- `Game` passe chaque événement SFML à `InputManager::HandleEvent`, qui le
+  transmet à `TextInput` ; `InputManager::Update` publie ensuite ce qui a été
+  reçu pour la frame (`TextInput::Update`), vidé à la frame suivante.
+- Caractères : les `TextEntered` imprimables (code Unicode `char32_t`,
+  disposition du clavier et répétition du système comprises), au plus
+  `TextInput::MaxCharacters` (64) par frame. Les caractères de contrôle
+  (retour arrière, entrée…) n'y sont pas.
+- Touches d'édition : `TextEditKey` (`Left`, `Right`, `Home`, `End`,
+  `Backspace`, `Delete`, `Enter`), lues sur les `KeyPressed`, donc répétées
+  quand la touche reste enfoncée, au plus `TextInput::MaxEditKeys` (64) par
+  frame.
+- `TextInput` ne bloque aucune action : c'est au champ de texte focalisé de
+  décider ce qu'il consomme.
