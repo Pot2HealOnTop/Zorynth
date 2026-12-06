@@ -1,13 +1,16 @@
 # Data sources
 
 Les data sources (`src/data/`) permettent au World (components) et à l'UI de
-s'échanger des valeurs sans se connaître : un côté publie une source sous un
-nom, l'autre la retrouve par ce nom et s'y abonne.
+s'échanger des valeurs sans se connaître. Une source n'appartient ni au World
+ni à l'UI : c'est le registre qui la possède. Le premier qui demande une clé
+crée la source ; chacun garde un accès, et la source vit tant qu'il en reste
+un. Un côté peut donc être détruit sans casser l'autre.
 
 ## Briques
 
 - `DataSourceBase` : partie non template. Gère les listeners abonnés (au plus
-  `MaxListeners`), `Notify()` (protégé) et l'identité du type de valeur.
+  `MaxListeners`), `Notify()` (protégé), l'identité du type de valeur et le
+  nombre d'accès (`GetUseCount()`).
 - `IDataSourceListener` : à implémenter pour être prévenu,
   `OnDataSourceChanged(const DataSourceBase &source)`.
 - `DataSource<T>` : ce que voient les lecteurs. `GetValue()` + abonnement, pas
@@ -17,47 +20,62 @@ nom, l'autre la retrouve par ce nom et s'y abonne.
 - `DataSourceKey<T>` : clé typée d'une source, construite à la compilation à
   partir de son nom (hash FNV-1a 64 bits, comme `AssetKey`). Le registre
   compare des entiers ; le nom ne sert qu'aux messages d'erreur.
-- `DataSourceRegistry` : sources par clé (au plus `MaxSources`). Possédé par
-  `Game`, accessible via `context.DataSources`.
+- `DataSourceHandle<T>` : accès en lecture compté (`Get()` ou `->` donne la
+  `DataSource<T>`). Copier un accès ajoute un usage, le détruire ou `Reset()`
+  l'enlève.
+- `ValueDataSourceHandle<T>` : pareil, mais donne la `ValueDataSource<T>` pour
+  pouvoir appeler `Set`.
+- `DataSourceRegistry` : possède les sources, par clé (au plus `MaxSources`).
+  Possédé par `Game`, accessible via `context.DataSources`.
 
 ## Utilisation
 
-La clé se déclare une fois, partagée par le producteur et les lecteurs :
+La clé se déclare une fois, partagée par tous ceux qui utilisent la source :
 
 ```cpp
-constexpr DataSourceKey<int> PlayerHealth{"player.health"};
+constexpr DataSourceKey<float> PlayerHealth{"player.health"};
 ```
 
-Côté producteur, la source est un membre et s'enregistre :
+Côté écriture, on garde un accès en écriture :
 
 ```cpp
-ValueDataSource<int> m_health{};
+ValueDataSourceHandle<float> m_health;
 
-context.DataSources.Register(PlayerHealth, m_health);
-m_health.Set(currentHealth);
+m_health = context.DataSources.AcquireValue(PlayerHealth);
+m_health->Set(currentHealth);
 ```
 
-Côté lecteur, on cherche la source puis on s'abonne :
+Côté lecture, on garde un accès et on s'abonne :
 
 ```cpp
-DataSource<int> *health = context.DataSources.Find(PlayerHealth);
-if (health != nullptr) {
-  health->Subscribe(*this);
-}
+DataSourceHandle<float> m_health;
+
+m_health = context.DataSources.Acquire(PlayerHealth);
+m_health->Subscribe(*this);
+const float health = m_health->GetValue();
 ```
 
-`Find` renvoie `nullptr` si la clé est inconnue et appelle `Fatal` si la
-source existe avec un autre type de valeur. Enregistrer deux sources sous la
-même clé (même nom, ou collision de hash) appelle `Fatal`.
+- `Acquire` et `AcquireValue` créent la source si elle n'existe pas encore :
+  une `ValueDataSource<T>` à la valeur par défaut de `T`. L'ordre entre
+  écrivain et lecteurs n'a donc pas d'importance.
+- `AcquireValue` appelle `Fatal` si la source existe mais n'est pas une
+  `ValueDataSource<T>`.
+- Une clé déjà utilisée avec un autre type de valeur, ou deux noms qui donnent
+  le même hash : `Fatal`.
+- `Contains(key)` dit si la source existe en ce moment.
 
 ## Durée de vie
 
-- Une source détruite se retire d'elle-même du registre.
+- Une source sans accès n'est pas détruite tout de suite :
+  `DataSourceRegistry::CollectUnused()`, appelé par `Game` à chaque frame
+  après l'update de la scène, libère les sources qui n'ont plus d'accès. Une
+  source n'est donc jamais détruite pendant qu'elle notifie, et un accès
+  repris dans la même frame retrouve la même source et sa valeur.
+- Une source libérée puis redemandée est recréée avec la valeur par défaut.
+- S'abonner demande de garder un accès : un listener se désabonne
+  (`Unsubscribe`) avant de lâcher son accès, en général dans son `CleanUp`.
 - Une source détruite alors que des listeners y sont encore abonnés : `Fatal`.
-- Un listener détruit alors qu'il est encore abonné : `Fatal`. Le lecteur se
-  désabonne donc dans son `CleanUp`, et ne garde le pointeur obtenu par `Find`
-  que tant qu'il est abonné.
-- Un registre détruit avant ses sources les détache simplement.
+- Un listener détruit alors qu'il est encore abonné : `Fatal`.
 
 ## Évolutions prévues
 
