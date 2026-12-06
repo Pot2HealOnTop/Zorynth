@@ -58,6 +58,11 @@ ses touches n'existent. Elle n'est jamais bloquée par l'UI.
 | `Cancel`   | `Action<bool>`         | `Échap`                                   |
 | `Click`    | `Action<bool>`         | bouton gauche de la souris                |
 | `Pointer`  | `PointerAction`        | position de la souris                     |
+| `Wheel`    | `WheelAction`          | molette verticale de la souris            |
+
+`Wheel.GetValue()` est la rotation de la molette pendant la frame (positive
+vers le haut, 0 sans rotation). La molette n'existe qu'en événement SFML :
+`InputManager::HandleEvent` la transmet à la map, qui la publie au `Update`.
 
 Désactivée par défaut. `UIRoot` l'active à chaque frame tant que l'écran du
 sommet contient un élément focusable visible, et la désactive sinon (voir

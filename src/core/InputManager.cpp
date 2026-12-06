@@ -3,6 +3,7 @@
 
 void zorynth::InputManager::HandleEvent(const sf::Event &event) {
   m_textInput.HandleEvent(event);
+  m_uiActionMap.HandleEvent(event);
 }
 
 void zorynth::InputManager::Update(const sf::Window &window) {
