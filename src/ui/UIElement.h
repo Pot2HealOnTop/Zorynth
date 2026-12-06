@@ -139,6 +139,7 @@ protected:
   virtual void OnFocusGained() {}
   virtual void OnFocusLost() {}
   virtual void OnSubmit() {}
+  virtual bool OnScroll(float) { return false; }
 
 private:
   static void BindCommands(const std::unique_ptr<UICommandList> &commands,

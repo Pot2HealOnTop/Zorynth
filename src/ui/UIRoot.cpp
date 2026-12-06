@@ -336,6 +336,30 @@ void zorynth::UIRoot::HandleMouse(const action::UI &actions) {
   if (actions.Click.IsPressedThisFrame()) {
     ClickAt(point);
   }
+  if (actions.Wheel.GetValue() != 0.f) {
+    ScrollAt(point, actions.Wheel.GetValue());
+  }
+}
+
+void zorynth::UIRoot::ScrollAt(sf::Vector2f point, float delta) {
+  const Handle<UIScreen> topScreen = GetTopScreen();
+  if (topScreen.IsValid()) {
+    ScrollWithin(topScreen.Get(), point, delta);
+  }
+}
+
+bool zorynth::UIRoot::ScrollWithin(UIElement &element, sf::Vector2f point,
+                                   float delta) {
+  const bool isInside = element.GetRect().contains(point);
+  if (!element.IsVisible() || (element.IsClippingChildren() && !isInside)) {
+    return false;
+  }
+  for (std::size_t index = element.GetChildCount(); index > 0; index--) {
+    if (ScrollWithin(element.GetChild(index - 1).Get(), point, delta)) {
+      return true;
+    }
+  }
+  return isInside && element.OnScroll(delta);
 }
 
 void zorynth::UIRoot::SetReferenceSize(sf::Vector2u referenceSize) {

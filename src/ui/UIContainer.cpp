@@ -38,9 +38,12 @@ void zorynth::UIContainer::SetSpacing(float spacing) {
   m_spacing = spacing;
 }
 
-void zorynth::UIContainer::LayoutChildren() {
-  const sf::FloatRect innerRect = Shrink(GetRect(), m_padding);
+void zorynth::UIContainer::LayoutChildren() { LayoutChildrenIn(GetRect()); }
+
+float zorynth::UIContainer::LayoutChildrenIn(sf::FloatRect rect) {
+  const sf::FloatRect innerRect = Shrink(rect, m_padding);
   float offset = 0.f;
+  bool hasPlacedChild = false;
   for (std::size_t index = 0; index < GetChildCount(); index++) {
     const UIElement &child = GetChild(index).Get();
     if (!child.IsVisible()) {
@@ -51,7 +54,10 @@ void zorynth::UIContainer::LayoutChildren() {
     const float slotLength =
         m_axis == Axis::Vertical ? slot.size.y : slot.size.x;
     offset += slotLength + m_spacing;
+    hasPlacedChild = true;
   }
+  const float contentLength = hasPlacedChild ? offset - m_spacing : 0.f;
+  return contentLength + 2.f * m_padding;
 }
 
 sf::FloatRect zorynth::UIContainer::ComputeSlot(sf::FloatRect innerRect,
