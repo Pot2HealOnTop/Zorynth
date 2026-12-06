@@ -35,28 +35,32 @@ bool zorynth::UIAsset::Load(std::string_view path, AssetManager &) {
   if (!std::filesystem::is_regular_file(path, error)) {
     return false;
   }
-  m_document.Load(path);
-  const YamlNode root = m_document.GetRoot();
-  if (!root.IsValid()) {
-    return true;
-  }
-  CheckElement(root, true);
-  const YamlNode children = root.Find(ChildrenKey);
-  if (children.IsValid()) {
-    CollectChildren(children);
+  m_hierarchy.Load(path);
+  for (int level = 0; level < m_hierarchy.GetCount(); level++) {
+    const YamlNode root = m_hierarchy.GetRoot(level);
+    if (!root.IsValid()) {
+      continue;
+    }
+    CheckElement(root, true);
+    const YamlNode children = root.Find(ChildrenKey);
+    if (children.IsValid()) {
+      CollectChildren(children);
+    }
   }
   return true;
 }
 
 void zorynth::UIAsset::ApplyTo(UIElement &element, AssetManager &assets) const {
-  const YamlNode root = m_document.GetRoot();
-  if (!root.IsValid()) {
-    return;
-  }
-  ApplyFields(element, root, assets);
-  const YamlNode children = root.Find(ChildrenKey);
-  if (children.IsValid()) {
-    AddChildren(element, children, assets);
+  for (int level = 0; level < m_hierarchy.GetCount(); level++) {
+    const YamlNode root = m_hierarchy.GetRoot(level);
+    if (!root.IsValid()) {
+      continue;
+    }
+    ApplyFields(element, root, assets);
+    const YamlNode children = root.Find(ChildrenKey);
+    if (children.IsValid()) {
+      AddChildren(element, children, assets);
+    }
   }
 }
 
@@ -71,6 +75,11 @@ void zorynth::UIAsset::CheckElement(YamlNode description, bool isRoot) {
   }
   if (!isRoot && !type.IsValid()) {
     description.Fail("missing " + Quote(TypeKey) + " key");
+  }
+  const YamlNode parent = description.Find(YamlHierarchy::ParentKey);
+  if (!isRoot && parent.IsValid()) {
+    parent.Fail("only the root of a ui asset has a " +
+                Quote(YamlHierarchy::ParentKey));
   }
   if (type.IsValid() && UIElementRegistry::Find(type.GetScalar()) == nullptr) {
     type.Fail("unknown ui element type " + Quote(type.GetScalar()));
@@ -233,6 +242,7 @@ void zorynth::UIAsset::ApplyFields(UIElement &element, YamlNode description,
   reader.Skip(TypeKey);
   reader.Skip(ChildrenKey);
   reader.Skip(SourcesKey);
+  reader.Skip(YamlHierarchy::ParentKey);
   element.Describe(reader);
   reader.CheckAllFieldsRead();
 }
