@@ -6,10 +6,7 @@
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::VirtualPoseComponent>
-    Registration("VirtualPoseComponent");
-} // namespace
+REGISTER_COMPONENT(VirtualPoseComponent);
 
 zorynth::VirtualPoseComponent::VirtualPoseComponent(Handle<Entity> owner)
     : Component(owner) {}

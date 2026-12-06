@@ -3,10 +3,7 @@
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::CircleColliderComponent>
-    Registration("CircleColliderComponent");
-} // namespace
+REGISTER_COMPONENT(CircleColliderComponent);
 
 zorynth::CircleColliderComponent::CircleColliderComponent(Handle<Entity> owner)
     : ColliderComponent(owner) {}

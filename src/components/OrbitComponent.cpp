@@ -5,10 +5,7 @@
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::OrbitComponent>
-    Registration("OrbitComponent");
-} // namespace
+REGISTER_COMPONENT(OrbitComponent);
 
 zorynth::OrbitComponent::OrbitComponent(Handle<Entity> owner)
     : Component(owner) {}

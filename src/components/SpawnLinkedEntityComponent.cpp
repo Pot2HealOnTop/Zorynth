@@ -7,10 +7,7 @@
 #include "core/GameContext.h"
 #include "core/World.h"
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::SpawnLinkedEntityComponent>
-    Registration("SpawnLinkedEntityComponent");
-} // namespace
+REGISTER_COMPONENT(SpawnLinkedEntityComponent);
 
 zorynth::SpawnLinkedEntityComponent::SpawnLinkedEntityComponent(
     Handle<Entity> owner)

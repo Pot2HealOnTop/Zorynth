@@ -14,8 +14,7 @@ sf::Color Lighten(sf::Color color) {
           static_cast<std::uint8_t>(color.b + (255 - color.b) / 2), color.a};
 }
 
-const zorynth::ComponentRegistration<zorynth::SlashTrailComponent>
-    Registration("SlashTrailComponent");
+REGISTER_COMPONENT(SlashTrailComponent);
 } // namespace
 
 zorynth::SlashTrailComponent::SlashTrailComponent(Handle<Entity> owner)

@@ -14,8 +14,7 @@ sf::Angle AngleOf(sf::Vector2f direction) {
   return direction == sf::Vector2f{} ? sf::Angle::Zero : direction.angle();
 }
 
-const zorynth::ComponentRegistration<zorynth::SlashComponent>
-    Registration("SlashComponent");
+REGISTER_COMPONENT(SlashComponent);
 } // namespace
 
 zorynth::SlashComponent::SlashComponent(Handle<Entity> owner)

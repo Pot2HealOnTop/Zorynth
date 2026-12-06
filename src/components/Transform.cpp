@@ -8,8 +8,7 @@ constexpr sf::Vector2f Origin{0.f, 0.f};
 constexpr sf::Vector2f AxisX{1.f, 0.f};
 constexpr sf::Vector2f AxisY{0.f, 1.f};
 
-const zorynth::ComponentRegistration<zorynth::Transform>
-    Registration("Transform");
+REGISTER_COMPONENT(Transform);
 } // namespace
 
 zorynth::Transform::~Transform() {

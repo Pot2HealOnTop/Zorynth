@@ -7,10 +7,7 @@
 #include "data/DataSourceRegistry.h"
 #include "data/PlayerDataSourceKeys.h"
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::PlayerHealthPublisherComponent>
-    Registration("PlayerHealthPublisherComponent");
-} // namespace
+REGISTER_COMPONENT(PlayerHealthPublisherComponent);
 
 zorynth::PlayerHealthPublisherComponent::PlayerHealthPublisherComponent(
     Handle<Entity> owner)

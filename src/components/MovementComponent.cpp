@@ -13,8 +13,7 @@ constexpr float FullAlignment = 1.f;
 constexpr float DefaultAccelerationScale = 1.f;
 constexpr float ReverseAccelerationScale = 2.f;
 
-const zorynth::ComponentRegistration<zorynth::MovementComponent>
-    Registration("MovementComponent");
+REGISTER_COMPONENT(MovementComponent);
 } // namespace
 
 zorynth::MovementComponent::MovementComponent(Handle<Entity> owner)

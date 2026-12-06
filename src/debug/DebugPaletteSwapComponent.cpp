@@ -6,10 +6,7 @@
 #include "core/GameContext.h"
 #include "core/InputManager.h"
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::DebugPaletteSwapComponent>
-    Registration("DebugPaletteSwapComponent");
-} // namespace
+REGISTER_COMPONENT(DebugPaletteSwapComponent);
 
 zorynth::DebugPaletteSwapComponent::DebugPaletteSwapComponent(
     Handle<Entity> owner)

@@ -6,10 +6,7 @@
 #include "core/GameContext.h"
 #include "core/InputManager.h"
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::PlayerApplyMoveComponent>
-    Registration("PlayerApplyMoveComponent");
-} // namespace
+REGISTER_COMPONENT(PlayerApplyMoveComponent);
 
 zorynth::PlayerApplyMoveComponent::PlayerApplyMoveComponent(
     Handle<Entity> owner)
