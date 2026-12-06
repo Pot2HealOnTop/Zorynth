@@ -80,4 +80,10 @@ FilteredDataSourceRegistration<TResult, TParams...>::FindOrCreate(
 }
 } // namespace zorynth
 
+#define REGISTER_DATA_SOURCE(key)                                              \
+  const zorynth::DataSourceRegistration key##Registration(zorynth::key)
+
+#define REGISTER_FILTERED_DATA_SOURCE(key)                                     \
+  const zorynth::FilteredDataSourceRegistration key##Registration(zorynth::key)
+
 #endif // __DATA_SOURCE_DECLARATION

@@ -6,23 +6,13 @@
 #include "data/DataSourceValueType.h"
 #include <string>
 
-namespace {
-const zorynth::DataSourceValueTypeRegistration<float>
-    FloatRegistration("float");
-const zorynth::DataSourceValueTypeRegistration<int> IntRegistration("int");
-const zorynth::DataSourceValueTypeRegistration<bool> BoolRegistration("bool");
-const zorynth::DataSourceValueTypeRegistration<std::string>
-    StringRegistration("string");
-const zorynth::DataSourceValueTypeRegistration<
-    zorynth::AssetHandle<zorynth::TextureAsset>>
-    TextureRegistration("texture");
-const zorynth::DataSourceValueTypeRegistration<
-    zorynth::AssetHandle<zorynth::FontAsset>>
-    FontRegistration("font");
-const zorynth::DataSourceValueTypeRegistration<
-    zorynth::AssetHandle<zorynth::AnimationAsset>>
-    AnimationRegistration("animation");
-const zorynth::DataSourceValueTypeRegistration<
-    zorynth::AssetHandle<zorynth::UIAsset>>
-    UIRegistration("ui");
-} // namespace
+REGISTER_DATA_SOURCE_VALUE_TYPE(float, float);
+REGISTER_DATA_SOURCE_VALUE_TYPE(int, int);
+REGISTER_DATA_SOURCE_VALUE_TYPE(bool, bool);
+REGISTER_DATA_SOURCE_VALUE_TYPE(string, std::string);
+REGISTER_DATA_SOURCE_VALUE_TYPE(texture,
+                                zorynth::AssetHandle<zorynth::TextureAsset>);
+REGISTER_DATA_SOURCE_VALUE_TYPE(font, zorynth::AssetHandle<zorynth::FontAsset>);
+REGISTER_DATA_SOURCE_VALUE_TYPE(animation,
+                                zorynth::AssetHandle<zorynth::AnimationAsset>);
+REGISTER_DATA_SOURCE_VALUE_TYPE(ui, zorynth::AssetHandle<zorynth::UIAsset>);

@@ -115,4 +115,8 @@ private:
 };
 } // namespace zorynth
 
+#define REGISTER_DATA_SOURCE_VALUE_TYPE(name, ...)                             \
+  const zorynth::DataSourceValueTypeRegistration<__VA_ARGS__>                  \
+      name##ValueTypeRegistration(#name)
+
 #endif // __DATA_SOURCE_VALUE_TYPE
