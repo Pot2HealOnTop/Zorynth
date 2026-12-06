@@ -49,7 +49,13 @@ toucher au fichier : il suffit de le renommer pour récupérer le travail. Les
 - `tree` (`UITreeView`) : arbre des éléments de l'asset ouvert ;
 - `preview` (`UIElement`, `clip_children`) : aperçu de l'asset ouvert ;
 - `inspector` (`UIInspector`) : champs de l'élément sélectionné dans l'arbre ;
-- `save` (`UIButton`) : sauvegarde l'asset ouvert.
+- `save` (`UIButton`) : sauvegarde l'asset ouvert ;
+- `sidebar_splitter`, `inspector_splitter` et `list_splitter`
+  (`UISplitter`) : redimensionnent la barre latérale, l'inspecteur et le
+  partage liste / arbre. À chaque `Update`, l'éditeur ajoute leurs
+  décalages aux positions et tailles d'origine (lues au lancement) des
+  parties voisines ; l'aperçu garde au moins `MinPreviewWidth` (160) en
+  repoussant les séparateurs. Les tailles ne durent que la session.
 
 Les textes de l'éditeur utilisent Roboto (`roboto_regular.ttf`, titre en
 `roboto_bold.ttf`), plus lisible qu'Alagard pour des chemins et des valeurs.
