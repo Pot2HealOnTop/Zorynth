@@ -142,6 +142,45 @@ FilteredDataSource<float, float, float> m_ratio{ComputeRatio, m_value,
                                                 m_maximum};
 ```
 
+### Filtres par nom
+
+Une fonction de filtre peut être enregistrée sous un nom, depuis son `.cpp`,
+en une ligne (`src/data/DataSourceFilter.h`) ; les types sont déduits de la
+fonction :
+
+```cpp
+namespace {
+std::string FormatLevel(const int &level) {
+  return "Niveau " + std::to_string(level);
+}
+
+const zorynth::DataSourceFilterRegistration
+    LevelLabelRegistration("level_label", FormatLevel);
+} // namespace
+```
+
+On la retrouve ensuite par son nom, sans connaître ses types à la compilation,
+pour créer une source filtrée locale :
+
+```cpp
+const DataSourceFilter *filter = DataSourceFilter::Find("level_label");
+DataSourceBase *params[] = {&level.Get()};
+std::unique_ptr<DataSourceBase> label = filter->CreateSource(params, 1);
+```
+
+- `Find(nom)` renvoie `nullptr` si aucun filtre n'a ce nom ; `GetCount()` et
+  `Get(index)` les parcourent (au plus 64 filtres).
+- `GetResultType()`, `GetParamCount()` et `GetParamType(index)` décrivent ses
+  types, à comparer avec `GetDataSourceTypeId<T>()` ou
+  `DataSourceBase::GetValueType()` avant de lire la source créée en
+  `DataSource<T>`.
+- `CreateSource(params, count)` crée une `FilteredDataSource` possédée par
+  l'appelant, abonnée aux paramètres, qui doivent vivre plus longtemps
+  qu'elle. Mauvais nombre de paramètres, paramètre nul ou d'un autre type de
+  valeur : `Fatal`.
+- De 1 à `DataSourceFilter::MaxParams` (4) paramètres ; un nom enregistré
+  deux fois : `Fatal` au démarrage.
+
 ## Accès par nom
 
 Une source peut aussi être retrouvée par son nom, connu seulement à
