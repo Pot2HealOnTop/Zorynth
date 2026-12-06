@@ -1,0 +1,67 @@
+modal: true
+children:
+  backdrop:
+    type: UIPanel
+    background_color: [0, 0, 0, 150]
+    children:
+      window:
+        type: UIPanel
+        anchor_min: [0.5, 0.5]
+        anchor_max: [0.5, 0.5]
+        pivot: [0.5, 0.5]
+        size: [320, 196]
+        background_color: [30, 30, 40]
+        outline_color: [200, 200, 220]
+        outline_thickness: 2
+        children:
+          content:
+            type: VerticalContainer
+            padding: 16
+            spacing: 12
+            children:
+              title_slot:
+                type: UIElement
+                size: [0, 32]
+                children:
+                  title:
+                    type: UIText
+                    string: "Demo UI"
+                    font: assets/fonts/alagard.ttf
+                    character_size: 32
+                    alignment: [0.5, 0.5]
+              progress_bar:
+                type: UIProgressBar
+                size: [0, 16]
+                fill_color: [200, 60, 60]
+              step_buttons:
+                type: HorizontalContainer
+                size: [0, 40]
+                spacing: 12
+                children:
+                  decrease:
+                    type: UIButton
+                    size: [138, 0]
+                    children:
+                      decrease_label:
+                        type: UIText
+                        string: "-"
+                        font: assets/fonts/alagard.ttf
+                        alignment: [0.5, 0.5]
+                  increase:
+                    type: UIButton
+                    size: [138, 0]
+                    children:
+                      increase_label:
+                        type: UIText
+                        string: "+"
+                        font: assets/fonts/alagard.ttf
+                        alignment: [0.5, 0.5]
+              close:
+                type: UIButton
+                size: [0, 40]
+                children:
+                  close_label:
+                    type: UIText
+                    string: "Fermer"
+                    font: assets/fonts/alagard.ttf
+                    alignment: [0.5, 0.5]
