@@ -23,6 +23,11 @@ ifeq ($(MODE),debug)
                 -DZORYNTH_DEBUG
     LDFLAGS  += -fsanitize=address,undefined
     TARGET   := $(BIN_DIR)/$(NAME)-debug
+else ifeq ($(MODE),editor)
+    CXXFLAGS := $(CXXSTD) $(WARNINGS) -g -O0 -fsanitize=address,undefined \
+                -DZORYNTH_DEBUG -DZORYNTH_EDITOR
+    LDFLAGS  += -fsanitize=address,undefined
+    TARGET   := $(BIN_DIR)/$(NAME)-editor
 else
     CXXFLAGS := $(CXXSTD) $(WARNINGS) -O2 -DNDEBUG
     TARGET   := $(BIN_DIR)/$(NAME)
@@ -39,26 +44,36 @@ ASSET_FILES := $(shell find $(ASSET_DIR) -type f)
 VALIDATED   := $(BUILD_DIR)/assets.validated
 
 # Tous les .cpp de src/ et de ses sous-dossiers sont compilés automatiquement,
-# sauf src/debug/ en release : le code de debug est absent du binaire release
+# sauf src/debug/ en release et src/editor/ hors de l'éditeur
 SRCS := $(shell find $(SRC_DIR) -type f -name '*.cpp')
-ifneq ($(MODE),debug)
+ifeq ($(MODE),release)
     SRCS := $(filter-out $(SRC_DIR)/debug/%,$(SRCS))
+endif
+ifneq ($(MODE),editor)
+    SRCS := $(filter-out $(SRC_DIR)/editor/%,$(SRCS))
 endif
 OBJS := $(SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
 DEPS := $(OBJS:.o=.d)
 
-.PHONY: all debug run run-debug catalog clean re info check-libyaml FORCE
+.PHONY: all debug editor run run-debug run-editor catalog clean re info \
+        check-libyaml FORCE
 
 all: $(TARGET) $(VALIDATED)
 
 debug:
 	@$(MAKE) --no-print-directory MODE=debug
 
+editor:
+	@$(MAKE) --no-print-directory MODE=editor
+
 run: all
 	./$(TARGET)
 
 run-debug:
 	@$(MAKE) --no-print-directory MODE=debug run
+
+run-editor:
+	@$(MAKE) --no-print-directory MODE=editor run
 
 $(TARGET): $(OBJS) | check-libyaml
 	@mkdir -p $(@D)

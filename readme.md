@@ -20,8 +20,10 @@ Toutes les commandes se lancent depuis la racine du dépôt.
 | ---------------- | ------------------------------------------------------------- |
 | `make`           | build release (`-O2`) dans `bin/zorynth`                      |
 | `make debug`     | build debug (ASan / UBSan) dans `bin/zorynth-debug`           |
+| `make editor`    | build debug de l'éditeur dans `bin/zorynth-editor`            |
 | `make run`       | build release puis lancement                                  |
 | `make run-debug` | build debug puis lancement                                    |
+| `make run-editor` | build de l'éditeur puis lancement                             |
 | `make clean`     | supprime `obj/`, `bin/` et `src/generated/`                   |
 | `make re`        | `clean` puis `make`                                           |
 | `make info`      | affiche le mode, la cible, les sources et les objets          |
