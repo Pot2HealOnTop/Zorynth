@@ -204,6 +204,30 @@ name:
   font: assets/fonts/alagard.ttf
 ```
 
+### Arbre
+
+`UITreeView` (`src/ui/UITreeView.h`) est une vue défilante qui affiche un
+arbre de nœuds (`UITreeNode`), rempli par code :
+
+```cpp
+UITreeView &tree = screen.FindChild<UITreeView>("elements").Get();
+const Handle<UITreeNode> window = tree.AddNode("window");
+window.Get().AddNode("title");
+```
+
+- Chaque nœud est une ligne de `row_height` (24 par défaut) : un bouton de
+  pliage (`-` déplié, `+` plié, vide et non focusable pour une feuille) puis
+  le libellé, un bouton. Ses nœuds enfants suivent, décalés de `indent` (16
+  par défaut) ; un nœud plié (`SetExpanded(false)`) cache ses enfants. Les
+  nœuds sont dépliés par défaut.
+- La structure suit celle des éléments : au plus `UIElement::MaxChildren`
+  nœuds à la racine de l'arbre, et (moins les deux boutons) par nœud.
+- Cliquer (ou valider) un libellé sélectionne le nœud (`Select`,
+  `GetSelected()`), surligné en `selected_color`, puis exécute les commandes
+  de `on_select`. `Clear()` retire tous les nœuds et la sélection.
+- `font` est obligatoire avant d'ajouter un nœud (Fatal sinon) ;
+  `character_size` (16 par défaut) règle les libellés.
+
 ### Barre de progression
 
 `UIProgressBar` (`src/ui/UIProgressBar.h`) dessine un fond puis un
