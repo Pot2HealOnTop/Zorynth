@@ -42,3 +42,12 @@ children:
     outline_color: [70, 70, 90]
     outline_thickness: 1
     clip_children: true
+  inspector:
+    type: UIInspector
+    anchor_min: [1, 0]
+    anchor_max: [1, 1]
+    pivot: [1, 0]
+    position: [-8, 48]
+    size: [392, -88]
+    font: assets/fonts/alagard.ttf
+    label_width: 130

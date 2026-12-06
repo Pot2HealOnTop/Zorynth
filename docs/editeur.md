@@ -32,7 +32,8 @@ layout de l'éditeur).
 - `title` (`UIText`) : chemin de l'asset ouvert ;
 - `status` (`UIText`) : dernier avertissement ou dernière erreur ;
 - `tree` (`UITreeView`) : arbre des éléments de l'asset ouvert ;
-- `preview` (`UIElement`, `clip_children`) : aperçu de l'asset ouvert.
+- `preview` (`UIElement`, `clip_children`) : aperçu de l'asset ouvert ;
+- `inspector` (`UIInspector`) : champs de l'élément sélectionné dans l'arbre.
 
 Au plus `MaxListedAssets` (32) assets sont listés ; au-delà, le statut le
 signale. Cliquer un bouton ouvre l'asset (`Open(path)`) : son fichier est
@@ -54,3 +55,12 @@ sources, commandes `update` comprises) : un UI asset avec un type racine est
 instancié (`Instantiate`), un écran est appliqué à un `UIScreen`. Il est
 inerte (`SetInteractive(false)`) : ni focus, ni clic, donc aucune commande
 `on_press` exécutée. Il est remplacé à chaque ouverture.
+
+Sélectionner un nœud de l'arbre l'inspecte : l'élément correspondant de
+l'aperçu est retrouvé par ses ids (à partir de la racine de l'aperçu, un
+niveau par nœud), ses champs sont relevés avec `FieldNameCollector` sur son
+`Describe`, et l'inspecteur édite le mapping YAML du nœud (voir
+[ui.md](ui.md#inspecteur)). Une surcharge d'instance sans `type` est donc
+inspectée avec les champs de l'élément qu'elle surcharge. Les modifications
+vont dans le document de l'éditeur, pas encore dans le fichier ni dans
+l'aperçu.
