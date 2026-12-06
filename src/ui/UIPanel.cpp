@@ -1,6 +1,8 @@
 #include "ui/UIPanel.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
+#include "core/GameContext.h"
+#include "data/DataSourceRegistry.h"
 #include "ui/UIElementType.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 
@@ -15,7 +17,38 @@ void zorynth::UIPanel::Describe(FieldVisitor &visitor) {
   float outlineThickness = m_outlineThickness;
   visitor.Field("outline_thickness", outlineThickness);
   SetOutlineThickness(outlineThickness);
-  visitor.Field("texture", m_texture);
+  m_textureValue.SetValue(m_texture);
+  visitor.Field("texture", m_textureValue);
+  if (!m_textureValue.HasSource()) {
+    m_texture = m_textureValue.GetValue();
+    m_textureValue.SetValue({});
+  }
+}
+
+void zorynth::UIPanel::BindTexture(
+    const DataSourceHandle<AssetHandle<TextureAsset>> &texture) {
+  m_textureValue.Bind(texture);
+}
+
+void zorynth::UIPanel::BindTexture(
+    DataSource<AssetHandle<TextureAsset>> &texture) {
+  m_textureValue.Bind(texture);
+}
+
+void zorynth::UIPanel::OnInitialize(const GameContext &context) {
+  if (m_textureValue.HasSource()) {
+    m_textureValue.Bind(context.DataSources);
+  }
+}
+
+void zorynth::UIPanel::OnUpdate(const GameContext &) {
+  if (m_textureValue.ConsumeChange()) {
+    m_texture = m_textureValue.GetValue();
+  }
+}
+
+void zorynth::UIPanel::OnCleanUp(const GameContext &) {
+  m_textureValue.Unbind();
 }
 
 void zorynth::UIPanel::SetOutlineThickness(float thickness) {
