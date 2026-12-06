@@ -209,6 +209,32 @@ const UICommandRegistration AddRegistration("add", Add);
 - `Find(nom)`, `GetParamCount()` et `GetParam(index)` (genre et type de
   valeur) servent à vérifier un appel avant de l'exécuter.
 
+Un champ `UICommandList` (`src/ui/UICommandList.h`) décrit en YAML un appel
+de commande, ou une liste d'appels exécutés dans l'ordre :
+
+```yaml
+on_press: {command: add, params: [{source: demo.progress}, 0.1]}
+on_press:
+  - {command: add, params: [{source: demo.progress}, 0.1]}
+  - {command: add, params: [{source: player.health}, {source: demo.progress}]}
+```
+
+- Un paramètre lu est une valeur brute (si son type a un nom, voir
+  [data-sources.md](data-sources.md#types-de-valeur-par-nom)) ou
+  `{source: nom}` ; un paramètre écrit est forcément `{source: nom}`, d'une
+  source simple ; un paramètre élément est `self` (l'élément qui porte le
+  champ) ou l'id d'un élément du même UI asset.
+- Les sources sont cherchées comme pour une liaison : sources locales de
+  l'élément et de ses ancêtres, puis sources déclarées.
+- Au plus `UICommandList::MaxCalls` (8) appels.
+- Tout est vérifié à la lecture, donc dès `--validate` : commande inconnue,
+  mauvais nombre de paramètres, valeur invalide, source inconnue, d'un autre
+  type ou non inscriptible, élément inconnu, clé inconnue.
+- En C++ : `Bind(registre, élément)` résout les sources et les éléments (le
+  plus proche `UIScreen` ancêtre sert de racine pour les ids), à faire dans
+  l'`OnInitialize` de l'élément ; `Execute()` exécute les appels dans
+  l'ordre ; `Unbind()` lâche les accès, dans l'`OnCleanUp`.
+
 Commandes du jeu (`src/ui/UICommands.cpp`) :
 
 | Nom   | Paramètres                        | Effet                        |

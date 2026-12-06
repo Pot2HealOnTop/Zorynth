@@ -51,6 +51,7 @@ Règles de lecture :
 | `AssetHandle<T>` / `SoftAsset<T>` | chemin du fichier       | le type d'asset doit correspondre     |
 | `std::unique_ptr<Base>`      | mapping avec `type:`         | voir ci-dessous                       |
 | `BindableValue<T>`           | valeur, ou `{source: nom}`   | voir ci-dessous                       |
+| `UICommandList`              | `{command: nom, params: [...]}` ou liste | voir [ui.md](ui.md#commandes) |
 
 ## Enums et masques
 
