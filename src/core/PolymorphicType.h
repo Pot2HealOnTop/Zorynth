@@ -71,4 +71,8 @@ private:
 };
 } // namespace zorynth
 
+#define REGISTER_POLYMORPHIC(base, type)                                       \
+  const zorynth::PolymorphicRegistration<zorynth::base, zorynth::type>         \
+      type##Registration(#type)
+
 #endif // __POLYMORPHIC_TYPE
