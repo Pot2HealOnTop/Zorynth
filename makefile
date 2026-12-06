@@ -37,7 +37,6 @@ CATALOG_TOOL := $(OBJ_DIR)/tools/AssetCatalogGenerator
 
 ASSET_FILES := $(shell find $(ASSET_DIR) -type f)
 VALIDATED   := $(BUILD_DIR)/assets.validated
-LSAN_OPTIONS_VALIDATE := suppressions=tools/LeakSuppressions.txt:print_suppressions=0
 
 # Tous les .cpp de src/ et de ses sous-dossiers sont compilés automatiquement,
 # sauf src/debug/ en release : le code de debug est absent du binaire release
@@ -70,7 +69,7 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(CATALOG) check-libyaml
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(DEPFLAGS) -c $< -o $@
 
 $(VALIDATED): $(TARGET) $(ASSET_FILES)
-	@LSAN_OPTIONS=$(LSAN_OPTIONS_VALIDATE) ./$(TARGET) --validate
+	@./$(TARGET) --validate
 	@touch $@
 
 check-libyaml:
