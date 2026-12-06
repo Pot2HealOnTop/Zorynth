@@ -28,7 +28,7 @@ class UIRoot {
 public:
   static constexpr sf::Vector2u DefaultReferenceSize{800, 800};
   static constexpr std::size_t MaxScreens = 8;
-  static constexpr std::size_t MaxFocusables = 64;
+  static constexpr std::size_t MaxFocusables = 512;
   static constexpr int MaxRoots = 8;
 
   UIRoot();
