@@ -6,9 +6,7 @@
 #include "ui/UIElementType.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 
-namespace {
-const zorynth::UIElementRegistration<zorynth::UIPanel> Registration("UIPanel");
-} // namespace
+REGISTER_UI_ELEMENT(UIPanel);
 
 void zorynth::UIPanel::Describe(FieldVisitor &visitor) {
   UIElement::Describe(visitor);

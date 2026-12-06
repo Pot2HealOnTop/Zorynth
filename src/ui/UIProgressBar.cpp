@@ -7,8 +7,7 @@
 #include <SFML/Graphics/RenderTarget.hpp>
 
 namespace {
-const zorynth::UIElementRegistration<zorynth::UIProgressBar>
-    Registration("UIProgressBar");
+REGISTER_UI_ELEMENT(UIProgressBar);
 
 constexpr zorynth::EnumName<zorynth::UIFillDirection> FillDirectionNames[] = {
     {"left_to_right", zorynth::UIFillDirection::LeftToRight},

@@ -84,4 +84,7 @@ private:
 };
 } // namespace zorynth
 
+#define REGISTER_UI_ELEMENT(type)                                              \
+  const zorynth::UIElementRegistration<zorynth::type> type##Registration(#type)
+
 #endif // __UI_ELEMENT_TYPE

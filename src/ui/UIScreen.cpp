@@ -3,10 +3,7 @@
 #include "core/GameContext.h"
 #include "ui/UIElementType.h"
 
-namespace {
-const zorynth::UIElementRegistration<zorynth::UIScreen>
-    Registration("UIScreen");
-} // namespace
+REGISTER_UI_ELEMENT(UIScreen);
 
 void zorynth::UIScreen::Describe(FieldVisitor &visitor) {
   UIElement::Describe(visitor);
