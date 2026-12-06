@@ -87,6 +87,9 @@ public:
 
   void SetName(std::string_view name) { m_name = name; }
   const std::string &GetName() const { return m_name; }
+  void MarkAsAssetRoot() { m_isAssetRoot = true; }
+  bool IsAssetRoot() const { return m_isAssetRoot; }
+  UIElement &FindAssetRoot();
 
   void SetAnchors(sf::Vector2f anchorMin, sf::Vector2f anchorMax);
   sf::Vector2f GetAnchorMin() const { return m_anchorMin; }
@@ -166,6 +169,7 @@ private:
   bool m_isInitialized = false;
   bool m_isFocusable = false;
   bool m_isFocused = false;
+  bool m_isAssetRoot = false;
 };
 } // namespace zorynth
 

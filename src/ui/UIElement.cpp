@@ -288,12 +288,23 @@ zorynth::UIElement::FindChildIndex(Handle<const UIElement> child) const {
   return m_childCount;
 }
 
+zorynth::UIElement &zorynth::UIElement::FindAssetRoot() {
+  UIElement *current = this;
+  while (!current->m_isAssetRoot && current->m_parent.IsValid()) {
+    current = &current->m_parent.Get();
+  }
+  return *current;
+}
+
 zorynth::Handle<zorynth::UIElement>
 zorynth::UIElement::FindDescendant(std::string_view name) {
   for (std::size_t index = 0; index < m_childCount; index++) {
     UIElement &child = m_children[index].Get();
     if (child.m_name == name) {
       return m_children[index].GetHandle();
+    }
+    if (child.m_isAssetRoot) {
+      continue;
     }
     const Handle<UIElement> found = child.FindDescendant(name);
     if (found.IsValid()) {
