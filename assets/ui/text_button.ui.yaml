@@ -1,0 +1,7 @@
+type: UIButton
+children:
+  label:
+    type: UIText
+    string: ""
+    font: assets/fonts/alagard.ttf
+    alignment: [0.5, 0.5]

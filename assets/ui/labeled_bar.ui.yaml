@@ -1,0 +1,12 @@
+type: UIProgressBar
+progress: {source: bar.value}
+sources:
+  bar.value: {type: float, value: 0}
+  bar.label: {filter: percent, params: [bar.value]}
+children:
+  label:
+    type: UIText
+    string: {source: bar.label}
+    font: assets/fonts/alagard.ttf
+    character_size: 12
+    alignment: [0.5, 0.5]

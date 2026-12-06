@@ -342,6 +342,8 @@ children:
   health: {type: assets/ui/labeled_bar.ui.yaml, pass: {bar.value: player.health_ratio}}
 ```
 
+- Exemples : `assets/ui/labeled_bar.ui.yaml` et
+  `assets/ui/text_button.ui.yaml`, utilisés par l'écran de démo.
 - `UILayout` (`src/assets/UILayout.h`) porte l'arbre fusionné d'un asset ;
   chaque instance a la sienne, construite au chargement de l'asset qui
   l'utilise (niveaux de l'asset utilisé puis surcharges). Au plus
