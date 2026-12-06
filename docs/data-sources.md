@@ -255,12 +255,34 @@ std::unique_ptr<DataSourceBase> source = type->CreateValue(visitor, "value");
 
 Types enregistrés (`src/data/DataSourceValueTypes.cpp`) :
 
-| Nom      | Type C++      |
-| -------- | ------------- |
-| `float`  | `float`       |
-| `int`    | `int`         |
-| `bool`   | `bool`        |
-| `string` | `std::string` |
+| Nom         | Type C++                      |
+| ----------- | ----------------------------- |
+| `float`     | `float`                       |
+| `int`       | `int`                         |
+| `bool`      | `bool`                        |
+| `string`    | `std::string`                 |
+| `texture`   | `AssetHandle<TextureAsset>`   |
+| `font`      | `AssetHandle<FontAsset>`      |
+| `animation` | `AssetHandle<AnimationAsset>` |
+
+### Data source assets
+
+Une data source asset est une source dont la valeur est un asset
+(`AssetHandle<T>`) : elle pointe vers l'asset, et l'UI peut l'afficher
+(texture d'un panneau) ou, pour un data asset, en extraire les champs. Elle se
+crée comme toute source simple, avec le type de l'asset ; la valeur se lit
+comme un champ `AssetHandle<T>`, par le chemin de l'asset (voir
+[format-yaml.md](format-yaml.md#références-dasset)), qui doit être du bon
+type :
+
+```yaml
+value: assets/animations/knight_walk.animation.yaml
+```
+
+Elle peut aussi être déclarée en C++ (par exemple une
+`DataSourceKey<AssetHandle<TextureAsset>>`) quand le gameplay choisit l'asset.
+Pour un nouveau type d'asset, ajouter une ligne dans
+`src/data/DataSourceValueTypes.cpp`.
 
 ## Accès par nom
 
