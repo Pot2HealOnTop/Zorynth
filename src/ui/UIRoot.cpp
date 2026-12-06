@@ -29,6 +29,7 @@ void zorynth::UIRoot::Initialize(const GameContext &context) {
 }
 
 void zorynth::UIRoot::Update(const GameContext &context) {
+  RemoveClosedScreens();
   RefreshScreenUpdates();
   m_root->Update(context);
   m_root->UpdateLayout(
@@ -56,8 +57,24 @@ void zorynth::UIRoot::PopScreen() {
   if (m_screenCount == 0) {
     Fatal("UIRoot::PopScreen: screen stack is empty");
   }
+  RemoveScreenAt(m_screenCount - 1);
+}
+
+void zorynth::UIRoot::RemoveClosedScreens() {
+  for (std::size_t index = m_screenCount; index > 0; index--) {
+    const Handle<UIScreen> &screen = m_screens[index - 1];
+    if (screen.IsValid() && screen.Get().IsCloseRequested()) {
+      RemoveScreenAt(index - 1);
+    }
+  }
+}
+
+void zorynth::UIRoot::RemoveScreenAt(std::size_t index) {
+  const Handle<UIScreen> screen = m_screens[index];
+  for (std::size_t next = index + 1; next < m_screenCount; next++) {
+    m_screens[next - 1] = m_screens[next];
+  }
   m_screenCount--;
-  const Handle<UIScreen> screen = m_screens[m_screenCount];
   m_screens[m_screenCount].Reset();
   if (!screen.IsValid()) {
     return;

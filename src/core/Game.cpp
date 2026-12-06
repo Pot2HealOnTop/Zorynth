@@ -31,6 +31,9 @@ void zorynth::Game::Update() {
     }
 
     m_inputManager.Update(m_window);
+    if (m_inputManager.GetActionMap().ToggleUIDemo.IsPressedThisFrame()) {
+      ToggleUIDemo();
+    }
     m_ui.Update(context);
     m_scene.Update(context);
 
@@ -46,6 +49,14 @@ void zorynth::Game::CleanUp() {
   m_ui.CleanUp(context);
   m_scene.CleanUp(context);
   m_assets.CollectUnused();
+}
+
+void zorynth::Game::ToggleUIDemo() {
+  if (m_uiDemo.IsValid() && !m_uiDemo.Get().IsCloseRequested()) {
+    m_uiDemo.Get().Close();
+    return;
+  }
+  m_uiDemo = m_ui.PushScreen<UIDemoScreen>();
 }
 
 zorynth::GameContext zorynth::Game::CreateContext() {

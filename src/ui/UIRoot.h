@@ -74,6 +74,8 @@ public:
   void ClickAt(sf::Vector2f point);
 
 private:
+  void RemoveClosedScreens();
+  void RemoveScreenAt(std::size_t index);
   void RefreshScreenUpdates();
   std::size_t FindFirstUpdatedScreen() const;
   void RefreshFocus();

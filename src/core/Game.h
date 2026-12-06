@@ -5,6 +5,7 @@
 #include "core/InputManager.h"
 #include "core/Scene.h"
 #include "data/DataSourceRegistry.h"
+#include "debug/UIDemoScreen.h"
 #include "ui/UIRoot.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
@@ -27,6 +28,7 @@ public:
 
 private:
   GameContext CreateContext();
+  void ToggleUIDemo();
 
   sf::RenderWindow m_window{};
   sf::Clock m_frameClock{};
@@ -35,6 +37,7 @@ private:
   DataSourceRegistry m_dataSources;
   Scene m_scene;
   UIRoot m_ui;
+  Handle<UIDemoScreen> m_uiDemo;
 };
 } // namespace zorynth
 

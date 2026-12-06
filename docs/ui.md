@@ -165,10 +165,22 @@ avec un drapeau modal (`SetModal`, champ `modal`).
   `UIRoot::MaxScreens` écrans.
 - `PopScreen()` retire l'écran du sommet : il est caché et suspendu tout de
   suite, puis détruit au prochain `Update`. `Fatal` si la pile est vide.
+- `Close()` sur un écran, à n'importe quelle place de la pile : il est retiré
+  au début du prochain `Update` de `UIRoot`, comme avec `PopScreen()`
+  (`IsCloseRequested()` dit si c'est demandé). Un écran peut ainsi se fermer
+  lui-même, par exemple dans `OnCancel`.
 - `GetTopScreen()` (handle invalide si vide) et `GetScreenCount()`.
 - Tous les écrans de la pile sont dessinés, mais seuls ceux à partir du
   dernier écran modal (inclus) jusqu'au sommet sont mis à jour : `UIRoot`
   règle `SetUpdateEnabled` des écrans au début de chaque `Update`.
+
+### Écran de démo
+
+`UIDemoScreen` (`src/debug/UIDemoScreen.h`) montre les éléments de base :
+écran modal, panneau centré, conteneurs, texte en Alagard, barre de
+progression et boutons (`-` et `+` changent la barre par dixièmes, `Fermer`
+ou `Échap` ferment l'écran). `F3` (`ToggleUIDemo`) l'ouvre ou le ferme ;
+ouvert, il prend `WASD` et les flèches au déplacement.
 
 ### Focus et navigation
 

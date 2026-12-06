@@ -34,6 +34,7 @@ premier.
 | `Movement`           | `Action<sf::Vector2f>` | `W` `A` `S` `D` (ZQSD en AZERTY), flèches |
 | `ToggleDebugPhysics` | `Action<bool>`         | `F1`                   |
 | `DebugSwapPalette`   | `Action<bool>`         | `F2`                   |
+| `ToggleUIDemo`       | `Action<bool>`         | `F3`                   |
 
 Seul `Movement` est bloquable par l'UI.
 
@@ -60,7 +61,7 @@ UI. Ses autres entrées marchent toujours. Les actions non bloquables ne sont
 jamais affectées.
 
 Exemple : UI activée, `Movement` ne réagit plus à `WASD` ni aux flèches (pris
-par `Navigate`) ; `F1` et `F2` marchent toujours.
+par `Navigate`) ; `F1`, `F2` et `F3` marchent toujours.
 
 Les bindings utilisent des scancodes (`sf::Keyboard::Scan`) : la position
 physique de la touche, indépendante de la disposition du clavier.
