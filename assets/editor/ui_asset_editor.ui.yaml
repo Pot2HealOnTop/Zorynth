@@ -6,9 +6,18 @@ children:
     size: [280, 0]
     background_color: [25, 25, 32]
     children:
+      search:
+        type: UITextField
+        anchor_max: [1, 0]
+        position: [8, 8]
+        size: [-16, 28]
+        font: assets/fonts/roboto_regular.ttf
+        character_size: 14
       asset_list:
         type: UIScrollView
         anchor_max: [1, 0.4]
+        position: [0, 40]
+        size: [0, -40]
         padding: 8
         spacing: 4
       tree:

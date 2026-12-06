@@ -16,6 +16,7 @@ class UIButton;
 class UIScrollView;
 class UIAsset;
 class UIInspector;
+class UITextField;
 class UIText;
 class UITreeNode;
 class UITreeView;
@@ -51,6 +52,7 @@ private:
   void ClearPreview();
   Handle<UIElement> ShowPreview();
   void RequestOpen(std::string_view path);
+  void FilterAssets();
   void RefreshModified();
   void Reopen();
   int FindSelectedNodeIndex() const;
@@ -75,6 +77,8 @@ private:
   Handle<UIInspector> m_inspector;
   Handle<UITreeNode> m_inspectedNode;
   Handle<UIButton> m_saveButton;
+  Handle<UITextField> m_search;
+  std::string m_appliedFilter;
   bool m_isModified = false;
   std::string m_discardConfirmationPath;
   int m_treeNodeCount = 0;
