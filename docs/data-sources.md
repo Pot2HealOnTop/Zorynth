@@ -142,6 +142,20 @@ FilteredDataSource<float, float, float> m_ratio{ComputeRatio, m_value,
                                                 m_maximum};
 ```
 
+## Sources du jeu
+
+Les clés partagées par plusieurs parties du jeu sont déclarées dans
+`src/data/PlayerDataSourceKeys.h` :
+
+| Clé               | Nom                 | Type    | Écrite par                       |
+| ----------------- | ------------------- | ------- | -------------------------------- |
+| `PlayerHealth`    | `player.health`     | `float` | `PlayerHealthPublisherComponent` |
+| `PlayerMaxHealth` | `player.max_health` | `float` | `PlayerHealthPublisherComponent` |
+
+`PlayerHealthPublisherComponent` (`{health: self}`, sur le knight) recopie à
+chaque frame la vie et la vie max de son `HealthComponent` dans ces sources ;
+les abonnés ne sont prévenus que si une valeur change.
+
 ## Durée de vie
 
 - Une source sans accès n'est pas détruite tout de suite :
