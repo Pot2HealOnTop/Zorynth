@@ -44,6 +44,7 @@ Règles de lecture :
 | `sf::Time[N]`                | `[0.1, 0.2]`                 | au plus N valeurs, le reste vaut 0    |
 | `sf::Color`                  | `[255, 0, 0]` / `[r, g, b, a]` | composantes 0 à 255, alpha 255 par défaut |
 | `sf::IntRect`                | `[left, top, width, height]` |                                       |
+| `std::string`                | `"Jouer"`                    | scalaire UTF-8                        |
 | enum (avec table de noms)    | `ping_pong`                  | voir ci-dessous                       |
 | masque d'enum (`uint32_t`)   | `[player, enemy]`            | voir ci-dessous                       |
 | `Handle<XxxComponent>`       | `self` ou id d'entité        | voir ci-dessous                       |

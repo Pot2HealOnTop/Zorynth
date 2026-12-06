@@ -174,6 +174,14 @@ void zorynth::YamlFieldReader::Field(std::string_view name,
   }
 }
 
+void zorynth::YamlFieldReader::Field(std::string_view name,
+                                     std::string &value) {
+  const YamlNode node = Take(name);
+  if (node.IsValid()) {
+    value = node.GetScalar();
+  }
+}
+
 zorynth::FieldVisitor *
 zorynth::YamlFieldReader::BeginObject(std::string_view name, int &typeIndex,
                                       const std::string_view *typeNames,
