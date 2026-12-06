@@ -15,6 +15,13 @@ constexpr zorynth::EnumName<zorynth::UIFillDirection> FillDirectionNames[] = {
     {"top_to_bottom", zorynth::UIFillDirection::TopToBottom},
 };
 
+float ClampProgress(float progress) {
+  if (!(progress >= 0.f)) {
+    return 0.f;
+  }
+  return progress <= 1.f ? progress : 1.f;
+}
+
 void DrawRect(sf::RenderTarget &target, sf::RenderStates states,
               sf::FloatRect rect, sf::Color color) {
   sf::RectangleShape shape(rect.size);
@@ -32,6 +39,25 @@ void zorynth::UIProgressBar::Describe(FieldVisitor &visitor) {
   visitor.Field("background_color", m_backgroundColor);
   visitor.Field("fill_color", m_fillColor);
   visitor.Field("fill_direction", m_fillDirection, FillDirectionNames);
+}
+
+void zorynth::UIProgressBar::BindProgress(
+    const DataSourceHandle<float> &progress) {
+  m_progressBinding.Bind(progress);
+}
+
+void zorynth::UIProgressBar::BindProgress(DataSource<float> &progress) {
+  m_progressBinding.Bind(progress);
+}
+
+void zorynth::UIProgressBar::OnUpdate(const GameContext &) {
+  if (m_progressBinding.ConsumeChange()) {
+    m_progress = ClampProgress(m_progressBinding.GetValue());
+  }
+}
+
+void zorynth::UIProgressBar::OnCleanUp(const GameContext &) {
+  m_progressBinding.Unbind();
 }
 
 void zorynth::UIProgressBar::SetProgress(float progress) {
