@@ -22,6 +22,16 @@ public:
   std::string_view GetPath() const { return m_path; }
   YamlNode GetRoot() const;
 
+  void SetScalar(YamlNode scalar, std::string_view value);
+  YamlNode SetScalarValue(YamlNode mapping, std::string_view key,
+                          std::string_view value);
+  YamlNode AddMapping(YamlNode mapping, std::string_view key);
+  YamlNode AddSequence(YamlNode mapping, std::string_view key);
+  YamlNode AppendScalar(YamlNode sequence, std::string_view value);
+  void RemoveKey(YamlNode mapping, std::string_view key);
+  void RemoveItem(YamlNode sequence, int index);
+  void Save(std::string_view path) const;
+
 private:
   friend class YamlNode;
 
@@ -32,6 +42,12 @@ private:
   void CheckMappingKeys() const;
   void CheckMappingKeys(YamlNode mapping) const;
   [[noreturn]] void FailParse(const yaml_parser_t &parser) const;
+  yaml_node_t &GetEditableNode(YamlNode node, yaml_node_type_t type);
+  int AddScalarNode(std::string_view value);
+  int AddCollectionNode(yaml_node_type_t type);
+  void AddPair(YamlNode mapping, std::string_view key, int value);
+  int FindPair(YamlNode mapping, std::string_view key) const;
+  int CopyNode(yaml_document_t &copy, int index) const;
 
   yaml_document_t m_document{};
   bool m_isLoaded = false;

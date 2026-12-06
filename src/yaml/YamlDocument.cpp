@@ -2,6 +2,9 @@
 #include "core/Fatal.h"
 #include <SFML/System/FileInputStream.hpp>
 #include <cstddef>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <optional>
 
@@ -15,6 +18,26 @@ int ReadFromStream(void *data, unsigned char *buffer, std::size_t size,
   }
   *sizeRead = *count;
   return 1;
+}
+
+int WriteToFile(void *data, unsigned char *buffer, std::size_t size) {
+  std::FILE *file = static_cast<std::FILE *>(data);
+  return std::fwrite(buffer, 1, size, file) == size ? 1 : 0;
+}
+
+yaml_char_t *CopyText(std::string_view text) {
+  auto *copy = static_cast<yaml_char_t *>(std::malloc(text.size() + 1));
+  if (copy == nullptr) {
+    zorynth::Fatal("YamlDocument: out of memory");
+  }
+  std::memcpy(copy, text.data(), text.size());
+  copy[text.size()] = '\0';
+  return copy;
+}
+
+std::string_view ScalarText(const yaml_node_t &node) {
+  return {reinterpret_cast<const char *>(node.data.scalar.value),
+          node.data.scalar.length};
 }
 } // namespace
 
@@ -109,4 +132,200 @@ void zorynth::YamlDocument::FailParse(const yaml_parser_t &parser) const {
   const char *problem = parser.problem != nullptr ? parser.problem : "error";
   Fatal(m_path + ":" + std::to_string(parser.problem_mark.line + 1) + ":" +
         std::to_string(parser.problem_mark.column + 1) + ": " + problem);
+}
+
+void zorynth::YamlDocument::SetScalar(YamlNode scalar, std::string_view value) {
+  yaml_node_t &node = GetEditableNode(scalar, YAML_SCALAR_NODE);
+  std::free(node.data.scalar.value);
+  node.data.scalar.value = CopyText(value);
+  node.data.scalar.length = value.size();
+  node.data.scalar.style = YAML_ANY_SCALAR_STYLE;
+}
+
+zorynth::YamlNode
+zorynth::YamlDocument::SetScalarValue(YamlNode mapping, std::string_view key,
+                                      std::string_view value) {
+  GetEditableNode(mapping, YAML_MAPPING_NODE);
+  const YamlNode existing = mapping.Find(key);
+  if (existing.IsValid() && existing.IsScalar()) {
+    SetScalar(existing, value);
+    return existing;
+  }
+  RemoveKey(mapping, key);
+  const int scalar = AddScalarNode(value);
+  AddPair(mapping, key, scalar);
+  return {*this, scalar};
+}
+
+zorynth::YamlNode zorynth::YamlDocument::AddMapping(YamlNode mapping,
+                                                    std::string_view key) {
+  GetEditableNode(mapping, YAML_MAPPING_NODE);
+  RemoveKey(mapping, key);
+  const int added = AddCollectionNode(YAML_MAPPING_NODE);
+  AddPair(mapping, key, added);
+  return {*this, added};
+}
+
+zorynth::YamlNode zorynth::YamlDocument::AddSequence(YamlNode mapping,
+                                                     std::string_view key) {
+  GetEditableNode(mapping, YAML_MAPPING_NODE);
+  RemoveKey(mapping, key);
+  const int added = AddCollectionNode(YAML_SEQUENCE_NODE);
+  AddPair(mapping, key, added);
+  return {*this, added};
+}
+
+zorynth::YamlNode zorynth::YamlDocument::AppendScalar(YamlNode sequence,
+                                                      std::string_view value) {
+  GetEditableNode(sequence, YAML_SEQUENCE_NODE);
+  const int scalar = AddScalarNode(value);
+  if (yaml_document_append_sequence_item(&m_document, sequence.m_index,
+                                         scalar) == 0) {
+    Fatal("YamlDocument::AppendScalar: cannot append the item");
+  }
+  return {*this, scalar};
+}
+
+void zorynth::YamlDocument::RemoveKey(YamlNode mapping, std::string_view key) {
+  yaml_node_t &node = GetEditableNode(mapping, YAML_MAPPING_NODE);
+  const int index = FindPair(mapping, key);
+  if (index < 0) {
+    return;
+  }
+  yaml_node_pair_t *pairs = node.data.mapping.pairs.start;
+  const int count = mapping.GetCount();
+  for (int next = index + 1; next < count; next++) {
+    pairs[next - 1] = pairs[next];
+  }
+  node.data.mapping.pairs.top--;
+}
+
+void zorynth::YamlDocument::RemoveItem(YamlNode sequence, int index) {
+  yaml_node_t &node = GetEditableNode(sequence, YAML_SEQUENCE_NODE);
+  const int count = sequence.GetCount();
+  if (index < 0 || index >= count) {
+    Fatal("YamlDocument::RemoveItem: index out of range");
+  }
+  yaml_node_item_t *items = node.data.sequence.items.start;
+  for (int next = index + 1; next < count; next++) {
+    items[next - 1] = items[next];
+  }
+  node.data.sequence.items.top--;
+}
+
+void zorynth::YamlDocument::Save(std::string_view path) const {
+  if (!m_isLoaded || GetNodeCount() == 0) {
+    Fatal("YamlDocument::Save: nothing to save to '" + std::string(path) + "'");
+  }
+  yaml_document_t copy{};
+  if (yaml_document_initialize(&copy, nullptr, nullptr, nullptr, 1, 1) == 0) {
+    Fatal("YamlDocument::Save: cannot initialize the document");
+  }
+  CopyNode(copy, 1);
+  const std::string pathText(path);
+  std::FILE *file = std::fopen(pathText.c_str(), "wb");
+  if (file == nullptr) {
+    yaml_document_delete(&copy);
+    Fatal("YamlDocument::Save: cannot open '" + pathText + "'");
+  }
+  yaml_emitter_t emitter;
+  if (yaml_emitter_initialize(&emitter) == 0) {
+    Fatal("YamlDocument::Save: cannot initialize the emitter");
+  }
+  yaml_emitter_set_output(&emitter, WriteToFile, file);
+  yaml_emitter_set_unicode(&emitter, 1);
+  const bool isWritten = yaml_emitter_open(&emitter) != 0 &&
+                         yaml_emitter_dump(&emitter, &copy) != 0 &&
+                         yaml_emitter_close(&emitter) != 0;
+  yaml_emitter_delete(&emitter);
+  const bool isClosed = std::fclose(file) == 0;
+  if (!isWritten || !isClosed) {
+    Fatal("YamlDocument::Save: cannot write '" + pathText + "'");
+  }
+}
+
+yaml_node_t &zorynth::YamlDocument::GetEditableNode(YamlNode node,
+                                                    yaml_node_type_t type) {
+  if (!node.IsValid() || node.m_document != this) {
+    Fatal("YamlDocument: the node is not in this document");
+  }
+  yaml_node_t &editable = m_document.nodes.start[node.m_index - 1];
+  if (editable.type != type) {
+    node.Fail("this node cannot be edited this way");
+  }
+  return editable;
+}
+
+int zorynth::YamlDocument::AddScalarNode(std::string_view value) {
+  const int index = yaml_document_add_scalar(
+      &m_document, nullptr, reinterpret_cast<const yaml_char_t *>(value.data()),
+      static_cast<int>(value.size()), YAML_ANY_SCALAR_STYLE);
+  if (index == 0) {
+    Fatal("YamlDocument: cannot add a scalar");
+  }
+  return index;
+}
+
+int zorynth::YamlDocument::AddCollectionNode(yaml_node_type_t type) {
+  const int index = type == YAML_MAPPING_NODE
+                        ? yaml_document_add_mapping(&m_document, nullptr,
+                                                    YAML_BLOCK_MAPPING_STYLE)
+                        : yaml_document_add_sequence(&m_document, nullptr,
+                                                     YAML_FLOW_SEQUENCE_STYLE);
+  if (index == 0) {
+    Fatal("YamlDocument: cannot add a node");
+  }
+  return index;
+}
+
+void zorynth::YamlDocument::AddPair(YamlNode mapping, std::string_view key,
+                                    int value) {
+  const int keyIndex = AddScalarNode(key);
+  if (yaml_document_append_mapping_pair(&m_document, mapping.m_index, keyIndex,
+                                        value) == 0) {
+    Fatal("YamlDocument: cannot add the key '" + std::string(key) + "'");
+  }
+}
+
+int zorynth::YamlDocument::FindPair(YamlNode mapping,
+                                    std::string_view key) const {
+  const int count = mapping.GetCount();
+  for (int index = 0; index < count; index++) {
+    if (mapping.GetKey(index).GetScalar() == key) {
+      return index;
+    }
+  }
+  return -1;
+}
+
+int zorynth::YamlDocument::CopyNode(yaml_document_t &copy, int index) const {
+  const yaml_node_t &node = GetNode(index);
+  if (node.type == YAML_SCALAR_NODE) {
+    const std::string_view text = ScalarText(node);
+    return yaml_document_add_scalar(
+        &copy, node.tag, reinterpret_cast<const yaml_char_t *>(text.data()),
+        static_cast<int>(text.size()), node.data.scalar.style);
+  }
+  if (node.type == YAML_SEQUENCE_NODE) {
+    const int added =
+        yaml_document_add_sequence(&copy, node.tag, node.data.sequence.style);
+    const int count = static_cast<int>(node.data.sequence.items.top -
+                                       node.data.sequence.items.start);
+    for (int item = 0; item < count; item++) {
+      const int child = CopyNode(copy, node.data.sequence.items.start[item]);
+      yaml_document_append_sequence_item(&copy, added, child);
+    }
+    return added;
+  }
+  const int added =
+      yaml_document_add_mapping(&copy, node.tag, node.data.mapping.style);
+  const int count = static_cast<int>(node.data.mapping.pairs.top -
+                                     node.data.mapping.pairs.start);
+  for (int pair = 0; pair < count; pair++) {
+    const yaml_node_pair_t &source = node.data.mapping.pairs.start[pair];
+    const int key = CopyNode(copy, source.key);
+    const int value = CopyNode(copy, source.value);
+    yaml_document_append_mapping_pair(&copy, added, key, value);
+  }
+  return added;
 }
