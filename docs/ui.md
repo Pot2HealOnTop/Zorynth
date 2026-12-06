@@ -21,6 +21,18 @@ entités ni components.
   Pour du comportement propre, surcharger `OnInitialize`, `OnUpdate` et
   `OnCleanUp`. `SetUpdateEnabled(false)` suspend l'`Update` de l'élément et de
   ses descendants (retraits différés compris) ; ils restent dessinés.
+- Commandes de cycle de vie : les champs `init`, `update` et `cleanup`
+  (appel ou liste d'appels, voir [Commandes](#commandes)) se lient à
+  l'`Initialize`. `init` s'exécute une fois l'élément et ses enfants
+  initialisés (donc après les `init` des enfants), `update` après l'`Update`
+  des enfants, à chaque frame, et `cleanup` au début du `CleanUp`, avant les
+  enfants. Une liste n'est créée que si son champ est présent.
+
+```yaml
+counter:
+  type: UIElement
+  init: {command: add, params: [{source: demo.count}, 1]}
+```
 - Dessin : surcharger `DrawSelf`. L'élément se dessine puis dessine ses
   enfants dans l'ordre ; un élément invisible (`SetVisible(false)`) ne dessine
   ni lui ni ses enfants.

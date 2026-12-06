@@ -52,6 +52,7 @@ Règles de lecture :
 | `std::unique_ptr<Base>`      | mapping avec `type:`         | voir ci-dessous                       |
 | `BindableValue<T>`           | valeur, ou `{source: nom}`   | voir ci-dessous                       |
 | `UICommandList`              | `{command: nom, params: [...]}` ou liste | voir [ui.md](ui.md#commandes) |
+| `std::unique_ptr<UICommandList>` | comme `UICommandList`    | créé seulement si le champ est présent |
 
 ## Enums et masques
 
