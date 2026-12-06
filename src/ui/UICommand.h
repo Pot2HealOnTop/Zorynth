@@ -4,6 +4,7 @@
 #include "core/Fatal.h"
 #include "data/DataSource.h"
 #include "data/DataSourceBase.h"
+#include "data/DataSourceHandle.h"
 #include "data/ValueDataSource.h"
 #include <cstddef>
 #include <string>
@@ -14,16 +15,28 @@
 namespace zorynth {
 class UIElement;
 
-enum class UICommandParamKind { Read, Write, Element };
+enum class UICommandParamKind { Read, Write, Element, Sources };
 
 struct UICommandParam {
   UICommandParamKind Kind = UICommandParamKind::Read;
   DataSourceTypeId ValueType = nullptr;
 };
 
+struct UIPassedSources {
+  static constexpr int MaxSources = 8;
+
+  std::string_view Names[MaxSources];
+  DataSourceBase *Sources[MaxSources]{};
+  const DataSourceAccess *Accesses[MaxSources]{};
+  int Count = 0;
+
+  void PassTo(UIElement &element) const;
+};
+
 struct UICommandArgument {
   DataSourceBase *Source = nullptr;
   UIElement *Element = nullptr;
+  const UIPassedSources *PassedSources = nullptr;
 };
 
 template <typename T> struct UICommandParamTraits;
@@ -47,6 +60,14 @@ template <typename T> struct UICommandParamTraits<ValueDataSource<T> &> {
       Fatal("UICommand: a written param is not a value data source");
     }
     return *source;
+  }
+};
+
+template <> struct UICommandParamTraits<const UIPassedSources &> {
+  static constexpr UICommandParam Param{UICommandParamKind::Sources, nullptr};
+
+  static const UIPassedSources &Get(const UICommandArgument &argument) {
+    return *argument.PassedSources;
   }
 };
 

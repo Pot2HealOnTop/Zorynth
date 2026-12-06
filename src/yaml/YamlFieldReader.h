@@ -77,6 +77,7 @@ private:
   void ReadCommandParam(YamlNode param, const UICommandParam &expected,
                         UICommandList &list);
   void CheckElementName(YamlNode name) const;
+  void ReadPassedSources(YamlNode sources, UICommandList &list) const;
   void PrintContext() const override;
 
   YamlNode m_fields;

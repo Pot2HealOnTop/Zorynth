@@ -3,7 +3,9 @@
 #include "core/Entity.h"
 #include "core/EntityDirectory.h"
 #include "data/BindableValue.h"
+#include "data/DataSourceDeclaration.h"
 #include "data/DataSourceValueType.h"
+#include "data/IDataSourceScope.h"
 #include "ui/UICommandList.h"
 #include "yaml/YamlDocument.h"
 #include <charconv>
@@ -404,6 +406,10 @@ void zorynth::YamlFieldReader::ReadCommandCall(YamlNode call,
 void zorynth::YamlFieldReader::ReadCommandParam(YamlNode param,
                                                 const UICommandParam &expected,
                                                 UICommandList &list) {
+  if (expected.Kind == UICommandParamKind::Sources) {
+    ReadPassedSources(param, list);
+    return;
+  }
   if (expected.Kind == UICommandParamKind::Element) {
     CheckElementName(param);
     list.AddElementParam(param.GetScalar());
@@ -435,6 +441,39 @@ void zorynth::YamlFieldReader::ReadCommandParam(YamlNode param,
   }
   YamlFieldReader valueReader(SingleValue{}, param, m_assets);
   list.AddValueParam(type->CreateValue(valueReader, CommandKey));
+}
+
+void zorynth::YamlFieldReader::ReadPassedSources(YamlNode sources,
+                                                 UICommandList &list) const {
+  if (!sources.IsMapping()) {
+    sources.Fail("expected a mapping {passed name: data source name}");
+  }
+  const int count = sources.GetCount();
+  if (count > UIPassedSources::MaxSources) {
+    sources.Fail("too many passed sources (max " +
+                 std::to_string(UIPassedSources::MaxSources) + ")");
+  }
+  list.AddSourcesParam();
+  for (int index = 0; index < count; index++) {
+    const YamlNode name = sources.GetKey(index);
+    const YamlNode sourceName = sources.GetValue(index);
+    if (!DataSourceDeclaration::IsValidName(name.GetScalar())) {
+      name.Fail("data source name must be lowercase letters, digits, '_' "
+                "or '.'");
+    }
+    if (!sourceName.IsScalar()) {
+      sourceName.Fail("expected a data source name");
+    }
+    const bool isLocal =
+        m_dataSourceScope != nullptr &&
+        m_dataSourceScope->FindLocalType(sourceName.GetScalar()) != nullptr;
+    if (!isLocal &&
+        DataSourceDeclaration::Find(sourceName.GetScalar()) == nullptr) {
+      sourceName.Fail("unknown data source '" +
+                      std::string(sourceName.GetScalar()) + "'");
+    }
+    list.AddPassedSource(name.GetScalar(), sourceName.GetScalar());
+  }
 }
 
 void zorynth::YamlFieldReader::CheckElementName(YamlNode name) const {

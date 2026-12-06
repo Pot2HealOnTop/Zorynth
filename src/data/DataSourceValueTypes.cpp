@@ -2,6 +2,7 @@
 #include "assets/AssetHandle.h"
 #include "assets/FontAsset.h"
 #include "assets/TextureAsset.h"
+#include "assets/UIAsset.h"
 #include "data/DataSourceValueType.h"
 #include <string>
 
@@ -21,4 +22,7 @@ const zorynth::DataSourceValueTypeRegistration<
 const zorynth::DataSourceValueTypeRegistration<
     zorynth::AssetHandle<zorynth::AnimationAsset>>
     AnimationRegistration("animation");
+const zorynth::DataSourceValueTypeRegistration<
+    zorynth::AssetHandle<zorynth::UIAsset>>
+    UIRegistration("ui");
 } // namespace

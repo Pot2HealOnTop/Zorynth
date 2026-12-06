@@ -29,13 +29,14 @@ public:
   static constexpr sf::Vector2u DefaultReferenceSize{800, 800};
   static constexpr std::size_t MaxScreens = 8;
   static constexpr std::size_t MaxFocusables = 64;
+  static constexpr int MaxRoots = 8;
 
   UIRoot();
   UIRoot(const UIRoot &) = delete;
   UIRoot(UIRoot &&) = delete;
   UIRoot &operator=(const UIRoot &) = delete;
   UIRoot &operator=(UIRoot &&) = delete;
-  ~UIRoot() = default;
+  ~UIRoot();
 
   void Initialize(const GameContext &context);
   void Update(const GameContext &context);
@@ -71,6 +72,9 @@ public:
     ApplyLayout(screen.Get(), layout, assets);
     return screen;
   }
+
+  Handle<UIScreen> OpenScreen(const UIAsset &layout);
+  static UIRoot *FindOwner(const UIElement &element);
 
   void PopScreen();
   Handle<UIScreen> GetTopScreen();
@@ -111,6 +115,7 @@ private:
   std::size_t m_focusableCount = 0;
   sf::Vector2f m_previousNavigation{};
   sf::Vector2u m_targetSize = DefaultReferenceSize;
+  AssetManager *m_assets = nullptr;
 };
 } // namespace zorynth
 

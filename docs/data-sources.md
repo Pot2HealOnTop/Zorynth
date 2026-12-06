@@ -281,6 +281,7 @@ Types enregistrés (`src/data/DataSourceValueTypes.cpp`) :
 | `texture`   | `AssetHandle<TextureAsset>`   |
 | `font`      | `AssetHandle<FontAsset>`      |
 | `animation` | `AssetHandle<AnimationAsset>` |
+| `ui`        | `AssetHandle<UIAsset>`        |
 
 ### Data source assets
 

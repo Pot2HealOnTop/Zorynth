@@ -10,13 +10,65 @@
 
 namespace {
 constexpr float LateralDistancePenalty = 2.f;
+
+struct RootTable {
+  zorynth::UIRoot *Roots[zorynth::UIRoot::MaxRoots]{};
+  int Count = 0;
+};
+
+RootTable &GetRootTable() {
+  static RootTable table;
+  return table;
+}
 } // namespace
 
 zorynth::UIRoot::UIRoot()
-    : m_root(OwningHandle<UIElement>::Create(m_registry)) {}
+    : m_root(OwningHandle<UIElement>::Create(m_registry)) {
+  RootTable &table = GetRootTable();
+  if (table.Count >= MaxRoots) {
+    Fatal("UIRoot: too many UI roots");
+  }
+  table.Roots[table.Count] = this;
+  table.Count++;
+}
+
+zorynth::UIRoot::~UIRoot() {
+  RootTable &table = GetRootTable();
+  for (int index = 0; index < table.Count; index++) {
+    if (table.Roots[index] == this) {
+      table.Count--;
+      table.Roots[index] = table.Roots[table.Count];
+      table.Roots[table.Count] = nullptr;
+      return;
+    }
+  }
+}
 
 void zorynth::UIRoot::Initialize(const GameContext &context) {
+  m_assets = &context.Assets;
   m_root->Initialize(context);
+}
+
+zorynth::Handle<zorynth::UIScreen>
+zorynth::UIRoot::OpenScreen(const UIAsset &layout) {
+  if (m_assets == nullptr) {
+    Fatal("UIRoot::OpenScreen: the UI root is not initialized");
+  }
+  return PushScreen(layout, *m_assets);
+}
+
+zorynth::UIRoot *zorynth::UIRoot::FindOwner(const UIElement &element) {
+  const UIElement *top = &element;
+  while (top->GetParent().IsValid()) {
+    top = &top->GetParent().Get();
+  }
+  const RootTable &table = GetRootTable();
+  for (int index = 0; index < table.Count; index++) {
+    if (&table.Roots[index]->m_root.Get() == top) {
+      return table.Roots[index];
+    }
+  }
+  return nullptr;
 }
 
 void zorynth::UIRoot::Update(const GameContext &context) {

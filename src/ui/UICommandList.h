@@ -30,6 +30,8 @@ public:
   void AddValueParam(std::unique_ptr<DataSourceBase> value);
   void AddSourceParam(std::string_view sourceName);
   void AddElementParam(std::string_view elementName);
+  void AddSourcesParam();
+  void AddPassedSource(std::string_view name, std::string_view sourceName);
 
   int GetCallCount() const { return m_callCount; }
   bool IsEmpty() const { return m_callCount == 0; }
@@ -47,6 +49,16 @@ private:
     DataSourceAccess SourceAccess;
     UICommandArgument Argument;
     Handle<UIElement> Element;
+    bool IsPassedSources = false;
+    int FirstPassed = 0;
+    int PassedCount = 0;
+  };
+
+  struct PassedSource {
+    std::string Name;
+    std::string SourceName;
+    DataSourceBase *Source = nullptr;
+    DataSourceAccess Access;
   };
 
   struct Call {
@@ -59,9 +71,12 @@ private:
   void BindParam(Param &param, DataSourceRegistry &registry, UIElement &self);
   static Handle<UIElement> FindElement(UIElement &self,
                                        std::string_view elementName);
+  void FillPassedSources(const Param &param, UIPassedSources &sources) const;
 
   Call m_calls[MaxCalls];
   int m_callCount = 0;
+  PassedSource m_passed[UIPassedSources::MaxSources];
+  int m_passedCount = 0;
   bool m_isBound = false;
 };
 } // namespace zorynth
