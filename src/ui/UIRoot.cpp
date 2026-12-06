@@ -320,7 +320,8 @@ zorynth::Handle<zorynth::UIElement>
 zorynth::UIRoot::FindFocusableAt(sf::Vector2f point) const {
   for (std::size_t index = m_focusableCount; index > 0; index--) {
     const Handle<UIElement> &candidate = m_focusables[index - 1];
-    if (candidate.Get().GetRect().contains(point)) {
+    if (candidate.Get().GetRect().contains(point) &&
+        candidate.Get().IsPointUnclipped(point)) {
       return candidate;
     }
   }

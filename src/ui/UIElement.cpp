@@ -3,12 +3,30 @@
 #include "core/GameContext.h"
 #include "ui/UIElementType.h"
 #include <SFML/Graphics/RenderTarget.hpp>
+#include <SFML/Graphics/View.hpp>
+#include <optional>
 #include <utility>
 
 namespace {
 REGISTER_UI_ELEMENT(UIElement);
 
 bool IsInUnitRange(float value) { return value >= 0.f && value <= 1.f; }
+
+sf::FloatRect ComputeScissor(const sf::RenderTarget &target,
+                             const sf::RenderStates &states,
+                             sf::FloatRect rect) {
+  const sf::FloatRect transformed = states.transform.transformRect(rect);
+  const sf::Vector2i topLeft = target.mapCoordsToPixel(transformed.position);
+  const sf::Vector2i bottomRight =
+      target.mapCoordsToPixel(transformed.position + transformed.size);
+  const sf::Vector2f targetSize(target.getSize());
+  const sf::FloatRect scissor(
+      sf::Vector2f(topLeft).componentWiseDiv(targetSize),
+      sf::Vector2f(bottomRight - topLeft).componentWiseDiv(targetSize));
+  const std::optional<sf::FloatRect> clipped =
+      scissor.findIntersection(target.getView().getScissor());
+  return clipped.value_or(sf::FloatRect());
+}
 
 bool IsValidAnchor(sf::Vector2f anchor) {
   return IsInUnitRange(anchor.x) && IsInUnitRange(anchor.y);
@@ -137,6 +155,7 @@ bool zorynth::UIElement::IsLocalWritable(std::string_view name) const {
 
 void zorynth::UIElement::Describe(FieldVisitor &visitor) {
   visitor.Field("visible", m_isVisible);
+  visitor.Field("clip_children", m_isClippingChildren);
   sf::Vector2f anchorMin = m_anchorMin;
   sf::Vector2f anchorMax = m_anchorMax;
   visitor.Field("anchor_min", anchorMin);
@@ -265,9 +284,34 @@ void zorynth::UIElement::draw(sf::RenderTarget &target,
     return;
   }
   DrawSelf(target, states);
+  if (!m_isClippingChildren) {
+    DrawChildren(target, states);
+    return;
+  }
+  const sf::View previousView = target.getView();
+  sf::View clippedView = previousView;
+  clippedView.setScissor(ComputeScissor(target, states, m_rect));
+  target.setView(clippedView);
+  DrawChildren(target, states);
+  target.setView(previousView);
+}
+
+void zorynth::UIElement::DrawChildren(sf::RenderTarget &target,
+                                      sf::RenderStates states) const {
   for (std::size_t index = 0; index < m_childCount; index++) {
     target.draw(m_children[index].Get(), states);
   }
+}
+
+bool zorynth::UIElement::IsPointUnclipped(sf::Vector2f point) const {
+  for (Handle<const UIElement> ancestor = m_parent; ancestor.IsValid();
+       ancestor = ancestor.Get().GetParent()) {
+    const UIElement &clipper = ancestor.Get();
+    if (clipper.m_isClippingChildren && !clipper.m_rect.contains(point)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 void zorynth::UIElement::FlushRemove(const GameContext &context) {
