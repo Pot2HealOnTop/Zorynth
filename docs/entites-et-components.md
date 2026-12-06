@@ -112,14 +112,12 @@ const Handle<Entity> spawned = world.Spawn(m_entityAsset);
    ```
 
    Un component dérivé appelle d'abord `Parent::Describe(visitor)`.
-4. Auto-enregistrer le type dans le `.cpp`, dans le namespace anonyme. Le nom
-   est celui utilisé comme clé dans le YAML :
+4. Auto-enregistrer le type dans le `.cpp` avec la macro de
+   `src/core/ComponentType.h`. Le nom de la classe est celui utilisé comme
+   clé dans le YAML :
 
    ```cpp
-   namespace {
-   const zorynth::ComponentRegistration<zorynth::XxxComponent>
-       Registration("XxxComponent");
-   } // namespace
+   REGISTER_COMPONENT(XxxComponent);
    ```
 
    Aucune table centrale à modifier : le makefile compile tous les `.cpp` de

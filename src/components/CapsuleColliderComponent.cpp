@@ -3,10 +3,7 @@
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::CapsuleColliderComponent>
-    Registration("CapsuleColliderComponent");
-} // namespace
+REGISTER_COMPONENT(CapsuleColliderComponent);
 
 zorynth::CapsuleColliderComponent::CapsuleColliderComponent(
     Handle<Entity> owner)

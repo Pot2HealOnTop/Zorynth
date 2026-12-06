@@ -8,10 +8,7 @@
 #include <cassert>
 #include <cmath>
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::AnimationComponent>
-    Registration("AnimationComponent");
-} // namespace
+REGISTER_COMPONENT(AnimationComponent);
 
 zorynth::AnimationComponent::AnimationComponent(Handle<Entity> owner)
     : Component(owner) {}

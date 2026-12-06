@@ -9,8 +9,7 @@
 namespace {
 const sf::Angle MinVerticalAngle = sf::degrees(80.f);
 
-const zorynth::ComponentRegistration<zorynth::KnightAnimatorComponent>
-    Registration("KnightAnimatorComponent");
+REGISTER_COMPONENT(KnightAnimatorComponent);
 } // namespace
 
 zorynth::KnightAnimatorComponent::KnightAnimatorComponent(Handle<Entity> owner)

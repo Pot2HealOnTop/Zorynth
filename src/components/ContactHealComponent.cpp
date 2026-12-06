@@ -7,10 +7,7 @@
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::ContactHealComponent>
-    Registration("ContactHealComponent");
-} // namespace
+REGISTER_COMPONENT(ContactHealComponent);
 
 zorynth::ContactHealComponent::ContactHealComponent(Handle<Entity> owner)
     : Component(owner) {}

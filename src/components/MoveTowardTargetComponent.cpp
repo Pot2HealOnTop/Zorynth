@@ -6,10 +6,7 @@
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::MoveTowardTargetComponent>
-    Registration("MoveTowardTargetComponent");
-} // namespace
+REGISTER_COMPONENT(MoveTowardTargetComponent);
 
 zorynth::MoveTowardTargetComponent::MoveTowardTargetComponent(
     Handle<Entity> owner)

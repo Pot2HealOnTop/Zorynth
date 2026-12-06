@@ -7,8 +7,7 @@
 #include "ui/UIElementType.h"
 
 namespace {
-const zorynth::UIElementRegistration<zorynth::UIButton>
-    Registration("UIButton");
+REGISTER_UI_ELEMENT(UIButton);
 
 zorynth::IUIButtonListener *AsListener(zorynth::ZObject &object) {
   return dynamic_cast<zorynth::IUIButtonListener *>(&object);

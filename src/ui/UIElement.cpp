@@ -6,8 +6,7 @@
 #include <utility>
 
 namespace {
-const zorynth::UIElementRegistration<zorynth::UIElement>
-    Registration("UIElement");
+REGISTER_UI_ELEMENT(UIElement);
 
 bool IsInUnitRange(float value) { return value >= 0.f && value <= 1.f; }
 

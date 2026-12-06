@@ -46,11 +46,10 @@ counter:
   `.cpp`, en une ligne, pour être créé par nom plus tard :
 
 ```cpp
-namespace {
-const zorynth::UIElementRegistration<zorynth::MyElement>
-    Registration("MyElement");
-} // namespace
+REGISTER_UI_ELEMENT(MyElement);
 ```
+
+La macro (`src/ui/UIElementType.h`) enregistre la classe sous son nom.
 
 `Describe(FieldVisitor &)` décrit les champs de l'élément, comme pour les
 components (voir [format-yaml.md](format-yaml.md)). Un arbre d'éléments peut
@@ -215,12 +214,17 @@ par nom (`UICommand`, `src/ui/UICommand.h`), comme les filtres de data
 sources. C'est le seul code C++ qu'un écran décrit en YAML appelle.
 
 ```cpp
-void Add(ValueDataSource<float> &target, const float &amount) {
+namespace {
+UI_COMMAND("add", Add, zorynth::ValueDataSource<float> &target,
+           const float &amount) {
   target.Set(target.GetValue() + amount);
 }
-
-const UICommandRegistration AddRegistration("add", Add);
+} // namespace
 ```
+
+- `UI_COMMAND(nom, fonction, paramètres...)` déclare la fonction,
+  l'enregistre sous `nom` (`UICommandRegistration`) puis ouvre sa
+  définition : on ne peut pas oublier l'enregistrement.
 
 - Le genre de chaque paramètre vient de son type C++ : `const T &` est lu
   (une data source de type `T`), `ValueDataSource<T> &` est écrit (une source

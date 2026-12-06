@@ -4,10 +4,8 @@
 #include "ui/UIElementType.h"
 
 namespace {
-const zorynth::UIElementRegistration<zorynth::VerticalContainer>
-    VerticalRegistration("VerticalContainer");
-const zorynth::UIElementRegistration<zorynth::HorizontalContainer>
-    HorizontalRegistration("HorizontalContainer");
+REGISTER_UI_ELEMENT(VerticalContainer);
+REGISTER_UI_ELEMENT(HorizontalContainer);
 
 sf::FloatRect Shrink(sf::FloatRect rect, float margin) {
   const sf::Vector2f marginSize{margin, margin};

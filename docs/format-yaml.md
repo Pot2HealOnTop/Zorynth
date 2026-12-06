@@ -118,11 +118,11 @@ ContactDamageComponent:
   `.cpp` :
 
   ```cpp
-  namespace {
-  const zorynth::PolymorphicRegistration<zorynth::Damage, zorynth::DirectDamage>
-      Registration("DirectDamage");
-  } // namespace
+  REGISTER_POLYMORPHIC(Damage, DirectDamage);
   ```
+
+  La macro (`src/core/PolymorphicType.h`) enregistre la classe sous son
+  nom.
 
 - `type` peut être omis si la valeur a déjà un type (par exemple défini dans
   un fichier `parent:`) : seuls les champs sont alors relus.

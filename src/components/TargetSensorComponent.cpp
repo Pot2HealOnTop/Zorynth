@@ -8,10 +8,7 @@
 #include "core/PhysicsManager.h"
 #include "physics/CollisionChannel.h"
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::TargetSensorComponent>
-    Registration("TargetSensorComponent");
-} // namespace
+REGISTER_COMPONENT(TargetSensorComponent);
 
 zorynth::TargetSensorComponent::TargetSensorComponent(Handle<Entity> owner)
     : Component(owner) {}

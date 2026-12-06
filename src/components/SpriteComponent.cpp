@@ -22,8 +22,7 @@ const sf::Texture &EmptyTexture() {
   return texture;
 }
 
-const zorynth::ComponentRegistration<zorynth::SpriteComponent>
-    Registration("SpriteComponent");
+REGISTER_COMPONENT(SpriteComponent);
 } // namespace
 
 zorynth::SpriteComponent::SpriteComponent(Handle<Entity> owner)

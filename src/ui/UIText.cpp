@@ -10,7 +10,7 @@
 #include <cmath>
 
 namespace {
-const zorynth::UIElementRegistration<zorynth::UIText> Registration("UIText");
+REGISTER_UI_ELEMENT(UIText);
 
 sf::Vector2f RoundToPixel(sf::Vector2f position) {
   return {std::round(position.x), std::round(position.y)};

@@ -9,8 +9,7 @@
 namespace {
 const sf::Time MaxStep = sf::seconds(0.05f);
 
-const zorynth::ComponentRegistration<zorynth::FollowTargetComponent>
-    Registration("FollowTargetComponent");
+REGISTER_COMPONENT(FollowTargetComponent);
 } // namespace
 
 zorynth::FollowTargetComponent::FollowTargetComponent(Handle<Entity> owner)

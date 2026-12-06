@@ -2,10 +2,7 @@
 #include "core/ComponentType.h"
 #include "core/FieldVisitor.h"
 
-namespace {
-const zorynth::ComponentRegistration<zorynth::HealthComponent>
-    Registration("HealthComponent");
-} // namespace
+REGISTER_COMPONENT(HealthComponent);
 
 zorynth::HealthComponent::HealthComponent(Handle<Entity> owner)
     : Component(owner), m_health(0), m_maxHealth(100) {}

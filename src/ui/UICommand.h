@@ -143,4 +143,9 @@ private:
 };
 } // namespace zorynth
 
+#define UI_COMMAND(name, function, ...)                                        \
+  void function(__VA_ARGS__);                                                  \
+  const zorynth::UICommandRegistration function##Registration(name, function); \
+  void function(__VA_ARGS__)
+
 #endif // __UI_COMMAND

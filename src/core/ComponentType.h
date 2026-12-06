@@ -84,4 +84,7 @@ private:
 };
 } // namespace zorynth
 
+#define REGISTER_COMPONENT(type)                                               \
+  const zorynth::ComponentRegistration<zorynth::type> type##Registration(#type)
+
 #endif // __COMPONENT_TYPE
