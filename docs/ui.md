@@ -63,6 +63,23 @@ enfant avec `PlaceChild(index, rect)`.
 - `texture` : texture optionnelle (`AssetHandle<TextureAsset>`), étirée sur
   tout le rectangle et teintée par la couleur de fond.
 
+### Texte
+
+`UIText` (`src/ui/UIText.h`) dessine une ligne de texte dans son rectangle :
+
+- `string` : le texte, en UTF-8 ;
+- `font` : la police (`AssetHandle<FontAsset>`), par exemple
+  `assets/fonts/alagard.ttf` ; sans police ou sans texte, rien n'est dessiné ;
+- `character_size` : taille en pixels virtuels (16 par défaut, toujours
+  positive) ;
+- `color` : couleur du texte (blanc par défaut) ;
+- `alignment` : place du texte dans le rectangle, de `(0, 0)` (haut gauche) à
+  `(1, 1)` (bas droite) ; `(0.5, 0.5)` le centre. La position est arrondie au
+  pixel pour garder les polices bitmap nettes.
+
+La taille du rectangle ne s'adapte pas au texte : un texte plus grand que son
+rectangle déborde.
+
 ### Barre de progression
 
 `UIProgressBar` (`src/ui/UIProgressBar.h`) dessine un fond puis un
