@@ -37,6 +37,7 @@ const AssetType AssetTypes[] = {
     {"FontAsset", "", "Font", "Fonts", {".ttf", ".otf"}},
     {"EntityAsset", "", "Entity", "Entities", {".entity.yaml"}},
     {"SceneAsset", "", "Scene", "Scenes", {".scene.yaml"}},
+    {"UIAsset", "", "UI", "UIs", {".ui.yaml"}},
     {"DataAsset<Animation>",
      "assets/Animation.h",
      "Animation",
