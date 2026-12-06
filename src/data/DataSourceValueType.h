@@ -40,9 +40,8 @@ public:
   static const DataSourceValueType *Find(std::string_view name);
   static const DataSourceValueType *FindByValueType(DataSourceTypeId valueType);
   static const DataSourceValueType *FindByAssetType(AssetTypeId assetType);
-  static std::string FindFieldError(DataSourceTypeId sourceType,
-                                    std::string_view field,
-                                    DataSourceTypeId valueType);
+  static DataSourceTypeId FindAssetFieldType(DataSourceTypeId sourceType,
+                                             std::string_view field);
   static std::unique_ptr<DataSourceBase>
   CreateAssetFieldSource(DataSourceBase &assetSource, std::string_view field,
                          AssetManager &assets);

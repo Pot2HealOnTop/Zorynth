@@ -9,6 +9,7 @@
 #include "data/DataSourceFilter.h"
 #include "data/DataSourceHandle.h"
 #include "data/DataSourceRegistry.h"
+#include "data/DataSourceValueType.h"
 #include <memory>
 #include <string>
 #include <string_view>
@@ -18,6 +19,7 @@ namespace zorynth {
 class IDataSourceScope;
 
 std::string FindBindingError(std::string_view sourceName,
+                             std::string_view fieldName,
                              std::string_view filterName,
                              DataSourceTypeId valueType,
                              const IDataSourceScope *scope = nullptr);
@@ -37,19 +39,23 @@ public:
   void SetValue(const T &value) {
     m_value = value;
     m_sourceName.clear();
+    m_fieldName.clear();
     m_filterName.clear();
   }
 
-  void SetSource(std::string_view sourceName, std::string_view filterName) {
+  void SetSource(std::string_view sourceName, std::string_view fieldName,
+                 std::string_view filterName) {
     m_sourceName = sourceName;
+    m_fieldName = fieldName;
     m_filterName = filterName;
   }
 
   bool HasSource() const { return !m_sourceName.empty(); }
   const std::string &GetSourceName() const { return m_sourceName; }
+  const std::string &GetFieldName() const { return m_fieldName; }
   const std::string &GetFilterName() const { return m_filterName; }
 
-  void Bind(DataSourceRegistry &registry,
+  void Bind(DataSourceRegistry &registry, AssetManager &assets,
             const IDataSourceScope *scope = nullptr) {
     Unbind();
     if (!HasSource()) {
@@ -57,21 +63,22 @@ public:
       return;
     }
     CheckBinding(scope);
-    DataSourceBase *local = FindScopedSource(scope, m_sourceName);
-    if (m_filterName.empty()) {
-      if (local != nullptr) {
-        m_binding.Bind(static_cast<DataSource<T> &>(*local));
-      } else {
-        m_binding.Bind(registry.AcquireByName<T>(m_sourceName));
-      }
+    DataSourceBase *source = FindScopedSource(scope, m_sourceName);
+    if (source == nullptr) {
+      m_sourceAccess = registry.AcquireDeclared(m_sourceName);
+      source = &m_sourceAccess.GetSource();
+    }
+    if (!m_fieldName.empty()) {
+      m_fieldSource = DataSourceValueType::CreateAssetFieldSource(
+          *source, m_fieldName, assets);
+      source = m_fieldSource.get();
+    }
+    if (!m_filterName.empty()) {
+      DataSourceBase *params[] = {source};
+      BindOwned(DataSourceFilter::Find(m_filterName)->CreateSource(params, 1));
       return;
     }
-    if (local == nullptr) {
-      m_paramAccess = registry.AcquireDeclared(m_sourceName);
-      local = &m_paramAccess.GetSource();
-    }
-    DataSourceBase *params[] = {local};
-    BindOwned(DataSourceFilter::Find(m_filterName)->CreateSource(params, 1));
+    m_binding.Bind(static_cast<DataSource<T> &>(*source));
   }
 
   void Bind(const DataSourceHandle<T> &access) {
@@ -87,7 +94,8 @@ public:
   void Unbind() {
     m_binding.Unbind();
     m_ownedSource.reset();
-    m_paramAccess.Reset();
+    m_fieldSource.reset();
+    m_sourceAccess.Reset();
   }
 
   bool IsBound() const { return m_binding.IsBound(); }
@@ -104,8 +112,9 @@ private:
   }
 
   void CheckBinding(const IDataSourceScope *scope) const {
-    const std::string error = FindBindingError(m_sourceName, m_filterName,
-                                               GetDataSourceTypeId<T>(), scope);
+    const std::string error =
+        FindBindingError(m_sourceName, m_fieldName, m_filterName,
+                         GetDataSourceTypeId<T>(), scope);
     if (!error.empty()) {
       Fatal("BindableValue::Bind: " + error);
     }
@@ -113,8 +122,10 @@ private:
 
   T m_value{};
   std::string m_sourceName;
+  std::string m_fieldName;
   std::string m_filterName;
-  DataSourceAccess m_paramAccess;
+  DataSourceAccess m_sourceAccess;
+  std::unique_ptr<DataSourceBase> m_fieldSource;
   std::unique_ptr<DataSourceBase> m_ownedSource;
   DataSourceBinding<T> m_binding;
 };

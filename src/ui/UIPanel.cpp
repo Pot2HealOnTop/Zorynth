@@ -37,7 +37,7 @@ void zorynth::UIPanel::BindTexture(
 
 void zorynth::UIPanel::OnInitialize(const GameContext &context) {
   if (m_textureValue.HasSource()) {
-    m_textureValue.Bind(context.DataSources, this);
+    m_textureValue.Bind(context.DataSources, context.Assets, this);
   }
 }
 

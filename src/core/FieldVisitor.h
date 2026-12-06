@@ -138,11 +138,12 @@ public:
   template <typename T>
   void Field(std::string_view name, BindableValue<T> &value) {
     std::string sourceName;
+    std::string fieldName;
     std::string filterName;
-    const BindingFieldKind kind =
-        BindingField(name, sourceName, filterName, GetDataSourceTypeId<T>());
+    const BindingFieldKind kind = BindingField(
+        name, sourceName, fieldName, filterName, GetDataSourceTypeId<T>());
     if (kind == BindingFieldKind::Source) {
-      value.SetSource(sourceName, filterName);
+      value.SetSource(sourceName, fieldName, filterName);
     } else if (kind == BindingFieldKind::Value) {
       T rawValue = value.GetValue();
       Field(name, rawValue);
@@ -155,6 +156,7 @@ protected:
 
   virtual BindingFieldKind BindingField(std::string_view name,
                                         std::string &sourceName,
+                                        std::string &fieldName,
                                         std::string &filterName,
                                         DataSourceTypeId valueType) = 0;
   virtual FieldVisitor *BeginObject(std::string_view name, int &typeIndex,

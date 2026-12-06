@@ -45,7 +45,7 @@ void zorynth::UIText::BindString(DataSource<std::string> &string) {
 
 void zorynth::UIText::OnInitialize(const GameContext &context) {
   if (m_stringValue.HasSource()) {
-    m_stringValue.Bind(context.DataSources, this);
+    m_stringValue.Bind(context.DataSources, context.Assets, this);
   }
 }
 

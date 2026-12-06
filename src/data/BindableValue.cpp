@@ -1,6 +1,7 @@
 #include "data/BindableValue.h"
 #include "core/Fatal.h"
 #include "data/DataSourceDeclaration.h"
+#include "data/DataSourceValueType.h"
 #include "data/IDataSourceScope.h"
 
 zorynth::DataSourceBase *
@@ -18,10 +19,11 @@ zorynth::FindScopedSource(const IDataSourceScope *scope,
 }
 
 std::string zorynth::FindBindingError(std::string_view sourceName,
+                                      std::string_view fieldName,
                                       std::string_view filterName,
                                       DataSourceTypeId valueType,
                                       const IDataSourceScope *scope) {
-  const std::string source(sourceName);
+  std::string source(sourceName);
   DataSourceTypeId sourceType =
       scope != nullptr ? scope->FindLocalType(sourceName) : nullptr;
   if (sourceType == nullptr) {
@@ -31,6 +33,15 @@ std::string zorynth::FindBindingError(std::string_view sourceName,
       return "unknown data source '" + source + "'";
     }
     sourceType = declaration->GetValueType();
+  }
+  if (!fieldName.empty()) {
+    const std::string field(fieldName);
+    sourceType = DataSourceValueType::FindAssetFieldType(sourceType, fieldName);
+    if (sourceType == nullptr) {
+      return "data source '" + source + "' has no field '" + field +
+             "' of a known value type";
+    }
+    source += "." + field;
   }
   if (filterName.empty()) {
     if (sourceType != valueType) {

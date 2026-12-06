@@ -52,7 +52,8 @@ void zorynth::DataAssetFieldVisitor::Field(std::string_view name,
 
 zorynth::FieldVisitor::BindingFieldKind
 zorynth::DataAssetFieldVisitor::BindingField(std::string_view, std::string &,
-                                             std::string &, DataSourceTypeId) {
+                                             std::string &, std::string &,
+                                             DataSourceTypeId) {
   return BindingFieldKind::Absent;
 }
 

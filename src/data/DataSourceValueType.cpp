@@ -71,25 +71,15 @@ zorynth::DataSourceValueType::FindByAssetType(AssetTypeId assetType) {
   return nullptr;
 }
 
-std::string
-zorynth::DataSourceValueType::FindFieldError(DataSourceTypeId sourceType,
-                                             std::string_view field,
-                                             DataSourceTypeId valueType) {
-  const std::string fieldText(field);
+zorynth::DataSourceTypeId
+zorynth::DataSourceValueType::FindAssetFieldType(DataSourceTypeId sourceType,
+                                                 std::string_view field) {
   const DataSourceValueType *assetType = FindByValueType(sourceType);
   if (assetType == nullptr) {
-    return "data source holds no data asset, cannot read field '" + fieldText +
-           "'";
+    return nullptr;
   }
   const DataSourceTypeId fieldType = assetType->FindFieldType(field);
-  if (fieldType == nullptr || FindByValueType(fieldType) == nullptr) {
-    return "data source of type '" + std::string(assetType->GetName()) +
-           "' has no field '" + fieldText + "' of a known value type";
-  }
-  if (fieldType != valueType) {
-    return "field '" + fieldText + "' holds another value type than this field";
-  }
-  return {};
+  return FindByValueType(fieldType) != nullptr ? fieldType : nullptr;
 }
 
 std::unique_ptr<zorynth::DataSourceBase>
@@ -101,9 +91,9 @@ zorynth::DataSourceValueType::CreateAssetFieldSource(
     Fatal("DataSourceValueType::CreateAssetFieldSource: data source holds no "
           "data asset");
   }
-  const DataSourceTypeId fieldType = assetType->FindFieldType(field);
-  const DataSourceValueType *fieldValueType = FindByValueType(fieldType);
-  if (fieldType == nullptr || fieldValueType == nullptr) {
+  const DataSourceValueType *fieldValueType =
+      FindByValueType(FindAssetFieldType(assetType->GetValueType(), field));
+  if (fieldValueType == nullptr) {
     Fatal("DataSourceValueType::CreateAssetFieldSource: no field '" +
           std::string(field) + "' of a known value type");
   }
