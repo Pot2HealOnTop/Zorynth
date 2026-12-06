@@ -127,6 +127,37 @@ std::uint64_t zorynth::AssetManager::RegisterFile(std::string_view path,
   return key;
 }
 
+int zorynth::AssetManager::RegisterUnlistedFiles(std::string_view folder,
+                                                std::string_view extension,
+                                                AssetTypeId type) {
+  std::error_code error;
+  std::filesystem::recursive_directory_iterator files(
+      std::filesystem::path(folder), error);
+  int registered = 0;
+  for (const std::filesystem::directory_entry &file : files) {
+    const std::string path = file.path().generic_string();
+    if (!file.is_regular_file() || !path.ends_with(extension) ||
+        !IsCanonicalAssetPath(path) || IsRegistered(path)) {
+      continue;
+    }
+    RegisterFile(path, type);
+    registered++;
+  }
+  return registered;
+}
+
+std::string_view
+zorynth::AssetManager::GetRuntimeFile(std::size_t index) const {
+  if (index >= m_runtimePathCount) {
+    Fatal("AssetManager::GetRuntimeFile: index out of range");
+  }
+  return m_runtimePaths[index];
+}
+
+bool zorynth::AssetManager::IsRegistered(std::string_view path) const {
+  return m_entries[FindSlot(HashFnv1a(path))].Path == path;
+}
+
 std::size_t zorynth::AssetManager::FindSlot(std::uint64_t key) const {
   constexpr std::size_t Mask = TableSize - 1;
   std::size_t slot = static_cast<std::size_t>(key) & Mask;

@@ -53,6 +53,11 @@ accessible via `context.Assets` ou `World::GetAssets()`.
   `SoftAsset<T>`. La clé est le hash du chemin, comme pour le catalogue ; le
   nom est le chemin, l'asset n'a aucun tag. Au plus `MaxRuntimeAssets` (64) ;
   un chemin non canonique ou déjà enregistré est fatal.
+- `RegisterUnlistedFiles<T>(dossier, extension)` enregistre ainsi les
+  fichiers du dossier (récursivement) qui finissent par l'extension et ne
+  sont pas encore enregistrés (les chemins non canoniques sont ignorés), et
+  renvoie leur nombre. `GetRuntimeFileCount()` et `GetRuntimeFile(index)`
+  listent les fichiers enregistrés à l'exécution.
 - `Load(key)` charge l'asset au premier appel et renvoie un `AssetHandle<T>`.
   Un échec de chargement est fatal (le jeu doit être lancé depuis la racine du
   projet, les chemins sont relatifs).
@@ -386,7 +391,9 @@ jetable, charge les data sources partagées, puis applique chaque UI asset à un
 jetable. `make` la lance automatiquement après le build quand le binaire ou un
 fichier d'asset a changé : un asset invalide fait échouer le build. Les assets
 de `assets/editor/` ne sont validés que par le build éditeur (`make editor`),
-le seul qui connaît leurs types (`src/editor/`).
+le seul qui connaît leurs types (`src/editor/`). Le build éditeur valide aussi
+les `*.ui.yaml` de `assets/` absents du catalogue (créés par l'éditeur depuis
+le dernier build).
 
 Les erreurs de données pointent l'emplacement exact dans le fichier :
 

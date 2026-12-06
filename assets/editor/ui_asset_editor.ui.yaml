@@ -13,12 +13,37 @@ children:
         size: [-16, 28]
         font: assets/fonts/roboto_regular.ttf
         character_size: 14
+      new_asset_name:
+        type: UITextField
+        anchor_max: [1, 0]
+        position: [8, 40]
+        size: [-148, 28]
+        font: assets/fonts/roboto_regular.ttf
+        character_size: 14
+      new_screen:
+        type: assets/editor/editor_button.ui.yaml
+        anchor_min: [1, 0]
+        anchor_max: [1, 0]
+        pivot: [1, 0]
+        position: [-76, 40]
+        size: [64, 28]
+        children:
+          label: {string: "Écran"}
+      new_element:
+        type: assets/editor/editor_button.ui.yaml
+        anchor_min: [1, 0]
+        anchor_max: [1, 0]
+        pivot: [1, 0]
+        position: [-8, 40]
+        size: [64, 28]
+        children:
+          label: {string: "Élément"}
       asset_list:
         type: UIScrollView
         horizontal_scroll: true
         anchor_max: [1, 0.4]
-        position: [0, 40]
-        size: [0, -40]
+        position: [0, 72]
+        size: [0, -72]
         padding: 8
         spacing: 4
       tree:

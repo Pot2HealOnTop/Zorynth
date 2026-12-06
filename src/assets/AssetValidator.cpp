@@ -6,6 +6,7 @@
 #include "assets/FontAsset.h"
 #include "assets/SceneAsset.h"
 #include "assets/ShaderAsset.h"
+#include "assets/SoftAsset.h"
 #include "assets/TextureAsset.h"
 #include "assets/UIAsset.h"
 #include "core/World.h"
@@ -18,6 +19,8 @@
 
 namespace {
 constexpr std::string_view EditorAssetFolder = "assets/editor/";
+constexpr std::string_view AssetFolder = "assets";
+constexpr std::string_view UIExtension = ".ui.yaml";
 
 #ifdef ZORYNTH_EDITOR
 constexpr bool IsEditorBuild = true;
@@ -63,6 +66,30 @@ int SpawnAll(
   return validated;
 }
 
+void ApplyUI(const zorynth::UIAsset &asset, zorynth::AssetManager &assets) {
+  zorynth::UIRoot root;
+  if (asset.HasRootType()) {
+    asset.Instantiate(root.GetRoot().Get(), assets);
+  } else {
+    root.PushScreen(asset, assets);
+  }
+}
+
+int ApplyUnlistedUIs(zorynth::AssetManager &assets) {
+  assets.RegisterUnlistedFiles<zorynth::UIAsset>(AssetFolder, UIExtension);
+  int validated = 0;
+  for (std::size_t index = 0; index < assets.GetRuntimeFileCount(); index++) {
+    const zorynth::SoftAsset<zorynth::UIAsset> asset =
+        assets.FindByPath<zorynth::UIAsset>(assets.GetRuntimeFile(index));
+    if (asset.GetKey().IsNull()) {
+      continue;
+    }
+    ApplyUI(*assets.Load(asset.GetKey()), assets);
+    validated++;
+  }
+  return validated;
+}
+
 template <std::size_t Count>
 int ApplyAll(
     const std::array<const zorynth::AssetDeclaration<zorynth::UIAsset> *, Count>
@@ -73,14 +100,7 @@ int ApplyAll(
     if (!IsValidatedInThisBuild(declarations[index]->GetPath())) {
       continue;
     }
-    const zorynth::AssetHandle<zorynth::UIAsset> asset =
-        assets.Load(declarations[index]->GetKey());
-    zorynth::UIRoot root;
-    if (asset->HasRootType()) {
-      asset->Instantiate(root.GetRoot().Get(), assets);
-    } else {
-      root.PushScreen(*asset, assets);
-    }
+    ApplyUI(*assets.Load(declarations[index]->GetKey()), assets);
     validated++;
   }
   return validated;
@@ -99,5 +119,8 @@ int zorynth::AssetValidator::ValidateCatalog() {
   validated += SpawnAll(catalog::Scenes, assets);
   validated += LoadAll(catalog::DataSourceAssets, assets);
   validated += ApplyAll(catalog::UIs, assets);
+  if (IsEditorBuild) {
+    validated += ApplyUnlistedUIs(assets);
+  }
   return validated;
 }
