@@ -53,6 +53,28 @@ constexpr std::string_view CurrentExecutable = "/proc/self/exe";
 constexpr std::string_view ValidationArguments = " --validate 2>&1";
 constexpr std::string_view FatalMarker = "FATAL: ";
 constexpr std::string_view BackupExtension = ".backup";
+constexpr std::string_view AssetFolder = "assets";
+constexpr std::string_view UIExtension = ".ui.yaml";
+constexpr std::string_view ScreenFolder = "assets/screens/";
+constexpr std::string_view ElementFolder = "assets/ui/";
+constexpr std::string_view NewScreenContent = "children: {}\n";
+constexpr std::string_view NewElementContent = "type: UIElement\n";
+
+bool IsValidAssetName(std::string_view name) {
+  if (name.empty()) {
+    return false;
+  }
+  for (std::size_t index = 0; index < name.size(); index++) {
+    const char character = name[index];
+    const bool isAllowed = (character >= 'a' && character <= 'z') ||
+                           (character >= '0' && character <= '9') ||
+                           character == '_';
+    if (!isAllowed) {
+      return false;
+    }
+  }
+  return true;
+}
 constexpr std::size_t ReadChunkSize = 4096;
 
 bool ReadFile(const std::string &path, std::string &content) {
@@ -207,9 +229,58 @@ zorynth::YamlNode zorynth::UIAssetEditor::GetSelectedMapping() const {
   return index >= 0 ? m_treeMappings[index] : YamlNode();
 }
 
+bool zorynth::UIAssetEditor::CreateScreen(std::string_view name) {
+  return CreateAsset(ScreenFolder, name, NewScreenContent);
+}
+
+bool zorynth::UIAssetEditor::CreateElement(std::string_view name) {
+  return CreateAsset(ElementFolder, name, NewElementContent);
+}
+
+bool zorynth::UIAssetEditor::CreateAsset(std::string_view folder,
+                                         std::string_view name,
+                                         std::string_view content) {
+  if (!IsValidAssetName(name)) {
+    ShowStatus("Nom invalide : minuscules, chiffres et _ uniquement");
+    return false;
+  }
+  const std::string path =
+      std::string(folder) + std::string(name) + std::string(UIExtension);
+  std::error_code existsError;
+  if (std::filesystem::exists(path, existsError) ||
+      !m_assets->FindByPath<UIAsset>(path).GetKey().IsNull()) {
+    ShowStatus("'" + path + "' existe déjà");
+    return false;
+  }
+  if (m_assetCount >= MaxListedAssets) {
+    ShowStatus("Trop d'UI assets listés : création impossible");
+    return false;
+  }
+  if (!WriteFile(path, std::string(content))) {
+    ShowStatus("Création impossible : '" + path + "' non inscriptible");
+    return false;
+  }
+  const SoftAsset<UIAsset> asset = m_assets->RegisterFile<UIAsset>(path);
+  AddAssetButton(m_assets->GetPath(asset.GetKey()), *m_assets);
+  m_search.Get().SetString("");
+  RequestOpen(path);
+  if (IsOpen() && m_openedPath == path) {
+    ShowStatus("Créé : " + path);
+  }
+  return true;
+}
+
 void zorynth::UIAssetEditor::OnButtonPressed(UIButton &button) {
   if (&button == &m_saveButton.Get()) {
     Save();
+    return;
+  }
+  if (&button == &m_newScreenButton.Get()) {
+    CreateScreen(m_newAssetName.Get().GetTypedString());
+    return;
+  }
+  if (&button == &m_newElementButton.Get()) {
+    CreateElement(m_newAssetName.Get().GetTypedString());
     return;
   }
   for (int index = 0; index < m_assetCount; index++) {
@@ -288,7 +359,12 @@ void zorynth::UIAssetEditor::OnInitialize(const GameContext &context) {
   m_inspector = FindPart<UIInspector>("inspector");
   m_saveButton = FindPart<UIButton>("save");
   m_search = FindPart<UITextField>("search");
+  m_newAssetName = FindPart<UITextField>("new_asset_name");
+  m_newScreenButton = FindPart<UIButton>("new_screen");
+  m_newElementButton = FindPart<UIButton>("new_element");
   m_saveButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_newScreenButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_newElementButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_preview.Get().SetInteractive(false);
   m_assets = &context.Assets;
   m_title.Get().SetString(NoAssetTitle);
@@ -306,17 +382,32 @@ zorynth::Handle<T> zorynth::UIAssetEditor::FindPart(std::string_view name) {
 
 void zorynth::UIAssetEditor::ListAssets(AssetManager &assets) {
   for (std::size_t index = 0; index < catalog::UIs.size(); index++) {
-    const std::string_view path = catalog::UIs[index]->GetPath();
-    if (path.starts_with(EditorAssetFolder)) {
-      continue;
-    }
-    if (m_assetCount >= MaxListedAssets) {
-      ShowStatus("Trop d'UI assets : seuls les " +
-                 std::to_string(MaxListedAssets) + " premiers sont listés");
+    if (!ListAsset(catalog::UIs[index]->GetPath(), assets)) {
       return;
     }
-    AddAssetButton(path, assets);
   }
+  assets.RegisterUnlistedFiles<UIAsset>(AssetFolder, UIExtension);
+  for (std::size_t index = 0; index < assets.GetRuntimeFileCount(); index++) {
+    const std::string_view path = assets.GetRuntimeFile(index);
+    if (!assets.FindByPath<UIAsset>(path).GetKey().IsNull() &&
+        !ListAsset(path, assets)) {
+      return;
+    }
+  }
+}
+
+bool zorynth::UIAssetEditor::ListAsset(std::string_view path,
+                                       AssetManager &assets) {
+  if (path.starts_with(EditorAssetFolder)) {
+    return true;
+  }
+  if (m_assetCount >= MaxListedAssets) {
+    ShowStatus("Trop d'UI assets : seuls les " +
+               std::to_string(MaxListedAssets) + " premiers sont listés");
+    return false;
+  }
+  AddAssetButton(path, assets);
+  return true;
 }
 
 void zorynth::UIAssetEditor::AddAssetButton(std::string_view path,

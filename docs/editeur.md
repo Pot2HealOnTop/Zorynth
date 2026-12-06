@@ -31,6 +31,15 @@ toucher au fichier : il suffit de le renommer pour récupérer le travail. Les
 `assets/editor/ui_asset_editor.ui.yaml`. Il retrouve ses parties par id
 (`Fatal` si l'une manque) :
 
+- `new_asset_name` (`UITextField`), `new_screen` et `new_element`
+  (`UIButton`) : créent un UI asset nommé d'après le champ (minuscules,
+  chiffres et `_`), écran dans `assets/screens/<nom>.ui.yaml` (`children:
+  {}`) ou élément dans `assets/ui/<nom>.ui.yaml` (`type: UIElement`), puis
+  l'ouvrent (`CreateScreen(nom)`, `CreateElement(nom)`). Un nom invalide ou un
+  fichier existant est refusé dans le statut. Le fichier est enregistré dans
+  le catalogue à l'exécution (`AssetManager::RegisterFile`) : pas besoin de
+  rebuild pour l'aperçu, et au lancement suivant l'éditeur liste aussi les
+  UI assets absents du catalogue ;
 - `search` (`UITextField`) : filtre la liste à chaque frappe, par sous-chaîne
   du chemin, sans tenir compte de la casse ;
 - `asset_list` (`UIScrollView`) : un bouton par UI asset du catalogue (hors

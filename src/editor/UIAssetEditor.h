@@ -31,6 +31,8 @@ public:
 
   bool Open(std::string_view path);
   bool Save();
+  bool CreateScreen(std::string_view name);
+  bool CreateElement(std::string_view name);
   bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
@@ -53,6 +55,9 @@ private:
   Handle<UIElement> ShowPreview();
   void RequestOpen(std::string_view path);
   void FilterAssets();
+  bool ListAsset(std::string_view path, AssetManager &assets);
+  bool CreateAsset(std::string_view folder, std::string_view name,
+                   std::string_view content);
   void RefreshModified();
   void Reopen();
   int FindSelectedNodeIndex() const;
@@ -78,6 +83,9 @@ private:
   Handle<UITreeNode> m_inspectedNode;
   Handle<UIButton> m_saveButton;
   Handle<UITextField> m_search;
+  Handle<UITextField> m_newAssetName;
+  Handle<UIButton> m_newScreenButton;
+  Handle<UIButton> m_newElementButton;
   std::string m_appliedFilter;
   bool m_isModified = false;
   std::string m_discardConfirmationPath;
