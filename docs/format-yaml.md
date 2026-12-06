@@ -184,5 +184,11 @@ document.Save("assets/ui/x.ui.yaml");
 - `Save(chemin)` écrit le document ; l'ordre des clés et le style des
   collections (`{...}`, `[...]`) sont conservés, pas les commentaires ni la
   mise en forme exacte. Les guillemets ne sont ajoutés que si nécessaire.
+- `FormatInline(nœud)` renvoie le texte YAML d'une valeur sur une ligne
+  (`[0, 16]`, `{source: demo.progress}`, `"Demo UI"`).
+  `SetValueFromText(mapping, clé, texte)` remplace la valeur de la clé (ou
+  l'ajoute à la fin) par le YAML lu dans le texte, en gardant la place de la
+  clé ; elle renvoie faux, sans rien changer, si le texte n'est pas
+  exactement un document YAML valide (texte vide compris).
 - Un nœud d'un autre document, ou d'un genre qui ne correspond pas à
   l'opération (par exemple `SetScalar` sur un mapping), est refusé (Fatal).

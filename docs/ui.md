@@ -228,6 +228,38 @@ window.Get().AddNode("title");
 - `font` est obligatoire avant d'ajouter un nœud (Fatal sinon) ;
   `character_size` (16 par défaut) règle les libellés.
 
+### Inspecteur
+
+`UIInspector` (`src/ui/UIInspector.h`) est une vue défilante qui édite les
+champs d'un mapping d'un `YamlDocument` (édition au niveau du YAML, pour les
+éditeurs) :
+
+```cpp
+FieldNameCollector fields(context.Assets);
+element.Describe(fields);
+inspector.Inspect(document, document.GetRoot().Find("children").Find("bar"),
+                  fields);
+```
+
+- `FieldNameCollector` (`src/core/FieldNameCollector.h`) est un
+  `FieldVisitor` qui relève les noms des champs passés par un `Describe`
+  (dans l'ordre, sans doublon, au plus 64), sans rien modifier. Un objet
+  polymorphe est un seul champ.
+- Chaque champ est une ligne : son nom (sur `label_width`, 140 par défaut),
+  puis un `UITextField` qui contient le texte YAML de sa valeur sur une
+  ligne (`FormatInline`), vide si le mapping n'a pas la clé (valeur par
+  défaut ou héritée). Au plus `MaxRows` (32) champs.
+- Valider un champ réécrit la valeur dans le document
+  (`SetValueFromText`) et affiche sa forme normalisée ; un texte vide retire
+  la clé ; un texte qui n'est pas du YAML valide est refusé et l'ancienne
+  valeur revient. Le document n'est pas sauvegardé : après un changement,
+  `ConsumeChange()` est vrai une fois et les commandes de `on_change` sont
+  exécutées. La valeur n'est pas vérifiée contre le type du champ, c'est le
+  rechargement de l'asset qui le fera.
+- `Inspect` réutilise les lignes existantes (les lignes en trop sont
+  cachées), on peut donc changer de mapping à chaque frame. `Clear()` cache
+  tout. `font` est obligatoire ; `character_size` (16), `row_height` (28).
+
 ### Barre de progression
 
 `UIProgressBar` (`src/ui/UIProgressBar.h`) dessine un fond puis un
