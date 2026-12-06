@@ -2,6 +2,9 @@
 #define __INPUT_MANAGER
 
 #include "input/DefaultCharacterActionMap.h"
+#ifdef ZORYNTH_DEBUG
+#include "input/DebugActionMap.h"
+#endif
 #include "input/UIActionMap.h"
 
 namespace sf {
@@ -24,10 +27,17 @@ public:
   const action::Default &GetActionMap() const { return m_actionMap; }
   action::UI &GetUIActionMap() { return m_uiActionMap; }
   const action::UI &GetUIActionMap() const { return m_uiActionMap; }
+#ifdef ZORYNTH_DEBUG
+  action::Debug &GetDebugActionMap() { return m_debugActionMap; }
+  const action::Debug &GetDebugActionMap() const { return m_debugActionMap; }
+#endif
 
 private:
   action::UI m_uiActionMap;
   action::Default m_actionMap;
+#ifdef ZORYNTH_DEBUG
+  action::Debug m_debugActionMap;
+#endif
 };
 } // namespace zorynth
 
