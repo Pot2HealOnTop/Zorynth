@@ -36,6 +36,7 @@ public:
 
   std::unique_ptr<DataSourceBase>
   CreateSource(DataSourceRegistry &registry) const override;
+  bool IsWritable() const override { return false; }
 
   static std::string FindError(const DataSourceFilter &filter,
                                const std::string_view *paramNames,

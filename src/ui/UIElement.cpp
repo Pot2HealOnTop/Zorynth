@@ -89,6 +89,13 @@ zorynth::UIElement::FindLocalSource(std::string_view name) const {
   return m_parent.IsValid() ? m_parent.Get().FindLocalSource(name) : nullptr;
 }
 
+bool zorynth::UIElement::IsLocalWritable(std::string_view name) const {
+  if (m_localSources != nullptr && m_localSources->FindType(name) != nullptr) {
+    return m_localSources->IsWritable(name);
+  }
+  return m_parent.IsValid() && m_parent.Get().IsLocalWritable(name);
+}
+
 void zorynth::UIElement::Describe(FieldVisitor &visitor) {
   visitor.Field("visible", m_isVisible);
   sf::Vector2f anchorMin = m_anchorMin;

@@ -40,6 +40,7 @@ public:
   }
 
   bool IsPersistent() const override { return true; }
+  bool IsWritable() const override { return true; }
 
 private:
   const DataSourceValueType &m_type;
