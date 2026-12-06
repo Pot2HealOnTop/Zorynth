@@ -385,11 +385,17 @@ Il est entièrement décrit en YAML, sans classe C++ : c'est un `UIScreen`
 empilé avec `PushScreen(layout, assets)`.
 
 - La progression est une data source locale de l'écran (`demo.progress`, un
-  `float`), avec une source filtrée `demo.progress_label` (filtre
-  `percent`) : la barre et son texte s'y lient.
-- `-` et `+` appellent la commande `add_clamped` sur `demo.progress` dans
-  leur `on_press` ; `Fermer` appelle `close_screen`, comme le `on_cancel` de
-  l'écran (voir [Commandes](#commandes)).
+  `float`).
+- La barre est l'élément YAML `assets/ui/labeled_bar.ui.yaml` : un
+  `UIProgressBar` avec son pourcentage (`bar.value`, et `bar.label` filtrée
+  par `percent`). La démo lui passe `demo.progress` (`pass`) et surcharge
+  sa taille et sa couleur.
+- Les boutons sont l'élément YAML `assets/ui/text_button.ui.yaml` (un
+  `UIButton` avec un texte `label`) : chaque instance surcharge le texte de
+  `label` et son `on_press`. `-` et `+` appellent `add_clamped` sur
+  `demo.progress` ; `Fermer` appelle `close_screen`, comme le `on_cancel` de
+  l'écran (voir [Commandes](#commandes) et
+  [Éléments en YAML](assets.md#éléments-en-yaml)).
 
 ### Focus et navigation
 
