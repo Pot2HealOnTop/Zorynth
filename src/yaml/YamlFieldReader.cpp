@@ -13,6 +13,7 @@ namespace {
 constexpr int MaxColorComponent = 255;
 constexpr std::string_view TypeKey = "type";
 constexpr std::string_view SourceKey = "source";
+constexpr std::string_view FieldKey = "field";
 constexpr std::string_view FilterKey = "filter";
 
 template <typename T> T ParseNumber(zorynth::YamlNode node) {
@@ -186,8 +187,8 @@ void zorynth::YamlFieldReader::Field(std::string_view name,
 }
 
 zorynth::FieldVisitor::BindingFieldKind zorynth::YamlFieldReader::BindingField(
-    std::string_view name, std::string &sourceName, std::string &filterName,
-    DataSourceTypeId valueType) {
+    std::string_view name, std::string &sourceName, std::string &fieldName,
+    std::string &filterName, DataSourceTypeId valueType) {
   const YamlNode node = Take(name);
   if (!node.IsValid()) {
     return BindingFieldKind::Absent;
@@ -197,13 +198,14 @@ zorynth::FieldVisitor::BindingFieldKind zorynth::YamlFieldReader::BindingField(
   }
   YamlFieldReader binding(node, m_assets);
   binding.Field(SourceKey, sourceName);
+  binding.Field(FieldKey, fieldName);
   binding.Field(FilterKey, filterName);
   binding.CheckAllFieldsRead();
   if (sourceName.empty()) {
     node.Fail("missing '" + std::string(SourceKey) + "' key");
   }
-  const std::string error =
-      FindBindingError(sourceName, filterName, valueType, m_dataSourceScope);
+  const std::string error = FindBindingError(sourceName, fieldName, filterName,
+                                             valueType, m_dataSourceScope);
   if (!error.empty()) {
     node.Fail(error);
   }

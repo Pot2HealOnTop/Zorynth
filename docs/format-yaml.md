@@ -135,14 +135,19 @@ Un champ `BindableValue<T>` (voir
 string: "Jouer"
 string: {source: player.name}
 string: {source: player.level, filter: level_label}
+texture: {source: demo.animation, field: texture}
 ```
 
 - une valeur brute, écrite comme un champ `T` ;
 - `{source: nom}` : une data source déclarée par nom, du type `T` ;
 - `{source: nom, filter: nom}` : la source passe par un filtre enregistré par
-  nom, qui prend le type de la source et donne `T`.
+  nom, qui prend le type de la source et donne `T` ;
+- `{source: nom, field: nom}` : la source contient un data asset, et on lit ce
+  champ de l'asset (voir
+  [data-sources.md](data-sources.md#extraire-un-champ)) ; `filter` peut
+  s'ajouter, il s'applique alors au champ.
 
-Source ou filtre inconnu, type qui ne correspond pas, filtre à plusieurs
+Source, champ ou filtre inconnu, type qui ne correspond pas, filtre à plusieurs
 paramètres ou clé inconnue : erreur à la lecture, donc dès `--validate`.
 
 ## Messages d'erreur

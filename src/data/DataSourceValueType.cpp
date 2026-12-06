@@ -17,8 +17,9 @@ ValueTypeTable &GetTable() {
 } // namespace
 
 zorynth::DataSourceValueType::DataSourceValueType(std::string_view name,
-                                                  DataSourceTypeId valueType)
-    : m_name(name), m_valueType(valueType) {
+                                                  DataSourceTypeId valueType,
+                                                  AssetTypeId assetType)
+    : m_name(name), m_valueType(valueType), m_assetType(assetType) {
   if (Find(name) != nullptr) {
     Fatal("DataSourceValueType: type '" + std::string(name) +
           "' is registered twice");
@@ -56,6 +57,54 @@ zorynth::DataSourceValueType::FindByValueType(DataSourceTypeId valueType) {
     }
   }
   return nullptr;
+}
+
+const zorynth::DataSourceValueType *
+zorynth::DataSourceValueType::FindByAssetType(AssetTypeId assetType) {
+  const ValueTypeTable &table = GetTable();
+  for (int index = 0; index < table.Count; index++) {
+    if (assetType != nullptr &&
+        table.ValueTypes[index]->GetAssetType() == assetType) {
+      return table.ValueTypes[index];
+    }
+  }
+  return nullptr;
+}
+
+zorynth::DataSourceTypeId
+zorynth::DataSourceValueType::FindAssetFieldType(DataSourceTypeId sourceType,
+                                                 std::string_view field) {
+  const DataSourceValueType *assetType = FindByValueType(sourceType);
+  if (assetType == nullptr) {
+    return nullptr;
+  }
+  const DataSourceTypeId fieldType = assetType->FindFieldType(field);
+  return FindByValueType(fieldType) != nullptr ? fieldType : nullptr;
+}
+
+std::unique_ptr<zorynth::DataSourceBase>
+zorynth::DataSourceValueType::CreateAssetFieldSource(
+    DataSourceBase &assetSource, std::string_view field, AssetManager &assets) {
+  const DataSourceValueType *assetType =
+      FindByValueType(assetSource.GetValueType());
+  if (assetType == nullptr) {
+    Fatal("DataSourceValueType::CreateAssetFieldSource: data source holds no "
+          "data asset");
+  }
+  const DataSourceValueType *fieldValueType =
+      FindByValueType(FindAssetFieldType(assetType->GetValueType(), field));
+  if (fieldValueType == nullptr) {
+    Fatal("DataSourceValueType::CreateAssetFieldSource: no field '" +
+          std::string(field) + "' of a known value type");
+  }
+  return fieldValueType->CreateFieldSource(assetSource, *assetType, field,
+                                           assets);
+}
+
+void zorynth::DescribeDataAsset(const DataSourceValueType &assetType,
+                                const DataSourceBase &assetSource,
+                                FieldVisitor &visitor) {
+  assetType.DescribeDataAsset(assetSource, visitor);
 }
 
 int zorynth::DataSourceValueType::GetCount() { return GetTable().Count; }

@@ -91,6 +91,14 @@ private:
 
   Handle<const T> m_handle;
 };
+
+template <typename T> struct HandledAsset {
+  using Type = void;
+};
+
+template <typename T> struct HandledAsset<AssetHandle<T>> {
+  using Type = T;
+};
 } // namespace zorynth
 
 #endif // __ASSET_HANDLE

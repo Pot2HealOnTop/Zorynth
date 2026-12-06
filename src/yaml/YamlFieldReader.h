@@ -41,7 +41,7 @@ public:
 
 protected:
   BindingFieldKind BindingField(std::string_view name, std::string &sourceName,
-                                std::string &filterName,
+                                std::string &fieldName, std::string &filterName,
                                 DataSourceTypeId valueType) override;
   FieldVisitor *BeginObject(std::string_view name, int &typeIndex,
                             const std::string_view *typeNames,
