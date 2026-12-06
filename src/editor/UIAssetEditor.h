@@ -13,16 +13,20 @@ class AssetManager;
 class UIButton;
 class UIScrollView;
 class UIText;
+class UITreeNode;
+class UITreeView;
 
 class UIAssetEditor : public UIElement, public IUIButtonListener {
 public:
   static constexpr int MaxListedAssets = static_cast<int>(MaxChildren);
   static constexpr std::string_view EditorAssetFolder = "assets/editor/";
+  static constexpr int MaxTreeNodes = 256;
 
   bool Open(std::string_view path);
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
   YamlDocument &GetDocument() { return m_document; }
+  YamlNode GetSelectedMapping() const;
 
   void OnButtonPressed(UIButton &button) override;
 
@@ -34,10 +38,18 @@ private:
   void ListAssets(AssetManager &assets);
   void AddAssetButton(std::string_view path, AssetManager &assets);
   void ShowStatus(std::string_view message);
+  void ClearTree();
+  void BuildTree();
+  void AddChildNodes(Handle<UITreeNode> parent, YamlNode element);
+  void RegisterTreeNode(Handle<UITreeNode> node, YamlNode mapping);
 
   Handle<UIScrollView> m_assetList;
   Handle<UIText> m_title;
   Handle<UIText> m_status;
+  Handle<UITreeView> m_tree;
+  Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
+  YamlNode m_treeMappings[MaxTreeNodes]{};
+  int m_treeNodeCount = 0;
   Handle<UIButton> m_assetButtons[MaxListedAssets]{};
   std::string_view m_assetPaths[MaxListedAssets]{};
   int m_assetCount = 0;

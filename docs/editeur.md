@@ -29,7 +29,8 @@ layout de l'éditeur).
 - `asset_list` (`UIScrollView`) : un bouton par UI asset du catalogue (hors
   `assets/editor/`), créé depuis `assets/ui/text_button.ui.yaml` ;
 - `title` (`UIText`) : chemin de l'asset ouvert ;
-- `status` (`UIText`) : dernier avertissement ou dernière erreur.
+- `status` (`UIText`) : dernier avertissement ou dernière erreur ;
+- `tree` (`UITreeView`) : arbre des éléments de l'asset ouvert.
 
 Au plus `MaxListedAssets` (32) assets sont listés ; au-delà, le statut le
 signale. Cliquer un bouton ouvre l'asset (`Open(path)`) : son fichier est
@@ -37,3 +38,11 @@ chargé dans le `YamlDocument` de l'éditeur (`GetDocument()`, avec
 `YamlDocument::TryLoad`), et son chemin s'affiche. Si le fichier ne peut pas
 être lu, plus aucun asset n'est ouvert et l'erreur s'affiche dans le
 statut.
+
+L'arbre suit le fichier, pas l'asset fusionné : le nœud `racine` est le
+mapping racine, puis un nœud par entrée de `children`, récursivement,
+libellé `id (type)` (sans type pour une surcharge d'instance). Il est
+reconstruit à chaque ouverture. `GetSelectedMapping()` renvoie le mapping
+YAML du nœud sélectionné (invalide sans sélection). Un `children` qui n'est
+pas un mapping, ou trop d'éléments (`MaxTreeNodes`, 256, ou plus que ce qu'un
+nœud peut contenir), est signalé dans le statut et l'arbre est tronqué.
