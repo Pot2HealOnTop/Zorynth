@@ -330,10 +330,18 @@ zorynth::UIRoot::FindFocusableAt(sf::Vector2f point) const {
 
 void zorynth::UIRoot::HandleMouse(const action::UI &actions) {
   const sf::Vector2f point = MapPixelToUI(actions.Pointer.GetValue());
+  if (IsPointerCaptured()) {
+    if (actions.Click.GetValue()) {
+      DragTo(point);
+    } else {
+      ReleasePointer();
+    }
+    return;
+  }
   if (actions.Pointer.HasMovedThisFrame() && !IsKeyboardCaptured()) {
     PointAt(point);
   }
-  if (actions.Click.IsPressedThisFrame()) {
+  if (actions.Click.IsPressedThisFrame() && !PressAt(point)) {
     ClickAt(point);
   }
   if (actions.Wheel.GetValue() != 0.f) {
@@ -346,6 +354,48 @@ void zorynth::UIRoot::ScrollAt(sf::Vector2f point, float delta) {
   if (topScreen.IsValid()) {
     ScrollWithin(topScreen.Get(), point, delta);
   }
+}
+
+bool zorynth::UIRoot::PressAt(sf::Vector2f point) {
+  ReleasePointer();
+  const Handle<UIScreen> topScreen = GetTopScreen();
+  if (topScreen.IsValid()) {
+    m_pointerCapture = PressWithin(topScreen.Get(), point);
+  }
+  return IsPointerCaptured();
+}
+
+void zorynth::UIRoot::DragTo(sf::Vector2f point) {
+  if (IsPointerCaptured()) {
+    m_pointerCapture.Get().OnPointerDragged(point);
+  }
+}
+
+void zorynth::UIRoot::ReleasePointer() {
+  if (IsPointerCaptured()) {
+    m_pointerCapture.Get().OnPointerReleased();
+  }
+  m_pointerCapture.Reset();
+}
+
+zorynth::Handle<zorynth::UIElement>
+zorynth::UIRoot::PressWithin(UIElement &element, sf::Vector2f point) {
+  const bool isInside = element.GetRect().contains(point);
+  if (!element.IsVisible() || !element.IsInteractive() ||
+      (element.IsClippingChildren() && !isInside)) {
+    return {};
+  }
+  for (std::size_t index = element.GetChildCount(); index > 0; index--) {
+    const Handle<UIElement> pressed =
+        PressWithin(element.GetChild(index - 1).Get(), point);
+    if (pressed.IsValid()) {
+      return pressed;
+    }
+  }
+  if (isInside && element.OnPointerPressed(point)) {
+    return HandleOf<UIElement>(element);
+  }
+  return {};
 }
 
 bool zorynth::UIRoot::ScrollWithin(UIElement &element, sf::Vector2f point,
