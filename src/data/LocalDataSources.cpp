@@ -43,6 +43,11 @@ zorynth::LocalDataSources::FindSource(std::string_view name) const {
   return index < 0 ? nullptr : m_entries[index].Source.get();
 }
 
+bool zorynth::LocalDataSources::IsWritable(std::string_view name) const {
+  const int index = FindEntry(name, m_count);
+  return index >= 0 && m_entries[index].Filter == nullptr;
+}
+
 void zorynth::LocalDataSources::CreateFiltered(
     DataSourceRegistry &registry, const IDataSourceScope *parentScope) {
   for (int index = 0; index < m_count; index++) {

@@ -20,6 +20,7 @@ public:
   DataSourceTypeId GetValueType() const { return m_valueType; }
 
   virtual DataSourceBase &FindOrCreate(DataSourceRegistry &registry) const = 0;
+  virtual bool IsWritable() const = 0;
 
   static const DataSourceDeclaration *Find(std::string_view name);
   static bool IsValidName(std::string_view name);
@@ -43,6 +44,7 @@ public:
         m_key(key) {}
 
   DataSourceBase &FindOrCreate(DataSourceRegistry &registry) const override;
+  bool IsWritable() const override { return true; }
 
 private:
   DataSourceKey<T> m_key;
@@ -58,6 +60,7 @@ public:
         m_key(key) {}
 
   DataSourceBase &FindOrCreate(DataSourceRegistry &registry) const override;
+  bool IsWritable() const override { return false; }
 
 private:
   FilteredDataSourceKey<TResult, TParams...> m_key;

@@ -80,6 +80,7 @@ public:
   LocalDataSources &GetLocalSources();
   DataSourceTypeId FindLocalType(std::string_view name) const override;
   DataSourceBase *FindLocalSource(std::string_view name) const override;
+  bool IsLocalWritable(std::string_view name) const override;
 
   void SetName(std::string_view name) { m_name = name; }
   const std::string &GetName() const { return m_name; }

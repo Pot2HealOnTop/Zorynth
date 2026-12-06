@@ -18,6 +18,34 @@ zorynth::FindScopedSource(const IDataSourceScope *scope,
   return source;
 }
 
+std::string zorynth::FindWritableSourceError(std::string_view sourceName,
+                                             DataSourceTypeId valueType,
+                                             const IDataSourceScope *scope) {
+  const std::string source(sourceName);
+  DataSourceTypeId sourceType = nullptr;
+  bool isWritable = false;
+  if (scope != nullptr && scope->FindLocalType(sourceName) != nullptr) {
+    sourceType = scope->FindLocalType(sourceName);
+    isWritable = scope->IsLocalWritable(sourceName);
+  } else {
+    const DataSourceDeclaration *declaration =
+        DataSourceDeclaration::Find(sourceName);
+    if (declaration == nullptr) {
+      return "unknown data source '" + source + "'";
+    }
+    sourceType = declaration->GetValueType();
+    isWritable = declaration->IsWritable();
+  }
+  if (sourceType != valueType) {
+    return "data source '" + source + "' holds another value type";
+  }
+  if (!isWritable) {
+    return "data source '" + source +
+           "' is computed by a filter, it cannot be written";
+  }
+  return {};
+}
+
 std::string zorynth::FindBindingError(std::string_view sourceName,
                                       std::string_view fieldName,
                                       std::string_view filterName,

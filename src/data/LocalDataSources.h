@@ -23,6 +23,7 @@ public:
   int GetCount() const { return m_count; }
   DataSourceTypeId FindType(std::string_view name) const;
   DataSourceBase *FindSource(std::string_view name) const;
+  bool IsWritable(std::string_view name) const;
 
   void CreateFiltered(DataSourceRegistry &registry,
                       const IDataSourceScope *parentScope);

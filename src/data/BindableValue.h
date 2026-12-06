@@ -23,6 +23,9 @@ std::string FindBindingError(std::string_view sourceName,
                              std::string_view filterName,
                              DataSourceTypeId valueType,
                              const IDataSourceScope *scope = nullptr);
+std::string FindWritableSourceError(std::string_view sourceName,
+                                    DataSourceTypeId valueType,
+                                    const IDataSourceScope *scope = nullptr);
 DataSourceBase *FindScopedSource(const IDataSourceScope *scope,
                                  std::string_view sourceName);
 

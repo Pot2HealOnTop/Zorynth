@@ -11,6 +11,7 @@ public:
 
   virtual DataSourceTypeId FindLocalType(std::string_view name) const = 0;
   virtual DataSourceBase *FindLocalSource(std::string_view name) const = 0;
+  virtual bool IsLocalWritable(std::string_view name) const = 0;
 };
 } // namespace zorynth
 
