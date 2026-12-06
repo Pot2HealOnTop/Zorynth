@@ -29,23 +29,43 @@ public:
   bool HasId(std::string_view id) const;
 
 private:
-  static void CheckElement(YamlNode description, bool isRoot);
-  void CollectChildren(YamlNode children);
-  void AddId(YamlNode id);
-  static void AddSources(UIElement &element, YamlNode sources,
-                         AssetManager &assets);
+  static constexpr int RootIndex = -1;
+  static constexpr int NotFound = -1;
+
+  enum class ElementLayerKind { Root, Declaration, Override };
+
+  struct ElementLayers {
+    YamlNode Id;
+    int ParentIndex = RootIndex;
+    int LastLevel = -1;
+    YamlNode Layers[YamlHierarchy::MaxDepth]{};
+    int LayerCount = 0;
+  };
+
+  static void CheckElement(YamlNode description, ElementLayerKind kind);
+  void CollectChildren(YamlNode children, int parentIndex, int level);
+  int AddLayer(YamlNode id, YamlNode description, int parentIndex, int level);
+  int FindElement(std::string_view id) const;
+  static void AddSources(UIElement &element, const YamlNode *layers,
+                         int layerCount, AssetManager &assets);
+  static void AddSource(UIElement &element, YamlNode name, YamlNode description,
+                        AssetManager &assets);
   static void AddValueSource(UIElement &element, YamlNode name,
                              YamlNode description, AssetManager &assets);
   static void AddFilteredSource(UIElement &element, YamlNode name,
                                 YamlNode description);
+  void ApplyLayers(UIElement &element, const YamlNode *layers, int layerCount,
+                   AssetManager &assets) const;
   void ApplyFields(UIElement &element, YamlNode description,
                    AssetManager &assets) const;
-  void AddChildren(UIElement &parent, YamlNode children,
+  void AddChildren(UIElement &parent, int parentIndex,
                    AssetManager &assets) const;
 
   YamlHierarchy m_hierarchy;
-  YamlNode m_ids[MaxElements]{};
-  int m_idCount = 0;
+  YamlNode m_rootLayers[YamlHierarchy::MaxDepth]{};
+  int m_rootLayerCount = 0;
+  ElementLayers m_elements[MaxElements]{};
+  int m_elementCount = 0;
 };
 } // namespace zorynth
 
