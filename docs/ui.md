@@ -332,6 +332,18 @@ health_bar: {type: UIProgressBar, progress: {source: player.health_ratio}}
   les sources déclarées globalement (voir
   [data-sources.md](data-sources.md#sources-locales-de-lui)). `UIElement`
   implémente pour cela `IDataSourceScope`.
+- Pour lister ces sources (dans un éditeur, par exemple), `UISourceList`
+  (`src/ui/UISourceList.h`, au plus 256) les relève sur un élément déjà
+  initialisé, avec leur nom, leur type (`GetTypeName`, nom du type de
+  valeur, `?` s'il n'en a pas) et `IsGlobal` :
+  - `CollectDeclared(élément)` : les sources locales de l'élément, celles
+    que son UI asset déclare (`sources:`), donc celles qu'on peut lui passer
+    (`pass:`) ;
+  - `CollectAccessible(élément)` : celles que cet élément peut utiliser, dans
+    l'ordre de recherche ci-dessus (lui, ses ancêtres, puis les globales) ;
+    un nom masqué par une source plus proche n'apparaît qu'une fois. Les
+    sources qu'un parent peut passer à une instance sont celles accessibles
+    depuis ce parent.
 - Le texte se lie aussi par code : `BindString(accès)` ou
   `BindString(source)`, `UnbindString()`, `IsStringBound()`. `SetString` reste
   utilisable, mais un changement de la source liée l'écrase ensuite.
