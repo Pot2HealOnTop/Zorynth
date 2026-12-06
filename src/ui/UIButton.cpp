@@ -1,6 +1,7 @@
 #include "ui/UIButton.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
+#include "core/GameContext.h"
 #include "core/ZObject.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElementType.h"
@@ -23,7 +24,18 @@ void zorynth::UIButton::Describe(FieldVisitor &visitor) {
   UIPanel::Describe(visitor);
   visitor.Field("normal_color", m_normalColor);
   visitor.Field("focused_color", m_focusedColor);
+  visitor.Field("on_press", m_onPress);
   RefreshBackgroundColor();
+}
+
+void zorynth::UIButton::OnInitialize(const GameContext &context) {
+  UIPanel::OnInitialize(context);
+  m_onPress.Bind(context.DataSources, *this);
+}
+
+void zorynth::UIButton::OnCleanUp(const GameContext &context) {
+  m_onPress.Unbind();
+  UIPanel::OnCleanUp(context);
 }
 
 void zorynth::UIButton::SetNormalColor(sf::Color color) {
@@ -78,6 +90,9 @@ void zorynth::UIButton::Press() {
     if (listenersToNotify[index].IsValid()) {
       AsListener(listenersToNotify[index].Get())->OnButtonPressed(*this);
     }
+  }
+  if (m_onPress.IsBound()) {
+    m_onPress.Execute();
   }
 }
 

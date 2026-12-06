@@ -130,7 +130,7 @@ void zorynth::UIRoot::Submit() {
 void zorynth::UIRoot::Cancel() {
   const Handle<UIScreen> topScreen = GetTopScreen();
   if (topScreen.IsValid()) {
-    topScreen.Get().OnCancel();
+    topScreen.Get().Cancel();
   }
 }
 

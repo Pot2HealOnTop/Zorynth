@@ -1,6 +1,7 @@
 #ifndef __UI_SCREEN
 #define __UI_SCREEN
 
+#include "ui/UICommandList.h"
 #include "ui/UIElement.h"
 
 namespace zorynth {
@@ -17,13 +18,18 @@ public:
   bool IsCloseRequested() const { return m_isCloseRequested; }
 
 protected:
+  void OnInitialize(const GameContext &context) override;
+  void OnCleanUp(const GameContext &context) override;
   virtual void OnCancel() {}
 
 private:
   friend class UIRoot;
 
+  void Cancel();
+
   bool m_isModal = false;
   bool m_isCloseRequested = false;
+  UICommandList m_onCancel;
 };
 } // namespace zorynth
 
