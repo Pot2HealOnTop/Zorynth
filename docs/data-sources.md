@@ -434,7 +434,7 @@ children:
 ### Sources passées par le créateur
 
 Les sources qu'un élément déclare sont locales par défaut, mais celui qui le
-crée (un écran qui en ouvre un autre, plus tard un élément personnalisé) peut
+crée (un écran qui en ouvre un autre, un élément YAML via `pass:`) peut
 lui passer à la place une de ses propres sources, avant son initialisation.
 
 ```yaml
@@ -461,6 +461,11 @@ screen.Get().PassSource("target.value",
   initialisé (un écran empilé l'est au prochain `Update`) : `Fatal`.
 - Une source locale simple qui reçoit une source filtrée reste déclarée
   inscriptible : l'écrire (commande) est alors `Fatal` à l'exécution.
+- `PassSourceByName(nom, nom de source)` passe une source par son nom,
+  résolue à l'`Initialize` de l'élément : d'abord une source locale de ses
+  ancêtres (abonnement), sinon une source globale (accès). C'est ce
+  qu'utilise `pass:` sur un élément YAML (voir
+  [assets.md](assets.md#éléments-en-yaml)).
 
 En C++, une valeur liable se résout dans une portée avec
 `Bind(registre, assets, portée)` (`IDataSourceScope` : `FindLocalType`,

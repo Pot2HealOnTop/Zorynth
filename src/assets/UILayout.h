@@ -24,6 +24,7 @@ public:
   static constexpr std::string_view SourceValueKey = "value";
   static constexpr std::string_view SourceFilterKey = "filter";
   static constexpr std::string_view SourceParamsKey = "params";
+  static constexpr std::string_view PassKey = "pass";
 
   UILayout() = default;
   UILayout(const UILayout &) = delete;
@@ -80,6 +81,12 @@ private:
                    AssetManager &assets) const;
   void AddChildren(UIElement &parent, int parentIndex,
                    AssetManager &assets) const;
+  static void CheckPassAllowed(YamlNode description,
+                               const ElementLayers &element);
+  static void PassSources(UIElement &instance, const UIElement &parent,
+                          const ElementLayers &element);
+  static void PassSource(UIElement &instance, const UIElement &parent,
+                         YamlNode name, YamlNode sourceName);
 
   const UIElementType *m_rootType = nullptr;
   YamlNode m_rootLayers[MaxLayers]{};

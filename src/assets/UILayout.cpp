@@ -120,6 +120,11 @@ void zorynth::UILayout::CheckElement(YamlNode description,
   if (kind == ElementLayerKind::Declaration && !type.IsValid()) {
     description.Fail("missing " + Quote(TypeKey) + " key");
   }
+  const YamlNode pass = description.Find(PassKey);
+  if (kind == ElementLayerKind::Root && pass.IsValid()) {
+    pass.Fail("the root of a ui asset has no " + Quote(PassKey) +
+              ", it is given where the asset is used");
+  }
   const YamlNode parent = description.Find(YamlHierarchy::ParentKey);
   if (kind != ElementLayerKind::Root && parent.IsValid()) {
     parent.Fail("only the root of a ui asset has a " +
@@ -200,6 +205,7 @@ int zorynth::UILayout::AddLayer(YamlNode id, YamlNode description,
     CheckElement(description, ElementLayerKind::Declaration);
     ElementLayers &element = m_elements[m_elementCount];
     element.Reference = FindReference(description.Find(TypeKey), assets);
+    CheckPassAllowed(description, element);
     element.Id = id;
     element.ParentIndex = parentIndex;
     element.LastLevel = level;
@@ -218,6 +224,7 @@ int zorynth::UILayout::AddLayer(YamlNode id, YamlNode description,
             " is declared under another parent by a parent asset");
   }
   CheckElement(description, ElementLayerKind::Override);
+  CheckPassAllowed(description, element);
   if (element.LayerCount >= MaxLayers) {
     id.Fail("too many layers on element " + Quote(id.GetScalar()) + " (max " +
             std::to_string(MaxLayers) + ")");
@@ -375,6 +382,7 @@ void zorynth::UILayout::ApplyFields(UIElement &element, YamlNode description,
   reader.Skip(ChildrenKey);
   reader.Skip(SourcesKey);
   reader.Skip(YamlHierarchy::ParentKey);
+  reader.Skip(PassKey);
   element.Describe(reader);
   reader.CheckAllFieldsRead();
 }
@@ -390,6 +398,7 @@ void zorynth::UILayout::AddChildren(UIElement &parent, int parentIndex,
       const Handle<UIElement> instance =
           element.Instance->Instantiate(parent, assets);
       instance.Get().SetName(element.Id.GetScalar());
+      PassSources(instance.Get(), parent, element);
       continue;
     }
     const UIElementType &type =
@@ -399,4 +408,69 @@ void zorynth::UILayout::AddChildren(UIElement &parent, int parentIndex,
     ApplyLayers(child.Get(), element.Layers, element.LayerCount, assets);
     AddChildren(child.Get(), index, assets);
   }
+}
+
+void zorynth::UILayout::CheckPassAllowed(YamlNode description,
+                                         const ElementLayers &element) {
+  const YamlNode pass = description.Find(PassKey);
+  if (pass.IsValid() && !element.Reference.IsValid()) {
+    pass.Fail("only an element made from a ui asset takes " + Quote(PassKey));
+  }
+}
+
+void zorynth::UILayout::PassSources(UIElement &instance,
+                                    const UIElement &parent,
+                                    const ElementLayers &element) {
+  YamlNode names[LocalDataSources::MaxSources]{};
+  YamlNode sourceNames[LocalDataSources::MaxSources]{};
+  int count = 0;
+  for (int layer = 0; layer < element.LayerCount; layer++) {
+    const YamlNode pass = element.Layers[layer].Find(PassKey);
+    if (!pass.IsValid()) {
+      continue;
+    }
+    if (!pass.IsMapping()) {
+      pass.Fail("expected a mapping {passed name: data source name}");
+    }
+    for (int index = 0; index < pass.GetCount(); index++) {
+      const YamlNode name = pass.GetKey(index);
+      const int found = FindSourceName(names, count, name.GetScalar());
+      if (found == count) {
+        if (count >= LocalDataSources::MaxSources) {
+          name.Fail("too many passed sources (max " +
+                    std::to_string(LocalDataSources::MaxSources) + ")");
+        }
+        names[count] = name;
+        count++;
+      }
+      sourceNames[found] = pass.GetValue(index);
+    }
+  }
+  for (int index = 0; index < count; index++) {
+    PassSource(instance, parent, names[index], sourceNames[index]);
+  }
+}
+
+void zorynth::UILayout::PassSource(UIElement &instance, const UIElement &parent,
+                                   YamlNode name, YamlNode sourceName) {
+  const DataSourceTypeId passedType =
+      instance.GetLocalSources().FindType(name.GetScalar());
+  if (passedType == nullptr) {
+    name.Fail("the ui asset declares no source " + Quote(name.GetScalar()) +
+              " on its root");
+  }
+  if (!sourceName.IsScalar()) {
+    sourceName.Fail("expected a data source name");
+  }
+  const DataSourceTypeId sourceType =
+      FindSourceType(parent, sourceName.GetScalar());
+  if (sourceType == nullptr) {
+    sourceName.Fail("unknown data source " + Quote(sourceName.GetScalar()));
+  }
+  if (sourceType != passedType) {
+    sourceName.Fail("data source " + Quote(sourceName.GetScalar()) +
+                    " does not hold the value type of " +
+                    Quote(name.GetScalar()));
+  }
+  instance.PassSourceByName(name.GetScalar(), sourceName.GetScalar());
 }

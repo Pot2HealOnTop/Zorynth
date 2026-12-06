@@ -31,6 +31,9 @@ public:
 
   void Pass(std::string_view name, DataSourceBase &source);
   void Pass(std::string_view name, DataSourceAccess access);
+  void PassByName(std::string_view name, std::string_view sourceName);
+  void ResolvePassedNames(DataSourceRegistry &registry,
+                          const IDataSourceScope *parentScope);
 
   void CreateFiltered(DataSourceRegistry &registry,
                       const IDataSourceScope *parentScope);
@@ -47,6 +50,7 @@ private:
     std::unique_ptr<DataSourceBase> Source;
     DataSourceBase *PassedSource = nullptr;
     DataSourceAccess PassedAccess;
+    std::string PassedSourceName;
   };
 
   Entry &AddEntry(std::string_view name, DataSourceTypeId valueType);
