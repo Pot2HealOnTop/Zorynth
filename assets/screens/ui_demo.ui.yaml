@@ -1,4 +1,5 @@
 modal: true
+on_cancel: {command: close_screen, params: [self]}
 sources:
   demo.progress: {type: float, value: 0.5}
   demo.progress_label: {filter: percent, params: [demo.progress]}
@@ -52,6 +53,9 @@ children:
                   decrease:
                     type: UIButton
                     size: [138, 0]
+                    on_press:
+                      command: add_clamped
+                      params: [{source: demo.progress}, -0.1, 0, 1]
                     children:
                       decrease_label:
                         type: UIText
@@ -61,6 +65,9 @@ children:
                   increase:
                     type: UIButton
                     size: [138, 0]
+                    on_press:
+                      command: add_clamped
+                      params: [{source: demo.progress}, 0.1, 0, 1]
                     children:
                       increase_label:
                         type: UIText
@@ -70,6 +77,7 @@ children:
               close:
                 type: UIButton
                 size: [0, 40]
+                on_press: {command: close_screen, params: [self]}
                 children:
                   close_label:
                     type: UIText
