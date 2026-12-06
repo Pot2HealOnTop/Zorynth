@@ -6,7 +6,8 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <cstddef>
 
-zorynth::Game::Game() : 
+zorynth::Game::Game(AssetKey<SceneAsset> startScene) : 
+m_startScene(startScene),
 m_window(),
 m_frameClock(), 
 m_inputManager(),
@@ -22,7 +23,7 @@ void zorynth::Game::Initialize() {
   LoadSharedSources();
   m_frameClock.restart();
   GameContext context = CreateContext();
-  m_scene.Initialize(context);
+  m_scene.Initialize(context, m_startScene);
 }
 
 void zorynth::Game::Update() {

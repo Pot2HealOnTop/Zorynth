@@ -2,11 +2,10 @@
 #include "assets/AssetManager.h"
 #include "assets/SceneAsset.h"
 #include "core/GameContext.h"
-#include "generated/AssetCatalog.h"
 
-void zorynth::Scene::Initialize(GameContext &context) {
-  const AssetHandle<SceneAsset> scene =
-      context.Assets.Load(catalog::ScenesMainScene.GetKey());
+void zorynth::Scene::Initialize(GameContext &context,
+                                AssetKey<SceneAsset> sceneKey) {
+  const AssetHandle<SceneAsset> scene = context.Assets.Load(sceneKey);
   scene->Spawn(m_world, context.Assets);
 
   m_world.GetCameras().SetDefaultPose({{0.f, 0.f}});

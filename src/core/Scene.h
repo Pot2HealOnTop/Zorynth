@@ -1,11 +1,13 @@
 #ifndef __SCENE
 #define __SCENE
 
+#include "assets/AssetKey.h"
 #include "core/World.h"
 #include "ui/UIRoot.h"
 
 namespace zorynth {
 class AssetManager;
+class SceneAsset;
 struct GameContext;
 class Scene {
 public:
@@ -16,7 +18,7 @@ public:
   Scene &operator=(Scene &&) = delete;
   ~Scene() = default;
 
-  void Initialize(GameContext &context);
+  void Initialize(GameContext &context, AssetKey<SceneAsset> sceneKey);
   void Update(GameContext &context);
   void Render(sf::RenderTarget &target);
   void CleanUp(GameContext &context);

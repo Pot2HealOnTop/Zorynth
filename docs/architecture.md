@@ -19,7 +19,8 @@ main ─> Game ─┬─ sf::RenderWindow
 - `Game` possède la fenêtre, l'`InputManager`, l'`AssetManager`, le
   `DataSourceRegistry` et la `Scene`.
 - `Scene` possède un `World` et le remplit au démarrage à partir de la scène
-  `catalog::ScenesMainScene`.
+  de départ que `main` donne à `Game` : `catalog::ScenesMainScene`, ou
+  `catalog::ScenesEditorScene` dans le build éditeur (`ZORYNTH_EDITOR`).
 - `World` possède les entités et les managers qui ont besoin d'elles (rendu,
   physique, caméra), ainsi que le `ZObjectRegistry` dans lequel vivent entités
   et components.
@@ -97,7 +98,9 @@ qu'on ne puisse pas les réactiver en modifiant le binaire release :
 - `make debug` ajoute le define `ZORYNTH_DEBUG` ;
 - `make editor` construit l'éditeur (`bin/zorynth-editor`) : comme
   `make debug`, plus le define `ZORYNTH_EDITOR` et les sources de
-  `src/editor/`, absentes des autres builds ;
+  `src/editor/`, absentes des autres builds. Il démarre sur la scène
+  `assets/scenes/editor.scene.yaml` (aucune entité, écran
+  `assets/screens/editor.ui.yaml`) au lieu de la scène du jeu ;
 - tout `.cpp` réservé au debug va dans `src/debug/`, que le makefile ne compile
   pas en release ;
 - ailleurs, ce qui utilise du code de debug (include, membre, méthode, appel)
