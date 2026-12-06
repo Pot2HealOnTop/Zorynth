@@ -239,14 +239,15 @@ avec un drapeau modal (`SetModal`, champ `modal`).
 
 ### HUD
 
-`UIHudScreen` (`src/ui/UIHudScreen.h`) est le premier écran de la pile :
-`Game` l'empile au démarrage, les autres écrans viennent par-dessus. Il est
-non modal et n'a aucun élément focusable : il ne bloque donc ni les actions
-de jeu ni l'update des écrans qu'il porte.
+Le HUD est décrit par l'UI asset `assets/screens/hud.ui.yaml`, sans classe
+C++ : `Game` l'empile au démarrage comme premier écran de la pile
+(`PushScreen(hud, assets)`, un simple `UIScreen`), les autres écrans viennent
+par-dessus. Il est non modal et n'a aucun élément focusable : il ne bloque
+donc ni les actions de jeu ni l'update des écrans qu'il porte.
 
-- En bas à droite (ancre et pivot `(1, 1)`, marge de 16 pixels virtuels) :
-  la barre de vie du joueur (`GetHealthBar()`), liée à la data source filtrée
-  `PlayerHealthRatio` (vie / vie max, voir
+- `health_bar`, en bas à droite (ancre et pivot `(1, 1)`, marge de 16 pixels
+  virtuels) : la barre de vie du joueur, liée à la data source filtrée
+  `player.health_ratio` (vie / vie max, voir
   [Sources du jeu](data-sources.md#sources-du-jeu)).
 
 ### Écran de démo
