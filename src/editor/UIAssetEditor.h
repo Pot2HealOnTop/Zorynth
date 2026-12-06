@@ -26,6 +26,8 @@ public:
   static constexpr int MaxTreeNodes = 256;
 
   bool Open(std::string_view path);
+  bool Save();
+  bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
   YamlDocument &GetDocument() { return m_document; }
@@ -44,6 +46,10 @@ private:
   void ShowStatus(std::string_view message);
   void ClearPreview();
   Handle<UIElement> ShowPreview();
+  void RequestOpen(std::string_view path);
+  void RefreshModified();
+  void Reopen();
+  int FindSelectedNodeIndex() const;
   void InspectSelection();
   void ClearTree();
   void BuildTree(Handle<UIElement> previewRoot);
@@ -64,6 +70,9 @@ private:
   Handle<UIElement> m_treeElements[MaxTreeNodes]{};
   Handle<UIInspector> m_inspector;
   Handle<UITreeNode> m_inspectedNode;
+  Handle<UIButton> m_saveButton;
+  bool m_isModified = false;
+  std::string m_discardConfirmationPath;
   int m_treeNodeCount = 0;
   Handle<UIButton> m_assetButtons[MaxListedAssets]{};
   std::string_view m_assetPaths[MaxListedAssets]{};

@@ -33,7 +33,8 @@ layout de l'éditeur).
 - `status` (`UIText`) : dernier avertissement ou dernière erreur ;
 - `tree` (`UITreeView`) : arbre des éléments de l'asset ouvert ;
 - `preview` (`UIElement`, `clip_children`) : aperçu de l'asset ouvert ;
-- `inspector` (`UIInspector`) : champs de l'élément sélectionné dans l'arbre.
+- `inspector` (`UIInspector`) : champs de l'élément sélectionné dans l'arbre ;
+- `save` (`UIButton`) : sauvegarde l'asset ouvert.
 
 Au plus `MaxListedAssets` (32) assets sont listés ; au-delà, le statut le
 signale. Cliquer un bouton ouvre l'asset (`Open(path)`) : son fichier est
@@ -62,5 +63,19 @@ niveau par nœud), ses champs sont relevés avec `FieldNameCollector` sur son
 `Describe`, et l'inspecteur édite le mapping YAML du nœud (voir
 [ui.md](ui.md#inspecteur)). Une surcharge d'instance sans `type` est donc
 inspectée avec les champs de l'élément qu'elle surcharge. Les modifications
-vont dans le document de l'éditeur, pas encore dans le fichier ni dans
-l'aperçu.
+vont dans le document de l'éditeur (statut « Modifié, non sauvegardé »).
+
+`Save()` (bouton `save`) écrit le document dans le fichier de l'asset, puis
+valide tous les assets en lançant le binaire de l'éditeur avec `--validate`
+dans un processus à part : les `Fatal` des chargeurs restent dans ce
+processus. Ainsi, les assets qui utilisent celui-ci sont vérifiés aussi.
+
+- Validation échouée : l'ancien contenu du fichier est remis, le message du
+  validateur (fichier, ligne, colonne) s'affiche dans le statut, et les
+  modifications restent dans l'éditeur pour être corrigées.
+- Validation réussie : l'asset est rechargé (`AssetManager::Reload`), puis
+  rouvert (document relu, aperçu et arbre reconstruits, même nœud
+  sélectionné). Les autres assets qui l'utilisent ne sont pas rechargés.
+
+Ouvrir un autre asset avec des modifications non sauvegardées demande un
+second clic pour les abandonner.

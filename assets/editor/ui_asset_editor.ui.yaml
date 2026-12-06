@@ -20,7 +20,7 @@ children:
     type: UIText
     anchor_max: [1, 0]
     position: [296, 8]
-    size: [-304, 32]
+    size: [-440, 32]
     font: assets/fonts/alagard.ttf
     character_size: 24
     alignment: [0, 0.5]
@@ -51,3 +51,12 @@ children:
     size: [392, -88]
     font: assets/fonts/alagard.ttf
     label_width: 130
+  save:
+    type: assets/ui/text_button.ui.yaml
+    anchor_min: [1, 0]
+    anchor_max: [1, 0]
+    pivot: [1, 0]
+    position: [-8, 8]
+    size: [120, 32]
+    children:
+      label: {string: "Sauvegarder"}
