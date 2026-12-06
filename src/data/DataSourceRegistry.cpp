@@ -18,6 +18,16 @@ int zorynth::DataSourceRegistry::CollectUnused() {
   return collected;
 }
 
+zorynth::DataSourceAccess
+zorynth::DataSourceRegistry::AcquireDeclared(std::string_view name) {
+  const DataSourceDeclaration *declaration = DataSourceDeclaration::Find(name);
+  if (declaration == nullptr) {
+    Fatal("DataSourceRegistry::AcquireDeclared: unknown source '" +
+          std::string(name) + "'");
+  }
+  return DataSourceAccess(declaration->FindOrCreate(*this));
+}
+
 zorynth::DataSourceBase &
 zorynth::DataSourceRegistry::FindOrCreateDeclared(std::string_view name,
                                                   DataSourceTypeId valueType) {
