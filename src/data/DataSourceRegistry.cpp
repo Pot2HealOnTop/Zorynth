@@ -1,45 +1,20 @@
 #include "data/DataSourceRegistry.h"
 #include "core/Fatal.h"
 #include <string>
+#include <utility>
 
-zorynth::DataSourceRegistry::~DataSourceRegistry() {
-  for (int index = 0; index < m_count; index++) {
-    m_entries[index].Source->m_registry = nullptr;
+int zorynth::DataSourceRegistry::CollectUnused() {
+  int collected = 0;
+  for (int index = m_count - 1; index >= 0; index--) {
+    if (m_entries[index].Source->IsUsed()) {
+      continue;
+    }
+    m_count--;
+    m_entries[index] = std::move(m_entries[m_count]);
+    m_entries[m_count] = Entry{};
+    collected++;
   }
-}
-
-void zorynth::DataSourceRegistry::RegisterSource(std::uint64_t key,
-                                                 std::string_view name,
-                                                 DataSourceBase &source) {
-  if (source.m_registry != nullptr) {
-    Fatal("DataSourceRegistry::Register: source '" + std::string(name) +
-          "' is already registered");
-  }
-  const int existing = FindEntry(key);
-  if (existing >= 0) {
-    Fatal("DataSourceRegistry::Register: key '" + std::string(name) +
-          "' collides with '" + std::string(m_entries[existing].Name) + "'");
-  }
-  if (m_count >= MaxSources) {
-    Fatal("DataSourceRegistry::Register: too many sources");
-  }
-  Entry &entry = m_entries[m_count];
-  entry.Key = key;
-  entry.Name = name;
-  entry.Source = &source;
-  m_count++;
-  source.m_registry = this;
-}
-
-void zorynth::DataSourceRegistry::Unregister(DataSourceBase &source) {
-  const int entryIndex = FindEntry(source);
-  if (entryIndex < 0) {
-    Fatal("DataSourceRegistry::Unregister: source is not registered here");
-  }
-  m_count--;
-  m_entries[entryIndex] = m_entries[m_count];
-  m_entries[m_count] = Entry{};
-  source.m_registry = nullptr;
+  return collected;
 }
 
 zorynth::DataSourceBase *
@@ -50,12 +25,31 @@ zorynth::DataSourceRegistry::FindSource(std::uint64_t key,
   if (entryIndex < 0) {
     return nullptr;
   }
-  DataSourceBase *source = m_entries[entryIndex].Source;
-  if (source->GetValueType() != valueType) {
-    Fatal("DataSourceRegistry::Find: source '" + std::string(name) +
+  const Entry &entry = m_entries[entryIndex];
+  if (entry.Name != name) {
+    Fatal("DataSourceRegistry: key '" + std::string(name) +
+          "' collides with '" + std::string(entry.Name) + "'");
+  }
+  if (entry.Source->GetValueType() != valueType) {
+    Fatal("DataSourceRegistry: source '" + std::string(name) +
           "' holds another value type");
   }
-  return source;
+  return entry.Source.get();
+}
+
+zorynth::DataSourceBase &
+zorynth::DataSourceRegistry::AddSource(std::uint64_t key, std::string_view name,
+                                       std::unique_ptr<DataSourceBase> source) {
+  if (m_count >= MaxSources) {
+    Fatal("DataSourceRegistry: too many sources, cannot add '" +
+          std::string(name) + "'");
+  }
+  Entry &entry = m_entries[m_count];
+  entry.Key = key;
+  entry.Name = name;
+  entry.Source = std::move(source);
+  m_count++;
+  return *entry.Source;
 }
 
 int zorynth::DataSourceRegistry::FindEntry(std::uint64_t key) const {
@@ -67,11 +61,7 @@ int zorynth::DataSourceRegistry::FindEntry(std::uint64_t key) const {
   return -1;
 }
 
-int zorynth::DataSourceRegistry::FindEntry(const DataSourceBase &source) const {
-  for (int index = 0; index < m_count; index++) {
-    if (m_entries[index].Source == &source) {
-      return index;
-    }
-  }
-  return -1;
+void zorynth::DataSourceRegistry::FatalNotValueSource(std::string_view name) {
+  Fatal("DataSourceRegistry::AcquireValue: source '" + std::string(name) +
+        "' is not a value source");
 }

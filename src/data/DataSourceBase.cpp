@@ -1,6 +1,5 @@
 #include "data/DataSourceBase.h"
 #include "core/Fatal.h"
-#include "data/DataSourceRegistry.h"
 #include "data/IDataSourceListener.h"
 
 zorynth::DataSourceBase::DataSourceBase(DataSourceTypeId valueType)
@@ -10,9 +9,6 @@ zorynth::DataSourceBase::~DataSourceBase() {
   if (m_listenerCount > 0) {
     Fatal("DataSourceBase::~DataSourceBase: destroyed while listeners are "
           "still subscribed");
-  }
-  if (m_registry != nullptr) {
-    m_registry->Unregister(*this);
   }
 }
 
@@ -39,6 +35,13 @@ void zorynth::DataSourceBase::Unsubscribe(IDataSourceListener &listener) {
   m_listenerCount--;
   m_listeners[m_listenerCount] = nullptr;
   listener.m_subscriptionCount--;
+}
+
+void zorynth::DataSourceBase::RemoveUse() {
+  if (m_useCount <= 0) {
+    Fatal("DataSourceBase::RemoveUse: source has no use to remove");
+  }
+  m_useCount--;
 }
 
 bool zorynth::DataSourceBase::IsSubscribed(
