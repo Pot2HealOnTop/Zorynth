@@ -240,7 +240,7 @@ children:
 - `children` est un mapping d'ids d'éléments, dans l'ordre d'ajout (donc de
   dessin et de mise en page). Un id est unique dans tout le fichier
   (minuscules, chiffres, `_`). Au plus `UIElement::MaxChildren` enfants par
-  élément et `UIAsset::MaxElements` (256) éléments en tout.
+  élément et `UILayout::MaxElements` (256) éléments en tout.
 - Chaque enfant a un `type` : le nom d'enregistrement de l'élément
   (`UIElementRegistration`) ou le chemin d'un UI asset (voir
   [Éléments en YAML](#éléments-en-yaml)). Les autres clés sont ses champs
@@ -298,7 +298,14 @@ children:
 ```yaml
 children:
   health: {type: assets/ui/labeled_bar.ui.yaml}
-  mana: {type: assets/ui/labeled_bar.ui.yaml}
+  mana:
+    type: assets/ui/labeled_bar.ui.yaml
+    size: [200, 24]
+    sources:
+      bar.value: {type: float, value: 0.25}
+    children:
+      label: {font: assets/fonts/alagard.ttf}
+      icon: {type: UIPanel}
 ```
 
 - La racine de l'asset peut déclarer `type` : la classe C++ de l'élément
@@ -309,8 +316,18 @@ children:
   lui applique l'asset. `ApplyTo` sur un élément d'un autre type est
   `Fatal` : un asset avec un `type` de racine autre qu'un écran ne peut pas
   être empilé comme écran.
-- Pour l'instant, l'élément ne prend que `type` : pas d'autre champ ni
-  d'enfants à l'endroit où on l'utilise.
+- L'instance (l'endroit où on l'utilise) est un niveau de plus après ceux
+  de l'asset, avec les règles de l'héritage `parent:` : champs de la racine
+  écrasés, listes remplacées, `sources` par nom, `children` par id (un id
+  de l'asset sans `type`, un nouvel id avec). Si l'écran qui l'utilise
+  hérite d'un autre, ses surcharges de l'instance s'ajoutent à leur tour.
+- Comme dans un fichier enfant, les ids d'une surcharge d'instance et `self`
+  désignent l'intérieur de l'élément : les éléments de l'écran qui
+  l'utilise n'y sont pas visibles.
+- `UILayout` (`src/assets/UILayout.h`) porte l'arbre fusionné d'un asset ;
+  chaque instance a la sienne, construite au chargement de l'asset qui
+  l'utilise (niveaux de l'asset utilisé puis surcharges). Au plus
+  `UILayout::MaxLayers` (16) niveaux par élément.
 - Un asset qui se contient lui-même, directement ou non, est refusé ;
   l'imbrication est limitée à `UIAsset::MaxNestingDepth` (16) assets.
 - La validation instancie les assets qui ont un `type` de racine au lieu de
