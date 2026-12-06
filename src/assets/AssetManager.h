@@ -31,6 +31,7 @@ class AssetManager {
 public:
   static constexpr std::size_t MaxAssets = 512;
   static constexpr std::size_t TableSize = MaxAssets * 2;
+  static constexpr std::size_t MaxRetiredAssets = 64;
 
   AssetManager() = default;
   AssetManager(const AssetManager &) = delete;
@@ -74,6 +75,11 @@ public:
     return AssetHandle<T>(static_cast<const T &>(entry.Instance.Get()));
   }
 
+  template <typename T> [[nodiscard]] AssetHandle<T> Reload(AssetKey<T> key) {
+    Retire(GetEntry(key.GetValue(), GetAssetTypeId<T>()));
+    return Load(key);
+  }
+
   template <typename T>
   [[nodiscard]] AssetHandle<T> Lock(AssetKey<T> key) const {
     if (key.IsNull()) {
@@ -110,6 +116,7 @@ public:
   std::size_t CollectUnused();
 
   std::size_t GetCount() const { return m_count; }
+  std::size_t GetRetiredCount() const { return m_retiredCount; }
 
 private:
   struct Entry {
@@ -133,11 +140,15 @@ private:
   static void InsertSortedByPath(const Entry *(&sorted)[MaxAssets],
                                  std::size_t count, const Entry &entry);
   std::size_t CollectUnusedPass();
+  std::size_t CollectUnusedRetired();
+  void Retire(Entry &entry);
   [[noreturn]] static void FatalLoadFailed(const Entry &entry);
 
   ZObjectRegistry m_registry;
   Entry m_entries[TableSize]{};
   std::size_t m_count = 0;
+  OwningHandle<Asset> m_retired[MaxRetiredAssets]{};
+  std::size_t m_retiredCount = 0;
 };
 } // namespace zorynth
 
