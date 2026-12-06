@@ -79,6 +79,8 @@ public:
   Handle<const UIElement> GetChild(std::size_t index) const;
 
   LocalDataSources &GetLocalSources();
+  void PassSource(std::string_view name, DataSourceBase &source);
+  void PassSource(std::string_view name, DataSourceAccess access);
   DataSourceTypeId FindLocalType(std::string_view name) const override;
   DataSourceBase *FindLocalSource(std::string_view name) const override;
   bool IsLocalWritable(std::string_view name) const override;
@@ -132,6 +134,7 @@ private:
                            const GameContext &context, UIElement &self);
   static void ExecuteCommands(const std::unique_ptr<UICommandList> &commands);
   static void UnbindCommands(const std::unique_ptr<UICommandList> &commands);
+  void CheckPassedSource(std::string_view name) const;
 
   friend class UIRoot;
 

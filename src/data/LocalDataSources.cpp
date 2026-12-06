@@ -40,7 +40,7 @@ zorynth::LocalDataSources::FindType(std::string_view name) const {
 zorynth::DataSourceBase *
 zorynth::LocalDataSources::FindSource(std::string_view name) const {
   const int index = FindEntry(name, m_count);
-  return index < 0 ? nullptr : m_entries[index].Source.get();
+  return index < 0 ? nullptr : GetSource(m_entries[index]);
 }
 
 bool zorynth::LocalDataSources::IsWritable(std::string_view name) const {
@@ -48,11 +48,34 @@ bool zorynth::LocalDataSources::IsWritable(std::string_view name) const {
   return index >= 0 && m_entries[index].Filter == nullptr;
 }
 
+zorynth::LocalDataSources::~LocalDataSources() {
+  for (int index = 0; index < m_count; index++) {
+    ForgetPassed(m_entries[index]);
+  }
+}
+
+void zorynth::LocalDataSources::Pass(std::string_view name,
+                                     DataSourceBase &source) {
+  Entry &entry = FindPassedEntry(name, source);
+  entry.PassedSource = &source;
+  if (!source.IsSubscribed(*this)) {
+    source.Subscribe(*this);
+  }
+}
+
+void zorynth::LocalDataSources::Pass(std::string_view name,
+                                     DataSourceAccess access) {
+  Entry &entry = FindPassedEntry(name, access.GetSource());
+  entry.PassedSource = &access.GetSource();
+  entry.PassedAccess = std::move(access);
+}
+
 void zorynth::LocalDataSources::CreateFiltered(
     DataSourceRegistry &registry, const IDataSourceScope *parentScope) {
   for (int index = 0; index < m_count; index++) {
     Entry &entry = m_entries[index];
-    if (entry.Filter != nullptr && entry.Source == nullptr) {
+    if (entry.Filter != nullptr && entry.Source == nullptr &&
+        entry.PassedSource == nullptr) {
       CreateEntry(entry, index, registry, parentScope);
     }
   }
@@ -89,6 +112,45 @@ zorynth::LocalDataSources::AddEntry(std::string_view name,
   return entry;
 }
 
+zorynth::LocalDataSources::Entry &
+zorynth::LocalDataSources::FindPassedEntry(std::string_view name,
+                                           const DataSourceBase &source) {
+  const int index = FindEntry(name, m_count);
+  if (index < 0) {
+    Fatal("LocalDataSources::Pass: no local source '" + std::string(name) +
+          "' to pass a source to");
+  }
+  Entry &entry = m_entries[index];
+  if (source.GetValueType() != entry.ValueType) {
+    Fatal("LocalDataSources::Pass: source passed to '" + std::string(name) +
+          "' holds another value type");
+  }
+  ForgetPassed(entry);
+  return entry;
+}
+
+void zorynth::LocalDataSources::ForgetPassed(Entry &entry) {
+  DataSourceBase *passed = entry.PassedSource;
+  entry.PassedSource = nullptr;
+  if (passed == nullptr || entry.PassedAccess.IsValid()) {
+    entry.PassedAccess.Reset();
+    return;
+  }
+  for (int index = 0; index < m_count; index++) {
+    if (m_entries[index].PassedSource == passed &&
+        !m_entries[index].PassedAccess.IsValid()) {
+      return;
+    }
+  }
+  passed->Unsubscribe(*this);
+}
+
+zorynth::DataSourceBase *
+zorynth::LocalDataSources::GetSource(const Entry &entry) {
+  return entry.PassedSource != nullptr ? entry.PassedSource
+                                       : entry.Source.get();
+}
+
 int zorynth::LocalDataSources::FindEntry(std::string_view name,
                                          int entryCount) const {
   for (int index = 0; index < entryCount; index++) {
@@ -107,7 +169,7 @@ void zorynth::LocalDataSources::CreateEntry(
     const std::string &paramName = entry.ParamNames[param];
     const int earlier = FindEntry(paramName, entryIndex);
     if (earlier >= 0) {
-      params[param] = m_entries[earlier].Source.get();
+      params[param] = GetSource(m_entries[earlier]);
     } else if (parentScope != nullptr &&
                parentScope->FindLocalType(paramName) != nullptr) {
       params[param] = parentScope->FindLocalSource(paramName);
