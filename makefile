@@ -19,7 +19,8 @@ LDFLAGS      :=
 MODE ?= release
 
 ifeq ($(MODE),debug)
-    CXXFLAGS := $(CXXSTD) $(WARNINGS) -g -O0 -fsanitize=address,undefined
+    CXXFLAGS := $(CXXSTD) $(WARNINGS) -g -O0 -fsanitize=address,undefined \
+                -DZORYNTH_DEBUG
     LDFLAGS  += -fsanitize=address,undefined
     TARGET   := $(BIN_DIR)/$(NAME)-debug
 else

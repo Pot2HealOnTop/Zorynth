@@ -179,7 +179,8 @@ avec un drapeau modal (`SetModal`, champ `modal`).
 `UIDemoScreen` (`src/debug/UIDemoScreen.h`) montre les éléments de base :
 écran modal, panneau centré, conteneurs, texte en Alagard, barre de
 progression et boutons (`-` et `+` changent la barre par dixièmes, `Fermer`
-ou `Échap` ferment l'écran). `F3` (`ToggleUIDemo`) l'ouvre ou le ferme ;
+ou `Échap` ferment l'écran). En debug, `F3` (`ToggleUIDemo`) l'ouvre ou le
+ferme ;
 ouvert, il prend `WASD` et les flèches au déplacement.
 
 ### Focus et navigation

@@ -31,9 +31,11 @@ void zorynth::Game::Update() {
     }
 
     m_inputManager.Update(m_window);
-    if (m_inputManager.GetActionMap().ToggleUIDemo.IsPressedThisFrame()) {
+#ifdef ZORYNTH_DEBUG
+    if (m_inputManager.GetDebugActionMap().ToggleUIDemo.IsPressedThisFrame()) {
       ToggleUIDemo();
     }
+#endif
     m_ui.Update(context);
     m_scene.Update(context);
 

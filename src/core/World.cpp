@@ -51,9 +51,12 @@ zorynth::World::Spawn(const AssetHandle<EntityAsset> &asset) {
 void zorynth::World::Initialize(GameContext &context) { FlushSpawn(context); }
 
 void zorynth::World::Update(GameContext &context) {
-  if (context.Input.GetActionMap().ToggleDebugPhysics.IsPressedThisFrame()) {
+#ifdef ZORYNTH_DEBUG
+  if (context.Input.GetDebugActionMap()
+          .ToggleDebugPhysics.IsPressedThisFrame()) {
     m_physics.SetDebugDrawEnabled(!m_physics.IsDebugDrawEnabled());
   }
+#endif
   for (std::size_t index = 0; index < m_entityCount; index++) {
     Entity &entity = m_entities[index].Get();
     if (!entity.m_isPendingDestroy) {
