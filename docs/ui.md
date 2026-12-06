@@ -20,6 +20,11 @@ entités ni components.
   d'asset (il peut la trouver par son nom, pas ses enfants), et
   `FindAssetRoot()` remonte à la plus proche racine d'asset parmi l'élément
   et ses ancêtres (la racine de l'arbre sinon).
+- Découpe : avec `clip_children: true` (`SetClippingChildren`), les enfants
+  ne sont dessinés que dans le rectangle de l'élément (scissor de la vue
+  SFML, combiné avec celui d'un ancêtre qui découpe aussi). Un point hors
+  de ce rectangle ne touche pas les enfants (`IsPointUnclipped`) : ni clic ni
+  survol. L'élément lui-même n'est pas découpé.
 - Retrait : `RemoveChild(child)` ou `Destroy()` sont différés au début du
   prochain `Update` du parent, qui nettoie puis détruit l'enfant.
 - Cycle de vie : `Initialize`, `Update` et `CleanUp` sont récursifs. Un enfant
@@ -73,6 +78,33 @@ invisible ne prend pas de place.
 
 Pour écrire un autre conteneur, surcharger `LayoutChildren()` et placer chaque
 enfant avec `PlaceChild(index, rect)`.
+
+### Vue défilante
+
+`UIScrollView` (`src/ui/UIScrollView.h`) est un `VerticalContainer` qui
+découpe ses enfants (`clip_children` vrai par défaut) et les fait défiler
+quand leur hauteur totale (`GetContentHeight()`, padding compris) dépasse la
+sienne :
+
+- la molette (action `Wheel`) au-dessus de la vue la fait défiler de
+  `scroll_step` (32 par défaut) par cran. `UIRoot` donne la molette à
+  l'élément le plus profond sous la souris qui la prend (hook `OnScroll`) :
+  une vue dont le contenu tient ne la prend pas, elle passe à la vue
+  parente ;
+- quand le focus arrive sur un de ses descendants (navigation au clavier ou
+  par code), la vue défile juste assez pour le montrer entièrement, marges
+  comprises ;
+- par code : `ScrollTo(décalage)`, `ScrollBy(delta)`, `GetScroll()` ; le
+  décalage reste entre 0 et la hauteur du contenu moins celle de la vue.
+
+```yaml
+list:
+  type: UIScrollView
+  size: [0, 92]
+  spacing: 4
+  children:
+    item_1: {type: assets/ui/text_button.ui.yaml, size: [0, 28]}
+```
 
 ## Éléments
 
@@ -415,7 +447,7 @@ donc ni les actions de jeu ni l'update des écrans qu'il porte.
 L'écran de démo (`assets/screens/ui_demo.ui.yaml`) montre les éléments de
 base : écran modal, panneau centré, conteneurs, texte en Alagard, barre de
 progression, boutons (`-` et `+` changent la barre par dixièmes entre 0 et
-100 %, `Fermer` ou `Échap` ferment l'écran) et un champ de texte. En debug, `F3` (`ToggleUIDemo`)
+100 %, `Fermer` ou `Échap` ferment l'écran) un champ de texte et une liste défilante (`UIScrollView`). En debug, `F3` (`ToggleUIDemo`)
 l'ouvre ou le ferme ; ouvert, il prend `WASD` et les flèches au déplacement.
 
 Il est entièrement décrit en YAML, sans classe C++ : c'est un `UIScreen`
@@ -469,11 +501,14 @@ enfants). À chaque `Update`, après la mise en page :
   - souris (`Pointer`, converti avec `MapPixelToUI`) : quand elle bouge, le
     candidat survolé prend le focus ; `Click` donne le focus au candidat sous
     la souris et appelle son `OnSubmit`. En cas de chevauchement, le dernier
-    dessiné (le plus profond) gagne.
+    dessiné (le plus profond) gagne. Un candidat découpé par un ancêtre
+    (`clip_children`) n'est touché que dans la partie visible ;
+  - molette (`Wheel`) : `OnScroll` du plus profond élément sous la souris
+    qui la prend (voir [Vue défilante](#vue-défilante)).
 
 Les mêmes effets sont appelables par code : `Navigate(direction)`,
-`Submit()`, `Cancel()`, `PointAt(point)` et `ClickAt(point)` (points en
-coordonnées UI).
+`Submit()`, `Cancel()`, `PointAt(point)`, `ClickAt(point)` et
+`ScrollAt(point, delta)` (points en coordonnées UI).
 
 ### Ordre dans la boucle
 

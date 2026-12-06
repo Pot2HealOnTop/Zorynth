@@ -26,6 +26,7 @@ protected:
   explicit UIContainer(Axis axis) : m_axis(axis) {}
 
   void LayoutChildren() override;
+  float LayoutChildrenIn(sf::FloatRect rect);
 
 private:
   sf::FloatRect ComputeSlot(sf::FloatRect innerRect, float offset,

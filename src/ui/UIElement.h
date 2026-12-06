@@ -111,6 +111,12 @@ public:
   void SetVisible(bool isVisible) { m_isVisible = isVisible; }
   bool IsVisible() const { return m_isVisible; }
 
+  void SetClippingChildren(bool isClippingChildren) {
+    m_isClippingChildren = isClippingChildren;
+  }
+  bool IsClippingChildren() const { return m_isClippingChildren; }
+  bool IsPointUnclipped(sf::Vector2f point) const;
+
   void SetUpdateEnabled(bool isUpdateEnabled) {
     m_isUpdateEnabled = isUpdateEnabled;
   }
@@ -133,6 +139,7 @@ protected:
   virtual void OnFocusGained() {}
   virtual void OnFocusLost() {}
   virtual void OnSubmit() {}
+  virtual bool OnScroll(float) { return false; }
 
 private:
   static void BindCommands(const std::unique_ptr<UICommandList> &commands,
@@ -145,6 +152,7 @@ private:
 
   void SetFocused(bool isFocused);
   void draw(sf::RenderTarget &target, sf::RenderStates states) const final;
+  void DrawChildren(sf::RenderTarget &target, sf::RenderStates states) const;
   void FlushRemove(const GameContext &context);
   std::size_t FindChildIndex(Handle<const UIElement> child) const;
   Handle<UIElement> FindDescendant(std::string_view name);
@@ -167,6 +175,7 @@ private:
   sf::Vector2f m_size{};
   sf::FloatRect m_rect{};
   bool m_isVisible = true;
+  bool m_isClippingChildren = false;
   bool m_isUpdateEnabled = true;
   bool m_isInitialized = false;
   bool m_isFocusable = false;

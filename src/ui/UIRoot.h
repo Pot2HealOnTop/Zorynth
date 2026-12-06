@@ -86,6 +86,7 @@ public:
   void Cancel();
   void PointAt(sf::Vector2f point);
   void ClickAt(sf::Vector2f point);
+  void ScrollAt(sf::Vector2f point, float delta);
 
 private:
   static void ApplyLayout(UIScreen &screen, const UIAsset &layout,
@@ -105,6 +106,7 @@ private:
   void HandleKeyboard(const action::UI &actions);
   Handle<UIElement> FindFocusableAt(sf::Vector2f point) const;
   void HandleMouse(const action::UI &actions);
+  bool ScrollWithin(UIElement &element, sf::Vector2f point, float delta);
 
   ZObjectRegistry m_registry{};
   OwningHandle<UIElement> m_root;

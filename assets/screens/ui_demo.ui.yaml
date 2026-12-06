@@ -12,7 +12,7 @@ children:
         anchor_min: [0.5, 0.5]
         anchor_max: [0.5, 0.5]
         pivot: [0.5, 0.5]
-        size: [320, 248]
+        size: [320, 352]
         background_color: [30, 30, 40]
         outline_color: [200, 200, 220]
         outline_thickness: 2
@@ -63,6 +63,41 @@ children:
                 size: [0, 40]
                 string: "Joueur"
                 font: assets/fonts/alagard.ttf
+              list:
+                type: UIScrollView
+                size: [0, 92]
+                spacing: 4
+                children:
+                  item_1:
+                    type: assets/ui/text_button.ui.yaml
+                    size: [0, 28]
+                    children:
+                      label: {string: "Element 1"}
+                  item_2:
+                    type: assets/ui/text_button.ui.yaml
+                    size: [0, 28]
+                    children:
+                      label: {string: "Element 2"}
+                  item_3:
+                    type: assets/ui/text_button.ui.yaml
+                    size: [0, 28]
+                    children:
+                      label: {string: "Element 3"}
+                  item_4:
+                    type: assets/ui/text_button.ui.yaml
+                    size: [0, 28]
+                    children:
+                      label: {string: "Element 4"}
+                  item_5:
+                    type: assets/ui/text_button.ui.yaml
+                    size: [0, 28]
+                    children:
+                      label: {string: "Element 5"}
+                  item_6:
+                    type: assets/ui/text_button.ui.yaml
+                    size: [0, 28]
+                    children:
+                      label: {string: "Element 6"}
               close:
                 type: assets/ui/text_button.ui.yaml
                 size: [0, 40]
