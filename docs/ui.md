@@ -48,8 +48,9 @@ counter:
   init: {command: add, params: [{source: demo.count}, 1]}
 ```
 - Dessin : surcharger `DrawSelf`. L'élément se dessine puis dessine ses
-  enfants dans l'ordre ; un élément invisible (`SetVisible(false)`) ne dessine
-  ni lui ni ses enfants.
+  enfants dans l'ordre, puis `DrawOverlay` (par-dessus ses enfants, hors de
+  leur découpe) ; un élément invisible (`SetVisible(false)`) ne dessine ni
+  lui ni ses enfants.
 - Auto-enregistrement : chaque type d'élément s'enregistre depuis son propre
   `.cpp`, en une ligne, pour être créé par nom plus tard :
 
@@ -98,7 +99,14 @@ sienne :
   par code), la vue défile juste assez pour le montrer entièrement, marges
   comprises ;
 - par code : `ScrollTo(décalage)`, `ScrollBy(delta)`, `GetScroll()` ; le
-  décalage reste entre 0 et la hauteur du contenu moins celle de la vue.
+  décalage reste entre 0 et la hauteur du contenu moins celle de la vue ;
+- quand le contenu dépasse (`HasVerticalOverflow()`), une barre de
+  défilement est dessinée sur le bord droit, par-dessus les enfants, qui sont
+  placés à côté (largeur réduite de `scrollbar_width`, 8 par défaut, 0 pour
+  ne pas en avoir). Sa poignée a une longueur proportionnelle à la part
+  visible (au moins `MinThumbLength`, 16) ; la faire glisser fait défiler, et
+  cliquer ailleurs sur la piste y centre la poignée puis la fait glisser.
+  Couleurs : `track_color` (piste) et `thumb_color` (poignée).
 
 ```yaml
 list:
@@ -565,11 +573,17 @@ enfants). À chaque `Update`, après la mise en page :
     dessiné (le plus profond) gagne. Un candidat découpé par un ancêtre
     (`clip_children`) n'est touché que dans la partie visible ;
   - molette (`Wheel`) : `OnScroll` du plus profond élément sous la souris
-    qui la prend (voir [Vue défilante](#vue-défilante)).
+    qui la prend (voir [Vue défilante](#vue-défilante)) ;
+  - glisser : au clic, avant tout, le plus profond élément sous la souris
+    qui le prend (`OnPointerPressed(point)` vrai) capture le pointeur ; tant
+    que `Click` reste enfoncé, il reçoit `OnPointerDragged(point)` à chaque
+    frame, puis `OnPointerReleased()`. Pendant la capture, ni survol ni clic
+    ni molette. Aucun ne le prend : clic normal ci-dessus.
 
 Les mêmes effets sont appelables par code : `Navigate(direction)`,
-`Submit()`, `Cancel()`, `PointAt(point)`, `ClickAt(point)` et
-`ScrollAt(point, delta)` (points en coordonnées UI).
+`Submit()`, `Cancel()`, `PointAt(point)`, `ClickAt(point)`,
+`ScrollAt(point, delta)`, `PressAt(point)`, `DragTo(point)` et
+`ReleasePointer()` (points en coordonnées UI).
 
 ### Ordre dans la boucle
 
