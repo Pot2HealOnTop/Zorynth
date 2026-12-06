@@ -54,6 +54,15 @@ public:
     return SoftAsset<T>::FromKeyValue(RegisterFile(path, GetAssetTypeId<T>()));
   }
 
+  template <typename T>
+  int RegisterUnlistedFiles(std::string_view folder,
+                            std::string_view extension) {
+    return RegisterUnlistedFiles(folder, extension, GetAssetTypeId<T>());
+  }
+
+  std::size_t GetRuntimeFileCount() const { return m_runtimePathCount; }
+  std::string_view GetRuntimeFile(std::size_t index) const;
+
   template <typename T> bool Contains(AssetKey<T> key) const {
     return Find(key.GetValue(), GetAssetTypeId<T>()) != nullptr;
   }
@@ -137,6 +146,9 @@ private:
   void Register(std::uint64_t key, std::string_view path, std::string_view name,
                 std::uint32_t tags, AssetTypeId type);
   std::uint64_t RegisterFile(std::string_view path, AssetTypeId type);
+  int RegisterUnlistedFiles(std::string_view folder, std::string_view extension,
+                            AssetTypeId type);
+  bool IsRegistered(std::string_view path) const;
   std::size_t FindSlot(std::uint64_t key) const;
   const Entry *Find(std::uint64_t key, AssetTypeId type) const;
   const Entry &Get(std::uint64_t key, AssetTypeId type) const;
