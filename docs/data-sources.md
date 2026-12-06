@@ -345,6 +345,45 @@ FilteredDataSourceDeclaration declaration("ui.health_ratio", ratio, params, 2);
 - Pour un autre genre de source, dériver de `DynamicDataSourceDeclaration` et
   surcharger `CreateSource(registre)`.
 
+## Sources locales de l'UI
+
+Une source que seul l'UI utilise peut être déclarée en YAML ; une source lue
+ou écrite par le gameplay se déclare en C++. Dans un UI asset, la clé
+`sources` d'un élément déclare des sources locales, possédées par l'élément
+(`LocalDataSources`, `src/data/LocalDataSources.h`) :
+
+```yaml
+sources:
+  demo.progress: {type: float, value: 0.5}
+  demo.label: {filter: percent, params: [demo.progress]}
+children:
+  bar: {type: UIProgressBar, progress: {source: demo.progress}}
+  label: {type: UIText, string: {source: demo.label}}
+```
+
+- Source simple : `type` (un type de valeur enregistré, voir
+  [Types de valeur par nom](#types-de-valeur-par-nom)) et `value`, la valeur
+  de départ (optionnelle). Elle est créée à la lecture de l'asset.
+- Source filtrée : `filter` (un filtre enregistré) et `params`, la liste des
+  noms des sources paramètres, dans l'ordre du filtre. Elle est créée à
+  l'`Initialize` de l'élément et détruite à son `CleanUp`.
+- Nom : minuscules, chiffres, `_` et `.` ; unique sur un même élément, au
+  plus `LocalDataSources::MaxSources` (16) par élément.
+- Portée : une source est visible de son élément et de ses descendants. Un
+  nom (liaison d'un champ ou paramètre d'un filtre) est cherché dans les
+  sources de l'élément, puis de ses ancêtres, puis parmi les sources
+  déclarées globalement ; une source locale masque donc une source de même
+  nom plus haut. Sur un même élément, un paramètre doit être déclaré avant la
+  source filtrée qui l'utilise.
+- Tout est vérifié à la lecture, donc dès `--validate` : type ou filtre
+  inconnu, paramètre inconnu ou du mauvais type, liaison vers une source hors
+  de portée.
+
+En C++, une valeur liable se résout dans une portée avec
+`Bind(registre, portée)` (`IDataSourceScope` : `FindLocalType` et
+`FindLocalSource`), et un `YamlFieldReader` vérifie les liaisons dans la
+portée donnée par `SetDataSourceScope`.
+
 ## Sources du jeu
 
 Les clés partagées par plusieurs parties du jeu sont déclarées dans

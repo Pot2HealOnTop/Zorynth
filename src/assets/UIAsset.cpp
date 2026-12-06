@@ -1,15 +1,46 @@
 #include "assets/UIAsset.h"
 #include "assets/AssetDeclaration.h"
 #include "core/Handle.h"
+#include "data/DataSourceDeclaration.h"
+#include "data/DataSourceFilter.h"
+#include "data/DataSourceValueType.h"
+#include "data/LocalDataSources.h"
 #include "ui/UIElementType.h"
 #include "yaml/YamlFieldReader.h"
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <system_error>
+#include <utility>
 
 namespace {
 std::string Quote(std::string_view text) {
   return "'" + std::string(text) + "'";
+}
+
+bool IsValidSourceName(std::string_view name) {
+  if (name.empty()) {
+    return false;
+  }
+  for (const char character : name) {
+    const bool isLower = character >= 'a' && character <= 'z';
+    const bool isDigit = character >= '0' && character <= '9';
+    if (!isLower && !isDigit && character != '_' && character != '.') {
+      return false;
+    }
+  }
+  return true;
+}
+
+zorynth::DataSourceTypeId FindSourceType(const zorynth::UIElement &element,
+                                         std::string_view name) {
+  const zorynth::DataSourceTypeId local = element.FindLocalType(name);
+  if (local != nullptr) {
+    return local;
+  }
+  const zorynth::DataSourceDeclaration *declaration =
+      zorynth::DataSourceDeclaration::Find(name);
+  return declaration != nullptr ? declaration->GetValueType() : nullptr;
 }
 } // namespace
 
@@ -108,11 +139,113 @@ bool zorynth::UIAsset::HasId(std::string_view id) const {
   return false;
 }
 
-void zorynth::UIAsset::ApplyFields(UIElement &element, YamlNode description,
-                                   AssetManager &assets) {
+void zorynth::UIAsset::AddSources(UIElement &element, YamlNode sources,
+                                  AssetManager &assets) {
+  if (!sources.IsMapping()) {
+    sources.Fail("expected a mapping of data source names");
+  }
+  const int count = sources.GetCount();
+  for (int index = 0; index < count; index++) {
+    const YamlNode name = sources.GetKey(index);
+    const YamlNode description = sources.GetValue(index);
+    if (!IsValidSourceName(name.GetScalar())) {
+      name.Fail("data source name must be lowercase letters, digits, '_' "
+                "or '.'");
+    }
+    if (element.GetLocalSources().FindType(name.GetScalar()) != nullptr) {
+      name.Fail("data source " + Quote(name.GetScalar()) +
+                " is already declared on this element");
+    }
+    if (!description.IsMapping()) {
+      description.Fail("expected a mapping describing the data source");
+    }
+    if (description.Find(SourceFilterKey).IsValid()) {
+      AddFilteredSource(element, name, description);
+    } else if (description.Find(TypeKey).IsValid()) {
+      AddValueSource(element, name, description, assets);
+    } else {
+      description.Fail("expected a " + Quote(TypeKey) + " or a " +
+                       Quote(SourceFilterKey) + " key");
+    }
+  }
+}
+
+void zorynth::UIAsset::AddValueSource(UIElement &element, YamlNode name,
+                                      YamlNode description,
+                                      AssetManager &assets) {
+  const YamlNode typeName = description.Find(TypeKey);
+  const DataSourceValueType *type =
+      DataSourceValueType::Find(typeName.GetScalar());
+  if (type == nullptr) {
+    typeName.Fail("unknown data source value type " +
+                  Quote(typeName.GetScalar()));
+  }
   YamlFieldReader reader(description, assets);
   reader.Skip(TypeKey);
+  std::unique_ptr<DataSourceBase> source =
+      type->CreateValue(reader, SourceValueKey);
+  reader.CheckAllFieldsRead();
+  element.GetLocalSources().AddValue(name.GetScalar(), std::move(source));
+}
+
+void zorynth::UIAsset::AddFilteredSource(UIElement &element, YamlNode name,
+                                         YamlNode description) {
+  const int keyCount = description.GetCount();
+  for (int index = 0; index < keyCount; index++) {
+    const YamlNode key = description.GetKey(index);
+    if (key.GetScalar() != SourceFilterKey &&
+        key.GetScalar() != SourceParamsKey) {
+      key.Fail("unknown key " + Quote(key.GetScalar()) + ", expected " +
+               Quote(SourceFilterKey) + " or " + Quote(SourceParamsKey));
+    }
+  }
+  const YamlNode filterName = description.Find(SourceFilterKey);
+  const DataSourceFilter *filter =
+      DataSourceFilter::Find(filterName.GetScalar());
+  if (filter == nullptr) {
+    filterName.Fail("unknown filter " + Quote(filterName.GetScalar()));
+  }
+  const YamlNode params = description.Find(SourceParamsKey);
+  if (!params.IsValid() || !params.IsSequence()) {
+    description.Fail("expected a " + Quote(SourceParamsKey) +
+                     " sequence of data source names");
+  }
+  const int paramCount = params.GetCount();
+  if (paramCount != filter->GetParamCount()) {
+    params.Fail("filter " + Quote(filter->GetName()) + " takes " +
+                std::to_string(filter->GetParamCount()) + " params, got " +
+                std::to_string(paramCount));
+  }
+  std::string_view paramNames[DataSourceFilter::MaxParams];
+  for (int index = 0; index < paramCount; index++) {
+    const YamlNode param = params.GetItem(index);
+    paramNames[index] = param.GetScalar();
+    const DataSourceTypeId paramType =
+        FindSourceType(element, paramNames[index]);
+    if (paramType == nullptr) {
+      param.Fail("unknown data source " + Quote(paramNames[index]));
+    }
+    if (paramType != filter->GetParamType(index)) {
+      param.Fail("filter " + Quote(filter->GetName()) +
+                 " does not take the value type of " +
+                 Quote(paramNames[index]));
+    }
+  }
+  element.GetLocalSources().AddFiltered(name.GetScalar(), *filter, paramNames,
+                                        paramCount);
+}
+
+void zorynth::UIAsset::ApplyFields(UIElement &element, YamlNode description,
+                                   AssetManager &assets) {
+  const YamlNode sources = description.Find(SourcesKey);
+  if (sources.IsValid()) {
+    AddSources(element, sources, assets);
+  }
+  YamlFieldReader reader(description, assets);
+  reader.SetDataSourceScope(&element);
+  reader.Skip(TypeKey);
   reader.Skip(ChildrenKey);
+  reader.Skip(SourcesKey);
   element.Describe(reader);
   reader.CheckAllFieldsRead();
 }

@@ -171,6 +171,11 @@ health_bar: {type: UIProgressBar, progress: {source: player.health_ratio}}
 - Une source est liée à l'`Initialize` de l'élément, appliquée à chaque
   `Update` où elle a changé, et déliée à son `CleanUp`, comme
   `BindProgress` / `BindString` en C++.
+- Le nom d'une source est cherché d'abord dans les sources locales de
+  l'élément puis de ses ancêtres (clé `sources` d'un UI asset), ensuite parmi
+  les sources déclarées globalement (voir
+  [data-sources.md](data-sources.md#sources-locales-de-lui)). `UIElement`
+  implémente pour cela `IDataSourceScope`.
 - Le texte se lie aussi par code : `BindString(accès)` ou
   `BindString(source)`, `UnbindString()`, `IsStringBound()`. `SetString` reste
   utilisable, mais un changement de la source liée l'écrase ensuite.

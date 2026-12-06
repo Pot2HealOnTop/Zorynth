@@ -56,7 +56,7 @@ void zorynth::UIProgressBar::BindProgress(DataSource<float> &progress) {
 
 void zorynth::UIProgressBar::OnInitialize(const GameContext &context) {
   if (m_progressValue.HasSource()) {
-    m_progressValue.Bind(context.DataSources);
+    m_progressValue.Bind(context.DataSources, this);
   }
 }
 

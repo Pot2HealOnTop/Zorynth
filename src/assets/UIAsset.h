@@ -16,6 +16,10 @@ public:
   static constexpr int MaxElements = 256;
   static constexpr std::string_view TypeKey = "type";
   static constexpr std::string_view ChildrenKey = "children";
+  static constexpr std::string_view SourcesKey = "sources";
+  static constexpr std::string_view SourceValueKey = "value";
+  static constexpr std::string_view SourceFilterKey = "filter";
+  static constexpr std::string_view SourceParamsKey = "params";
 
   explicit UIAsset(AssetKey<UIAsset> key) : Asset(key) {}
 
@@ -28,6 +32,12 @@ private:
   void CollectChildren(YamlNode children);
   void AddId(YamlNode id);
   bool HasId(std::string_view id) const;
+  static void AddSources(UIElement &element, YamlNode sources,
+                         AssetManager &assets);
+  static void AddValueSource(UIElement &element, YamlNode name,
+                             YamlNode description, AssetManager &assets);
+  static void AddFilteredSource(UIElement &element, YamlNode name,
+                                YamlNode description);
   static void ApplyFields(UIElement &element, YamlNode description,
                           AssetManager &assets);
   static void AddChildren(UIElement &parent, YamlNode children,

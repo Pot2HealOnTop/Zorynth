@@ -1,5 +1,6 @@
 #include "ui/UIElement.h"
 #include "core/FieldVisitor.h"
+#include "core/GameContext.h"
 #include "ui/UIElementType.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 
@@ -23,6 +24,11 @@ void zorynth::UIElement::Initialize(const GameContext &context) {
     return;
   }
   m_isInitialized = true;
+  if (m_localSources != nullptr) {
+    const IDataSourceScope *parentScope =
+        m_parent.IsValid() ? &m_parent.Get() : nullptr;
+    m_localSources->CreateFiltered(context.DataSources, parentScope);
+  }
   OnInitialize(context);
   for (std::size_t index = 0; index < m_childCount; index++) {
     m_children[index]->Initialize(context);
@@ -51,7 +57,36 @@ void zorynth::UIElement::CleanUp(const GameContext &context) {
   }
   SetFocused(false);
   OnCleanUp(context);
+  if (m_localSources != nullptr) {
+    m_localSources->DestroyFiltered();
+  }
   m_isInitialized = false;
+}
+
+zorynth::LocalDataSources &zorynth::UIElement::GetLocalSources() {
+  if (m_localSources == nullptr) {
+    m_localSources = std::make_unique<LocalDataSources>();
+  }
+  return *m_localSources;
+}
+
+zorynth::DataSourceTypeId
+zorynth::UIElement::FindLocalType(std::string_view name) const {
+  if (m_localSources != nullptr) {
+    const DataSourceTypeId type = m_localSources->FindType(name);
+    if (type != nullptr) {
+      return type;
+    }
+  }
+  return m_parent.IsValid() ? m_parent.Get().FindLocalType(name) : nullptr;
+}
+
+zorynth::DataSourceBase *
+zorynth::UIElement::FindLocalSource(std::string_view name) const {
+  if (m_localSources != nullptr && m_localSources->FindType(name) != nullptr) {
+    return m_localSources->FindSource(name);
+  }
+  return m_parent.IsValid() ? m_parent.Get().FindLocalSource(name) : nullptr;
 }
 
 void zorynth::UIElement::Describe(FieldVisitor &visitor) {

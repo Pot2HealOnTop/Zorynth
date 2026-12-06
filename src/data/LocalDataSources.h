@@ -1,0 +1,52 @@
+#ifndef __LOCAL_DATA_SOURCES
+#define __LOCAL_DATA_SOURCES
+
+#include "data/DataSourceBase.h"
+#include "data/DataSourceFilter.h"
+#include "data/DataSourceHandle.h"
+#include <memory>
+#include <string>
+#include <string_view>
+
+namespace zorynth {
+class DataSourceRegistry;
+class IDataSourceScope;
+
+class LocalDataSources {
+public:
+  static constexpr int MaxSources = 16;
+
+  void AddValue(std::string_view name, std::unique_ptr<DataSourceBase> source);
+  void AddFiltered(std::string_view name, const DataSourceFilter &filter,
+                   const std::string_view *paramNames, int paramCount);
+
+  int GetCount() const { return m_count; }
+  DataSourceTypeId FindType(std::string_view name) const;
+  DataSourceBase *FindSource(std::string_view name) const;
+
+  void CreateFiltered(DataSourceRegistry &registry,
+                      const IDataSourceScope *parentScope);
+  void DestroyFiltered();
+
+private:
+  struct Entry {
+    std::string Name;
+    DataSourceTypeId ValueType = nullptr;
+    const DataSourceFilter *Filter = nullptr;
+    std::string ParamNames[DataSourceFilter::MaxParams];
+    int ParamCount = 0;
+    DataSourceAccess ParamAccesses[DataSourceFilter::MaxParams];
+    std::unique_ptr<DataSourceBase> Source;
+  };
+
+  Entry &AddEntry(std::string_view name, DataSourceTypeId valueType);
+  int FindEntry(std::string_view name, int entryCount) const;
+  void CreateEntry(Entry &entry, int entryIndex, DataSourceRegistry &registry,
+                   const IDataSourceScope *parentScope);
+
+  Entry m_entries[MaxSources]{};
+  int m_count = 0;
+};
+} // namespace zorynth
+
+#endif // __LOCAL_DATA_SOURCES

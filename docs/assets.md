@@ -239,7 +239,10 @@ children:
   élément et `UIAsset::MaxElements` (256) éléments en tout.
 - Chaque enfant a un `type` : le nom d'enregistrement de l'élément
   (`UIElementRegistration`). Les autres clés sont ses champs (`Describe`),
-  plus `children` ; la racine n'a pas de `type`.
+  plus `children` et `sources` ; la racine n'a pas de `type`.
+- `sources` (sur n'importe quel élément, racine comprise) déclare des data
+  sources locales à l'élément, visibles de lui et de ses descendants (voir
+  [data-sources.md](data-sources.md#sources-locales-de-lui)).
 - `ApplyTo(element, assets)` lit les champs de la racine dans `element`, puis
   crée les enfants (`AddChild`), leur donne leur id comme nom (`SetName`) et
   lit leurs champs, récursivement. En pratique on passe par
