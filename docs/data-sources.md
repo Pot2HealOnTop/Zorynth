@@ -218,6 +218,11 @@ std::unique_ptr<DataSourceBase> label = filter->CreateSource(params, 1);
   l'appelant, abonnée aux paramètres, qui doivent vivre plus longtemps
   qu'elle. Mauvais nombre de paramètres, paramètre nul ou d'un autre type de
   valeur : `Fatal`.
+- `CreateSource(accès, count)` fait de même avec des accès
+  (`DataSourceAccess`, par exemple venus de `AcquireDeclared`) : la source
+  créée garde une copie des accès, donc ses paramètres vivent au moins aussi
+  longtemps qu'elle. `DataSourceAccess::As<T>()` donne l'accès typé
+  (`Fatal` si la source a un autre type de valeur).
 - De 1 à `DataSourceFilter::MaxParams` (4) paramètres ; un nom enregistré
   deux fois : `Fatal` au démarrage.
 
@@ -286,7 +291,37 @@ DataSourceHandle<float> ratio =
 - `DataSourceDeclaration::Find(nom)` renvoie la déclaration (son nom et son
   type de valeur) ou `nullptr`, sans rien créer ; `GetCount()` et `Get(index)`
   les parcourent.
-- Au plus 128 déclarations.
+- Au plus 128 déclarations. Une déclaration détruite est retirée de la table
+  (les sources déjà créées restent dans le registre).
+
+### Déclaration à l'exécution
+
+Une source peut aussi être déclarée pendant l'exécution, avec un nom lu dans
+un fichier (`src/data/DynamicDataSourceDeclaration.h`). La déclaration est un
+objet possédé par celui qui la crée ; elle existe tant que l'objet vit.
+
+```cpp
+std::string_view params[] = {"player.health", "player.max_health"};
+const DataSourceFilter &ratio = *DataSourceFilter::Find("ratio");
+const std::string error =
+    FilteredDataSourceDeclaration::FindError(ratio, params, 2);
+FilteredDataSourceDeclaration declaration("ui.health_ratio", ratio, params, 2);
+```
+
+- `FilteredDataSourceDeclaration(nom, filtre, paramètres, count)` déclare une
+  source filtrée dont les paramètres sont d'autres sources déclarées, par nom,
+  dans l'ordre des paramètres du filtre. Le nom et les noms des paramètres
+  sont copiés.
+- `FindError(filtre, paramètres, count)` renvoie le message d'erreur d'une
+  déclaration invalide (nombre de paramètres, paramètre non déclaré ou d'un
+  autre type), vide si elle est valide. Les paramètres sont vérifiés au moment
+  de l'appel : à faire une fois toutes les déclarations d'un fichier créées.
+- La source est créée par le registre au premier `AcquireByName` ou
+  `AcquireDeclared` (`DataSourceRegistry::FindOrAdd`), comme une source
+  déclarée en C++ ; elle garde un accès à chacun de ses paramètres.
+- Un nom déjà déclaré, en C++ ou à l'exécution : `Fatal`.
+- Pour un autre genre de source, dériver de `DynamicDataSourceDeclaration` et
+  surcharger `CreateSource(registre)`.
 
 ## Sources du jeu
 

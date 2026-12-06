@@ -32,6 +32,21 @@ zorynth::DataSourceDeclaration::DataSourceDeclaration(
   table.Count++;
 }
 
+zorynth::DataSourceDeclaration::~DataSourceDeclaration() {
+  DeclarationTable &table = GetTable();
+  for (int index = 0; index < table.Count; index++) {
+    if (table.Declarations[index] != this) {
+      continue;
+    }
+    for (int next = index + 1; next < table.Count; next++) {
+      table.Declarations[next - 1] = table.Declarations[next];
+    }
+    table.Count--;
+    table.Declarations[table.Count] = nullptr;
+    return;
+  }
+}
+
 const zorynth::DataSourceDeclaration *
 zorynth::DataSourceDeclaration::Find(std::string_view name) {
   const DeclarationTable &table = GetTable();

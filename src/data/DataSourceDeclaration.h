@@ -5,6 +5,7 @@
 #include "data/DataSourceKey.h"
 #include "data/DataSourceRegistry.h"
 #include "data/FilteredDataSourceKey.h"
+#include <string>
 #include <string_view>
 
 namespace zorynth {
@@ -26,10 +27,10 @@ public:
 
 protected:
   DataSourceDeclaration(std::string_view name, DataSourceTypeId valueType);
-  ~DataSourceDeclaration() = default;
+  ~DataSourceDeclaration();
 
 private:
-  std::string_view m_name;
+  std::string m_name;
   DataSourceTypeId m_valueType = nullptr;
 };
 

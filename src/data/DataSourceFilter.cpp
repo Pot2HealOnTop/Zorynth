@@ -69,6 +69,15 @@ void zorynth::DataSourceFilter::CheckParams(DataSourceBase *const *params,
   }
 }
 
+void zorynth::DataSourceFilter::CheckParams(const DataSourceAccess *params,
+                                            int paramCount) const {
+  DataSourceBase *sources[MaxParams]{};
+  for (int index = 0; index < paramCount && index < MaxParams; index++) {
+    sources[index] = &params[index].GetSource();
+  }
+  CheckParams(sources, paramCount);
+}
+
 const zorynth::DataSourceFilter *
 zorynth::DataSourceFilter::Find(std::string_view name) {
   const FilterTable &table = GetTable();
