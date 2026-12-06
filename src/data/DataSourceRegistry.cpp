@@ -65,3 +65,9 @@ void zorynth::DataSourceRegistry::FatalNotValueSource(std::string_view name) {
   Fatal("DataSourceRegistry::AcquireValue: source '" + std::string(name) +
         "' is not a value source");
 }
+
+void zorynth::DataSourceRegistry::FatalNotFilteredSource(
+    std::string_view name) {
+  Fatal("DataSourceRegistry::Acquire: source '" + std::string(name) +
+        "' exists but is not this filtered source");
+}
