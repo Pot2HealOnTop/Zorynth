@@ -8,6 +8,8 @@
 #include "ui/UIElementType.h"
 #include "ui/UIScrollView.h"
 #include "ui/UIText.h"
+#include "ui/UITreeNode.h"
+#include "ui/UITreeView.h"
 #include <cstddef>
 #include <string>
 
@@ -16,9 +18,27 @@ REGISTER_UI_ELEMENT(UIAssetEditor);
 
 constexpr float AssetButtonHeight = 28.f;
 constexpr std::string_view NoAssetTitle = "Aucun asset ouvert";
+constexpr std::string_view ChildrenKey = "children";
+constexpr std::string_view TypeKey = "type";
+constexpr std::string_view RootLabel = "racine";
+constexpr int MaxChildNodes = static_cast<int>(
+    zorynth::UIElement::MaxChildren - zorynth::UITreeNode::FirstChildNodeIndex);
+
+std::string FormatNodeLabel(std::string_view id, zorynth::YamlNode element) {
+  std::string label(id);
+  if (!element.IsMapping()) {
+    return label;
+  }
+  const zorynth::YamlNode type = element.Find(TypeKey);
+  if (type.IsValid() && type.IsScalar()) {
+    label += " (" + std::string(type.GetScalar()) + ")";
+  }
+  return label;
+}
 } // namespace
 
 bool zorynth::UIAssetEditor::Open(std::string_view path) {
+  ClearTree();
   if (!m_document.TryLoad(path)) {
     m_openedPath.clear();
     m_title.Get().SetString(NoAssetTitle);
@@ -28,7 +48,18 @@ bool zorynth::UIAssetEditor::Open(std::string_view path) {
   m_openedPath = path;
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
+  BuildTree();
   return true;
+}
+
+zorynth::YamlNode zorynth::UIAssetEditor::GetSelectedMapping() const {
+  const Handle<UITreeNode> selected = m_tree.Get().GetSelected();
+  for (int index = 0; index < m_treeNodeCount; index++) {
+    if (m_treeNodes[index] == selected) {
+      return m_treeMappings[index];
+    }
+  }
+  return {};
 }
 
 void zorynth::UIAssetEditor::OnButtonPressed(UIButton &button) {
@@ -44,6 +75,7 @@ void zorynth::UIAssetEditor::OnInitialize(const GameContext &context) {
   m_assetList = FindPart<UIScrollView>("asset_list");
   m_title = FindPart<UIText>("title");
   m_status = FindPart<UIText>("status");
+  m_tree = FindPart<UITreeView>("tree");
   m_title.Get().SetString(NoAssetTitle);
   ListAssets(context.Assets);
 }
@@ -88,4 +120,57 @@ void zorynth::UIAssetEditor::AddAssetButton(std::string_view path,
 
 void zorynth::UIAssetEditor::ShowStatus(std::string_view message) {
   m_status.Get().SetString(message);
+}
+
+void zorynth::UIAssetEditor::ClearTree() {
+  m_tree.Get().Clear();
+  for (int index = 0; index < m_treeNodeCount; index++) {
+    m_treeNodes[index].Reset();
+    m_treeMappings[index] = {};
+  }
+  m_treeNodeCount = 0;
+}
+
+void zorynth::UIAssetEditor::BuildTree() {
+  const YamlNode root = m_document.GetRoot();
+  if (!root.IsValid() || !root.IsMapping()) {
+    ShowStatus("La racine de l'asset n'est pas un mapping");
+    return;
+  }
+  const Handle<UITreeNode> rootNode =
+      m_tree.Get().AddNode(FormatNodeLabel(RootLabel, root));
+  RegisterTreeNode(rootNode, root);
+  AddChildNodes(rootNode, root);
+}
+
+void zorynth::UIAssetEditor::AddChildNodes(Handle<UITreeNode> parent,
+                                           YamlNode element) {
+  const YamlNode children = element.Find(ChildrenKey);
+  if (!children.IsValid()) {
+    return;
+  }
+  if (!children.IsMapping()) {
+    ShowStatus(children.FormatError("'children' n'est pas un mapping"));
+    return;
+  }
+  for (int index = 0; index < children.GetCount(); index++) {
+    if (index >= MaxChildNodes || m_treeNodeCount >= MaxTreeNodes) {
+      ShowStatus("Arbre tronqué : trop d'éléments à afficher");
+      return;
+    }
+    const YamlNode child = children.GetValue(index);
+    const Handle<UITreeNode> node = parent.Get().AddNode(
+        FormatNodeLabel(children.GetKey(index).GetScalar(), child));
+    if (child.IsMapping()) {
+      RegisterTreeNode(node, child);
+      AddChildNodes(node, child);
+    }
+  }
+}
+
+void zorynth::UIAssetEditor::RegisterTreeNode(Handle<UITreeNode> node,
+                                              YamlNode mapping) {
+  m_treeNodes[m_treeNodeCount] = node;
+  m_treeMappings[m_treeNodeCount] = mapping;
+  m_treeNodeCount++;
 }
