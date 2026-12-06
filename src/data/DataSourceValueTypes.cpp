@@ -1,3 +1,7 @@
+#include "assets/Animation.h"
+#include "assets/AssetHandle.h"
+#include "assets/FontAsset.h"
+#include "assets/TextureAsset.h"
 #include "data/DataSourceValueType.h"
 #include <string>
 
@@ -8,4 +12,13 @@ const zorynth::DataSourceValueTypeRegistration<int> IntRegistration("int");
 const zorynth::DataSourceValueTypeRegistration<bool> BoolRegistration("bool");
 const zorynth::DataSourceValueTypeRegistration<std::string>
     StringRegistration("string");
+const zorynth::DataSourceValueTypeRegistration<
+    zorynth::AssetHandle<zorynth::TextureAsset>>
+    TextureRegistration("texture");
+const zorynth::DataSourceValueTypeRegistration<
+    zorynth::AssetHandle<zorynth::FontAsset>>
+    FontRegistration("font");
+const zorynth::DataSourceValueTypeRegistration<
+    zorynth::AssetHandle<zorynth::AnimationAsset>>
+    AnimationRegistration("animation");
 } // namespace
