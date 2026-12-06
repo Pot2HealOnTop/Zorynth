@@ -1,7 +1,10 @@
 #include "yaml/YamlFieldReader.h"
+#include "assets/UIAsset.h"
 #include "core/Entity.h"
 #include "core/EntityDirectory.h"
 #include "data/BindableValue.h"
+#include "data/DataSourceValueType.h"
+#include "ui/UICommandList.h"
 #include "yaml/YamlDocument.h"
 #include <charconv>
 #include <cmath>
@@ -15,6 +18,8 @@ constexpr std::string_view TypeKey = "type";
 constexpr std::string_view SourceKey = "source";
 constexpr std::string_view FieldKey = "field";
 constexpr std::string_view FilterKey = "filter";
+constexpr std::string_view CommandKey = "command";
+constexpr std::string_view ParamsKey = "params";
 
 template <typename T> T ParseNumber(zorynth::YamlNode node) {
   const std::string_view text = node.GetScalar();
@@ -74,6 +79,17 @@ int FindName(zorynth::YamlNode node, const std::string_view *names, int count) {
   }
   node.Fail("unknown value '" + std::string(text) + "', expected one of " +
             expected);
+}
+
+std::string_view ReadSourceReference(zorynth::YamlNode param) {
+  if (param.GetCount() != 1 || param.GetKey(0).GetScalar() != SourceKey) {
+    param.Fail("expected {" + std::string(SourceKey) + ": name}");
+  }
+  const zorynth::YamlNode name = param.GetValue(0);
+  if (!name.IsScalar()) {
+    name.Fail("expected a data source name");
+  }
+  return name.GetScalar();
 }
 
 std::uint8_t ParseColorComponent(zorynth::YamlNode node) {
@@ -183,6 +199,27 @@ void zorynth::YamlFieldReader::Field(std::string_view name,
   const YamlNode node = Take(name);
   if (node.IsValid()) {
     value = node.GetScalar();
+  }
+}
+
+void zorynth::YamlFieldReader::Field(std::string_view name,
+                                     UICommandList &value) {
+  const YamlNode node = Take(name);
+  if (!node.IsValid()) {
+    return;
+  }
+  value.Clear();
+  if (!node.IsSequence()) {
+    ReadCommandCall(node, value);
+    return;
+  }
+  const int count = node.GetCount();
+  if (count > UICommandList::MaxCalls) {
+    node.Fail("too many command calls (max " +
+              std::to_string(UICommandList::MaxCalls) + ")");
+  }
+  for (int index = 0; index < count; index++) {
+    ReadCommandCall(node.GetItem(index), value);
   }
 }
 
@@ -313,6 +350,100 @@ zorynth::YamlFieldReader::FindReferencedEntity(YamlNode reference) const {
   return entity;
 }
 
+void zorynth::YamlFieldReader::ReadCommandCall(YamlNode call,
+                                               UICommandList &list) {
+  if (!call.IsMapping()) {
+    call.Fail("expected {" + std::string(CommandKey) + ": name, " +
+              std::string(ParamsKey) + ": [...]}");
+  }
+  const int keyCount = call.GetCount();
+  for (int index = 0; index < keyCount; index++) {
+    const YamlNode key = call.GetKey(index);
+    if (key.GetScalar() != CommandKey && key.GetScalar() != ParamsKey) {
+      key.Fail("unknown key '" + std::string(key.GetScalar()) +
+               "', expected '" + std::string(CommandKey) + "' or '" +
+               std::string(ParamsKey) + "'");
+    }
+  }
+  const YamlNode commandName = call.Find(CommandKey);
+  if (!commandName.IsValid() || !commandName.IsScalar()) {
+    call.Fail("missing '" + std::string(CommandKey) + "' key");
+  }
+  const UICommand *command = UICommand::Find(commandName.GetScalar());
+  if (command == nullptr) {
+    commandName.Fail("unknown command '" +
+                     std::string(commandName.GetScalar()) + "'");
+  }
+  const YamlNode params = call.Find(ParamsKey);
+  const int paramCount = params.IsValid() ? params.GetCount() : 0;
+  if (params.IsValid() && !params.IsSequence()) {
+    params.Fail("expected a sequence of params");
+  }
+  if (paramCount != command->GetParamCount()) {
+    call.Fail("command '" + std::string(command->GetName()) + "' takes " +
+              std::to_string(command->GetParamCount()) + " params, got " +
+              std::to_string(paramCount));
+  }
+  list.AddCall(*command);
+  for (int index = 0; index < paramCount; index++) {
+    ReadCommandParam(params.GetItem(index), command->GetParam(index), list);
+  }
+}
+
+void zorynth::YamlFieldReader::ReadCommandParam(YamlNode param,
+                                                const UICommandParam &expected,
+                                                UICommandList &list) {
+  if (expected.Kind == UICommandParamKind::Element) {
+    CheckElementName(param);
+    list.AddElementParam(param.GetScalar());
+    return;
+  }
+  if (param.IsMapping()) {
+    const std::string_view sourceName = ReadSourceReference(param);
+    const std::string error =
+        expected.Kind == UICommandParamKind::Write
+            ? FindWritableSourceError(sourceName, expected.ValueType,
+                                      m_dataSourceScope)
+            : FindBindingError(sourceName, {}, {}, expected.ValueType,
+                               m_dataSourceScope);
+    if (!error.empty()) {
+      param.Fail(error);
+    }
+    list.AddSourceParam(sourceName);
+    return;
+  }
+  if (expected.Kind == UICommandParamKind::Write) {
+    param.Fail("this param is written, expected {" + std::string(SourceKey) +
+               ": name}");
+  }
+  const DataSourceValueType *type =
+      DataSourceValueType::FindByValueType(expected.ValueType);
+  if (type == nullptr) {
+    param.Fail("this param has no value type with a name, expected {" +
+               std::string(SourceKey) + ": name}");
+  }
+  YamlFieldReader valueReader(SingleValue{}, param, m_assets);
+  list.AddValueParam(type->CreateValue(valueReader, CommandKey));
+}
+
+void zorynth::YamlFieldReader::CheckElementName(YamlNode name) const {
+  if (!name.IsScalar()) {
+    name.Fail("expected '" + std::string(UICommandList::SelfReference) +
+              "' or an element id");
+  }
+  const std::string_view text = name.GetScalar();
+  if (text == UICommandList::SelfReference) {
+    return;
+  }
+  if (m_uiAsset == nullptr) {
+    name.Fail("element ids can only be used in a UI asset, use '" +
+              std::string(UICommandList::SelfReference) + "'");
+  }
+  if (!m_uiAsset->HasId(text)) {
+    name.Fail("unknown element '" + std::string(text) + "'");
+  }
+}
+
 void zorynth::YamlFieldReader::AssetField(std::string_view name,
                                           std::uint64_t &key,
                                           AssetTypeId type) {
@@ -338,10 +469,14 @@ void zorynth::YamlFieldReader::EnumField(std::string_view name, int &index,
   }
 }
 
+zorynth::YamlFieldReader::YamlFieldReader(SingleValue, YamlNode value,
+                                          AssetManager &assets)
+    : m_fields(value), m_assets(assets), m_isSingleValue(true) {}
+
 void zorynth::YamlFieldReader::CheckAllFieldsRead() {
   m_lastFieldName = {};
   m_lastField = {};
-  if (!m_fields.IsValid()) {
+  if (!m_fields.IsValid() || m_isSingleValue) {
     return;
   }
   const int count = m_fields.GetCount();
@@ -358,6 +493,10 @@ zorynth::YamlNode zorynth::YamlFieldReader::Take(std::string_view name) {
   m_lastField = {};
   if (!m_fields.IsValid()) {
     return {};
+  }
+  if (m_isSingleValue) {
+    m_lastField = m_fields;
+    return m_lastField;
   }
   const int count = m_fields.GetCount();
   for (int index = 0; index < count; index++) {
