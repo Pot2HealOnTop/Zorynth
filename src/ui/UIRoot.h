@@ -16,6 +16,8 @@ class View;
 } // namespace sf
 
 namespace zorynth {
+class AssetManager;
+class UIAsset;
 struct GameContext;
 
 namespace action {
@@ -63,6 +65,13 @@ public:
     return screen;
   }
 
+  template <typename T = UIScreen>
+  Handle<T> PushScreen(const UIAsset &layout, AssetManager &assets) {
+    const Handle<T> screen = PushScreen<T>();
+    ApplyLayout(screen.Get(), layout, assets);
+    return screen;
+  }
+
   void PopScreen();
   Handle<UIScreen> GetTopScreen();
   std::size_t GetScreenCount() const { return m_screenCount; }
@@ -75,6 +84,8 @@ public:
   void ClickAt(sf::Vector2f point);
 
 private:
+  static void ApplyLayout(UIScreen &screen, const UIAsset &layout,
+                          AssetManager &assets);
   void RemoveClosedScreens();
   void RemoveScreenAt(std::size_t index);
   void RefreshScreenUpdates();

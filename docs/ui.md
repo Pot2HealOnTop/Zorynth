@@ -10,6 +10,10 @@ entités ni components.
 - Arbre : chaque élément a un parent et jusqu'à `UIElement::MaxChildren`
   enfants. `AddChild<T>()` crée l'enfant dans le registre du parent et
   renvoie un `Handle<T>` ; le parent possède ses enfants.
+- Nom : `SetName` / `GetName` (vide par défaut ; un élément créé par un UI
+  asset prend son id). `FindChild<T>(nom)` cherche parmi tous les
+  descendants, en profondeur dans l'ordre de l'arbre : handle invalide si
+  aucun n'a ce nom, `Fatal` si l'élément trouvé n'est pas un `T`.
 - Retrait : `RemoveChild(child)` ou `Destroy()` sont différés au début du
   prochain `Update` du parent, qui nettoie puis détruit l'enfant.
 - Cycle de vie : `Initialize`, `Update` et `CleanUp` sont récursifs. Un enfant
@@ -207,6 +211,21 @@ avec un drapeau modal (`SetModal`, champ `modal`).
 - `PushScreen<T>()` ajoute l'écran comme enfant de la racine, donc dessiné
   au-dessus des précédents, et renvoie son `Handle<T>`. Au plus
   `UIRoot::MaxScreens` écrans.
+- `PushScreen<T>(layout, assets)` empile un `T` (`UIScreen` par défaut) puis
+  lui applique un UI asset (voir [assets.md](assets.md#ui-assets-uiyaml)) :
+  ses champs et ses enfants existent dès le retour, avant son `Initialize`.
+  Un écran à comportement retrouve ses éléments dans son `OnInitialize` :
+
+  ```cpp
+  m_ui.PushScreen<PauseScreen>(*layout, context.Assets);
+
+  void PauseScreen::OnInitialize(const GameContext &) {
+    m_resume = FindChild<UIButton>("resume");
+    if (m_resume.IsValid()) {
+      m_resume.Get().Subscribe(HandleOf(*this));
+    }
+  }
+  ```
 - `PopScreen()` retire l'écran du sommet : il est caché et suspendu tout de
   suite, puis détruit au prochain `Update`. `Fatal` si la pile est vide.
 - `Close()` sur un écran, à n'importe quelle place de la pile : il est retiré

@@ -9,6 +9,8 @@
 #include <SFML/Graphics/RenderStates.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <cstddef>
+#include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 
@@ -50,6 +52,19 @@ public:
     return handle;
   }
 
+  template <typename T> Handle<T> FindChild(std::string_view name) {
+    const Handle<UIElement> found = FindDescendant(name);
+    if (!found.IsValid()) {
+      return {};
+    }
+    const Handle<T> child = found.Cast<T>();
+    if (!child.IsValid()) {
+      Fatal("UIElement::FindChild: element '" + std::string(name) +
+            "' has another type");
+    }
+    return child;
+  }
+
   void RemoveChild(Handle<UIElement> child);
   void Destroy();
 
@@ -58,6 +73,9 @@ public:
   std::size_t GetChildCount() const { return m_childCount; }
   Handle<UIElement> GetChild(std::size_t index);
   Handle<const UIElement> GetChild(std::size_t index) const;
+
+  void SetName(std::string_view name) { m_name = name; }
+  const std::string &GetName() const { return m_name; }
 
   void SetAnchors(sf::Vector2f anchorMin, sf::Vector2f anchorMax);
   sf::Vector2f GetAnchorMin() const { return m_anchorMin; }
@@ -107,8 +125,10 @@ private:
   void draw(sf::RenderTarget &target, sf::RenderStates states) const final;
   void FlushRemove(const GameContext &context);
   std::size_t FindChildIndex(Handle<const UIElement> child) const;
+  Handle<UIElement> FindDescendant(std::string_view name);
   bool IsPendingRemove(Handle<const UIElement> child) const;
 
+  std::string m_name;
   Handle<UIElement> m_parent;
   OwningHandle<UIElement> m_children[MaxChildren]{};
   std::size_t m_childCount = 0;

@@ -1,4 +1,5 @@
 #include "ui/UIRoot.h"
+#include "assets/UIAsset.h"
 #include "core/Fatal.h"
 #include "core/GameContext.h"
 #include "core/InputManager.h"
@@ -41,6 +42,11 @@ void zorynth::UIRoot::Render(sf::RenderTarget &target) {
 void zorynth::UIRoot::CleanUp(const GameContext &context) {
   SetFocus({});
   m_root->CleanUp(context);
+}
+
+void zorynth::UIRoot::ApplyLayout(UIScreen &screen, const UIAsset &layout,
+                                  AssetManager &assets) {
+  layout.ApplyTo(screen, assets);
 }
 
 void zorynth::UIRoot::PopScreen() {

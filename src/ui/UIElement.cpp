@@ -188,6 +188,21 @@ zorynth::UIElement::FindChildIndex(Handle<const UIElement> child) const {
   return m_childCount;
 }
 
+zorynth::Handle<zorynth::UIElement>
+zorynth::UIElement::FindDescendant(std::string_view name) {
+  for (std::size_t index = 0; index < m_childCount; index++) {
+    UIElement &child = m_children[index].Get();
+    if (child.m_name == name) {
+      return m_children[index].GetHandle();
+    }
+    const Handle<UIElement> found = child.FindDescendant(name);
+    if (found.IsValid()) {
+      return found;
+    }
+  }
+  return {};
+}
+
 bool zorynth::UIElement::IsPendingRemove(Handle<const UIElement> child) const {
   for (std::size_t index = 0; index < m_pendingRemoveCount; index++) {
     if (m_pendingRemove[index] == child) {

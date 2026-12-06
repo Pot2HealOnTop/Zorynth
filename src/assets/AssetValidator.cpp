@@ -48,7 +48,7 @@ int ApplyAll(
     const zorynth::AssetHandle<zorynth::UIAsset> asset =
         assets.Load(declarations[index]->GetKey());
     zorynth::UIRoot root;
-    asset->ApplyTo(root.PushScreen<zorynth::UIScreen>().Get(), assets);
+    root.PushScreen(*asset, assets);
   }
   return static_cast<int>(Count);
 }
