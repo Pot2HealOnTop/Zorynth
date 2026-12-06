@@ -12,11 +12,7 @@ public:
 
   consteval FilteredDataSourceKey(std::string_view name, Filter filter,
                                   DataSourceKey<TParams>... params)
-      : m_key(name), m_filter(filter), m_params(params...) {
-    if (filter == nullptr) {
-      throw "FilteredDataSourceKey: filter is null";
-    }
-  }
+      : m_key(name), m_filter(filter), m_params(params...) {}
 
   constexpr DataSourceKey<TResult> GetKey() const { return m_key; }
   constexpr Filter GetFilter() const { return m_filter; }
