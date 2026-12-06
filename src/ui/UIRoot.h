@@ -44,6 +44,7 @@ public:
   sf::Vector2u GetReferenceSize() const { return m_referenceSize; }
 
   unsigned ComputeScale(sf::Vector2u targetSize) const;
+  sf::Vector2f ComputeVirtualSize(sf::Vector2u targetSize) const;
   sf::View CreateView(sf::Vector2u targetSize) const;
   sf::Vector2f MapPixelToUI(sf::Vector2i targetPixel) const;
 

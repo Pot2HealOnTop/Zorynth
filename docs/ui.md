@@ -133,27 +133,28 @@ cette racine.
 
 ### Résolution virtuelle
 
-Les coordonnées de l'UI sont des pixels virtuels, de `(0, 0)` à la taille de
-référence (`UIRoot::DefaultReferenceSize`, 800×800, modifiable avec
-`SetReferenceSize`).
+Les coordonnées de l'UI sont des pixels virtuels. La zone de l'UI couvre
+toute la cible de rendu (la fenêtre) : de `(0, 0)` à la taille de la cible
+divisée par l'échelle (`ComputeVirtualSize`). Les ancres collent donc aux
+vrais bords de la fenêtre.
 
-Au rendu, l'UI est dessinée avec sa propre `sf::View` (`CreateView`) :
-
-- facteur d'échelle entier (`ComputeScale`) : le plus grand entier tel que la
-  référence multipliée tienne dans la fenêtre, au minimum 1 ;
-- zone centrée dans la fenêtre ; si la fenêtre est plus petite que la
-  référence, l'UI déborde de façon égale des deux côtés ;
-- la vue précédente de la fenêtre est restaurée après le dessin.
-
-`MapPixelToUI(pixel)` convertit un pixel de la cible en coordonnées UI avec
-la même échelle et le même centrage, d'après la taille de la cible du dernier
-`Render` (pour la souris). L'UI ne connaît pas la fenêtre.
+- Facteur d'échelle entier (`ComputeScale`) : le plus grand entier tel que la
+  taille de référence (`UIRoot::DefaultReferenceSize`, 800×800, modifiable
+  avec `SetReferenceSize`) multipliée tienne dans la cible, au minimum 1. La
+  référence garantit donc une zone d'au moins 800×800 pixels virtuels quand la
+  fenêtre est assez grande, et ne sert qu'à ça.
+- Au rendu, l'UI est dessinée avec sa propre `sf::View` (`CreateView`), qui
+  couvre toute la cible ; la vue précédente est restaurée après le dessin.
+- `MapPixelToUI(pixel)` convertit un pixel de la cible en coordonnées UI
+  (division par l'échelle), d'après la taille de la cible du dernier `Render`
+  (pour la souris). L'UI ne connaît pas la fenêtre.
 
 ### Mise en page
 
 À chaque `Update`, après l'update de l'arbre, la racine est mise en page sur
-`(0, 0)` → taille de référence : les éléments ajoutés pendant la frame sont
-placés avant le rendu.
+toute la zone de l'UI (taille de la cible du dernier `Render`, 800×800 avant
+le premier) : les éléments ajoutés pendant la frame sont placés avant le
+rendu.
 
 ### Pile d'écrans
 
