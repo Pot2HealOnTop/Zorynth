@@ -61,6 +61,8 @@ constexpr std::string_view ElementFolder = "assets/ui/";
 constexpr std::string_view NewScreenContent = "children: {}\n";
 constexpr std::string_view NewElementContent = "type: UIElement\n";
 
+constexpr int NoParentIndex = -1;
+
 bool IsValidAssetName(std::string_view name) {
   if (name.empty()) {
     return false;
@@ -284,6 +286,15 @@ void zorynth::UIAssetEditor::OnButtonPressed(UIButton &button) {
     CreateElement(m_newAssetName.Get().GetTypedString());
     return;
   }
+  if (&button == &m_addChildButton.Get()) {
+    AddChildElement(m_childId.Get().GetTypedString(),
+                    m_childType.Get().GetTypedString());
+    return;
+  }
+  if (&button == &m_removeElementButton.Get()) {
+    RemoveSelectedElement();
+    return;
+  }
   for (int index = 0; index < m_assetCount; index++) {
     if (&m_assetButtons[index].Get() == &button) {
       RequestOpen(m_assetPaths[index]);
@@ -373,6 +384,13 @@ void zorynth::UIAssetEditor::OnInitialize(const GameContext &context) {
   m_inspectorPart = AddResizedPart(m_inspector);
   m_assetListPart = AddResizedPart(m_assetList);
   m_treePart = AddResizedPart(m_tree);
+  m_childId = FindPart<UITextField>("child_id");
+  m_childType = FindPart<UITextField>("child_type");
+  m_addChildButton = FindPart<UIButton>("add_child");
+  m_removeElementButton = FindPart<UIButton>("remove_element");
+  m_elementToolsPart = AddResizedPart(FindPart<UIElement>("element_tools"));
+  m_addChildButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_removeElementButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_saveButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_newScreenButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_newElementButton.Get().Subscribe(HandleOf<ZObject>(*this));
@@ -420,6 +438,7 @@ void zorynth::UIAssetEditor::ApplySplitters() {
   ResizePart(m_statusPart, {sidebar, 0.f}, {-sidebar, 0.f});
   ResizePart(m_previewPart, {sidebar, 0.f}, {inspector - sidebar, 0.f});
   ResizePart(m_inspectorPart, {}, {-inspector, 0.f});
+  ResizePart(m_elementToolsPart, {}, {-inspector, 0.f});
   ResizePart(m_assetListPart, {}, {0.f, list});
   ResizePart(m_treePart, {0.f, list}, {0.f, -list});
 }
@@ -555,6 +574,8 @@ void zorynth::UIAssetEditor::ClearTree() {
     m_treeNodes[index].Reset();
     m_treeMappings[index] = {};
     m_treeElements[index].Reset();
+    m_treeParentIndices[index] = NoParentIndex;
+    m_treeIds[index].clear();
   }
   m_treeNodeCount = 0;
 }
@@ -567,12 +588,13 @@ void zorynth::UIAssetEditor::BuildTree(Handle<UIElement> previewRoot) {
   }
   const Handle<UITreeNode> rootNode =
       m_tree.Get().AddNode(FormatNodeLabel(RootLabel, root));
-  RegisterTreeNode(rootNode, root, previewRoot);
-  AddChildNodes(rootNode, root, previewRoot);
+  const int rootIndex =
+      RegisterTreeNode(rootNode, root, previewRoot, NoParentIndex, RootLabel);
+  AddChildNodes(rootNode, rootIndex, root, previewRoot);
 }
 
 void zorynth::UIAssetEditor::AddChildNodes(Handle<UITreeNode> parent,
-                                           YamlNode element,
+                                           int parentIndex, YamlNode element,
                                            Handle<UIElement> previewElement) {
   const YamlNode children = element.Find(ChildrenKey);
   if (!children.IsValid()) {
@@ -594,17 +616,111 @@ void zorynth::UIAssetEditor::AddChildNodes(Handle<UITreeNode> parent,
     if (child.IsMapping()) {
       const Handle<UIElement> previewChild =
           FindDirectChild(previewElement, id);
-      RegisterTreeNode(node, child, previewChild);
-      AddChildNodes(node, child, previewChild);
+      const int nodeIndex =
+          RegisterTreeNode(node, child, previewChild, parentIndex, id);
+      AddChildNodes(node, nodeIndex, child, previewChild);
     }
   }
 }
 
-void zorynth::UIAssetEditor::RegisterTreeNode(
-    Handle<UITreeNode> node, YamlNode mapping,
-    Handle<UIElement> previewElement) {
+int zorynth::UIAssetEditor::RegisterTreeNode(Handle<UITreeNode> node,
+                                             YamlNode mapping,
+                                             Handle<UIElement> previewElement,
+                                             int parentIndex,
+                                             std::string_view id) {
   m_treeNodes[m_treeNodeCount] = node;
   m_treeMappings[m_treeNodeCount] = mapping;
   m_treeElements[m_treeNodeCount] = previewElement;
+  m_treeParentIndices[m_treeNodeCount] = parentIndex;
+  m_treeIds[m_treeNodeCount] = id;
   m_treeNodeCount++;
+  return m_treeNodeCount - 1;
+}
+
+int zorynth::UIAssetEditor::FindChildNodeIndex(int parentIndex,
+                                               std::string_view id) const {
+  for (int index = 0; index < m_treeNodeCount; index++) {
+    if (m_treeParentIndices[index] == parentIndex && m_treeIds[index] == id) {
+      return index;
+    }
+  }
+  return NoParentIndex;
+}
+
+bool zorynth::UIAssetEditor::IsKnownElementType(std::string_view type) const {
+  return UIElementRegistry::Find(type) != nullptr ||
+         !m_assets->FindByPath<UIAsset>(type).GetKey().IsNull();
+}
+
+bool zorynth::UIAssetEditor::AddChildElement(std::string_view id,
+                                             std::string_view type) {
+  const int parentIndex = FindSelectedNodeIndex();
+  if (parentIndex < 0) {
+    ShowStatus("Sélectionnez l'élément parent dans l'arbre");
+    return false;
+  }
+  if (!IsValidAssetName(id)) {
+    ShowStatus("Id invalide : minuscules, chiffres et _ uniquement");
+    return false;
+  }
+  if (!IsKnownElementType(type)) {
+    ShowStatus("Type inconnu : '" + std::string(type) +
+               "' (classe d'élément ou chemin d'UI asset)");
+    return false;
+  }
+  const YamlNode parent = m_treeMappings[parentIndex];
+  YamlNode children = parent.Find(ChildrenKey);
+  const bool hasCreatedChildren = !children.IsValid();
+  if (hasCreatedChildren) {
+    children = m_document.AddMapping(parent, ChildrenKey);
+  } else if (!children.IsMapping()) {
+    ShowStatus(children.FormatError("'children' n'est pas un mapping"));
+    return false;
+  }
+  if (children.Find(id).IsValid()) {
+    ShowStatus("'" + std::string(id) + "' existe déjà dans ce parent");
+    return false;
+  }
+  const YamlNode child = m_document.AddMapping(children, id);
+  m_document.SetScalarValue(child, TypeKey, type);
+  m_isModified = true;
+  if (!Save()) {
+    m_document.RemoveKey(children, id);
+    if (hasCreatedChildren) {
+      m_document.RemoveKey(parent, ChildrenKey);
+    }
+    return false;
+  }
+  const int childIndex = FindChildNodeIndex(FindSelectedNodeIndex(), id);
+  if (childIndex >= 0) {
+    m_tree.Get().Select(m_treeNodes[childIndex]);
+  }
+  ShowStatus("Ajouté et sauvegardé : " + std::string(id));
+  return true;
+}
+
+bool zorynth::UIAssetEditor::RemoveSelectedElement() {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0) {
+    ShowStatus("Sélectionnez l'élément à supprimer dans l'arbre");
+    return false;
+  }
+  const int parentIndex = m_treeParentIndices[index];
+  if (parentIndex == NoParentIndex) {
+    ShowStatus("La racine ne peut pas être supprimée");
+    return false;
+  }
+  const std::string id = m_treeIds[index];
+  const YamlNode children = m_treeMappings[parentIndex].Find(ChildrenKey);
+  m_document.RemoveKey(children, id);
+  m_tree.Get().Select(m_treeNodes[parentIndex]);
+  m_isModified = true;
+  if (!Save()) {
+    const std::string error = m_status.Get().GetString();
+    Reopen();
+    ShowStatus(error + " (suppression annulée, document relu)");
+    return false;
+  }
+  ShowStatus("Supprimé et sauvegardé : " + id);
+  return true;
 }

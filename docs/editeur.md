@@ -50,6 +50,17 @@ toucher au fichier : il suffit de le renommer pour récupérer le travail. Les
 - `preview` (`UIElement`, `clip_children`) : aperçu de l'asset ouvert ;
 - `inspector` (`UIInspector`) : champs de l'élément sélectionné dans l'arbre ;
 - `save` (`UIButton`) : sauvegarde l'asset ouvert ;
+- `element_tools` : `child_id` et `child_type` (`UITextField`), puis
+  `add_child` et `remove_element` (`UIButton`), au-dessus de l'inspecteur.
+  `AddChildElement(id, type)` ajoute sous `children:` de l'élément
+  sélectionné (créé au besoin) un enfant `{type: …}` ; le type est une
+  classe d'élément enregistrée ou le chemin d'un UI asset, l'id est en
+  minuscules, chiffres et `_`. `RemoveSelectedElement()` retire l'élément
+  sélectionné de son parent (pas la racine). Les deux sauvegardent tout de
+  suite (avec les autres modifications en cours) pour mettre l'aperçu à jour :
+  un ajout refusé par la validation est retiré du document, une suppression
+  refusée relit le fichier. Après un ajout, le nouvel élément est
+  sélectionné ;
 - `sidebar_splitter`, `inspector_splitter` et `list_splitter`
   (`UISplitter`) : redimensionnent la barre latérale, l'inspecteur et le
   partage liste / arbre. À chaque `Update`, l'éditeur ajoute leurs
