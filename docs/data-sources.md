@@ -430,6 +430,37 @@ children:
   inconnu, paramètre inconnu ou du mauvais type, liaison vers une source hors
   de portée.
 
+### Sources passées par le créateur
+
+Les sources qu'un élément déclare sont locales par défaut, mais celui qui le
+crée (un écran qui en ouvre un autre, plus tard un élément personnalisé) peut
+lui passer à la place une de ses propres sources, avant son initialisation.
+
+```yaml
+sources:
+  target.value: {type: float, value: 0.25}
+  target.label: {filter: percent, params: [target.value]}
+```
+
+```cpp
+const Handle<UIScreen> screen = m_ui.PushScreen(layout, assets);
+screen.Get().PassSource("target.value",
+                        context.DataSources.AcquireDeclared("player.health"));
+```
+
+- `UIElement::PassSource(nom, accès)` passe une source globale : l'élément
+  garde l'accès, la source vit au moins aussi longtemps que lui.
+  `PassSource(nom, source)` passe une source quelconque, par exemple locale à
+  l'ouvreur : l'élément s'y abonne, donc détruire la source avant lui est
+  `Fatal`.
+- La source passée remplace la source locale de ce nom pour tout le
+  sous-arbre : liaisons, paramètres de commandes et sources filtrées locales
+  qui la prennent en paramètre ; une source filtrée passée n'est pas recréée.
+- Nom non déclaré par l'élément, autre type de valeur, ou élément déjà
+  initialisé (un écran empilé l'est au prochain `Update`) : `Fatal`.
+- Une source locale simple qui reçoit une source filtrée reste déclarée
+  inscriptible : l'écrire (commande) est alors `Fatal` à l'exécution.
+
 En C++, une valeur liable se résout dans une portée avec
 `Bind(registre, assets, portée)` (`IDataSourceScope` : `FindLocalType`,
 `FindLocalSource` et `IsLocalWritable`), et un `YamlFieldReader` vérifie les liaisons dans la
