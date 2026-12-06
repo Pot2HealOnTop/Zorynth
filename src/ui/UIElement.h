@@ -121,6 +121,7 @@ public:
   void SetFocusable(bool isFocusable) { m_isFocusable = isFocusable; }
   bool IsFocusable() const { return m_isFocusable; }
   bool IsFocused() const { return m_isFocused; }
+  virtual bool IsCapturingKeyboard() const { return false; }
 
 protected:
   virtual void OnInitialize(const GameContext &) {}

@@ -12,7 +12,7 @@ children:
         anchor_min: [0.5, 0.5]
         anchor_max: [0.5, 0.5]
         pivot: [0.5, 0.5]
-        size: [320, 196]
+        size: [320, 248]
         background_color: [30, 30, 40]
         outline_color: [200, 200, 220]
         outline_thickness: 2
@@ -58,6 +58,11 @@ children:
                       params: [{source: demo.progress}, 0.1, 0, 1]
                     children:
                       label: {string: "+"}
+              name:
+                type: UITextField
+                size: [0, 40]
+                string: "Joueur"
+                font: assets/fonts/alagard.ttf
               close:
                 type: assets/ui/text_button.ui.yaml
                 size: [0, 40]

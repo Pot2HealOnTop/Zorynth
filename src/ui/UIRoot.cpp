@@ -74,12 +74,17 @@ zorynth::UIRoot *zorynth::UIRoot::FindOwner(const UIElement &element) {
 void zorynth::UIRoot::Update(const GameContext &context) {
   RemoveClosedScreens();
   RefreshScreenUpdates();
+  const bool wasKeyboardCaptured = IsKeyboardCaptured();
   m_root->Update(context);
   m_root->UpdateLayout(
       sf::FloatRect({0.f, 0.f}, ComputeVirtualSize(m_targetSize)));
   RefreshFocus();
   RefreshActionMap(context.Input.GetUIActionMap());
-  HandleKeyboard(context.Input.GetUIActionMap());
+  if (wasKeyboardCaptured || IsKeyboardCaptured()) {
+    m_previousNavigation = context.Input.GetUIActionMap().Navigate.GetValue();
+  } else {
+    HandleKeyboard(context.Input.GetUIActionMap());
+  }
   HandleMouse(context.Input.GetUIActionMap());
 }
 
@@ -293,6 +298,10 @@ void zorynth::UIRoot::RefreshActionMap(action::UI &actions) const {
   }
 }
 
+bool zorynth::UIRoot::IsKeyboardCaptured() const {
+  return m_focus.IsValid() && m_focus.Get().IsCapturingKeyboard();
+}
+
 void zorynth::UIRoot::HandleKeyboard(const action::UI &actions) {
   const sf::Vector2f navigation = actions.Navigate.GetValue();
   if (navigation != m_previousNavigation) {
@@ -320,7 +329,7 @@ zorynth::UIRoot::FindFocusableAt(sf::Vector2f point) const {
 
 void zorynth::UIRoot::HandleMouse(const action::UI &actions) {
   const sf::Vector2f point = MapPixelToUI(actions.Pointer.GetValue());
-  if (actions.Pointer.HasMovedThisFrame()) {
+  if (actions.Pointer.HasMovedThisFrame() && !IsKeyboardCaptured()) {
     PointAt(point);
   }
   if (actions.Click.IsPressedThisFrame()) {
