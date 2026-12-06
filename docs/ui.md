@@ -183,6 +183,38 @@ health_bar: {type: UIProgressBar, progress: {source: player.health_ratio}}
   `UnbindTexture()`, `IsTextureBound()` ; `SetTexture` reste utilisable de la
   même façon.
 
+### Commandes
+
+Une commande est une fonction C++ statique, qui ne renvoie rien, enregistrée
+par nom (`UICommand`, `src/ui/UICommand.h`), comme les filtres de data
+sources. C'est le seul code C++ qu'un écran décrit en YAML appelle.
+
+```cpp
+void Add(ValueDataSource<float> &target, const float &amount) {
+  target.Set(target.GetValue() + amount);
+}
+
+const UICommandRegistration AddRegistration("add", Add);
+```
+
+- Le genre de chaque paramètre vient de son type C++ : `const T &` est lu
+  (une data source de type `T`), `ValueDataSource<T> &` est écrit (une source
+  simple de type `T`), `UIElement &` est un élément d'UI.
+- Au plus `UICommand::MaxParams` (4) paramètres, `MaxCommands` (64)
+  commandes ; un nom enregistré deux fois : `Fatal`.
+- `Execute(arguments, count)` appelle la fonction ; chaque `UICommandArgument`
+  donne la source ou l'élément du paramètre. Nombre d'arguments, source
+  absente ou d'un autre type, source écrite qui n'est pas une source simple,
+  élément absent : `Fatal`.
+- `Find(nom)`, `GetParamCount()` et `GetParam(index)` (genre et type de
+  valeur) servent à vérifier un appel avant de l'exécuter.
+
+Commandes du jeu (`src/ui/UICommands.cpp`) :
+
+| Nom   | Paramètres                        | Effet                        |
+| ----- | --------------------------------- | ---------------------------- |
+| `add` | `float` écrit, `float` lu         | ajoute le second au premier  |
+
 ## UIRoot
 
 `UIRoot` (`src/ui/UIRoot.h`) possède son propre `ZObjectRegistry` et
