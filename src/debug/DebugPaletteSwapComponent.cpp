@@ -1,4 +1,4 @@
-#include "components/DebugPaletteSwapComponent.h"
+#include "debug/DebugPaletteSwapComponent.h"
 #include "components/SpriteComponent.h"
 #include "core/ComponentType.h"
 #include "core/Fatal.h"
