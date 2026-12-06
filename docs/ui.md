@@ -141,6 +141,37 @@ class PauseScreen : public UIScreen, public IUIButtonListener {
 };
 ```
 
+### Champ de texte
+
+`UITextField` (`src/ui/UITextField.h`) est un panneau focusable qui affiche
+et édite une chaîne (`string`, UTF-8) :
+
+- la validation (`Submit` ou clic) commence l'édition : le champ capture
+  alors le clavier (voir [Focus et navigation](#focus-et-navigation)) et lit
+  la saisie de texte de l'`InputManager` (voir
+  [input.md](input.md#saisie-de-texte-textinput)) ; un caret marque la
+  position, déplacée par les flèches gauche et droite, Début et Fin ;
+  Retour arrière et Suppr effacent ;
+- Entrée valide : la chaîne éditée remplace `string`, puis les commandes du
+  champ `on_submit` sont exécutées. Perdre le focus (clic sur un autre
+  élément) valide aussi ; Échap (`Cancel`) annule et garde l'ancienne chaîne.
+  Par code : `StartEditing()`, `Submit()`, `CancelEditing()`, `IsEditing()` ;
+- `font`, `character_size` (16 par défaut), `text_color` (blanc) et
+  `padding` (marge à gauche, 4 par défaut) règlent le texte, centré
+  verticalement ;
+- `normal_color`, `focused_color` et `editing_color` : couleur de fond sans
+  focus, avec focus et pendant l'édition. Elles remplacent `background_color`
+  du panneau ;
+- le texte trop long dépasse du champ (pas de découpe pour l'instant).
+
+```yaml
+name:
+  type: UITextField
+  size: [0, 40]
+  string: "Joueur"
+  font: assets/fonts/alagard.ttf
+```
+
 ### Barre de progression
 
 `UIProgressBar` (`src/ui/UIProgressBar.h`) dessine un fond puis un
@@ -383,8 +414,8 @@ donc ni les actions de jeu ni l'update des écrans qu'il porte.
 
 L'écran de démo (`assets/screens/ui_demo.ui.yaml`) montre les éléments de
 base : écran modal, panneau centré, conteneurs, texte en Alagard, barre de
-progression et boutons (`-` et `+` changent la barre par dixièmes entre 0 et
-100 %, `Fermer` ou `Échap` ferment l'écran). En debug, `F3` (`ToggleUIDemo`)
+progression, boutons (`-` et `+` changent la barre par dixièmes entre 0 et
+100 %, `Fermer` ou `Échap` ferment l'écran) et un champ de texte. En debug, `F3` (`ToggleUIDemo`)
 l'ouvre ou le ferme ; ouvert, il prend `WASD` et les flèches au déplacement.
 
 Il est entièrement décrit en YAML, sans classe C++ : c'est un `UIScreen`
@@ -423,7 +454,12 @@ enfants). À chaque `Update`, après la mise en page :
   focus. Un élément nettoyé (`CleanUp`) perd toujours son focus ;
 - la map `action::UI` est activée s'il y a au moins un candidat, désactivée
   sinon : un écran sans focusable (HUD) ne bloque pas les actions de jeu ;
-- les actions UI sont appliquées :
+- si l'élément focusé capture le clavier (`IsCapturingKeyboard()`, vrai pour
+  un champ de texte en cours d'édition) au début ou à la fin de l'`Update`
+  des éléments, `Navigate`, `Submit` et `Cancel` sont ignorées (l'élément
+  les lit lui-même) et le survol de la souris ne déplace pas le focus ; le
+  clic reste actif ;
+- sinon, les actions UI sont appliquées :
   - `Navigate`, quand sa direction change et n'est pas nulle (pas de
     répétition tant qu'elle est maintenue) : focus sur le candidat dont le
     centre est dans le demi-plan de la direction, avec le plus petit score
