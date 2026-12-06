@@ -125,6 +125,7 @@ void zorynth::UIAsset::AddChildren(UIElement &parent, YamlNode children,
     const UIElementType &type =
         *UIElementRegistry::Find(description.Find(TypeKey).GetScalar());
     const Handle<UIElement> child = type.AddTo(parent);
+    child.Get().SetName(children.GetKey(index).GetScalar());
     ApplyFields(child.Get(), description, assets);
     const YamlNode grandChildren = description.Find(ChildrenKey);
     if (grandChildren.IsValid()) {
