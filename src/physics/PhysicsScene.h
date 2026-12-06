@@ -4,8 +4,10 @@
 #include "physics/CollisionChannel.h"
 #include "physics/ContactTable.h"
 #include "physics/Geometry.h"
-#include "physics/PhysicsDebugDraw.h"
 #include "physics/PhysicsTypes.h"
+#ifdef ZORYNTH_DEBUG
+#include "debug/PhysicsDebugDraw.h"
+#endif
 #include "physics/SpatialGrid.h"
 #include <cstddef>
 #include <cstdint>
@@ -88,8 +90,10 @@ public:
                  sf::Angle rotation, const QueryFilter &filter,
                  OverlapHit *outHits, int capacity);
 
+#ifdef ZORYNTH_DEBUG
   void DrawDebug(IDebugRenderer &renderer,
                  const DebugDrawOptions &options) const;
+#endif
 
   const Settings &GetSettings() const { return m_settings; }
   void SetSettings(const Settings &settings);

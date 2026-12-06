@@ -58,6 +58,7 @@ public:
   void Step(sf::Time elapsed);
   void DispatchEvents();
 
+#ifdef ZORYNTH_DEBUG
   void SetDebugDrawEnabled(bool isEnabled) { m_isDebugDrawEnabled = isEnabled; }
   bool IsDebugDrawEnabled() const { return m_isDebugDrawEnabled; }
   void SetDebugDrawOptions(const physics::DebugDrawOptions &options) {
@@ -67,6 +68,7 @@ public:
     return m_debugDrawOptions;
   }
   void DrawDebug(sf::RenderTarget &target) const;
+#endif
 
   std::size_t GetColliderCount() const {
     return m_movableCount + m_staticCount;
@@ -91,8 +93,10 @@ private:
 
   physics::PhysicsScene m_scene;
   ZObjectRegistry *m_registry = nullptr;
+#ifdef ZORYNTH_DEBUG
   bool m_isDebugDrawEnabled = false;
   physics::DebugDrawOptions m_debugDrawOptions{};
+#endif
   physics::RaycastHit m_raycastBuffer[MaxQueryResults]{};
   physics::OverlapHit m_overlapBuffer[MaxQueryResults]{};
   // Les statiques ne sont synchronisés qu'à l'enregistrement ou sur

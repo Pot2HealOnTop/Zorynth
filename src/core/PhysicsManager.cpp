@@ -1,9 +1,11 @@
 #include "core/PhysicsManager.h"
 #include "components/ColliderComponent.h"
 #include "core/Entity.h"
-#include "debug/PhysicsDebugRenderer.h"
 #include "core/Fatal.h"
 #include "core/ICollisionListener.h"
+#ifdef ZORYNTH_DEBUG
+#include "debug/PhysicsDebugRenderer.h"
+#endif
 #include "physics/PhysicsError.h"
 
 namespace {
@@ -264,10 +266,12 @@ int zorynth::PhysicsManager::ClampCapacity(int capacity) {
   return capacity < MaxQueryResults ? capacity : MaxQueryResults;
 }
 
+#ifdef ZORYNTH_DEBUG
 void zorynth::PhysicsManager::DrawDebug(sf::RenderTarget &target) const {
   debug::PhysicsDebugRenderer renderer(target);
   m_scene.DrawDebug(renderer, m_debugDrawOptions);
 }
+#endif
 
 // Le buffer est relu par index jusqu'à son compte courant : un collider
 // détruit pendant un callback ajoute ses événements de fin, qui sont ainsi

@@ -124,5 +124,8 @@ Les résultats sont écrits dans un buffer fourni par l'appelant (au plus
 
 ## Debug
 
-En debug, `F1` (action `ToggleDebugPhysics`) affiche les formes des colliders par-dessus
-le rendu (`PhysicsManager::DrawDebug`).
+En debug seulement, `F1` (action `ToggleDebugPhysics`) affiche les formes des
+colliders par-dessus le rendu (`PhysicsManager::DrawDebug`). Le dessin
+(`PhysicsScene::DrawDebug`, `IDebugRenderer`, `PhysicsDebugRenderer`) est dans
+`src/debug/` et n'existe pas en release (voir
+[Code de debug](architecture.md#code-de-debug)).

@@ -85,3 +85,19 @@ Aucune collection dynamique : chaque système a une capacité maximale déclaré
 en `static constexpr` (`World::MaxEntities`, `Entity::MaxComponents`,
 `RenderManager::MaxRenderables`, `AssetManager::MaxAssets`…). Dépasser une
 capacité déclenche un `Fatal`.
+
+## Code de debug
+
+Les outils de debug (actions F1–F3, dessin debug de la physique, écran de démo
+de l'UI, `DebugPaletteSwapComponent`) n'existent que dans le build debug, pour
+qu'on ne puisse pas les réactiver en modifiant le binaire release :
+
+- `make debug` ajoute le define `ZORYNTH_DEBUG` ;
+- tout `.cpp` réservé au debug va dans `src/debug/`, que le makefile ne compile
+  pas en release ;
+- ailleurs, ce qui utilise du code de debug (include, membre, méthode, appel)
+  est entre `#ifdef ZORYNTH_DEBUG` et `#endif` ;
+- les components de debug sont déclarés dans `debug_components` des assets
+  (voir [Components de debug](assets.md#components-de-debug)) ;
+- les actions de debug sont dans `action::Debug` (voir
+  [Input](input.md#actions-de-debug-actiondebug)).

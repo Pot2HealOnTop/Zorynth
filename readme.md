@@ -58,7 +58,7 @@ src/              code du jeu
 ├── input/        actions et bindings clavier / souris
 ├── physics/      collisions, requêtes, grille spatiale
 ├── yaml/         lecture des fichiers YAML (libyaml)
-├── debug/        rendu de debug
+├── debug/        outils de debug, compilés seulement par `make debug`
 ├── generated/    catalogue d'assets généré au build (ignoré par git)
 └── main.cpp
 tools/            générateur du catalogue, vérification de libyaml

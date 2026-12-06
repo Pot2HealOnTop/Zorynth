@@ -5,8 +5,10 @@
 #include "core/InputManager.h"
 #include "core/Scene.h"
 #include "data/DataSourceRegistry.h"
-#include "debug/UIDemoScreen.h"
 #include "ui/UIRoot.h"
+#ifdef ZORYNTH_DEBUG
+#include "debug/UIDemoScreen.h"
+#endif
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 
@@ -28,7 +30,9 @@ public:
 
 private:
   GameContext CreateContext();
+#ifdef ZORYNTH_DEBUG
   void ToggleUIDemo();
+#endif
 
   sf::RenderWindow m_window{};
   sf::Clock m_frameClock{};
@@ -37,7 +41,9 @@ private:
   DataSourceRegistry m_dataSources;
   Scene m_scene;
   UIRoot m_ui;
+#ifdef ZORYNTH_DEBUG
   Handle<UIDemoScreen> m_uiDemo;
+#endif
 };
 } // namespace zorynth
 

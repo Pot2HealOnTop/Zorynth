@@ -53,6 +53,7 @@ void zorynth::Game::CleanUp() {
   m_assets.CollectUnused();
 }
 
+#ifdef ZORYNTH_DEBUG
 void zorynth::Game::ToggleUIDemo() {
   if (m_uiDemo.IsValid() && !m_uiDemo.Get().IsCloseRequested()) {
     m_uiDemo.Get().Close();
@@ -60,6 +61,7 @@ void zorynth::Game::ToggleUIDemo() {
   }
   m_uiDemo = m_ui.PushScreen<UIDemoScreen>();
 }
+#endif
 
 zorynth::GameContext zorynth::Game::CreateContext() {
   return GameContext{m_frameClock.restart(), m_scene.GetRenderer(),
