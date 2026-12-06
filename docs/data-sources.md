@@ -525,17 +525,19 @@ les abonnés ne sont prévenus que si une valeur change.
 
 ## Filtres du jeu
 
-Enregistrés par nom (voir [Filtres par nom](#filtres-par-nom)) dans
-`src/data/TextFilters.cpp`, pour afficher des nombres dans un texte :
+Enregistrés par nom (voir [Filtres par nom](#filtres-par-nom)), rangés par
+scope dans `src/filters/<Scope>Filters.cpp`. `TextFilters.cpp`, pour
+afficher des nombres dans un texte :
 
 | Nom       | Type               | Exemple       |
 | --------- | ------------------ | ------------- |
 | `rounded` | `float` → `string` | `20.4` → `20` |
 | `percent` | `float` → `string` | `0.75` → `75%` |
 
-`ratio` (`float`, `float` → `float`, `ComputeRatio`) est enregistré dans
-`src/data/PlayerDataSourceKeys.cpp` : valeur divisée par le maximum, `0` si
-le maximum n'est pas positif.
+`MathFilters.cpp` : `ratio` (`float`, `float` → `float`, `ComputeRatio`,
+déclaré dans `src/filters/MathFilters.h` pour servir aussi à la clé
+`player.health_ratio`) : valeur divisée par le maximum, `0` si le maximum
+n'est pas positif.
 
 ## Durée de vie
 
