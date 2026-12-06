@@ -98,8 +98,15 @@ rectangle déborde.
   du panneau ; contour et texture restent ceux du panneau ;
 - le libellé n'est pas géré par le bouton : on lui ajoute un enfant (texte,
   image…) ;
-- `Press()` notifie les abonnés ; la validation (`Submit` au clavier ou clic
-  de la souris) appelle `Press()`.
+- `Press()` notifie les abonnés, puis exécute les commandes du champ
+  `on_press` (voir [Commandes](#commandes)) ; la validation (`Submit` au
+  clavier ou clic de la souris) appelle `Press()`.
+
+```yaml
+plus:
+  type: UIButton
+  on_press: {command: add, params: [{source: demo.progress}, 0.1]}
+```
 
 Un abonné est un `ZObject` qui implémente `IUIButtonListener`
 (`OnButtonPressed(UIButton &)`), abonné avec `Subscribe(HandleOf(*this))` et
@@ -346,8 +353,11 @@ et le texte suivent sans que la classe les connaisse.
 
 Un élément est focusable avec `SetFocusable(true)` (champ `focusable`, faux
 par défaut). Il lit `IsFocused()` pour son rendu et surcharge les hooks
-`OnFocusGained`, `OnFocusLost` et `OnSubmit` (validation). Un écran surcharge
-`OnCancel` (rien par défaut).
+`OnFocusGained`, `OnFocusLost` et `OnSubmit` (validation). Un écran exécute
+les commandes de son champ `on_cancel`, puis appelle `OnCancel` (rien par
+défaut), qu'une classe d'écran peut surcharger. Une classe d'écran qui
+surcharge `OnInitialize` ou `OnCleanUp` appelle celle de `UIScreen`, qui lie
+`on_cancel`.
 
 `UIRoot` garde un seul élément focusé (`GetFocus()`), choisi parmi les
 focusables visibles de l'écran du sommet (un élément caché cache aussi ses
@@ -365,7 +375,7 @@ enfants). À chaque `Update`, après la mise en page :
     centre est dans le demi-plan de la direction, avec le plus petit score
     distance + 2 × écart latéral ; aucun, le focus ne bouge pas ;
   - `Submit` : `OnSubmit` de l'élément focusé ;
-  - `Cancel` : `OnCancel` de l'écran du sommet ;
+  - `Cancel` : `on_cancel` puis `OnCancel` de l'écran du sommet ;
   - souris (`Pointer`, converti avec `MapPixelToUI`) : quand elle bouge, le
     candidat survolé prend le focus ; `Click` donne le focus au candidat sous
     la souris et appelle son `OnSubmit`. En cas de chevauchement, le dernier
