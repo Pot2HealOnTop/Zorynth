@@ -26,22 +26,22 @@ public:
   [[nodiscard]] bool Load(std::string_view path, AssetManager &assets);
 
   void ApplyTo(UIElement &element, AssetManager &assets) const;
+  bool HasId(std::string_view id) const;
 
 private:
   static void CheckElement(YamlNode description, bool isRoot);
   void CollectChildren(YamlNode children);
   void AddId(YamlNode id);
-  bool HasId(std::string_view id) const;
   static void AddSources(UIElement &element, YamlNode sources,
                          AssetManager &assets);
   static void AddValueSource(UIElement &element, YamlNode name,
                              YamlNode description, AssetManager &assets);
   static void AddFilteredSource(UIElement &element, YamlNode name,
                                 YamlNode description);
-  static void ApplyFields(UIElement &element, YamlNode description,
-                          AssetManager &assets);
-  static void AddChildren(UIElement &parent, YamlNode children,
-                          AssetManager &assets);
+  void ApplyFields(UIElement &element, YamlNode description,
+                   AssetManager &assets) const;
+  void AddChildren(UIElement &parent, YamlNode children,
+                   AssetManager &assets) const;
 
   YamlDocument m_document;
   YamlNode m_ids[MaxElements]{};

@@ -9,6 +9,8 @@
 namespace zorynth {
 class EntityDirectory;
 class IDataSourceScope;
+class UIAsset;
+struct UICommandParam;
 
 class YamlFieldReader final : public FieldVisitor, private FatalContext {
 public:
@@ -35,10 +37,12 @@ public:
   void Field(std::string_view name, sf::Color &value) override;
   void Field(std::string_view name, sf::IntRect &value) override;
   void Field(std::string_view name, std::string &value) override;
+  void Field(std::string_view name, UICommandList &value) override;
 
   void SetDataSourceScope(const IDataSourceScope *scope) {
     m_dataSourceScope = scope;
   }
+  void SetUIAsset(const UIAsset *asset) { m_uiAsset = asset; }
 
   void Skip(std::string_view name) { Take(name); }
   void CheckAllFieldsRead();
@@ -67,6 +71,10 @@ protected:
 private:
   YamlNode Take(std::string_view name);
   Handle<Entity> FindReferencedEntity(YamlNode reference) const;
+  void ReadCommandCall(YamlNode call, UICommandList &list);
+  void ReadCommandParam(YamlNode param, const UICommandParam &expected,
+                        UICommandList &list);
+  void CheckElementName(YamlNode name) const;
   void PrintContext() const override;
 
   YamlNode m_fields;
@@ -76,6 +84,7 @@ private:
   Handle<Entity> m_entity;
   const EntityDirectory *m_directory = nullptr;
   const IDataSourceScope *m_dataSourceScope = nullptr;
+  const UIAsset *m_uiAsset = nullptr;
   std::unique_ptr<YamlFieldReader> m_object;
   bool m_isSingleValue = false;
   bool m_isRead[MaxFields]{};

@@ -222,13 +222,14 @@ void zorynth::UIAsset::AddFilteredSource(UIElement &element, YamlNode name,
 }
 
 void zorynth::UIAsset::ApplyFields(UIElement &element, YamlNode description,
-                                   AssetManager &assets) {
+                                   AssetManager &assets) const {
   const YamlNode sources = description.Find(SourcesKey);
   if (sources.IsValid()) {
     AddSources(element, sources, assets);
   }
   YamlFieldReader reader(description, assets);
   reader.SetDataSourceScope(&element);
+  reader.SetUIAsset(this);
   reader.Skip(TypeKey);
   reader.Skip(ChildrenKey);
   reader.Skip(SourcesKey);
@@ -237,7 +238,7 @@ void zorynth::UIAsset::ApplyFields(UIElement &element, YamlNode description,
 }
 
 void zorynth::UIAsset::AddChildren(UIElement &parent, YamlNode children,
-                                   AssetManager &assets) {
+                                   AssetManager &assets) const {
   const int count = children.GetCount();
   for (int index = 0; index < count; index++) {
     const YamlNode description = children.GetValue(index);
