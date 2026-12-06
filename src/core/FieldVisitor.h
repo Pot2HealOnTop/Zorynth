@@ -40,6 +40,8 @@ public:
   virtual void Field(std::string_view name, sf::IntRect &value) = 0;
   virtual void Field(std::string_view name, std::string &value) = 0;
   virtual void Field(std::string_view name, UICommandList &value) = 0;
+  virtual void Field(std::string_view name,
+                     std::unique_ptr<UICommandList> &value) = 0;
 
   template <std::size_t Count>
   void Field(std::string_view name, sf::Time (&values)[Count]) {

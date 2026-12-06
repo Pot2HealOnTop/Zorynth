@@ -27,6 +27,8 @@ public:
   void Field(std::string_view name, sf::IntRect &value) override;
   void Field(std::string_view name, std::string &value) override;
   void Field(std::string_view name, UICommandList &value) override;
+  void Field(std::string_view name,
+             std::unique_ptr<UICommandList> &value) override;
 
 protected:
   virtual void OnField(DataSourceTypeId valueType, const void *value) = 0;

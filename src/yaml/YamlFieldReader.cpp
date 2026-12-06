@@ -223,6 +223,17 @@ void zorynth::YamlFieldReader::Field(std::string_view name,
   }
 }
 
+void zorynth::YamlFieldReader::Field(std::string_view name,
+                                     std::unique_ptr<UICommandList> &value) {
+  if (!Take(name).IsValid()) {
+    return;
+  }
+  if (value == nullptr) {
+    value = std::make_unique<UICommandList>();
+  }
+  Field(name, *value);
+}
+
 zorynth::FieldVisitor::BindingFieldKind zorynth::YamlFieldReader::BindingField(
     std::string_view name, std::string &sourceName, std::string &fieldName,
     std::string &filterName, DataSourceTypeId valueType) {
