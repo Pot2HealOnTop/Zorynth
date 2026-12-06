@@ -3,7 +3,6 @@
 #include "data/BindableValue.h"
 #include "data/DataSourceRegistry.h"
 #include "ui/UIElement.h"
-#include "ui/UIScreen.h"
 #include <utility>
 
 void zorynth::UICommandList::Clear() {
@@ -179,15 +178,11 @@ zorynth::UICommandList::FindElement(UIElement &self,
   if (elementName == SelfReference) {
     return HandleOf<UIElement>(self);
   }
-  UIElement *top = &self;
-  while (dynamic_cast<UIScreen *>(top) == nullptr &&
-         top->GetParent().IsValid()) {
-    top = &top->GetParent().Get();
-  }
-  const Handle<UIElement> found = top->FindChild<UIElement>(elementName);
+  const Handle<UIElement> found =
+      self.FindAssetRoot().FindChild<UIElement>(elementName);
   if (!found.IsValid()) {
     Fatal("UICommandList::Bind: no element '" + std::string(elementName) +
-          "' in the screen");
+          "' in the ui asset of the element");
   }
   return found;
 }

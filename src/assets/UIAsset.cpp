@@ -63,6 +63,7 @@ bool zorynth::UIAsset::Load(std::string_view path, AssetManager &) {
 }
 
 void zorynth::UIAsset::ApplyTo(UIElement &element, AssetManager &assets) const {
+  element.MarkAsAssetRoot();
   ApplyLayers(element, m_rootLayers, m_rootLayerCount, assets);
   AddChildren(element, RootIndex, assets);
 }
