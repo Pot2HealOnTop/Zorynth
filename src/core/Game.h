@@ -6,7 +6,7 @@
 #include "core/InputManager.h"
 #include "core/Scene.h"
 #include "data/DataSourceRegistry.h"
-#include "ui/UIRoot.h"
+#include "ui/UIScreen.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
 
@@ -43,7 +43,6 @@ private:
   DataSourceRegistry m_dataSources;
   AssetHandle<DataSourcesAsset> m_sharedSources[MaxSharedSourceAssets]{};
   Scene m_scene;
-  UIRoot m_ui;
 #ifdef ZORYNTH_DEBUG
   Handle<UIScreen> m_uiDemo;
 #endif

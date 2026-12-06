@@ -5,6 +5,7 @@
 #include "assets/AssetHandle.h"
 #include "assets/AssetKey.h"
 #include "assets/EntityAsset.h"
+#include "assets/UIAsset.h"
 #include "core/EntityDirectory.h"
 #include "core/Handle.h"
 #include "yaml/YamlDocument.h"
@@ -24,12 +25,14 @@ public:
   static constexpr std::string_view EntityKey = "entity";
   static constexpr std::string_view ComponentsKey = "components";
   static constexpr std::string_view ChildrenKey = "children";
+  static constexpr std::string_view UIKey = "ui";
 
   explicit SceneAsset(AssetKey<SceneAsset> key) : Asset(key) {}
 
   [[nodiscard]] bool Load(std::string_view path, AssetManager &assets);
 
   void Spawn(World &world, AssetManager &assets) const;
+  const AssetHandle<UIAsset> &GetUI() const { return m_ui; }
 
 private:
   struct Entry {
@@ -42,6 +45,7 @@ private:
   static void BuildLayers(const Entry &entry, ComponentLayers &layers);
   static void CheckRoot(YamlNode root);
   static void CheckEntity(YamlNode entity);
+  void ReadUI(YamlNode path, AssetManager &assets);
   void CollectEntities(YamlNode entities, int parentIndex,
                        AssetManager &assets);
   void AddEntry(YamlNode id, YamlNode description, int parentIndex,
@@ -56,6 +60,7 @@ private:
   YamlDocument m_document;
   Entry m_entries[MaxEntities]{};
   int m_entryCount = 0;
+  AssetHandle<UIAsset> m_ui;
 };
 } // namespace zorynth
 

@@ -357,9 +357,9 @@ avec un drapeau modal (`SetModal`, champ `modal`).
 ### HUD
 
 Le HUD est décrit par l'UI asset `assets/screens/hud.ui.yaml`, sans classe
-C++ : `Game` l'empile au démarrage comme premier écran de la pile
-(`PushScreen(hud, assets)`, un simple `UIScreen`), les autres écrans viennent
-par-dessus. Il est non modal et n'a aucun élément focusable : il ne bloque
+C++ : la scène principale le déclare dans son champ `ui`, et `Scene`
+l'empile au démarrage comme premier écran de la pile (un simple `UIScreen`),
+les autres écrans viennent par-dessus. Il est non modal et n'a aucun élément focusable : il ne bloque
 donc ni les actions de jeu ni l'update des écrans qu'il porte.
 
 - `health_bar`, en bas à droite (ancre et pivot `(1, 1)`, marge de 16 pixels
@@ -423,8 +423,10 @@ coordonnées UI).
 
 ### Ordre dans la boucle
 
-`Game` possède un `UIRoot` :
+Chaque `Scene` possède un `UIRoot` (`Scene::GetUI()`) :
 
-- `Initialize` après la scène, `CleanUp` avant la scène ;
-- `Update(context)` après `InputManager::Update` et avant `Scene::Update` ;
-- `Render` après `Scene::Render`, donc par-dessus le monde.
+- `Initialize` après le `World`, puis empile l'UI asset du champ `ui` de la
+  scène s'il y en a un ; `CleanUp` avant le `World` ;
+- `Update(context)` avant `World::Update` (donc après
+  `InputManager::Update`, appelé par `Game`) ;
+- `Render` après `World::Render`, donc par-dessus le monde.

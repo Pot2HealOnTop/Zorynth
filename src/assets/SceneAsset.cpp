@@ -20,6 +20,9 @@ bool zorynth::SceneAsset::Load(std::string_view path, AssetManager &assets) {
   if (root.IsValid() && root.Find(EntitiesKey).IsValid()) {
     CollectEntities(root.Find(EntitiesKey), -1, assets);
   }
+  if (root.IsValid() && root.Find(UIKey).IsValid()) {
+    ReadUI(root.Find(UIKey), assets);
+  }
   return true;
 }
 
@@ -63,9 +66,10 @@ void zorynth::SceneAsset::CheckRoot(YamlNode root) {
   const int count = root.GetCount();
   for (int index = 0; index < count; index++) {
     const YamlNode key = root.GetKey(index);
-    if (key.GetScalar() != EntitiesKey) {
+    if (key.GetScalar() != EntitiesKey && key.GetScalar() != UIKey) {
       key.Fail("unknown key '" + std::string(key.GetScalar()) +
-               "', expected '" + std::string(EntitiesKey) + "'");
+               "', expected '" + std::string(EntitiesKey) + "' or '" +
+               std::string(UIKey) + "'");
     }
   }
 }
@@ -134,6 +138,18 @@ void zorynth::SceneAsset::AddEntry(YamlNode id, YamlNode description,
     entry.Reference = assets.Load(entityAsset.GetKey());
   }
   m_entryCount++;
+}
+
+void zorynth::SceneAsset::ReadUI(YamlNode path, AssetManager &assets) {
+  if (!path.IsScalar()) {
+    path.Fail("expected the path of a UI asset");
+  }
+  const SoftAsset<UIAsset> uiAsset =
+      assets.FindByPath<UIAsset>(path.GetScalar());
+  if (uiAsset.IsNull()) {
+    path.Fail("unknown UI asset '" + std::string(path.GetScalar()) + "'");
+  }
+  m_ui = assets.Load(uiAsset.GetKey());
 }
 
 int zorynth::SceneAsset::FindEntry(std::string_view id) const {

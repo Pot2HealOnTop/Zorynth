@@ -30,15 +30,17 @@ Chaque niveau expose les mêmes étapes et les délègue au niveau inférieur.
 
 1. `Game::Initialize` crée la fenêtre, enregistre le catalogue d'assets
    (`AssetManager::RegisterCatalog`) puis appelle `Scene::Initialize`, qui
-   spawn la scène principale et appelle `World::Initialize`.
+   spawn la scène principale, appelle `World::Initialize`, puis
+   `UIRoot::Initialize` et empile le premier écran de la scène (champ `ui`).
 2. `Game::Update` boucle tant que la fenêtre est ouverte :
    - traite les événements SFML (fermeture) ;
    - `InputManager::Update` ;
-   - `UIRoot::Update` (voir [ui.md](ui.md)) ;
-   - `Scene::Update` -> `World::Update` ;
-   - `clear`, `Scene::Render` -> `World::Render`, `UIRoot::Render`, `display`.
-3. `Game::CleanUp` appelle `UIRoot::CleanUp`, `Scene::CleanUp` puis
-   `AssetManager::CollectUnused`.
+   - `Scene::Update` -> `UIRoot::Update` (voir [ui.md](ui.md)) puis
+     `World::Update` ;
+   - `clear`, `Scene::Render` -> `World::Render` puis `UIRoot::Render`,
+     `display`.
+3. `Game::CleanUp` appelle `Scene::CleanUp` (`UIRoot::CleanUp` puis
+   `World::CleanUp`) puis `AssetManager::CollectUnused`.
 
 Ordre dans `World::Update` :
 

@@ -179,8 +179,10 @@ debug_components:
 
 ## Scene assets (`*.scene.yaml`)
 
-Une scène liste des entités sous une seule clé racine : `entities`. Chaque
-entrée est un id unique dans toute la scène (minuscules, chiffres, `_`) et
+Une scène a deux clés racines : `entities`, la liste de ses entités, et `ui`
+(optionnelle), le chemin de l'UI asset empilé comme premier écran de son
+`UIRoot` (voir [ui.md](ui.md#ordre-dans-la-boucle)). Chaque entrée
+d'`entities` est un id unique dans toute la scène (minuscules, chiffres, `_`) et
 accepte quatre clés :
 
 - `entity` : chemin d'un entity asset à utiliser comme base ;
@@ -193,6 +195,7 @@ accepte quatre clés :
   l'enfant devient locale au parent).
 
 ```yaml
+ui: assets/screens/hud.ui.yaml
 entities:
   player:
     entity: assets/entities/knight.entity.yaml
