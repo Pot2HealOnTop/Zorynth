@@ -125,6 +125,24 @@ remplissage sur son rectangle.
 - `fill_direction` : `left_to_right`, `right_to_left`, `bottom_to_top` ou
   `top_to_bottom` (`UIFillDirection`).
 
+La progression peut aussi venir d'une data source (voir
+[Liaison](data-sources.md#liaison-datasourcebindingt)) :
+
+```cpp
+bar.BindProgress(context.DataSources.Acquire(PlayerHealthRatio));
+```
+
+- `BindProgress(accès)` ou `BindProgress(source)` (source possédée par
+  l'appelant, par exemple une `ConstantDataSource`) ; `UnbindProgress()`
+  délie, et le `CleanUp` de la barre délie toujours.
+- La valeur est appliquée dans l'`Update` de la barre, au premier `Update`
+  après le `Bind` puis à chaque changement de la source. Une barre dont
+  l'update est suspendu (écran sous un modal) rattrape la valeur à la reprise.
+- Une valeur de source hors de [0, 1] est ramenée dans l'intervalle (pas
+  d'erreur fatale, la source ne dépend pas de la barre).
+- `SetProgress` reste utilisable, mais un changement de la source liée
+  l'écrase ensuite.
+
 ## UIRoot
 
 `UIRoot` (`src/ui/UIRoot.h`) possède son propre `ZObjectRegistry` et
