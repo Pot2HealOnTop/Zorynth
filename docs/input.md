@@ -51,17 +51,19 @@ ses touches n'existent. Elle n'est jamais bloquée par l'UI.
 
 ## Actions de l'UI (`action::UI`)
 
-| Action     | Type                   | Entrées                                   |
-| ---------- | ---------------------- | ----------------------------------------- |
-| `Navigate` | `Action<sf::Vector2f>` | `W` `A` `S` `D`, flèches                  |
-| `Submit`   | `Action<bool>`         | `Entrée`, `Espace`                        |
-| `Cancel`   | `Action<bool>`         | `Échap`                                   |
-| `Click`    | `Action<bool>`         | bouton gauche de la souris                |
-| `Pointer`  | `PointerAction`        | position de la souris                     |
-| `Wheel`    | `WheelAction`          | molette verticale de la souris            |
+| Action            | Type                   | Entrées                                   |
+| ----------------- | ---------------------- | ----------------------------------------- |
+| `Navigate`        | `Action<sf::Vector2f>` | `W` `A` `S` `D`, flèches                  |
+| `Submit`          | `Action<bool>`         | `Entrée`, `Espace`                        |
+| `Cancel`          | `Action<bool>`         | `Échap`                                   |
+| `Click`           | `Action<bool>`         | bouton gauche de la souris                |
+| `Pointer`         | `PointerAction`        | position de la souris                     |
+| `Wheel`           | `WheelAction`          | molette verticale de la souris            |
+| `HorizontalWheel` | `WheelAction`          | molette horizontale, ou verticale + Shift |
 
 `Wheel.GetValue()` est la rotation de la molette pendant la frame (positive
-vers le haut, 0 sans rotation). La molette n'existe qu'en événement SFML :
+vers le haut, 0 sans rotation). Une rotation de la molette verticale avec Shift
+enfoncé compte pour `HorizontalWheel`, pas pour `Wheel`. La molette n'existe qu'en événement SFML :
 `InputManager::HandleEvent` la transmet à la map, qui la publie au `Update`.
 
 Désactivée par défaut. `UIRoot` l'active à chaque frame tant que l'écran du
