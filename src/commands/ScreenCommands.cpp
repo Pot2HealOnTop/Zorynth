@@ -1,23 +1,12 @@
 #include "assets/AssetHandle.h"
 #include "assets/UIAsset.h"
 #include "core/Fatal.h"
-#include "data/ValueDataSource.h"
 #include "ui/UICommand.h"
 #include "ui/UIElement.h"
 #include "ui/UIRoot.h"
 #include "ui/UIScreen.h"
 
 namespace {
-void Add(zorynth::ValueDataSource<float> &target, const float &amount) {
-  target.Set(target.GetValue() + amount);
-}
-
-void AddClamped(zorynth::ValueDataSource<float> &target, const float &amount,
-                const float &minimum, const float &maximum) {
-  const float value = target.GetValue() + amount;
-  target.Set(value < minimum ? minimum : (value > maximum ? maximum : value));
-}
-
 void OpenScreen(zorynth::UIElement &opener,
                 const zorynth::AssetHandle<zorynth::UIAsset> &layout,
                 const zorynth::UIPassedSources &sources) {
@@ -43,9 +32,6 @@ void CloseScreen(zorynth::UIElement &element) {
   static_cast<zorynth::UIScreen *>(current)->Close();
 }
 
-const zorynth::UICommandRegistration AddRegistration("add", Add);
-const zorynth::UICommandRegistration AddClampedRegistration("add_clamped",
-                                                            AddClamped);
 const zorynth::UICommandRegistration OpenScreenRegistration("open_screen",
                                                             OpenScreen);
 const zorynth::UICommandRegistration CloseScreenRegistration("close_screen",

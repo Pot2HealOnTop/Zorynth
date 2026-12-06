@@ -3,12 +3,9 @@
 
 #include "data/DataSourceKey.h"
 #include "data/FilteredDataSourceKey.h"
+#include "filters/MathFilters.h"
 
 namespace zorynth {
-inline float ComputeRatio(const float &value, const float &maximum) {
-  return maximum > 0.f ? value / maximum : 0.f;
-}
-
 inline constexpr DataSourceKey<float> PlayerHealth{"player.health"};
 inline constexpr DataSourceKey<float> PlayerMaxHealth{"player.max_health"};
 inline constexpr FilteredDataSourceKey<float, float, float> PlayerHealthRatio{
