@@ -60,6 +60,16 @@ public:
     BindOwned(DataSourceFilter::Find(m_filterName)->CreateSource(params, 1));
   }
 
+  void Bind(const DataSourceHandle<T> &access) {
+    Unbind();
+    m_binding.Bind(access);
+  }
+
+  void Bind(DataSource<T> &source) {
+    Unbind();
+    m_binding.Bind(source);
+  }
+
   void Unbind() {
     m_binding.Unbind();
     m_ownedSource.reset();
