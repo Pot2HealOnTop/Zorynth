@@ -20,6 +20,9 @@ un. Un côté peut donc être détruit sans casser l'autre.
 - `ConstantDataSource<T>` : valeur fixe donnée à la construction, ne notifie
   jamais. Sert à passer une constante là où une `DataSource<T>` est attendue
   (paramètre d'une source calculée, liaison d'un élément d'UI).
+- `FilteredDataSource<TResult, TParams...>` : valeur calculée par une fonction
+  statique à partir de N sources paramètres (voir
+  [Sources filtrées](#sources-filtrées)).
 - `DataSourceKey<T>` : clé typée d'une source, construite à la compilation à
   partir de son nom (hash FNV-1a 64 bits, comme `AssetKey`). Le registre
   compare des entiers ; le nom ne sert qu'aux messages d'erreur.
@@ -94,6 +97,51 @@ if (m_progress.ConsumeChange()) {
 - `Unbind()` (ou un nouveau `Bind`, ou la destruction de la liaison) se
   désabonne et lâche l'accès.
 
+## Sources filtrées
+
+Une `FilteredDataSource<TResult, TParams...>` (`src/data/FilteredDataSource.h`)
+calcule sa valeur avec une fonction statique
+`TResult Fonction(const TParams &...)` appliquée aux valeurs de ses sources
+paramètres. Elle s'abonne à ses paramètres, recalcule quand l'un change et ne
+notifie que si le résultat change (comparaison `==`). Celui qui la lit ne voit
+qu'une `DataSource<TResult>` : il ne connaît ni la fonction ni les paramètres.
+
+Dans le registre, elle se déclare par une `FilteredDataSourceKey`
+(`src/data/FilteredDataSourceKey.h`), qui contient son nom, la fonction et les
+clés des paramètres :
+
+```cpp
+float ComputeRatio(const float &value, const float &maximum) {
+  return maximum > 0.f ? value / maximum : 0.f;
+}
+
+constexpr FilteredDataSourceKey<float, float, float> PlayerHealthRatio{
+    "player.health_ratio", ComputeRatio, PlayerHealth, PlayerMaxHealth};
+
+DataSourceHandle<float> ratio = context.DataSources.Acquire(PlayerHealthRatio);
+```
+
+- Le premier `Acquire` avec cette clé crée la source filtrée ; elle demande
+  elle-même ses paramètres au registre et garde un accès à chacun (ils sont
+  créés s'ils n'existent pas encore).
+- Une fois créée, on peut aussi la lire avec sa clé simple :
+  `Acquire(PlayerHealthRatio.GetKey())`.
+- Si la clé existe déjà sous une autre forme (une `ValueDataSource` créée par
+  un `Acquire` simple avant), `Acquire` avec la clé filtrée appelle `Fatal`.
+- Les paramètres d'une clé filtrée sont des clés simples : une source filtrée
+  paramètre d'une autre doit déjà exister (acquise avant) pour être utilisée
+  telle quelle.
+
+Elle peut aussi être un simple objet local, possédé par celui qui l'utilise,
+avec des sources de l'appelant comme paramètres (par exemple des
+`ConstantDataSource`), qui doivent vivre plus longtemps qu'elle :
+
+```cpp
+ConstantDataSource<float> m_maximum{100.f};
+FilteredDataSource<float, float, float> m_ratio{ComputeRatio, m_value,
+                                                m_maximum};
+```
+
 ## Durée de vie
 
 - Une source sans accès n'est pas détruite tout de suite :
@@ -109,8 +157,5 @@ if (m_progress.ConsumeChange()) {
 
 ## Évolutions prévues
 
-`ValueDataSource` sert à la donnée atomique. D'autres implémentations de
-`DataSource<T>` pourront venir plus tard sans changer les lecteurs : sources
-filtrées (une fonction et des sources paramètres auxquelles elles s'abonnent,
-recalculées quand un paramètre change ; une source peut donc être elle-même
-`IDataSourceListener`), listes de sources, agrégats.
+D'autres implémentations de `DataSource<T>` pourront venir plus tard sans
+changer les lecteurs : listes de sources, agrégats.
