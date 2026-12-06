@@ -32,13 +32,18 @@ toucher au fichier : il suffit de le renommer pour récupérer le travail. Les
 (`Fatal` si l'une manque) :
 
 - `asset_list` (`UIScrollView`) : un bouton par UI asset du catalogue (hors
-  `assets/editor/`), créé depuis `assets/ui/text_button.ui.yaml` ;
+  `assets/editor/`), créé depuis `assets/editor/editor_button.ui.yaml` ;
 - `title` (`UIText`) : chemin de l'asset ouvert ;
 - `status` (`UIText`) : dernier avertissement ou dernière erreur ;
 - `tree` (`UITreeView`) : arbre des éléments de l'asset ouvert ;
 - `preview` (`UIElement`, `clip_children`) : aperçu de l'asset ouvert ;
 - `inspector` (`UIInspector`) : champs de l'élément sélectionné dans l'arbre ;
 - `save` (`UIButton`) : sauvegarde l'asset ouvert.
+
+Les textes de l'éditeur utilisent Roboto (`roboto_regular.ttf`, titre en
+`roboto_bold.ttf`), plus lisible qu'Alagard pour des chemins et des valeurs.
+Les boutons héritent de `assets/ui/text_button.ui.yaml` via
+`assets/editor/editor_button.ui.yaml`, qui ne change que la police du label.
 
 Au plus `MaxListedAssets` (32) assets sont listés ; au-delà, le statut le
 signale. Cliquer un bouton ouvre l'asset (`Open(path)`) : son fichier est
