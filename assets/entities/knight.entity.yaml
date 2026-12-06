@@ -8,7 +8,6 @@ components:
     palette_shader: assets/shaders/palette_swap.frag
     palette: assets/textures/knight_palette.png
   AnimationComponent: {sprite: self}
-  DebugPaletteSwapComponent: {sprite: self}
   CircleColliderComponent:
     transform: self
     radius: 22
@@ -33,3 +32,5 @@ components:
   SpawnLinkedEntityComponent:
     entity: assets/entities/sword.entity.yaml
     parent: self
+debug_components:
+  DebugPaletteSwapComponent: {sprite: self}
