@@ -24,12 +24,14 @@ public:
 
   int GetLevelCount() const { return m_hierarchy.GetCount(); }
   YamlNode GetComponents(int level) const;
+  YamlNode GetDebugComponents(int level) const;
 
   void AddLayersTo(ComponentLayers &layers) const;
   Handle<Entity> Spawn(World &world, AssetManager &assets) const;
 
 private:
   static void CheckLevel(YamlNode root);
+  YamlNode FindInLevel(int level, std::string_view key) const;
 
   YamlHierarchy m_hierarchy;
 };
