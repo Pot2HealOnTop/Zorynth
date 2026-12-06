@@ -241,7 +241,9 @@ children:
   (`UIElementRegistration`). Les autres clés sont ses champs (`Describe`),
   plus `children` ; la racine n'a pas de `type`.
 - `ApplyTo(element, assets)` lit les champs de la racine dans `element`, puis
-  crée les enfants (`AddChild`) et lit leurs champs, récursivement.
+  crée les enfants (`AddChild`), leur donne leur id comme nom (`SetName`) et
+  lit leurs champs, récursivement. En pratique on passe par
+  `UIRoot::PushScreen(layout, assets)` (voir [ui.md](ui.md#pile-décrans)).
 - Pas d'héritage `parent:` pour l'instant.
 
 ## Validation
