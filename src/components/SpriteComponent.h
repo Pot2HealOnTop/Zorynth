@@ -5,6 +5,7 @@
 #include "assets/ShaderAsset.h"
 #include "assets/TextureAsset.h"
 #include "components/RenderableComponent.h"
+#include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/Sprite.hpp>
 
@@ -25,6 +26,8 @@ public:
   void SetPalette(const AssetHandle<ShaderAsset> &shader,
                   const AssetHandle<TextureAsset> &palette);
   void SetPaletteRow(int row);
+  void SetColor(sf::Color color) { m_sprite.setColor(color); }
+  sf::Color GetColor() const { return m_sprite.getColor(); }
   int GetPaletteRow() const { return m_paletteRow; }
   int GetPaletteRowCount() const { return m_paletteRowCount; }
 
