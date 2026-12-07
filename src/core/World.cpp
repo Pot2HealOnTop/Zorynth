@@ -123,6 +123,13 @@ bool zorynth::World::IsPendingDestroy(Handle<const Entity> entity) const {
   return entity.IsValid() && entity.Get().m_isPendingDestroy;
 }
 
+zorynth::Handle<zorynth::Entity> zorynth::World::GetEntity(std::size_t index) {
+  if (index >= m_entityCount) {
+    Fatal("World::GetEntity: index out of range");
+  }
+  return m_entities[index].GetHandle();
+}
+
 void zorynth::World::FlushDestroy(GameContext &context) {
   OwningHandle<Entity> graveyard[MaxPendingDestroy]{};
   std::size_t graveyardCount = 0;

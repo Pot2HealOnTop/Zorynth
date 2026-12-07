@@ -40,6 +40,9 @@ public:
   void Destroy(Handle<Entity> entity);
   bool IsPendingDestroy(Handle<const Entity> entity) const;
 
+  std::size_t GetEntityCount() const { return m_entityCount; }
+  Handle<Entity> GetEntity(std::size_t index);
+
   AssetManager &GetAssets() { return m_assets; }
 
   ZObjectRegistry &GetRegistry() { return m_registry; }
