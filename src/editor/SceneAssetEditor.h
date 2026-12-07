@@ -72,7 +72,7 @@ private:
                              std::string_view groupKey) const;
   void InspectComponent(int index);
   void Reopen();
-  void ShowPreview();
+  void ShowPreview(const std::string &path);
   void SelectPickedEntity();
   YamlNode FindOrAddTransformDescription(const std::string &id);
   void ApplyMovedEntity();
