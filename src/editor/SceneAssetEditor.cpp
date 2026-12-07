@@ -20,6 +20,7 @@
 #include "ui/UITextField.h"
 #include "ui/UITreeNode.h"
 #include "ui/UITreeView.h"
+#include "ui/UIWorldView.h"
 #include <cstddef>
 #include <cstdio>
 #include <string>
@@ -84,6 +85,7 @@ bool zorynth::SceneAssetEditor::Open(std::string_view path) {
     m_openedPath.clear();
     m_title.Get().SetString(NoAssetTitle);
     ShowStatus(m_document.GetError());
+    m_preview.Get().ShowScene({});
     return false;
   }
   m_openedPath = path;
@@ -93,6 +95,7 @@ bool zorynth::SceneAssetEditor::Open(std::string_view path) {
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
   BuildTree();
+  ShowPreview();
   return true;
 }
 
@@ -229,6 +232,7 @@ void zorynth::SceneAssetEditor::OnInitialize(const GameContext &context) {
   m_tree = FindPart<UITreeView>("tree");
   m_componentTree = FindPart<UITreeView>("components");
   m_inspector = FindPart<UIInspector>("inspector");
+  m_preview = FindPart<UIWorldView>("preview");
   m_describer = std::make_unique<EditorComponentDescriber>(context.Assets);
   m_entityId = FindPart<UITextField>("entity_id");
   m_entityAsset = FindPart<UITextField>("entity_asset");
@@ -652,4 +656,14 @@ void zorynth::SceneAssetEditor::RequestOpen(std::string_view path) {
     return;
   }
   Open(path);
+}
+
+void zorynth::SceneAssetEditor::ShowPreview() {
+  const AssetKey<SceneAsset> key =
+      m_assets->FindByPath<SceneAsset>(m_openedPath).GetKey();
+  if (key.IsNull()) {
+    m_preview.Get().ShowScene({});
+    return;
+  }
+  m_preview.Get().ShowScene(m_assets->Reload(key));
 }

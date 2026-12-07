@@ -118,3 +118,14 @@ children:
     size: [120, 32]
     children:
       label: {string: "Sauvegarder"}
+  preview_frame:
+    type: UIPanel
+    position: [296, 48]
+    size: [-704, -88]
+    outline_color: [70, 70, 90]
+    outline_thickness: 1
+    clip_children: true
+    children:
+      preview:
+        type: UIWorldView
+        show_debug: true

@@ -23,6 +23,7 @@ class UIText;
 class UITextField;
 class UITreeNode;
 class UITreeView;
+class UIWorldView;
 
 class SceneAssetEditor : public UIElement,
                          public IUIButtonListener,
@@ -71,6 +72,7 @@ private:
                              std::string_view groupKey) const;
   void InspectComponent(int index);
   void Reopen();
+  void ShowPreview();
   void RefreshModified();
   void RequestOpen(std::string_view path);
   void RemoveEmptyOverrides(YamlNode entities);
@@ -88,6 +90,7 @@ private:
   Handle<UITreeView> m_tree;
   Handle<UITreeView> m_componentTree;
   Handle<UIInspector> m_inspector;
+  Handle<UIWorldView> m_preview;
   Handle<UITreeNode> m_listedEntityNode;
   Handle<UITreeNode> m_inspectedComponentNode;
   Handle<UITreeNode> m_componentNodes[MaxComponentNodes]{};
