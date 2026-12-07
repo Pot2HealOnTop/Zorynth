@@ -39,6 +39,7 @@ public:
 private:
   Handle<VirtualPoseComponent> FindHighestPriority() const;
   CameraPose ResolveTargetPose() const;
+  CameraPose ResolveBlendedPose(sf::Time elapsed);
   void StartBlend(sf::Time duration);
 
   Camera m_camera{};

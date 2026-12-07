@@ -43,20 +43,22 @@ void zorynth::CameraManager::Update(sf::Time elapsed) {
     m_hasActive = best.IsValid();
   }
 
+  m_camera.SetPose(ResolveBlendedPose(elapsed));
+}
+
+zorynth::CameraPose
+zorynth::CameraManager::ResolveBlendedPose(sf::Time elapsed) {
   const CameraPose target = ResolveTargetPose();
   if (!IsBlending()) {
-    m_camera.SetPose(target);
-    return;
+    return target;
   }
-
   m_blendElapsed += elapsed;
   if (m_blendElapsed >= m_blendDuration) {
     m_blendDuration = sf::Time::Zero;
-    m_camera.SetPose(target);
-    return;
+    return target;
   }
   const float t = m_blendElapsed / m_blendDuration;
-  m_camera.SetPose(Lerp(m_blendFrom, target, t * t * (3.f - 2.f * t)));
+  return Lerp(m_blendFrom, target, t * t * (3.f - 2.f * t));
 }
 
 void zorynth::CameraManager::SetDefaultPose(const CameraPose &pose,
