@@ -22,6 +22,7 @@ m_inputManager(),
 m_assets(),
 m_dataSources(),
 m_sceneLoader(),
+m_timeScaler(),
 m_scene() {}
 
 zorynth::Game::~Game() {}
@@ -107,7 +108,8 @@ void zorynth::Game::ToggleUIDemo() {
 #endif
 
 zorynth::GameContext zorynth::Game::CreateContext() {
-  return CreateWorldContext(m_frameClock.restart(), m_scene->GetWorld(),
-                            m_inputManager, m_assets, m_dataSources,
-                            m_sceneLoader);
+  const sf::Time elapsed = m_timeScaler.Scale(m_frameClock.restart());
+  return CreateWorldContext(elapsed, m_scene->GetWorld(), m_inputManager,
+                            m_assets, m_dataSources, m_sceneLoader,
+                            m_timeScaler);
 }

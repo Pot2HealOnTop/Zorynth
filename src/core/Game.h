@@ -6,6 +6,7 @@
 #include "core/InputManager.h"
 #include "core/Scene.h"
 #include "core/SceneLoader.h"
+#include "core/TimeScaler.h"
 #include "data/DataSourceRegistry.h"
 #include "ui/UIScreen.h"
 #include <SFML/Graphics/RenderWindow.hpp>
@@ -49,6 +50,7 @@ private:
   DataSourceRegistry m_dataSources;
   AssetHandle<DataSourcesAsset> m_sharedSources[MaxSharedSourceAssets]{};
   SceneLoader m_sceneLoader;
+  TimeScaler m_timeScaler;
   std::unique_ptr<Scene> m_scene;
 #ifdef ZORYNTH_DEBUG
   Handle<UIScreen> m_uiDemo;
