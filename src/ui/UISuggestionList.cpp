@@ -31,6 +31,20 @@ zorynth::UISuggestionList::FindFrom(UIElement &element) {
   return {};
 }
 
+zorynth::Handle<zorynth::UISuggestionList>
+zorynth::UISuggestionList::OpenWhileEditing(UIElement &element,
+                                            Handle<UITextField> field) {
+  if (!field.IsValid() || !field.Get().IsEditing()) {
+    return {};
+  }
+  const Handle<UISuggestionList> suggestions = FindFrom(element);
+  if (!suggestions.IsValid() || suggestions.Get().IsOpenFor(field.Get())) {
+    return {};
+  }
+  suggestions.Get().Open(field);
+  return suggestions;
+}
+
 void zorynth::UISuggestionList::Describe(FieldVisitor &visitor) {
   UIPanel::Describe(visitor);
   visitor.Field("font", m_font);

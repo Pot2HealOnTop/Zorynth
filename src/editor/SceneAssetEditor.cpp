@@ -286,16 +286,11 @@ void zorynth::SceneAssetEditor::OnUpdate(const GameContext &) {
 }
 
 void zorynth::SceneAssetEditor::SuggestEntityAssets() {
-  if (!m_entityAsset.Get().IsEditing()) {
-    return;
-  }
   const Handle<UISuggestionList> suggestions =
-      UISuggestionList::FindFrom(*this);
-  if (!suggestions.IsValid() ||
-      suggestions.Get().IsOpenFor(m_entityAsset.Get())) {
+      UISuggestionList::OpenWhileEditing(*this, m_entityAsset);
+  if (!suggestions.IsValid()) {
     return;
   }
-  suggestions.Get().Open(m_entityAsset);
   for (std::size_t index = 0; index < catalog::Entities.size(); index++) {
     suggestions.Get().AddSuggestion(catalog::Entities[index]->GetPath());
   }

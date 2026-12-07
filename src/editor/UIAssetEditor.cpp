@@ -448,17 +448,12 @@ void zorynth::UIAssetEditor::OnUpdate(const GameContext &) {
 }
 
 void zorynth::UIAssetEditor::SuggestChildTypes() {
-  if (!m_childType.Get().IsEditing()) {
-    return;
-  }
   const Handle<UISuggestionList> suggestions =
-      UISuggestionList::FindFrom(*this);
-  if (!suggestions.IsValid() ||
-      suggestions.Get().IsOpenFor(m_childType.Get())) {
+      UISuggestionList::OpenWhileEditing(*this, m_childType);
+  if (!suggestions.IsValid()) {
     return;
   }
   UISuggestionList &list = suggestions.Get();
-  list.Open(m_childType);
   for (int index = 0; index < UIElementRegistry::GetCount(); index++) {
     list.AddSuggestion(UIElementRegistry::Get(index).Name);
   }

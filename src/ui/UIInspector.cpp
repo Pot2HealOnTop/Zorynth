@@ -191,17 +191,14 @@ void zorynth::UIInspector::SetValueChoices(int index,
 
 void zorynth::UIInspector::SuggestValueChoices() {
   for (int index = 0; index < m_shownRowCount; index++) {
-    const Handle<UITextField> field = m_fields[index];
-    if (m_valueChoiceCounts[index] == 0 || m_isSourceMode[index] ||
-        !field.Get().IsEditing()) {
+    if (m_valueChoiceCounts[index] == 0 || m_isSourceMode[index]) {
       continue;
     }
     const Handle<UISuggestionList> suggestions =
-        UISuggestionList::FindFrom(*this);
-    if (!suggestions.IsValid() || suggestions.Get().IsOpenFor(field.Get())) {
-      return;
+        UISuggestionList::OpenWhileEditing(*this, m_fields[index]);
+    if (!suggestions.IsValid()) {
+      continue;
     }
-    suggestions.Get().Open(field);
     for (int choice = 0; choice < m_valueChoiceCounts[index]; choice++) {
       suggestions.Get().AddSuggestion(m_valueChoices[index][choice]);
     }
