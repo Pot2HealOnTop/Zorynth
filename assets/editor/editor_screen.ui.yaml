@@ -12,3 +12,5 @@ children:
         type: assets/editor/scene_asset_editor.ui.yaml
       data:
         type: assets/editor/data_asset_editor.ui.yaml
+      sources:
+        type: assets/editor/data_source_editor.ui.yaml
