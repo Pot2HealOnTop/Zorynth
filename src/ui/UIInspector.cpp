@@ -68,6 +68,16 @@ void zorynth::UIInspector::InspectKeys(YamlDocument &document,
   FinishInspecting(mapping.GetCount());
 }
 
+void zorynth::UIInspector::SetSourceChoices(const UISourceList &sources) {
+  m_sourceChoiceCount = 0;
+  for (int index = 0;
+       index < sources.GetCount() && m_sourceChoiceCount < MaxSourceChoices;
+       index++) {
+    m_sourceChoices[m_sourceChoiceCount] = sources.GetName(index);
+    m_sourceChoiceCount++;
+  }
+}
+
 void zorynth::UIInspector::InspectEntries(YamlDocument &document,
                                           YamlNode parent, std::string_view key,
                                           const UISourceList &names) {
@@ -101,6 +111,7 @@ void zorynth::UIInspector::StartInspecting(YamlDocument &document,
   m_mapping = mapping;
   m_entriesParent = {};
   m_entriesKey.clear();
+  m_sourceChoiceCount = 0;
   while (m_rowCount < rowCount) {
     AddRow();
   }
@@ -119,6 +130,7 @@ void zorynth::UIInspector::Clear() {
   m_mapping = {};
   m_entriesParent = {};
   m_entriesKey.clear();
+  m_sourceChoiceCount = 0;
   m_shownRowCount = 0;
   for (int index = 0; index < m_rowCount; index++) {
     m_rows[index].Get().SetVisible(false);
@@ -191,7 +203,8 @@ void zorynth::UIInspector::SetValueChoices(int index,
 
 void zorynth::UIInspector::SuggestValueChoices() {
   for (int index = 0; index < m_shownRowCount; index++) {
-    if (m_valueChoiceCounts[index] == 0 || m_isSourceMode[index]) {
+    const bool hasSourceValue = HasSourceValue(index);
+    if (m_valueChoiceCounts[index] == 0 && !hasSourceValue) {
       continue;
     }
     const Handle<UISuggestionList> suggestions =
@@ -199,10 +212,24 @@ void zorynth::UIInspector::SuggestValueChoices() {
     if (!suggestions.IsValid()) {
       continue;
     }
+    if (hasSourceValue) {
+      SuggestSources(suggestions.Get());
+      continue;
+    }
     for (int choice = 0; choice < m_valueChoiceCounts[index]; choice++) {
       suggestions.Get().AddSuggestion(m_valueChoices[index][choice]);
     }
-    return;
+  }
+}
+
+bool zorynth::UIInspector::HasSourceValue(int index) const {
+  return m_sourceChoiceCount > 0 &&
+         (m_isSourceMode[index] || m_entriesParent.IsValid());
+}
+
+void zorynth::UIInspector::SuggestSources(UISuggestionList &suggestions) const {
+  for (int index = 0; index < m_sourceChoiceCount; index++) {
+    suggestions.AddSuggestion(m_sourceChoices[index]);
   }
 }
 
