@@ -1,5 +1,6 @@
 #include "ui/UIWorldView.h"
 #include "assets/EntityAsset.h"
+#include "assets/SceneAsset.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
@@ -32,7 +33,14 @@ zorynth::World &zorynth::UIWorldView::GetWorld() {
 
 void zorynth::UIWorldView::ShowEntity(const AssetHandle<EntityAsset> &asset) {
   m_shownEntity = asset;
-  m_hasShownEntityChanged = true;
+  m_shownScene.Reset();
+  m_hasShownContentChanged = true;
+}
+
+void zorynth::UIWorldView::ShowScene(const AssetHandle<SceneAsset> &asset) {
+  m_shownScene = asset;
+  m_shownEntity.Reset();
+  m_hasShownContentChanged = true;
 }
 
 void zorynth::UIWorldView::Describe(FieldVisitor &visitor) {
@@ -49,15 +57,17 @@ void zorynth::UIWorldView::OnInitialize(const GameContext &context) {
 
 void zorynth::UIWorldView::OnUpdate(const GameContext &context) {
   GameContext worldContext = CreateViewContext(context, *m_world);
-  if (m_hasShownEntityChanged) {
-    m_hasShownEntityChanged = false;
+  if (m_hasShownContentChanged) {
+    m_hasShownContentChanged = false;
     m_world->CleanUp(worldContext);
     if (m_shownEntity.IsValid()) {
       m_world->Spawn(m_shownEntity);
     }
+    if (m_shownScene.IsValid()) {
+      m_shownScene->Spawn(*m_world, context.Assets);
+    }
   }
   m_world->Initialize(worldContext);
-  m_world->GetCameras().Update(context.ElapsedTime);
 }
 
 void zorynth::UIWorldView::OnCleanUp(const GameContext &context) {
@@ -77,8 +87,7 @@ void zorynth::UIWorldView::OnRenderOffscreen() {
     Fatal("UIWorldView::OnRenderOffscreen: cannot create the render texture");
   }
   m_texture.clear();
-  m_world->Render(m_texture, m_world->GetCameras().GetCamera().MakeView(
-                                 sf::Vector2f(size)));
+  m_world->Render(m_texture, m_camera.MakeView(sf::Vector2f(size)));
   m_texture.display();
   m_hasRendered = true;
 }
@@ -88,31 +97,27 @@ bool zorynth::UIWorldView::OnPointerPressed(sf::Vector2f point) {
     return false;
   }
   m_pressPoint = point;
-  m_pressCameraPosition = m_world->GetCameras().GetDefaultPose().Position;
+  m_pressCameraPosition = m_camera.GetPosition();
   return true;
 }
 
 void zorynth::UIWorldView::OnPointerDragged(sf::Vector2f point) {
-  CameraManager &cameras = m_world->GetCameras();
-  CameraPose pose = cameras.GetDefaultPose();
-  pose.Position = m_pressCameraPosition - (point - m_pressPoint) / pose.Zoom;
-  cameras.SetDefaultPose(pose);
+  m_camera.SetPosition(m_pressCameraPosition -
+                       (point - m_pressPoint) / m_camera.GetZoom());
 }
 
 bool zorynth::UIWorldView::OnScroll(float delta) {
   if (m_world == nullptr) {
     return false;
   }
-  CameraManager &cameras = m_world->GetCameras();
-  CameraPose pose = cameras.GetDefaultPose();
-  pose.Zoom *= std::pow(ZoomStep, delta);
-  if (pose.Zoom < MinZoom) {
-    pose.Zoom = MinZoom;
+  float zoom = m_camera.GetZoom() * std::pow(ZoomStep, delta);
+  if (zoom < MinZoom) {
+    zoom = MinZoom;
   }
-  if (pose.Zoom > MaxZoom) {
-    pose.Zoom = MaxZoom;
+  if (zoom > MaxZoom) {
+    zoom = MaxZoom;
   }
-  cameras.SetDefaultPose(pose);
+  m_camera.SetZoom(zoom);
   return true;
 }
 
