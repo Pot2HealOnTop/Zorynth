@@ -4,7 +4,7 @@
 #include "core/World.h"
 #include "ui/UIElementType.h"
 #include <SFML/Graphics/RenderTarget.hpp>
-#include <SFML/Graphics/View.hpp>
+#include <SFML/Graphics/Sprite.hpp>
 
 namespace {
 REGISTER_UI_ELEMENT(UIWorldView);
@@ -41,26 +41,30 @@ void zorynth::UIWorldView::OnCleanUp(const GameContext &context) {
   m_world->CleanUp(worldContext);
 }
 
-void zorynth::UIWorldView::DrawSelf(sf::RenderTarget &target,
-                                    sf::RenderStates states) const {
+void zorynth::UIWorldView::OnRenderOffscreen() {
   if (m_world == nullptr) {
     return;
   }
-  const sf::FloatRect area = states.transform.transformRect(GetRect());
-  const sf::Vector2i topLeft = target.mapCoordsToPixel(area.position);
-  const sf::Vector2i bottomRight =
-      target.mapCoordsToPixel(area.position + area.size);
-  const sf::Vector2f pixelSize(bottomRight - topLeft);
-  if (pixelSize.x <= 0.f || pixelSize.y <= 0.f) {
+  const sf::Vector2u size(GetRect().size);
+  if (size.x == 0 || size.y == 0) {
     return;
   }
-  const sf::Vector2f targetSize(target.getSize());
-  const sf::View previousView = target.getView();
-  sf::View view = m_world->GetCameras().GetCamera().MakeView(pixelSize);
-  view.setViewport(
-      sf::FloatRect(sf::Vector2f(topLeft).componentWiseDiv(targetSize),
-                    pixelSize.componentWiseDiv(targetSize)));
-  view.setScissor(previousView.getScissor());
-  m_world->Render(target, view);
-  target.setView(previousView);
+  if (m_texture.getSize() != size && !m_texture.resize(size)) {
+    Fatal("UIWorldView::OnRenderOffscreen: cannot create the render texture");
+  }
+  m_texture.clear();
+  m_world->Render(m_texture, m_world->GetCameras().GetCamera().MakeView(
+                                 sf::Vector2f(size)));
+  m_texture.display();
+  m_hasRendered = true;
+}
+
+void zorynth::UIWorldView::DrawSelf(sf::RenderTarget &target,
+                                    sf::RenderStates states) const {
+  if (!m_hasRendered) {
+    return;
+  }
+  sf::Sprite sprite(m_texture.getTexture());
+  sprite.setPosition(GetRect().position);
+  target.draw(sprite, states);
 }
