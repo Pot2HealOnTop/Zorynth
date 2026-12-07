@@ -58,6 +58,7 @@ private:
   void ListAssets(AssetManager &assets);
   bool ListAsset(std::string_view path, AssetManager &assets);
   void ShowStatus(std::string_view message);
+  void SuggestEntityAssets();
   void BuildTree();
   void ClearTree();
   void RebuildTree();
