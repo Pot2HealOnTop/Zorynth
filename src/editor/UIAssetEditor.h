@@ -12,8 +12,8 @@
 
 namespace zorynth {
 class AssetManager;
+class EditorAssetList;
 class UIButton;
-class UIScrollView;
 class UIAsset;
 class UIInspector;
 class UITextField;
@@ -26,7 +26,6 @@ class UIAssetEditor : public UIElement,
                       public IUIButtonListener,
                       public FatalListener {
 public:
-  static constexpr int MaxListedAssets = static_cast<int>(MaxChildren);
   static constexpr std::string_view EditorAssetFolder = "assets/editor/";
   static constexpr int MaxTreeNodes = 256;
   static constexpr int MaxResizedParts = 16;
@@ -68,12 +67,10 @@ private:
   void ApplySplitters();
   void KeepPreviewWidth();
   void ListAssets(AssetManager &assets);
-  void AddAssetButton(std::string_view path, AssetManager &assets);
   void ShowStatus(std::string_view message);
   void ClearPreview();
   Handle<UIElement> ShowPreview();
   void RequestOpen(std::string_view path);
-  void FilterAssets();
   bool ListAsset(std::string_view path, AssetManager &assets);
   bool CreateAsset(std::string_view folder, std::string_view name,
                    std::string_view content);
@@ -105,7 +102,7 @@ private:
   bool IsKnownElementType(std::string_view type) const;
   int FindChildNodeIndex(int parentIndex, std::string_view id) const;
 
-  Handle<UIScrollView> m_assetList;
+  Handle<EditorAssetList> m_assetList;
   Handle<UIText> m_title;
   Handle<UIText> m_status;
   Handle<UITreeView> m_tree;
@@ -143,13 +140,9 @@ private:
   Handle<UITextField> m_newAssetName;
   Handle<UIButton> m_newScreenButton;
   Handle<UIButton> m_newElementButton;
-  std::string m_appliedFilter;
   bool m_isModified = false;
   std::string m_discardConfirmationPath;
   int m_treeNodeCount = 0;
-  Handle<UIButton> m_assetButtons[MaxListedAssets]{};
-  std::string_view m_assetPaths[MaxListedAssets]{};
-  int m_assetCount = 0;
   YamlDocument m_document;
   std::string m_openedPath;
 };

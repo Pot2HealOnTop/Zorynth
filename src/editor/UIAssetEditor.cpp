@@ -8,20 +8,19 @@
 #include "core/GameContext.h"
 #include "data/DataSourceDeclaration.h"
 #include "data/DataSourceValueType.h"
+#include "editor/EditorAssetList.h"
 #include "editor/EditorFiles.h"
 #include "generated/AssetCatalog.h"
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
 #include "ui/UIInspector.h"
 #include "ui/UIScreen.h"
-#include "ui/UIScrollView.h"
 #include "ui/UISourceList.h"
 #include "ui/UISplitter.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 #include "ui/UITreeNode.h"
 #include "ui/UITreeView.h"
-#include <cctype>
 #include <cstddef>
 #include <cstdio>
 #include <filesystem>
@@ -31,7 +30,6 @@
 namespace {
 REGISTER_UI_ELEMENT(UIAssetEditor);
 
-constexpr float AssetButtonHeight = 28.f;
 constexpr std::string_view NoAssetTitle = "Aucun asset ouvert";
 constexpr std::string_view ChildrenKey = "children";
 constexpr std::string_view TypeKey = "type";
@@ -80,27 +78,6 @@ bool IsValidAssetName(std::string_view name) {
   }
   return true;
 }
-char ToLower(char character) {
-  return static_cast<char>(std::tolower(static_cast<unsigned char>(character)));
-}
-
-bool ContainsIgnoringCase(std::string_view text, std::string_view pattern) {
-  if (pattern.size() > text.size()) {
-    return false;
-  }
-  for (std::size_t start = 0; start + pattern.size() <= text.size(); start++) {
-    std::size_t matched = 0;
-    while (matched < pattern.size() &&
-           ToLower(text[start + matched]) == ToLower(pattern[matched])) {
-      matched++;
-    }
-    if (matched == pattern.size()) {
-      return true;
-    }
-  }
-  return false;
-}
-
 std::string ListValueTypeNames() {
   std::string names;
   for (int index = 0; index < zorynth::DataSourceValueType::GetCount();
@@ -203,7 +180,7 @@ bool zorynth::UIAssetEditor::CreateAsset(std::string_view folder,
     ShowStatus("'" + path + "' existe déjà");
     return false;
   }
-  if (m_assetCount >= MaxListedAssets) {
+  if (m_assetList.Get().IsFull()) {
     ShowStatus("Trop d'UI assets listés : création impossible");
     return false;
   }
@@ -212,7 +189,8 @@ bool zorynth::UIAssetEditor::CreateAsset(std::string_view folder,
     return false;
   }
   const SoftAsset<UIAsset> asset = m_assets->RegisterFile<UIAsset>(path);
-  AddAssetButton(m_assets->GetPath(asset.GetKey()), *m_assets);
+  m_assetList.Get().AddAsset(m_assets->GetPath(asset.GetKey()), *m_assets,
+                             HandleOf<ZObject>(*this));
   m_search.Get().SetString("");
   RequestOpen(path);
   if (IsOpen() && m_openedPath == path) {
@@ -248,11 +226,9 @@ void zorynth::UIAssetEditor::OnButtonPressed(UIButton &button) {
               m_childType.Get().GetTypedString());
     return;
   }
-  for (int index = 0; index < m_assetCount; index++) {
-    if (&m_assetButtons[index].Get() == &button) {
-      RequestOpen(m_assetPaths[index]);
-      return;
-    }
+  const std::string_view path = m_assetList.Get().FindPath(button);
+  if (!path.empty()) {
+    RequestOpen(path);
   }
 }
 
@@ -271,18 +247,6 @@ void zorynth::UIAssetEditor::OnFatal() {
   } else {
     std::fprintf(stderr, "[zorynth] sauvegarde de secours impossible : %s\n",
                  m_document.GetError().c_str());
-  }
-}
-
-void zorynth::UIAssetEditor::FilterAssets() {
-  const std::string filter = m_search.Get().GetTypedString();
-  if (filter == m_appliedFilter) {
-    return;
-  }
-  m_appliedFilter = filter;
-  for (int index = 0; index < m_assetCount; index++) {
-    m_assetButtons[index].Get().SetVisible(
-        ContainsIgnoringCase(m_assetPaths[index], filter));
   }
 }
 
@@ -316,7 +280,7 @@ int zorynth::UIAssetEditor::FindSelectedNodeIndex() const {
 }
 
 void zorynth::UIAssetEditor::OnInitialize(const GameContext &context) {
-  m_assetList = FindPart<UIScrollView>("asset_list");
+  m_assetList = FindPart<EditorAssetList>("asset_list");
   m_title = FindPart<UIText>("title");
   m_status = FindPart<UIText>("status");
   m_tree = FindPart<UITreeView>("tree");
@@ -435,27 +399,14 @@ bool zorynth::UIAssetEditor::ListAsset(std::string_view path,
   if (path.starts_with(EditorAssetFolder)) {
     return true;
   }
-  if (m_assetCount >= MaxListedAssets) {
+  if (m_assetList.Get().IsFull()) {
     ShowStatus("Trop d'UI assets : seuls les " +
-               std::to_string(MaxListedAssets) + " premiers sont listés");
+               std::to_string(EditorAssetList::MaxAssets) +
+               " premiers sont listés");
     return false;
   }
-  AddAssetButton(path, assets);
+  m_assetList.Get().AddAsset(path, assets, HandleOf<ZObject>(*this));
   return true;
-}
-
-void zorynth::UIAssetEditor::AddAssetButton(std::string_view path,
-                                            AssetManager &assets) {
-  const AssetHandle<UIAsset> layout =
-      assets.Load(catalog::EditorEditorButtonUI.GetKey());
-  const Handle<UIButton> button =
-      layout->Instantiate(m_assetList.Get(), assets).Cast<UIButton>();
-  button.Get().SetSize({0.f, AssetButtonHeight});
-  button.Get().FindChild<UIText>("label").Get().SetString(path);
-  button.Get().Subscribe(HandleOf<ZObject>(*this));
-  m_assetButtons[m_assetCount] = button;
-  m_assetPaths[m_assetCount] = path;
-  m_assetCount++;
 }
 
 void zorynth::UIAssetEditor::ShowStatus(std::string_view message) {
@@ -500,7 +451,7 @@ void zorynth::UIAssetEditor::RefreshModified() {
 void zorynth::UIAssetEditor::OnUpdate(const GameContext &) {
   ApplySplitters();
   RefreshModified();
-  FilterAssets();
+  m_assetList.Get().Filter(m_search.Get().GetTypedString());
   const Handle<UITreeNode> selected = m_tree.Get().GetSelected();
   if (selected != m_inspectedNode) {
     m_inspectedNode = selected;
