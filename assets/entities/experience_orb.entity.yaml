@@ -13,7 +13,7 @@ components:
     blocks: []
     overlaps: [player]
     generate_overlap_events: true
-  ExperiencePickupComponent: {collider: self, amount: 1}
+  ExperiencePickupComponent: {collider: self, amount: 1, max_count: 100}
   TargetSensorComponent:
     transform: self
     radius: 120
