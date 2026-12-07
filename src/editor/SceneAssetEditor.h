@@ -79,6 +79,7 @@ private:
   void ApplyRotatedEntity();
   void ApplyScaledEntity();
   void RefreshInspectedComponent();
+  void MarkModified();
   void RefreshModified();
   void RequestOpen(std::string_view path);
   void RemoveEmptyOverrides(YamlNode entities);

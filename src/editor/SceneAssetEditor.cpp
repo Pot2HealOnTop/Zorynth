@@ -153,7 +153,7 @@ bool zorynth::SceneAssetEditor::RemoveSelectedEntity() {
   const std::string id = m_entityIds[index];
   m_document.RemoveKey(m_entityGroups[index], id);
   RebuildTree();
-  m_isModified = true;
+  MarkModified();
   ShowStatus("Supprimée avec ses enfants, non sauvegardée : " + id);
   return true;
 }
@@ -466,7 +466,7 @@ zorynth::YamlNode zorynth::SceneAssetEditor::FindTargetGroup() {
 
 void zorynth::SceneAssetEditor::SelectAdded(std::string_view id,
                                             std::string_view message) {
-  m_isModified = true;
+  MarkModified();
   RebuildTree();
   const int index = FindEntityNodeIndex(id);
   if (index >= 0) {
@@ -655,9 +655,11 @@ void zorynth::SceneAssetEditor::RemoveEmptyInheritedComponents(
   }
 }
 
+void zorynth::SceneAssetEditor::MarkModified() { m_isModified = true; }
+
 void zorynth::SceneAssetEditor::RefreshModified() {
   if (m_inspector.Get().ConsumeChange()) {
-    m_isModified = true;
+    MarkModified();
     ShowStatus("Modifiée, non sauvegardée");
   }
 }
@@ -730,7 +732,7 @@ void zorynth::SceneAssetEditor::ApplyMovedEntity() {
                            ", " + std::to_string(static_cast<int>(position.y)) +
                            "]";
   m_document.SetValueFromText(transform, PositionField, text);
-  m_isModified = true;
+  MarkModified();
   RefreshInspectedComponent();
   ShowStatus("Déplacée, non sauvegardée : " + id);
 }
@@ -748,7 +750,7 @@ void zorynth::SceneAssetEditor::ApplyRotatedEntity() {
   const long degrees = std::lround(rotation.wrapSigned().asDegrees());
   m_document.SetValueFromText(transform, RotationField,
                               std::to_string(degrees));
-  m_isModified = true;
+  MarkModified();
   RefreshInspectedComponent();
   ShowStatus("Tournée, non sauvegardée : " + id);
 }
@@ -767,7 +769,7 @@ void zorynth::SceneAssetEditor::ApplyScaledEntity() {
   std::snprintf(text, MaxScaleTextLength, "[%g, %g]",
                 static_cast<double>(scale.x), static_cast<double>(scale.y));
   m_document.SetValueFromText(transform, ScaleField, text);
-  m_isModified = true;
+  MarkModified();
   RefreshInspectedComponent();
   ShowStatus("Redimensionnée, non sauvegardée : " + id);
 }
