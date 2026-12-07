@@ -39,7 +39,7 @@ children:
         children:
           label: {string: "Élément"}
       asset_list:
-        type: UIScrollView
+        type: EditorAssetList
         horizontal_scroll: true
         anchor_max: [1, 0.4]
         position: [0, 72]
