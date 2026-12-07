@@ -67,6 +67,7 @@ private:
   void ApplySplitters();
   void KeepPreviewWidth();
   void ListAssets(AssetManager &assets);
+  void SuggestChildTypes();
   void ShowStatus(std::string_view message);
   void ClearPreview();
   Handle<UIElement> ShowPreview();

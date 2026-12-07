@@ -18,6 +18,7 @@
 #include "ui/UIScreen.h"
 #include "ui/UISourceList.h"
 #include "ui/UISplitter.h"
+#include "ui/UISuggestionList.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 #include "ui/UITreeNode.h"
@@ -442,6 +443,30 @@ void zorynth::UIAssetEditor::OnUpdate(const GameContext &) {
   if (selected != m_inspectedNode) {
     m_inspectedNode = selected;
     InspectSelection();
+  }
+  SuggestChildTypes();
+}
+
+void zorynth::UIAssetEditor::SuggestChildTypes() {
+  if (!m_childType.Get().IsEditing()) {
+    return;
+  }
+  const Handle<UISuggestionList> suggestions =
+      UISuggestionList::FindFrom(*this);
+  if (!suggestions.IsValid() ||
+      suggestions.Get().IsOpenFor(m_childType.Get())) {
+    return;
+  }
+  UISuggestionList &list = suggestions.Get();
+  list.Open(m_childType);
+  for (int index = 0; index < UIElementRegistry::GetCount(); index++) {
+    list.AddSuggestion(UIElementRegistry::Get(index).Name);
+  }
+  for (std::size_t index = 0; index < catalog::UIs.size(); index++) {
+    list.AddSuggestion(catalog::UIs[index]->GetPath());
+  }
+  for (int index = 0; index < DataSourceValueType::GetCount(); index++) {
+    list.AddSuggestion(DataSourceValueType::Get(index).GetName());
   }
 }
 
