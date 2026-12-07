@@ -53,6 +53,8 @@ protected:
   void OnUpdate(const GameContext &context) override;
 
 private:
+  enum class TreeNodeKind { Element, Sources, Pass };
+
   struct ResizedPart {
     Handle<UIElement> Element;
     sf::Vector2f BasePosition;
@@ -87,7 +89,18 @@ private:
                        Handle<UIElement> previewElement, int parentIndex,
                        std::string_view id);
   void AddSourcesNode(Handle<UITreeNode> elementNode, int elementIndex);
-  bool IsSourcesNode(int index) const { return m_isSourcesNode[index]; }
+  void AddPassNode(Handle<UITreeNode> elementNode, int elementIndex);
+  void InspectPass(int index);
+  bool IsInstance(YamlNode element) const;
+  bool IsElementNode(int index) const {
+    return m_treeNodeKinds[index] == TreeNodeKind::Element;
+  }
+  bool IsSourcesNode(int index) const {
+    return m_treeNodeKinds[index] == TreeNodeKind::Sources;
+  }
+  bool IsPassNode(int index) const {
+    return m_treeNodeKinds[index] == TreeNodeKind::Pass;
+  }
   int FindSourcesNodeIndex(int elementIndex) const;
   bool IsKnownElementType(std::string_view type) const;
   int FindChildNodeIndex(int parentIndex, std::string_view id) const;
@@ -116,7 +129,7 @@ private:
   Handle<UIElement> m_treeElements[MaxTreeNodes]{};
   int m_treeParentIndices[MaxTreeNodes]{};
   std::string m_treeIds[MaxTreeNodes];
-  bool m_isSourcesNode[MaxTreeNodes]{};
+  TreeNodeKind m_treeNodeKinds[MaxTreeNodes]{};
   Handle<UITextField> m_childId;
   Handle<UITextField> m_childType;
   Handle<UIButton> m_addChildButton;

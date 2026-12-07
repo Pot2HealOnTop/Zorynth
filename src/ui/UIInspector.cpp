@@ -6,6 +6,7 @@
 #include "data/DataSourceDeclaration.h"
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
+#include "ui/UISourceList.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 #include "yaml/YamlDocument.h"
@@ -52,6 +53,23 @@ void zorynth::UIInspector::InspectKeys(YamlDocument &document,
   FinishInspecting(mapping.GetCount());
 }
 
+void zorynth::UIInspector::InspectEntries(YamlDocument &document,
+                                          YamlNode parent, std::string_view key,
+                                          const UISourceList &names) {
+  StartInspecting(document, parent, names.GetCount());
+  m_mapping = parent.Find(key);
+  if (m_mapping.IsValid() && !m_mapping.IsMapping()) {
+    Fatal("UIInspector::InspectEntries: '" + std::string(key) +
+          "' is not a mapping");
+  }
+  m_entriesParent = parent;
+  m_entriesKey = key;
+  for (int index = 0; index < names.GetCount(); index++) {
+    ShowRow(index, names.GetName(index), false);
+  }
+  FinishInspecting(names.GetCount());
+}
+
 void zorynth::UIInspector::StartInspecting(YamlDocument &document,
                                            YamlNode mapping, int rowCount) {
   if (!mapping.IsValid() || !mapping.IsMapping() ||
@@ -66,6 +84,8 @@ void zorynth::UIInspector::StartInspecting(YamlDocument &document,
   }
   m_document = &document;
   m_mapping = mapping;
+  m_entriesParent = {};
+  m_entriesKey.clear();
   while (m_rowCount < rowCount) {
     AddRow();
   }
@@ -82,6 +102,8 @@ void zorynth::UIInspector::FinishInspecting(int rowCount) {
 void zorynth::UIInspector::Clear() {
   m_document = nullptr;
   m_mapping = {};
+  m_entriesParent = {};
+  m_entriesKey.clear();
   m_shownRowCount = 0;
   for (int index = 0; index < m_rowCount; index++) {
     m_rows[index].Get().SetVisible(false);
@@ -202,6 +224,9 @@ void zorynth::UIInspector::ApplyRow(int index) {
   UITextField &field = m_fields[index].Get();
   const std::string &name = m_fieldNames[index];
   const std::string text = field.GetString();
+  if (!m_mapping.IsValid()) {
+    CreateEntriesMapping();
+  }
   if (text.empty()) {
     m_document->RemoveKey(m_mapping, name);
   } else if (!ApplyText(index, text)) {
@@ -213,6 +238,13 @@ void zorynth::UIInspector::ApplyRow(int index) {
   if (m_onChange.IsBound()) {
     m_onChange.Execute();
   }
+}
+
+void zorynth::UIInspector::CreateEntriesMapping() {
+  if (!m_entriesParent.IsValid()) {
+    Fatal("UIInspector::CreateEntriesMapping: no mapping to create");
+  }
+  m_mapping = m_document->AddMapping(m_entriesParent, m_entriesKey);
 }
 
 bool zorynth::UIInspector::ApplyText(int index, const std::string &text) {
@@ -244,6 +276,9 @@ std::string zorynth::UIInspector::FormatRowText(int index) const {
 
 std::string
 zorynth::UIInspector::FindSourceName(const std::string &name) const {
+  if (!m_mapping.IsValid()) {
+    return {};
+  }
   const YamlNode value = m_mapping.Find(name);
   if (!value.IsValid() || !value.IsMapping()) {
     return {};
@@ -256,6 +291,9 @@ zorynth::UIInspector::FindSourceName(const std::string &name) const {
 }
 
 std::string zorynth::UIInspector::FormatValue(const std::string &name) const {
+  if (!m_mapping.IsValid()) {
+    return {};
+  }
   const YamlNode value = m_mapping.Find(name);
   return value.IsValid() ? m_document->FormatInline(value) : std::string();
 }
