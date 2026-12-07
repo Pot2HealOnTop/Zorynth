@@ -3,6 +3,7 @@
 
 #include "core/Component.h"
 #include "core/Handle.h"
+#include <SFML/System/Time.hpp>
 
 namespace zorynth {
 struct DamageEvent;
@@ -28,6 +29,12 @@ public:
 
   bool TakeDamage(const DamageEvent &event);
 
+  void SetInvincibilityDuration(sf::Time duration);
+  sf::Time GetInvincibilityDuration() const { return m_invincibilityDuration; }
+  bool IsInvincible() const {
+    return m_invincibilityRemaining > sf::Time::Zero;
+  }
+
   bool IsDead() const { return m_isDead; }
 
   void Subscribe(Handle<ZObject> listener);
@@ -42,6 +49,8 @@ private:
   float m_health;
   float m_maxHealth;
   bool m_isDead = false;
+  sf::Time m_invincibilityDuration = sf::Time::Zero;
+  sf::Time m_invincibilityRemaining = sf::Time::Zero;
   Handle<ZObject> m_listeners[MaxListeners]{};
   int m_listenerCount = 0;
 };

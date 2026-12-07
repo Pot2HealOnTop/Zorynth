@@ -3,6 +3,7 @@
 #include "core/DamageEvent.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
+#include "core/GameContext.h"
 #include "core/IHealthListener.h"
 
 REGISTER_COMPONENT(HealthComponent);
@@ -18,7 +19,11 @@ zorynth::HealthComponent::HealthComponent(Handle<Entity> owner)
 
 void zorynth::HealthComponent::Initialize(const GameContext &) {}
 
-void zorynth::HealthComponent::Update(const GameContext &) {}
+void zorynth::HealthComponent::Update(const GameContext &context) {
+  if (m_invincibilityRemaining > sf::Time::Zero) {
+    m_invincibilityRemaining -= context.ElapsedTime;
+  }
+}
 
 void zorynth::HealthComponent::CleanUp(const GameContext &) {}
 
@@ -31,15 +36,23 @@ void zorynth::HealthComponent::SetHealth(float health) {
 }
 
 bool zorynth::HealthComponent::TakeDamage(const DamageEvent &event) {
-  if (m_isDead) {
+  if (m_isDead || IsInvincible()) {
     return false;
   }
+  m_invincibilityRemaining = m_invincibilityDuration;
   const bool isKilled = ChangeHealth(m_health - event.Amount);
   NotifyDamaged(event);
   if (isKilled) {
     NotifyDeath();
   }
   return true;
+}
+
+void zorynth::HealthComponent::SetInvincibilityDuration(sf::Time duration) {
+  if (duration < sf::Time::Zero) {
+    Fatal("HealthComponent::SetInvincibilityDuration: negative duration");
+  }
+  m_invincibilityDuration = duration;
 }
 
 bool zorynth::HealthComponent::ChangeHealth(float health) {
@@ -74,6 +87,9 @@ void zorynth::HealthComponent::Describe(FieldVisitor &visitor) {
   float health = m_health;
   visitor.Field("health", health);
   SetHealth(health);
+  sf::Time invincibilityDuration = m_invincibilityDuration;
+  visitor.Field("invincibility_duration", invincibilityDuration);
+  SetInvincibilityDuration(invincibilityDuration);
 }
 
 void zorynth::HealthComponent::Subscribe(Handle<ZObject> listener) {
