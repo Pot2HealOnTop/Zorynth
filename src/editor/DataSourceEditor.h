@@ -57,6 +57,7 @@ private:
   void RefreshTypeNames();
   void RefreshModified();
   void ShowStatus(std::string_view message);
+  void SuggestValueTypes();
 
   Handle<EditorAssetList> m_sourceList;
   Handle<UITextField> m_search;

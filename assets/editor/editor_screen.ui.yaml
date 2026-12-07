@@ -14,3 +14,7 @@ children:
         type: assets/editor/data_asset_editor.ui.yaml
       sources:
         type: assets/editor/data_source_editor.ui.yaml
+  suggestions:
+    type: UISuggestionList
+    font: assets/fonts/roboto_regular.ttf
+    character_size: 14
