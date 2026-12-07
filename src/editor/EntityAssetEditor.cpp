@@ -1,5 +1,6 @@
 #include "editor/EntityAssetEditor.h"
 #include "assets/AssetManager.h"
+#include "assets/ComponentLayers.h"
 #include "assets/EntityAsset.h"
 #include "assets/SoftAsset.h"
 #include "core/Fatal.h"
@@ -9,6 +10,8 @@
 #include "ui/UIElementType.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
+#include "ui/UITreeNode.h"
+#include "ui/UITreeView.h"
 #include <cstddef>
 #include <string>
 
@@ -18,9 +21,12 @@ REGISTER_UI_ELEMENT(EntityAssetEditor);
 constexpr std::string_view NoAssetTitle = "Aucune entity ouverte";
 constexpr std::string_view AssetFolder = "assets";
 constexpr std::string_view EntityExtension = ".entity.yaml";
+constexpr std::string_view RootLabel = "racine";
+constexpr std::string_view DebugLabelSuffix = " (debug)";
 } // namespace
 
 bool zorynth::EntityAssetEditor::Open(std::string_view path) {
+  m_tree.Get().Clear();
   if (!m_document.TryLoad(path)) {
     m_openedPath.clear();
     m_title.Get().SetString(NoAssetTitle);
@@ -30,6 +36,7 @@ bool zorynth::EntityAssetEditor::Open(std::string_view path) {
   m_openedPath = path;
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
+  BuildTree();
   return true;
 }
 
@@ -45,6 +52,7 @@ void zorynth::EntityAssetEditor::OnInitialize(const GameContext &context) {
   m_search = FindPart<UITextField>("search");
   m_title = FindPart<UIText>("title");
   m_status = FindPart<UIText>("status");
+  m_tree = FindPart<UITreeView>("tree");
   m_title.Get().SetString(NoAssetTitle);
   ListAssets(context.Assets);
 }
@@ -92,4 +100,38 @@ bool zorynth::EntityAssetEditor::ListAsset(std::string_view path,
 
 void zorynth::EntityAssetEditor::ShowStatus(std::string_view message) {
   m_status.Get().SetString(message);
+}
+
+void zorynth::EntityAssetEditor::BuildTree() {
+  const YamlNode root = m_document.GetRoot();
+  if (!root.IsValid() || !root.IsMapping()) {
+    ShowStatus("La racine de l'entity n'est pas un mapping");
+    return;
+  }
+  const Handle<UITreeNode> rootNode = m_tree.Get().AddNode(RootLabel);
+  AddComponentNodes(rootNode, root, EntityAsset::ComponentsKey, "");
+  AddComponentNodes(rootNode, root, ComponentLayers::DebugComponentsKey,
+                    DebugLabelSuffix);
+}
+
+void zorynth::EntityAssetEditor::AddComponentNodes(
+    Handle<UITreeNode> rootNode, YamlNode root, std::string_view key,
+    std::string_view labelSuffix) {
+  const YamlNode components = root.Find(key);
+  if (!components.IsValid()) {
+    return;
+  }
+  if (!components.IsMapping()) {
+    ShowStatus(components.FormatError("'" + std::string(key) +
+                                      "' n'est pas un mapping"));
+    return;
+  }
+  for (int index = 0; index < components.GetCount(); index++) {
+    if (rootNode.Get().GetChildCount() >= MaxChildren) {
+      ShowStatus("Arbre tronqué : trop de components à afficher");
+      return;
+    }
+    rootNode.Get().AddNode(std::string(components.GetKey(index).GetScalar()) +
+                           std::string(labelSuffix));
+  }
 }
