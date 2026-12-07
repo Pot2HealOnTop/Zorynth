@@ -1,5 +1,6 @@
 #include "editor/DataAssetEditor.h"
 #include "core/GameContext.h"
+#include "editor/EditorFiles.h"
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
 #include "ui/UIInspector.h"
@@ -59,7 +60,42 @@ bool zorynth::DataAssetEditor::Open(std::string_view path) {
   return true;
 }
 
+bool zorynth::DataAssetEditor::Save() {
+  RefreshModified();
+  if (!IsOpen()) {
+    ShowStatus("Aucun data asset ouvert à sauvegarder");
+    return false;
+  }
+  std::string original;
+  if (!ReadFile(m_openedPath, original)) {
+    ShowStatus("Sauvegarde impossible : '" + m_openedPath + "' illisible");
+    return false;
+  }
+  if (!m_document.TrySave(m_openedPath)) {
+    ShowStatus(m_document.GetError());
+    return false;
+  }
+  std::string error;
+  if (!ValidateAssets(error)) {
+    WriteFile(m_openedPath, original);
+    ShowStatus("Sauvegarde annulée, data asset invalide : " + error);
+    return false;
+  }
+  Reopen();
+  ShowStatus("Sauvegardé");
+  return true;
+}
+
+void zorynth::DataAssetEditor::Reopen() {
+  const std::string path = m_openedPath;
+  Open(path);
+}
+
 void zorynth::DataAssetEditor::OnButtonPressed(UIButton &button) {
+  if (&button == &m_saveButton.Get()) {
+    Save();
+    return;
+  }
   const std::string_view path = m_assetList.Get().FindPath(button);
   if (!path.empty()) {
     RequestOpen(path);
@@ -90,6 +126,8 @@ void zorynth::DataAssetEditor::OnInitialize(const GameContext &context) {
   m_title = FindPart<UIText>("title");
   m_status = FindPart<UIText>("status");
   m_inspector = FindPart<UIInspector>("inspector");
+  m_saveButton = FindPart<UIButton>("save");
+  m_saveButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_assets = &context.Assets;
   m_title.Get().SetString(NoAssetTitle);
   ListAssets();

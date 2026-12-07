@@ -22,6 +22,7 @@ public:
   static constexpr int MaxAssets = EditorAssetList::MaxAssets;
 
   bool Open(std::string_view path);
+  bool Save();
   bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
@@ -40,12 +41,14 @@ private:
   void ShowStatus(std::string_view message);
   void RefreshModified();
   void RequestOpen(std::string_view path);
+  void Reopen();
 
   Handle<EditorAssetList> m_assetList;
   Handle<UITextField> m_search;
   Handle<UIText> m_title;
   Handle<UIText> m_status;
   Handle<UIInspector> m_inspector;
+  Handle<UIButton> m_saveButton;
   AssetManager *m_assets = nullptr;
   std::string m_paths[MaxAssets];
   int m_pathCount = 0;
