@@ -5,8 +5,42 @@
 #include <string_view>
 #include <system_error>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#endif
+
 namespace {
+#ifdef _WIN32
+constexpr char ShellQuote = '"';
+
+std::FILE *OpenPipe(const char *command) { return _popen(command, "r"); }
+
+int ClosePipe(std::FILE *process) { return _pclose(process); }
+
+std::filesystem::path FindCurrentExecutable(std::error_code &error) {
+  wchar_t buffer[MAX_PATH];
+  const DWORD length = GetModuleFileNameW(nullptr, buffer, MAX_PATH);
+  if (length == 0 || length >= MAX_PATH) {
+    error = std::make_error_code(std::errc::filename_too_long);
+    return {};
+  }
+  return std::filesystem::path(buffer, buffer + length);
+}
+#else
 constexpr std::string_view CurrentExecutable = "/proc/self/exe";
+constexpr char ShellQuote = '\'';
+
+std::FILE *OpenPipe(const char *command) { return popen(command, "r"); }
+
+int ClosePipe(std::FILE *process) { return pclose(process); }
+
+std::filesystem::path FindCurrentExecutable(std::error_code &error) {
+  return std::filesystem::read_symlink(CurrentExecutable, error);
+}
+#endif
+
 constexpr std::string_view ValidationArguments = " --validate 2>&1";
 constexpr std::string_view FatalMarker = "FATAL: ";
 constexpr std::size_t ReadChunkSize = 4096;
@@ -50,15 +84,14 @@ bool zorynth::WriteFile(const std::string &path, const std::string &content) {
 
 bool zorynth::ValidateAssets(std::string &error) {
   std::error_code readError;
-  const std::filesystem::path executable =
-      std::filesystem::read_symlink(CurrentExecutable, readError);
+  const std::filesystem::path executable = FindCurrentExecutable(readError);
   if (readError) {
     error = "validation impossible : binaire introuvable";
     return false;
   }
-  const std::string command =
-      "'" + executable.string() + "'" + std::string(ValidationArguments);
-  std::FILE *process = popen(command.c_str(), "r");
+  const std::string command = ShellQuote + executable.string() + ShellQuote +
+                              std::string(ValidationArguments);
+  std::FILE *process = OpenPipe(command.c_str());
   if (process == nullptr) {
     error = "validation impossible";
     return false;
@@ -69,7 +102,7 @@ bool zorynth::ValidateAssets(std::string &error) {
   while ((count = std::fread(buffer, 1, ReadChunkSize, process)) > 0) {
     output.append(buffer, count);
   }
-  if (pclose(process) == 0) {
+  if (ClosePipe(process) == 0) {
     return true;
   }
   error = ExtractFatalMessage(output);
