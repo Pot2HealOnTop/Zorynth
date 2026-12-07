@@ -20,3 +20,7 @@ components:
   MoveTowardTargetComponent: {movement: self, acceptance_radius: 40}
   HealthComponent: {max_health: 50, health: 50}
   DestroyOnDeathComponent: {health: self, collider: self}
+  SpawnOnDeathComponent:
+    health: self
+    transform: self
+    entity: assets/entities/experience_orb.entity.yaml
