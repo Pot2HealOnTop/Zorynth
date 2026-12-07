@@ -23,6 +23,7 @@ void zorynth::Scene::Update(GameContext &context) {
 
 void zorynth::Scene::Render(sf::RenderTarget &target) {
   m_world.Render(target);
+  m_ui.RenderOffscreen();
   m_ui.Render(target);
 }
 

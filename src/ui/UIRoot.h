@@ -40,6 +40,7 @@ public:
 
   void Initialize(const GameContext &context);
   void Update(const GameContext &context);
+  void RenderOffscreen();
   void Render(sf::RenderTarget &target);
   void CleanUp(const GameContext &context);
 

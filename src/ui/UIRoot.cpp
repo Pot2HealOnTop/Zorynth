@@ -88,6 +88,8 @@ void zorynth::UIRoot::Update(const GameContext &context) {
   HandleMouse(context.Input.GetUIActionMap());
 }
 
+void zorynth::UIRoot::RenderOffscreen() { m_root->RenderOffscreen(); }
+
 void zorynth::UIRoot::Render(sf::RenderTarget &target) {
   m_targetSize = target.getSize();
   const sf::View previousView = target.getView();

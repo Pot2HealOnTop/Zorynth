@@ -6,10 +6,6 @@
 #include <SFML/System/Time.hpp>
 #include <cstddef>
 
-namespace sf {
-class RenderTarget;
-}
-
 namespace zorynth {
 class VirtualPoseComponent;
 
@@ -28,7 +24,6 @@ public:
   void Unregister(Handle<const VirtualPoseComponent> virtualPose);
 
   void Update(sf::Time elapsed);
-  void Apply(sf::RenderTarget &target) const;
 
   void SetDefaultPose(const CameraPose &pose, sf::Time blendDuration = {});
   const CameraPose &GetDefaultPose() const { return m_defaultPose; }

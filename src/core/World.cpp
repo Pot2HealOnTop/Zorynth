@@ -3,6 +3,7 @@
 #include "core/Fatal.h"
 #include "core/GameContext.h"
 #include "core/InputManager.h"
+#include <SFML/Graphics/RenderTarget.hpp>
 #include <utility>
 
 namespace {
@@ -71,7 +72,12 @@ void zorynth::World::Update(GameContext &context) {
 }
 
 void zorynth::World::Render(sf::RenderTarget &target) {
-  m_cameras.Apply(target);
+  Render(target,
+         m_cameras.GetCamera().MakeView(sf::Vector2f(target.getSize())));
+}
+
+void zorynth::World::Render(sf::RenderTarget &target, const sf::View &view) {
+  target.setView(view);
   m_renderer.Render(target);
 #ifdef ZORYNTH_DEBUG
   if (m_physics.IsDebugDrawEnabled()) {
