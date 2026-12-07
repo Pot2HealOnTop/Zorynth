@@ -9,6 +9,7 @@
 #include "ui/UIScrollView.h"
 #include "yaml/YamlNode.h"
 #include <string>
+#include <string_view>
 
 namespace zorynth {
 class FieldNameCollector;
@@ -21,6 +22,7 @@ class YamlDocument;
 class UIInspector : public UIScrollView, public IUIButtonListener {
 public:
   static constexpr int MaxRows = static_cast<int>(MaxChildren);
+  static constexpr int MaxValueChoices = 32;
   static constexpr unsigned DefaultCharacterSize = 16;
   static constexpr float DefaultRowHeight = 28.f;
   static constexpr float DefaultLabelWidth = 140.f;
@@ -63,6 +65,8 @@ private:
   bool ApplyText(int index, const std::string &text);
   bool ApplySource(int index, const std::string &text);
   void RefreshRowText(int index);
+  void SetValueChoices(int index, const FieldNameCollector &fields);
+  void SuggestValueChoices();
   bool IsRowPending(int index) const;
   std::string FormatRowText(int index) const;
   std::string FormatValue(const std::string &name) const;
@@ -88,6 +92,8 @@ private:
   bool m_isSourceMode[MaxRows]{};
   std::string m_fieldNames[MaxRows];
   std::string m_appliedTexts[MaxRows];
+  std::string_view m_valueChoices[MaxRows][MaxValueChoices]{};
+  int m_valueChoiceCounts[MaxRows]{};
   int m_rowCount = 0;
   int m_shownRowCount = 0;
   bool m_hasChanged = false;
