@@ -36,6 +36,7 @@ public:
   void ShowScene(const AssetHandle<SceneAsset> &asset);
   bool ConsumePickedEntity(std::string &id);
   void SetSelectedEntity(std::string_view id);
+  bool ConsumeMovedEntity(std::string &id, sf::Vector2f &localPosition);
   void Describe(FieldVisitor &visitor) override;
 
 protected:
@@ -55,6 +56,8 @@ private:
   void PickEntity(sf::Vector2f point);
   Handle<Transform> FindSelectedTransform() const;
   void DrawGizmo();
+  bool IsOnGizmo(sf::Vector2f point) const;
+  void MoveSelectedEntity(sf::Vector2f point);
 
   std::unique_ptr<World> m_world;
   sf::RenderTexture m_texture;
@@ -65,6 +68,11 @@ private:
   std::string m_pickedEntityId;
   bool m_hasPickedEntity = false;
   std::string m_selectedEntityId;
+  bool m_isMovingEntity = false;
+  sf::Vector2f m_moveOffset;
+  bool m_hasMovedEntity = false;
+  std::string m_movedEntityId;
+  sf::Vector2f m_movedEntityPosition;
   bool m_isDragging = false;
   bool m_hasShownContentChanged = false;
   bool m_isShowingDebug = false;
