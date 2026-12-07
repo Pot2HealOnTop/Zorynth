@@ -26,6 +26,8 @@ public:
   static constexpr float DefaultLabelWidth = 140.f;
   static constexpr float ModeButtonWidth = 40.f;
   static constexpr std::string_view SourceKey = "source";
+  static constexpr std::string_view FilterKey = "filter";
+  static constexpr std::string_view FilterSeparator = " | ";
   static constexpr std::string_view SourceModeLabel = "src";
   static constexpr std::string_view ValueModeLabel = "val";
 
@@ -59,12 +61,15 @@ private:
   void ShowRow(int index, const std::string &name, bool isBindable);
   void ApplyRow(int index);
   bool ApplyText(int index, const std::string &text);
-  bool ApplySource(int index, const std::string &sourceName);
+  bool ApplySource(int index, const std::string &text);
   void RefreshRowText(int index);
   bool IsRowPending(int index) const;
   std::string FormatRowText(int index) const;
   std::string FormatValue(const std::string &name) const;
   std::string FindSourceName(const std::string &name) const;
+  std::string FindBindingValue(const std::string &name,
+                               std::string_view key) const;
+  std::string FormatSource(const std::string &name) const;
 
   AssetHandle<FontAsset> m_font;
   unsigned m_characterSize = DefaultCharacterSize;
