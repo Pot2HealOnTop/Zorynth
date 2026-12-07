@@ -1,4 +1,5 @@
 #include "editor/DataSourceEditor.h"
+#include "assets/AssetKey.h"
 #include "core/Fatal.h"
 #include "core/GameContext.h"
 #include "data/DataSourceDeclaration.h"
@@ -26,6 +27,7 @@ constexpr std::string_view FilterKey = "filter";
 constexpr std::string_view FilteredTypeName = "filtre";
 constexpr std::string_view UnknownTypeName = "?";
 constexpr std::string_view BackupExtension = ".backup";
+constexpr std::string_view EmptySourcesContent = "{}\n";
 
 std::string_view
 FindCodeTypeName(const zorynth::DataSourceDeclaration &declaration) {
@@ -79,6 +81,36 @@ bool zorynth::DataSourceEditor::Save() {
   return true;
 }
 
+bool zorynth::DataSourceEditor::CreateSource(std::string_view name,
+                                             std::string_view type,
+                                             std::string_view file) {
+  RefreshModified();
+  if (!CheckNewSource(name, type, file)) {
+    return false;
+  }
+  const std::string path(file);
+  if (m_isModified && path != m_openedFile) {
+    ShowStatus("Sauvegardez d'abord les modifications de " + m_openedFile);
+    return false;
+  }
+  if (!EnsureSourcesFile(path) || (path != m_openedFile && !OpenFile(path))) {
+    return false;
+  }
+  const YamlNode root = m_document.GetRoot();
+  if (!root.IsValid() || !root.IsMapping()) {
+    ShowStatus("La racine de '" + path + "' n'est pas un mapping");
+    return false;
+  }
+  const YamlNode description = m_document.AddMapping(root, name);
+  m_document.SetValueFromText(description, TypeKey, type);
+  if (!AddSource(name, type, path)) {
+    return false;
+  }
+  Select(m_sourceCount - 1);
+  m_isModified = true;
+  return Save();
+}
+
 void zorynth::DataSourceEditor::OnFatal() {
   const bool hasPendingChange =
       m_inspector.IsValid() && m_inspector.Get().ConsumeChange();
@@ -102,6 +134,12 @@ void zorynth::DataSourceEditor::OnButtonPressed(UIButton &button) {
     Save();
     return;
   }
+  if (&button == &m_newButton.Get()) {
+    CreateSource(m_newName.Get().GetTypedString(),
+                 m_newType.Get().GetTypedString(),
+                 m_newFile.Get().GetTypedString());
+    return;
+  }
   const std::string_view label = m_sourceList.Get().FindPath(button);
   for (int index = 0; index < m_sourceCount; index++) {
     if (label.data() == m_labels[index].data()) {
@@ -119,6 +157,11 @@ void zorynth::DataSourceEditor::OnInitialize(const GameContext &context) {
   m_inspector = FindPart<UIInspector>("inspector");
   m_saveButton = FindPart<UIButton>("save");
   m_saveButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_newName = FindPart<UITextField>("new_name");
+  m_newType = FindPart<UITextField>("new_type");
+  m_newFile = FindPart<UITextField>("new_file");
+  m_newButton = FindPart<UIButton>("new_source");
+  m_newButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_assets = &context.Assets;
   m_title.Get().SetString(NoSourceTitle);
   ListSources();
@@ -199,6 +242,43 @@ bool zorynth::DataSourceEditor::AddSource(std::string_view name,
   m_sourceList.Get().AddAsset(m_labels[m_sourceCount], *m_assets,
                               HandleOf<ZObject>(*this));
   m_sourceCount++;
+  return true;
+}
+
+bool zorynth::DataSourceEditor::CheckNewSource(std::string_view name,
+                                               std::string_view type,
+                                               std::string_view file) {
+  if (!DataSourceDeclaration::IsValidName(name)) {
+    ShowStatus("Nom invalide : minuscules, chiffres, '_' et '.'");
+    return false;
+  }
+  if (FindSource(name) >= 0) {
+    ShowStatus("'" + std::string(name) + "' existe déjà");
+    return false;
+  }
+  if (DataSourceValueType::Find(type) == nullptr) {
+    ShowStatus("Type de valeur inconnu : '" + std::string(type) + "'");
+    return false;
+  }
+  if (!file.starts_with(std::string(AssetFolder) + "/") ||
+      !file.ends_with(SourcesExtension) || !IsCanonicalAssetPath(file)) {
+    ShowStatus("Fichier invalide : un chemin assets/....sources.yaml");
+    return false;
+  }
+  return true;
+}
+
+bool zorynth::DataSourceEditor::EnsureSourcesFile(const std::string &file) {
+  std::error_code error;
+  if (std::filesystem::exists(file, error)) {
+    return true;
+  }
+  std::filesystem::create_directories(std::filesystem::path(file).parent_path(),
+                                      error);
+  if (error || !WriteFile(file, std::string(EmptySourcesContent))) {
+    ShowStatus("Création impossible : '" + file + "' non inscriptible");
+    return false;
+  }
   return true;
 }
 

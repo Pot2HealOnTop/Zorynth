@@ -26,6 +26,8 @@ public:
   int GetSelected() const { return m_selected; }
   bool IsDeclaredInCode(int index) const;
   bool Save();
+  bool CreateSource(std::string_view name, std::string_view type,
+                    std::string_view file);
   bool IsModified() const { return m_isModified; }
 
   void OnButtonPressed(UIButton &button) override;
@@ -43,6 +45,9 @@ private:
   bool AddSource(std::string_view name, std::string_view typeName,
                  std::string_view origin);
   int FindSource(std::string_view name) const;
+  bool CheckNewSource(std::string_view name, std::string_view type,
+                      std::string_view file);
+  bool EnsureSourcesFile(const std::string &file);
   void Select(int index);
   void RequestSelect(int index);
   bool OpenFile(const std::string &path);
@@ -57,6 +62,10 @@ private:
   Handle<UIText> m_status;
   Handle<UIInspector> m_inspector;
   Handle<UIButton> m_saveButton;
+  Handle<UITextField> m_newName;
+  Handle<UITextField> m_newType;
+  Handle<UITextField> m_newFile;
+  Handle<UIButton> m_newButton;
   AssetManager *m_assets = nullptr;
   std::string m_names[MaxSources];
   std::string m_typeNames[MaxSources];
