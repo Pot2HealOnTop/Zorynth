@@ -14,14 +14,13 @@
 namespace zorynth {
 class AssetManager;
 class EditorAssetList;
-class Entity;
+class EditorComponentDescriber;
 class UIInspector;
 class UIText;
 class UITextField;
 class UITreeNode;
 class UITreeView;
 class UIWorldView;
-class World;
 struct ComponentType;
 
 class EntityAssetEditor : public UIElement,
@@ -90,8 +89,7 @@ private:
   const ComponentType *m_componentTypes[MaxTreeNodes]{};
   int m_treeNodeCount = 0;
   AssetManager *m_assets = nullptr;
-  std::unique_ptr<World> m_describeWorld;
-  Handle<Entity> m_describedEntity;
+  std::unique_ptr<EditorComponentDescriber> m_describer;
   YamlDocument m_document;
   std::string m_openedPath;
   bool m_isModified = false;

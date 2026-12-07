@@ -8,8 +8,8 @@
 #include "core/Fatal.h"
 #include "core/FieldNameCollector.h"
 #include "core/GameContext.h"
-#include "core/World.h"
 #include "editor/EditorAssetList.h"
+#include "editor/EditorComponentDescriber.h"
 #include "editor/EditorFiles.h"
 #include "generated/AssetCatalog.h"
 #include "ui/UIButton.h"
@@ -208,8 +208,7 @@ void zorynth::EntityAssetEditor::OnInitialize(const GameContext &context) {
   m_removeComponentButton = FindPart<UIButton>("remove_component");
   m_removeComponentButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_assets = &context.Assets;
-  m_describeWorld = std::make_unique<World>(context.Assets);
-  m_describedEntity = m_describeWorld->Spawn();
+  m_describer = std::make_unique<EditorComponentDescriber>(context.Assets);
   m_title.Get().SetString(NoAssetTitle);
   ListAssets(context.Assets);
 }
@@ -358,13 +357,8 @@ void zorynth::EntityAssetEditor::InspectComponent(int index) {
         "les champs du component ne sont pas un mapping"));
     return;
   }
-  Entity &entity = m_describedEntity.Get();
-  Handle<Component> component = type->Find(entity);
-  if (!component.IsValid()) {
-    component = type->Add(entity);
-  }
   FieldNameCollector fields(*m_assets);
-  component.Get().Describe(fields);
+  m_describer->Describe(*type, fields);
   m_inspector.Get().Inspect(m_document, m_componentFields[index], fields);
 }
 
