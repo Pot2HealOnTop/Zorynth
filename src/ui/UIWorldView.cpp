@@ -274,5 +274,5 @@ void zorynth::UIWorldView::MoveSelectedEntity(sf::Vector2f point) {
   moved.SetPosition(ToWorldPoint(point) + m_moveOffset);
   const sf::Vector2f local = moved.GetLocalPosition();
   moved.SetLocalPosition({std::round(local.x), std::round(local.y)});
-  m_world->GetPhysics().Step(sf::Time::Zero);
+  m_world->GetPhysics().SyncPosesFromTransforms();
 }

@@ -56,6 +56,7 @@ public:
                  OverlapResult *outResults, int capacity);
 
   void Step(sf::Time elapsed);
+  void SyncPosesFromTransforms();
   void DispatchEvents();
 
 #ifdef ZORYNTH_DEBUG
