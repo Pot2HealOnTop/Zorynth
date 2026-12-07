@@ -20,7 +20,7 @@ components:
     sensor: self
     orbit: self
     visual: self
-    damage: {type: DirectDamage, amount: 20}
+    damage: {type: DirectDamage, amount: 20, knockback: 700}
     cooldown: 0.8
     duration: 0.1
     min_arc: 90

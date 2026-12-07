@@ -33,12 +33,16 @@ void zorynth::MovementComponent::Update(const GameContext &context) {
     m_collider.Get().ConsumeVelocityFeedback(m_velocity);
   }
 
-  if (input == Zero) {
+  if (m_isStaggered) {
+    RecoverFromStagger(deltaSeconds);
+  } else if (input == Zero) {
     ApplyFriction(deltaSeconds);
   } else {
     Accelerate(input.normalized(), deltaSeconds);
   }
-  ClampVelocity();
+  if (!m_isStaggered) {
+    ClampVelocity();
+  }
 
   if (m_collider.IsValid()) {
     m_collider.Get().SetDesiredVelocity(m_velocity);
@@ -71,6 +75,11 @@ bool zorynth::MovementComponent::IsDrivenByCollider() const {
 
 void zorynth::MovementComponent::AddMoveInput(sf::Vector2f input) {
   m_moveInput += input;
+}
+
+void zorynth::MovementComponent::AddImpulse(sf::Vector2f impulse) {
+  m_velocity += impulse;
+  m_isStaggered = m_velocity.lengthSquared() > m_maxSpeed * m_maxSpeed;
 }
 
 void zorynth::MovementComponent::SetAcceleration(float acceleration) {
@@ -123,6 +132,11 @@ void zorynth::MovementComponent::ApplyFriction(float deltaSeconds) {
     return;
   }
   m_velocity *= slowedSpeed / speed;
+}
+
+void zorynth::MovementComponent::RecoverFromStagger(float deltaSeconds) {
+  ApplyFriction(deltaSeconds);
+  m_isStaggered = m_velocity.lengthSquared() > m_maxSpeed * m_maxSpeed;
 }
 
 void zorynth::MovementComponent::ClampVelocity() {
