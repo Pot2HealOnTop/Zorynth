@@ -2,6 +2,7 @@
 #define __SCENE_ASSET_EDITOR
 
 #include "assets/SceneAsset.h"
+#include "core/Fatal.h"
 #include "core/Handle.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
@@ -23,7 +24,9 @@ class UITextField;
 class UITreeNode;
 class UITreeView;
 
-class SceneAssetEditor : public UIElement, public IUIButtonListener {
+class SceneAssetEditor : public UIElement,
+                         public IUIButtonListener,
+                         public FatalListener {
 public:
   static constexpr int MaxTreeNodes = SceneAsset::MaxEntities;
   static constexpr int MaxComponentNodes = static_cast<int>(MaxChildren);
@@ -37,9 +40,11 @@ public:
   bool RemoveSelectedEntity();
   bool Save();
   bool IsOpen() const { return !m_openedPath.empty(); }
+  bool IsModified() const { return m_isModified; }
   std::string_view GetOpenedPath() const { return m_openedPath; }
 
   void OnButtonPressed(UIButton &button) override;
+  void OnFatal() override;
 
 protected:
   void OnInitialize(const GameContext &context) override;
@@ -66,6 +71,8 @@ private:
                              std::string_view groupKey) const;
   void InspectComponent(int index);
   void Reopen();
+  void RefreshModified();
+  void RequestOpen(std::string_view path);
   void RemoveEmptyOverrides(YamlNode entities);
   void RemoveEmptyInheritedComponents(YamlNode description,
                                       std::string_view groupKey,
@@ -104,6 +111,8 @@ private:
   AssetManager *m_assets = nullptr;
   YamlDocument m_document;
   std::string m_openedPath;
+  bool m_isModified = false;
+  std::string m_discardConfirmationPath;
 };
 } // namespace zorynth
 

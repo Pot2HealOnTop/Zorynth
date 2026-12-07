@@ -21,6 +21,7 @@
 #include "ui/UITreeNode.h"
 #include "ui/UITreeView.h"
 #include <cstddef>
+#include <cstdio>
 #include <string>
 
 namespace {
@@ -34,6 +35,7 @@ constexpr std::string_view FolderValue = "true";
 constexpr std::string_view FolderLabelSuffix = "/";
 constexpr std::string_view DebugLabelSuffix = " (debug)";
 constexpr std::string_view AssetLabelSuffix = " (asset)";
+constexpr std::string_view BackupExtension = ".backup";
 
 bool IsEmptyMapping(zorynth::YamlNode node) {
   return node.IsValid() && node.IsMapping() && node.GetCount() == 0;
@@ -85,6 +87,9 @@ bool zorynth::SceneAssetEditor::Open(std::string_view path) {
     return false;
   }
   m_openedPath = path;
+  m_inspector.Get().ConsumeChange();
+  m_isModified = false;
+  m_discardConfirmationPath.clear();
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
   BuildTree();
@@ -139,11 +144,13 @@ bool zorynth::SceneAssetEditor::RemoveSelectedEntity() {
   const std::string id = m_entityIds[index];
   m_document.RemoveKey(m_entityGroups[index], id);
   RebuildTree();
+  m_isModified = true;
   ShowStatus("Supprimée avec ses enfants, non sauvegardée : " + id);
   return true;
 }
 
 bool zorynth::SceneAssetEditor::Save() {
+  RefreshModified();
   if (!IsOpen()) {
     ShowStatus("Aucune scène ouverte à sauvegarder");
     return false;
@@ -192,7 +199,25 @@ void zorynth::SceneAssetEditor::OnButtonPressed(UIButton &button) {
   }
   const std::string_view path = m_assetList.Get().FindPath(button);
   if (!path.empty()) {
-    Open(path);
+    RequestOpen(path);
+  }
+}
+
+void zorynth::SceneAssetEditor::OnFatal() {
+  const bool hasPendingChange =
+      m_inspector.IsValid() && m_inspector.Get().ConsumeChange();
+  if (!IsOpen() || (!m_isModified && !hasPendingChange)) {
+    return;
+  }
+  const std::string backupPath = m_openedPath + std::string(BackupExtension);
+  if (m_document.TrySave(backupPath)) {
+    std::fprintf(stderr,
+                 "[zorynth] modifications non sauvegardées écrites "
+                 "dans %s\n",
+                 backupPath.c_str());
+  } else {
+    std::fprintf(stderr, "[zorynth] sauvegarde de secours impossible : %s\n",
+                 m_document.GetError().c_str());
   }
 }
 
@@ -222,6 +247,7 @@ void zorynth::SceneAssetEditor::OnInitialize(const GameContext &context) {
 
 void zorynth::SceneAssetEditor::OnUpdate(const GameContext &) {
   m_assetList.Get().Filter(m_search.Get().GetTypedString());
+  RefreshModified();
   const Handle<UITreeNode> selectedEntity = m_tree.Get().GetSelected();
   if (selectedEntity != m_listedEntityNode) {
     m_listedEntityNode = selectedEntity;
@@ -423,6 +449,7 @@ zorynth::YamlNode zorynth::SceneAssetEditor::FindTargetGroup() {
 
 void zorynth::SceneAssetEditor::SelectAdded(std::string_view id,
                                             std::string_view message) {
+  m_isModified = true;
   RebuildTree();
   const int index = FindEntityNodeIndex(id);
   if (index >= 0) {
@@ -607,4 +634,22 @@ void zorynth::SceneAssetEditor::RemoveEmptyInheritedComponents(
   if (IsEmptyMapping(components)) {
     m_document.RemoveKey(description, groupKey);
   }
+}
+
+void zorynth::SceneAssetEditor::RefreshModified() {
+  if (m_inspector.Get().ConsumeChange()) {
+    m_isModified = true;
+    ShowStatus("Modifiée, non sauvegardée");
+  }
+}
+
+void zorynth::SceneAssetEditor::RequestOpen(std::string_view path) {
+  RefreshModified();
+  if (m_isModified && m_discardConfirmationPath != path) {
+    m_discardConfirmationPath = path;
+    ShowStatus("Modifications non sauvegardées : cliquez à nouveau pour les "
+               "abandonner");
+    return;
+  }
+  Open(path);
 }
