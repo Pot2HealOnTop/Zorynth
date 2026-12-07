@@ -33,12 +33,17 @@ public:
 
   bool IsBlending() const { return m_blendDuration > sf::Time::Zero; }
 
+  void Kick(float zoom, float shake, sf::Time duration);
+  bool IsKicking() const { return m_kickElapsed < m_kickDuration; }
+
   Handle<const VirtualPoseComponent> GetActive() const { return m_active; }
   const Camera &GetCamera() const { return m_camera; }
 
 private:
   Handle<VirtualPoseComponent> FindHighestPriority() const;
   CameraPose ResolveTargetPose() const;
+  CameraPose ResolveBlendedPose(sf::Time elapsed);
+  void ApplyKick(CameraPose &pose, sf::Time elapsed);
   void StartBlend(sf::Time duration);
 
   Camera m_camera{};
@@ -53,6 +58,11 @@ private:
   CameraPose m_blendFrom{};
   sf::Time m_blendElapsed{};
   sf::Time m_blendDuration{};
+
+  float m_kickZoom = 0.f;
+  float m_kickShake = 0.f;
+  sf::Time m_kickElapsed{};
+  sf::Time m_kickDuration{};
 };
 } // namespace zorynth
 

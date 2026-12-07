@@ -22,6 +22,11 @@ components:
   DestroyOnDeathComponent: {health: self, collider: self}
   KnockbackComponent: {health: self, movement: self}
   SlowMotionOnDamagedComponent: {health: self, scale: 0.2, duration: 0.07}
+  CameraKickOnDamagedComponent:
+    health: self
+    zoom: 0.05
+    shake: 2
+    duration: 0.12
   HitFlashComponent:
     health: self
     sprite: self
