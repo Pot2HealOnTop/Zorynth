@@ -35,6 +35,7 @@ public:
 
   void Initialize(const GameContext &context);
   void Update(const GameContext &context);
+  void RenderOffscreen();
   void CleanUp(const GameContext &context);
 
   virtual void Describe(FieldVisitor &visitor);
@@ -141,6 +142,7 @@ protected:
                           sf::FloatRect clipRect, const sf::Drawable &drawable);
   virtual void OnInitialize(const GameContext &) {}
   virtual void OnUpdate(const GameContext &) {}
+  virtual void OnRenderOffscreen() {}
   virtual void OnCleanUp(const GameContext &) {}
   virtual void DrawSelf(sf::RenderTarget &, sf::RenderStates) const {}
   virtual void LayoutChildren();

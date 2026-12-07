@@ -72,6 +72,16 @@ void zorynth::UIElement::Update(const GameContext &context) {
   ExecuteCommands(m_updateCommands);
 }
 
+void zorynth::UIElement::RenderOffscreen() {
+  if (!m_isVisible) {
+    return;
+  }
+  OnRenderOffscreen();
+  for (std::size_t index = 0; index < m_childCount; index++) {
+    m_children[index]->RenderOffscreen();
+  }
+}
+
 void zorynth::UIElement::CleanUp(const GameContext &context) {
   if (!m_isInitialized) {
     return;
