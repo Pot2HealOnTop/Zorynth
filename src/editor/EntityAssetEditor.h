@@ -5,6 +5,7 @@
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
+#include "yaml/YamlNode.h"
 #include <string>
 #include <string_view>
 
@@ -13,6 +14,8 @@ class AssetManager;
 class EditorAssetList;
 class UIText;
 class UITextField;
+class UITreeNode;
+class UITreeView;
 
 class EntityAssetEditor : public UIElement, public IUIButtonListener {
 public:
@@ -32,11 +35,15 @@ private:
   void ListAssets(AssetManager &assets);
   bool ListAsset(std::string_view path, AssetManager &assets);
   void ShowStatus(std::string_view message);
+  void BuildTree();
+  void AddComponentNodes(Handle<UITreeNode> rootNode, YamlNode root,
+                         std::string_view key, std::string_view labelSuffix);
 
   Handle<EditorAssetList> m_assetList;
   Handle<UITextField> m_search;
   Handle<UIText> m_title;
   Handle<UIText> m_status;
+  Handle<UITreeView> m_tree;
   YamlDocument m_document;
   std::string m_openedPath;
 };

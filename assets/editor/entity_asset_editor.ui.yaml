@@ -16,11 +16,17 @@ children:
       asset_list:
         type: EditorAssetList
         horizontal_scroll: true
-        anchor_max: [1, 1]
+        anchor_max: [1, 0.4]
         position: [0, 40]
         size: [0, -40]
         padding: 8
         spacing: 4
+      tree:
+        type: UITreeView
+        horizontal_scroll: true
+        anchor_min: [0, 0.4]
+        padding: 8
+        font: assets/fonts/roboto_regular.ttf
   title:
     type: UIText
     anchor_max: [1, 0]
