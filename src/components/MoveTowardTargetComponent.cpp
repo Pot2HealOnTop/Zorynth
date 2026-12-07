@@ -5,6 +5,9 @@
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+#ifdef ZORYNTH_DEBUG
+#include "debug/DebugShapes.h"
+#endif
 
 REGISTER_COMPONENT(MoveTowardTargetComponent);
 
@@ -56,6 +59,17 @@ void zorynth::MoveTowardTargetComponent::SetAcceptanceRadius(
   }
   m_acceptanceRadius = acceptanceRadius;
 }
+
+#ifdef ZORYNTH_DEBUG
+void zorynth::MoveTowardTargetComponent::DrawDebug(
+    sf::RenderTarget &target) const {
+  if (!m_target.IsValid()) {
+    return;
+  }
+  debug::DrawCircleOutline(target, m_target.Get().GetPosition(),
+                           m_acceptanceRadius, sf::Color(255, 160, 0));
+}
+#endif
 
 void zorynth::MoveTowardTargetComponent::Describe(FieldVisitor &visitor) {
   Handle<MovementComponent> movement = m_movement;

@@ -22,6 +22,9 @@ public:
   void Update(const GameContext &context) override;
   void CleanUp(const GameContext &context) override;
   void Describe(FieldVisitor &visitor) override;
+#ifdef ZORYNTH_DEBUG
+  void DrawDebug(sf::RenderTarget &target) const override;
+#endif
 
   sf::Vector2f GetLocalPosition() const { return m_local.getPosition(); }
   sf::Angle GetLocalRotation() const { return m_local.getRotation(); }

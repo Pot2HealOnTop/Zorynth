@@ -2,11 +2,17 @@
 #include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
+#ifdef ZORYNTH_DEBUG
+#include "debug/DebugShapes.h"
+#endif
 
 namespace {
 constexpr sf::Vector2f Origin{0.f, 0.f};
 constexpr sf::Vector2f AxisX{1.f, 0.f};
 constexpr sf::Vector2f AxisY{0.f, 1.f};
+#ifdef ZORYNTH_DEBUG
+constexpr float DebugAxisLength = 16.f;
+#endif
 
 REGISTER_COMPONENT(Transform);
 } // namespace
@@ -46,6 +52,18 @@ zorynth::Transform::ExtractLossyScale(const sf::Transform &matrix) {
       matrix.transformPoint(AxisY) - matrix.transformPoint(Origin);
   return {axisX.rotatedBy(-rotation).x, axisY.rotatedBy(-rotation).y};
 }
+
+#ifdef ZORYNTH_DEBUG
+void zorynth::Transform::DrawDebug(sf::RenderTarget &target) const {
+  const sf::Vector2f position = GetPosition();
+  debug::DrawArrow(target, position,
+                   position + TransformDirection(AxisX) * DebugAxisLength,
+                   sf::Color::Red);
+  debug::DrawArrow(target, position,
+                   position + TransformDirection(AxisY) * DebugAxisLength,
+                   sf::Color::Green);
+}
+#endif
 
 void zorynth::Transform::Describe(FieldVisitor &visitor) {
   sf::Vector2f position = GetLocalPosition();

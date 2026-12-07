@@ -5,6 +5,9 @@
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include <SFML/System/Angle.hpp>
+#ifdef ZORYNTH_DEBUG
+#include "debug/DebugShapes.h"
+#endif
 
 namespace {
 const sf::Time MaxStep = sf::seconds(0.05f);
@@ -83,6 +86,16 @@ void zorynth::FollowTargetComponent::Snap() {
     m_transform.Get().SetPosition(m_target.Get().GetPosition());
   }
 }
+
+#ifdef ZORYNTH_DEBUG
+void zorynth::FollowTargetComponent::DrawDebug(sf::RenderTarget &target) const {
+  if (!m_target.IsValid()) {
+    return;
+  }
+  debug::DrawCircleOutline(target, m_target.Get().GetPosition(), m_maxDistance,
+                           sf::Color::Magenta);
+}
+#endif
 
 void zorynth::FollowTargetComponent::Describe(FieldVisitor &visitor) {
   Handle<Transform> transform = m_transform;
