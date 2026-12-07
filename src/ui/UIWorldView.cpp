@@ -25,6 +25,12 @@ zorynth::GameContext CreateViewContext(const zorynth::GameContext &context,
   return zorynth::CreateWorldContext(context.ElapsedTime, world, context.Input,
                                      context.Assets, context.DataSources);
 }
+
+float RoundScale(float value, float step) {
+  const float magnitude =
+      std::fmax(step, std::round(std::abs(value) / step) * step);
+  return std::copysign(magnitude, value);
+}
 } // namespace
 
 zorynth::UIWorldView::UIWorldView() = default;
@@ -82,6 +88,17 @@ bool zorynth::UIWorldView::ConsumeRotatedEntity(std::string &id,
   m_hasRotatedEntity = false;
   id = m_rotatedEntityId;
   localRotation = m_rotatedEntityRotation;
+  return true;
+}
+
+bool zorynth::UIWorldView::ConsumeScaledEntity(std::string &id,
+                                               sf::Vector2f &localScale) {
+  if (!m_hasScaledEntity) {
+    return false;
+  }
+  m_hasScaledEntity = false;
+  id = m_scaledEntityId;
+  localScale = m_scaledEntityScale;
   return true;
 }
 
@@ -149,6 +166,12 @@ bool zorynth::UIWorldView::OnPointerPressed(sf::Vector2f point) {
                      ComputePointerAngle(point);
     return true;
   }
+  m_isScalingEntity = IsOnScaleHandle(point);
+  if (m_isScalingEntity) {
+    m_scaleStartDistance = ComputePointerDistance(point);
+    m_scaleStartLocal = FindSelectedTransform().Get().GetLocalScale();
+    return true;
+  }
   m_isMovingEntity = IsOnGizmo(point);
   if (m_isMovingEntity) {
     m_moveOffset =
@@ -164,6 +187,10 @@ void zorynth::UIWorldView::OnPointerDragged(sf::Vector2f point) {
   m_isDragging = true;
   if (m_isRotatingEntity) {
     RotateSelectedEntity(point);
+    return;
+  }
+  if (m_isScalingEntity) {
+    ScaleSelectedEntity(point);
     return;
   }
   if (m_isMovingEntity) {
@@ -186,11 +213,17 @@ void zorynth::UIWorldView::OnPointerReleased() {
     m_rotatedEntityRotation = transform.Get().GetLocalRotation();
     m_hasRotatedEntity = true;
   }
+  if (m_isScalingEntity && m_isDragging && transform.IsValid()) {
+    m_scaledEntityId = m_selectedEntityId;
+    m_scaledEntityScale = transform.Get().GetLocalScale();
+    m_hasScaledEntity = true;
+  }
   if (!m_isDragging) {
     PickEntity(m_pressPoint);
   }
   m_isMovingEntity = false;
   m_isRotatingEntity = false;
+  m_isScalingEntity = false;
 }
 
 bool zorynth::UIWorldView::OnScroll(float delta) {
@@ -321,6 +354,7 @@ void zorynth::UIWorldView::DrawGizmo() {
   handle.setOutlineThickness(1.f / m_camera.GetZoom());
   m_texture.draw(handle);
   DrawRotationHandle(transform.Get());
+  DrawScaleHandle(transform.Get());
 }
 
 bool zorynth::UIWorldView::IsOnGizmo(sf::Vector2f point) const {
@@ -399,5 +433,55 @@ void zorynth::UIWorldView::RotateSelectedEntity(sf::Vector2f point) {
   const float localDegrees =
       rotated.GetLocalRotation().wrapSigned().asDegrees();
   rotated.SetLocalRotation(sf::degrees(std::round(localDegrees)));
+  m_world->GetPhysics().SyncPosesFromTransforms();
+}
+
+sf::Vector2f
+zorynth::UIWorldView::GetScaleHandlePosition(const Transform &transform) const {
+  return transform.GetPosition() +
+         sf::Vector2f(ScaleHandleDistance / m_camera.GetZoom(),
+                      transform.GetRotation() + sf::degrees(90.f));
+}
+
+void zorynth::UIWorldView::DrawScaleHandle(const Transform &transform) {
+  const sf::Vector2f handlePosition = GetScaleHandlePosition(transform);
+  const sf::Vertex line[] = {{transform.GetPosition(), GizmoOutlineColor},
+                             {handlePosition, GizmoOutlineColor}};
+  m_texture.draw(line, 2, sf::PrimitiveType::Lines);
+  const float size = ScaleHandleSize / m_camera.GetZoom();
+  sf::RectangleShape handle({size, size});
+  handle.setOrigin({size / 2.f, size / 2.f});
+  handle.setPosition(handlePosition);
+  handle.setRotation(transform.GetRotation());
+  handle.setFillColor(GizmoFillColor);
+  handle.setOutlineColor(GizmoOutlineColor);
+  handle.setOutlineThickness(1.f / m_camera.GetZoom());
+  m_texture.draw(handle);
+}
+
+bool zorynth::UIWorldView::IsOnScaleHandle(sf::Vector2f point) const {
+  const Handle<Transform> transform = FindSelectedTransform();
+  if (!transform.IsValid()) {
+    return false;
+  }
+  const sf::Vector2f offset =
+      ToWorldPoint(point) - GetScaleHandlePosition(transform.Get());
+  return offset.length() * m_camera.GetZoom() <= ScaleHandleSize / 2.f;
+}
+
+float zorynth::UIWorldView::ComputePointerDistance(sf::Vector2f point) const {
+  return (ToWorldPoint(point) - FindSelectedTransform().Get().GetPosition())
+      .length();
+}
+
+void zorynth::UIWorldView::ScaleSelectedEntity(sf::Vector2f point) {
+  const Handle<Transform> transform = FindSelectedTransform();
+  if (!transform.IsValid() || m_scaleStartDistance <= 0.f) {
+    return;
+  }
+  const float ratio = ComputePointerDistance(point) / m_scaleStartDistance;
+  const sf::Vector2f scaled = m_scaleStartLocal * ratio;
+  transform.Get().SetLocalScale(
+      {RoundScale(scaled.x, ScaleStep), RoundScale(scaled.y, ScaleStep)});
   m_world->GetPhysics().SyncPosesFromTransforms();
 }
