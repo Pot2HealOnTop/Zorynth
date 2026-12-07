@@ -9,6 +9,7 @@
 
 namespace zorynth {
 class EntityAsset;
+class SceneAsset;
 class World;
 
 class UIWorldView : public UIElement {
@@ -22,6 +23,7 @@ public:
 
   World &GetWorld();
   void ShowEntity(const AssetHandle<EntityAsset> &asset);
+  void ShowScene(const AssetHandle<SceneAsset> &asset);
   void Describe(FieldVisitor &visitor) override;
 
 protected:
@@ -40,7 +42,8 @@ private:
   sf::RenderTexture m_texture;
   bool m_hasRendered = false;
   AssetHandle<EntityAsset> m_shownEntity;
-  bool m_hasShownEntityChanged = false;
+  AssetHandle<SceneAsset> m_shownScene;
+  bool m_hasShownContentChanged = false;
   bool m_isShowingDebug = false;
   Camera m_camera;
   sf::Vector2f m_pressPoint;

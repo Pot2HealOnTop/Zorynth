@@ -1,5 +1,6 @@
 #include "ui/UIWorldView.h"
 #include "assets/EntityAsset.h"
+#include "assets/SceneAsset.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
@@ -32,7 +33,14 @@ zorynth::World &zorynth::UIWorldView::GetWorld() {
 
 void zorynth::UIWorldView::ShowEntity(const AssetHandle<EntityAsset> &asset) {
   m_shownEntity = asset;
-  m_hasShownEntityChanged = true;
+  m_shownScene.Reset();
+  m_hasShownContentChanged = true;
+}
+
+void zorynth::UIWorldView::ShowScene(const AssetHandle<SceneAsset> &asset) {
+  m_shownScene = asset;
+  m_shownEntity.Reset();
+  m_hasShownContentChanged = true;
 }
 
 void zorynth::UIWorldView::Describe(FieldVisitor &visitor) {
@@ -49,11 +57,14 @@ void zorynth::UIWorldView::OnInitialize(const GameContext &context) {
 
 void zorynth::UIWorldView::OnUpdate(const GameContext &context) {
   GameContext worldContext = CreateViewContext(context, *m_world);
-  if (m_hasShownEntityChanged) {
-    m_hasShownEntityChanged = false;
+  if (m_hasShownContentChanged) {
+    m_hasShownContentChanged = false;
     m_world->CleanUp(worldContext);
     if (m_shownEntity.IsValid()) {
       m_world->Spawn(m_shownEntity);
+    }
+    if (m_shownScene.IsValid()) {
+      m_shownScene->Spawn(*m_world, context.Assets);
     }
   }
   m_world->Initialize(worldContext);
