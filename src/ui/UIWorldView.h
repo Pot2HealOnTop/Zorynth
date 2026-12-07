@@ -1,11 +1,13 @@
 #ifndef __UI_WORLD_VIEW
 #define __UI_WORLD_VIEW
 
+#include "assets/AssetHandle.h"
 #include "ui/UIElement.h"
 #include <SFML/Graphics/RenderTexture.hpp>
 #include <memory>
 
 namespace zorynth {
+class EntityAsset;
 class World;
 
 class UIWorldView : public UIElement {
@@ -18,6 +20,7 @@ public:
   ~UIWorldView() override;
 
   World &GetWorld();
+  void ShowEntity(const AssetHandle<EntityAsset> &asset);
   void Describe(FieldVisitor &visitor) override;
 
 protected:
@@ -35,6 +38,8 @@ private:
   std::unique_ptr<World> m_world;
   sf::RenderTexture m_texture;
   bool m_hasRendered = false;
+  AssetHandle<EntityAsset> m_shownEntity;
+  bool m_hasShownEntityChanged = false;
   bool m_isShowingDebug = false;
   sf::Vector2f m_pressPoint;
   sf::Vector2f m_pressCameraPosition;

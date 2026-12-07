@@ -20,6 +20,7 @@ class UIText;
 class UITextField;
 class UITreeNode;
 class UITreeView;
+class UIWorldView;
 class World;
 struct ComponentType;
 
@@ -59,6 +60,7 @@ private:
                          std::string_view key, std::string_view labelSuffix);
   void ClearTree();
   void RebuildTree();
+  void ShowPreview();
   int FindComponentNodeIndex(std::string_view type) const;
   void InspectSelection();
   void InspectComponent(int index);
@@ -76,6 +78,7 @@ private:
   Handle<UITreeView> m_tree;
   Handle<UIInspector> m_inspector;
   Handle<UIButton> m_saveButton;
+  Handle<UIWorldView> m_preview;
   Handle<UITextField> m_componentType;
   Handle<UIButton> m_addComponentButton;
   Handle<UIButton> m_removeComponentButton;

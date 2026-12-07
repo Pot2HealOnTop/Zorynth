@@ -19,6 +19,7 @@
 #include "ui/UITextField.h"
 #include "ui/UITreeNode.h"
 #include "ui/UITreeView.h"
+#include "ui/UIWorldView.h"
 #include <cstddef>
 #include <cstdio>
 #include <filesystem>
@@ -64,6 +65,7 @@ bool zorynth::EntityAssetEditor::Open(std::string_view path) {
     m_openedPath.clear();
     m_title.Get().SetString(NoAssetTitle);
     ShowStatus(m_document.GetError());
+    m_preview.Get().ShowEntity({});
     return false;
   }
   m_openedPath = path;
@@ -73,7 +75,18 @@ bool zorynth::EntityAssetEditor::Open(std::string_view path) {
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
   BuildTree();
+  ShowPreview();
   return true;
+}
+
+void zorynth::EntityAssetEditor::ShowPreview() {
+  const AssetKey<EntityAsset> key =
+      m_assets->FindByPath<EntityAsset>(m_openedPath).GetKey();
+  if (key.IsNull()) {
+    m_preview.Get().ShowEntity({});
+    return;
+  }
+  m_preview.Get().ShowEntity(m_assets->Reload(key));
 }
 
 bool zorynth::EntityAssetEditor::Save() {
@@ -188,6 +201,7 @@ void zorynth::EntityAssetEditor::OnInitialize(const GameContext &context) {
   m_inspector = FindPart<UIInspector>("inspector");
   m_saveButton = FindPart<UIButton>("save");
   m_saveButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_preview = FindPart<UIWorldView>("preview");
   m_componentType = FindPart<UITextField>("component_type");
   m_addComponentButton = FindPart<UIButton>("add_component");
   m_addComponentButton.Get().Subscribe(HandleOf<ZObject>(*this));

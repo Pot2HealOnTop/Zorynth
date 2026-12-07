@@ -1,4 +1,5 @@
 #include "ui/UIWorldView.h"
+#include "assets/EntityAsset.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
@@ -29,6 +30,11 @@ zorynth::World &zorynth::UIWorldView::GetWorld() {
   return *m_world;
 }
 
+void zorynth::UIWorldView::ShowEntity(const AssetHandle<EntityAsset> &asset) {
+  m_shownEntity = asset;
+  m_hasShownEntityChanged = true;
+}
+
 void zorynth::UIWorldView::Describe(FieldVisitor &visitor) {
   UIElement::Describe(visitor);
   visitor.Field("show_debug", m_isShowingDebug);
@@ -43,6 +49,13 @@ void zorynth::UIWorldView::OnInitialize(const GameContext &context) {
 
 void zorynth::UIWorldView::OnUpdate(const GameContext &context) {
   GameContext worldContext = CreateViewContext(context, *m_world);
+  if (m_hasShownEntityChanged) {
+    m_hasShownEntityChanged = false;
+    m_world->CleanUp(worldContext);
+    if (m_shownEntity.IsValid()) {
+      m_world->Spawn(m_shownEntity);
+    }
+  }
   m_world->Initialize(worldContext);
   m_world->GetCameras().Update(context.ElapsedTime);
 }
