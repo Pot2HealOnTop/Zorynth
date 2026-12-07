@@ -4,6 +4,9 @@
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+#ifdef ZORYNTH_DEBUG
+#include "debug/DebugShapes.h"
+#endif
 
 REGISTER_COMPONENT(OrbitComponent);
 
@@ -52,6 +55,18 @@ void zorynth::OrbitComponent::ApplyPose() {
                                m_angle + m_facingOffset);
   }
 }
+
+#ifdef ZORYNTH_DEBUG
+void zorynth::OrbitComponent::DrawDebug(sf::RenderTarget &target) const {
+  if (!m_transform.IsValid()) {
+    return;
+  }
+  const Handle<const Transform> parent = m_transform.Get().GetParent();
+  const sf::Vector2f center =
+      parent.IsValid() ? parent.Get().GetPosition() : sf::Vector2f{};
+  debug::DrawCircleOutline(target, center, m_radius, sf::Color::Cyan);
+}
+#endif
 
 void zorynth::OrbitComponent::Describe(FieldVisitor &visitor) {
   Handle<Transform> transform = m_transform;
