@@ -8,6 +8,7 @@
 #include "core/GameContext.h"
 #include "core/World.h"
 #include "ui/UIElementType.h"
+#include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
 #include <SFML/Graphics/Sprite.hpp>
 #include <cmath>
@@ -51,6 +52,21 @@ bool zorynth::UIWorldView::ConsumePickedEntity(std::string &id) {
   }
   m_hasPickedEntity = false;
   id = m_pickedEntityId;
+  return true;
+}
+
+void zorynth::UIWorldView::SetSelectedEntity(std::string_view id) {
+  m_selectedEntityId = id;
+}
+
+bool zorynth::UIWorldView::ConsumeMovedEntity(std::string &id,
+                                              sf::Vector2f &localPosition) {
+  if (!m_hasMovedEntity) {
+    return false;
+  }
+  m_hasMovedEntity = false;
+  id = m_movedEntityId;
+  localPosition = m_movedEntityPosition;
   return true;
 }
 
@@ -100,6 +116,7 @@ void zorynth::UIWorldView::OnRenderOffscreen() {
   }
   m_texture.clear();
   m_world->Render(m_texture, m_camera.MakeView(sf::Vector2f(size)));
+  DrawGizmo();
   m_texture.display();
   m_hasRendered = true;
 }
@@ -111,6 +128,11 @@ bool zorynth::UIWorldView::OnPointerPressed(sf::Vector2f point) {
   m_pressPoint = point;
   m_pressCameraPosition = m_camera.GetPosition();
   m_isDragging = false;
+  m_isMovingEntity = IsOnGizmo(point);
+  if (m_isMovingEntity) {
+    m_moveOffset =
+        FindSelectedTransform().Get().GetPosition() - ToWorldPoint(point);
+  }
   return true;
 }
 
@@ -119,14 +141,25 @@ void zorynth::UIWorldView::OnPointerDragged(sf::Vector2f point) {
     return;
   }
   m_isDragging = true;
+  if (m_isMovingEntity) {
+    MoveSelectedEntity(point);
+    return;
+  }
   m_camera.SetPosition(m_pressCameraPosition -
                        (point - m_pressPoint) / m_camera.GetZoom());
 }
 
 void zorynth::UIWorldView::OnPointerReleased() {
+  const Handle<Transform> transform = FindSelectedTransform();
+  if (m_isMovingEntity && m_isDragging && transform.IsValid()) {
+    m_movedEntityId = m_selectedEntityId;
+    m_movedEntityPosition = transform.Get().GetLocalPosition();
+    m_hasMovedEntity = true;
+  }
   if (!m_isDragging) {
     PickEntity(m_pressPoint);
   }
+  m_isMovingEntity = false;
 }
 
 bool zorynth::UIWorldView::OnScroll(float delta) {
@@ -190,4 +223,56 @@ void zorynth::UIWorldView::PickEntity(sf::Vector2f point) {
     m_pickedEntityId = m_sceneDirectory.GetId(bestIndex);
     m_hasPickedEntity = true;
   }
+}
+
+zorynth::Handle<zorynth::Transform>
+zorynth::UIWorldView::FindSelectedTransform() const {
+  if (m_selectedEntityId.empty()) {
+    return {};
+  }
+  const Handle<Entity> entity = m_sceneDirectory.Find(m_selectedEntityId);
+  if (!entity.IsValid()) {
+    return {};
+  }
+  return entity.Get().GetComponent<Transform>();
+}
+
+void zorynth::UIWorldView::DrawGizmo() {
+  const Handle<Transform> transform = FindSelectedTransform();
+  if (!transform.IsValid()) {
+    return;
+  }
+  const float size = GizmoSize / m_camera.GetZoom();
+  sf::RectangleShape handle({size, size});
+  handle.setOrigin({size / 2.f, size / 2.f});
+  handle.setPosition(transform.Get().GetPosition());
+  handle.setFillColor(GizmoFillColor);
+  handle.setOutlineColor(GizmoOutlineColor);
+  handle.setOutlineThickness(1.f / m_camera.GetZoom());
+  m_texture.draw(handle);
+}
+
+bool zorynth::UIWorldView::IsOnGizmo(sf::Vector2f point) const {
+  const Handle<Transform> transform = FindSelectedTransform();
+  if (!transform.IsValid() || GetRect().size.x <= 0.f ||
+      GetRect().size.y <= 0.f) {
+    return false;
+  }
+  const sf::Vector2f offset =
+      (ToWorldPoint(point) - transform.Get().GetPosition()) *
+      m_camera.GetZoom();
+  return std::abs(offset.x) <= GizmoSize / 2.f &&
+         std::abs(offset.y) <= GizmoSize / 2.f;
+}
+
+void zorynth::UIWorldView::MoveSelectedEntity(sf::Vector2f point) {
+  const Handle<Transform> transform = FindSelectedTransform();
+  if (!transform.IsValid()) {
+    return;
+  }
+  Transform &moved = transform.Get();
+  moved.SetPosition(ToWorldPoint(point) + m_moveOffset);
+  const sf::Vector2f local = moved.GetLocalPosition();
+  moved.SetLocalPosition({std::round(local.x), std::round(local.y)});
+  m_world->GetPhysics().Step(sf::Time::Zero);
 }

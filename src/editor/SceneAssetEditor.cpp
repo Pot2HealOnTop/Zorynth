@@ -32,6 +32,7 @@ constexpr std::string_view NoAssetTitle = "Aucune scène ouverte";
 constexpr std::string_view AssetFolder = "assets";
 constexpr std::string_view SceneExtension = ".scene.yaml";
 constexpr std::string_view DefaultComponent = "Transform";
+constexpr std::string_view PositionField = "position";
 constexpr std::string_view FolderValue = "true";
 constexpr std::string_view FolderLabelSuffix = "/";
 constexpr std::string_view DebugLabelSuffix = " (debug)";
@@ -253,6 +254,7 @@ void zorynth::SceneAssetEditor::OnUpdate(const GameContext &) {
   m_assetList.Get().Filter(m_search.Get().GetTypedString());
   RefreshModified();
   SelectPickedEntity();
+  ApplyMovedEntity();
   const Handle<UITreeNode> selectedEntity = m_tree.Get().GetSelected();
   if (selectedEntity != m_listedEntityNode) {
     m_listedEntityNode = selectedEntity;
@@ -465,10 +467,12 @@ void zorynth::SceneAssetEditor::SelectAdded(std::string_view id,
 
 void zorynth::SceneAssetEditor::ListComponents() {
   ClearComponents();
+  m_preview.Get().SetSelectedEntity("");
   const int index = FindSelectedNodeIndex();
   if (index < 0 || m_isFolder[index]) {
     return;
   }
+  m_preview.Get().SetSelectedEntity(m_entityIds[index]);
   const YamlNode description = m_entityDescriptions[index];
   if (!description.IsMapping()) {
     ShowStatus(description.FormatError("l'entity n'est pas un mapping"));
@@ -677,5 +681,48 @@ void zorynth::SceneAssetEditor::SelectPickedEntity() {
   const int index = FindEntityNodeIndex(pickedId);
   if (index >= 0) {
     m_tree.Get().Select(m_treeNodes[index]);
+  }
+}
+
+void zorynth::SceneAssetEditor::ApplyMovedEntity() {
+  std::string id;
+  sf::Vector2f position;
+  if (!m_preview.Get().ConsumeMovedEntity(id, position)) {
+    return;
+  }
+  const int index = FindEntityNodeIndex(id);
+  if (index < 0 || !m_entityDescriptions[index].IsMapping()) {
+    return;
+  }
+  const YamlNode description = m_entityDescriptions[index];
+  YamlNode components = description.Find(SceneAsset::ComponentsKey);
+  if (!components.IsValid()) {
+    components = m_document.AddMapping(description, SceneAsset::ComponentsKey);
+  }
+  YamlNode transform =
+      components.IsMapping() ? components.Find(DefaultComponent) : YamlNode{};
+  if (components.IsMapping() && !transform.IsValid()) {
+    transform = m_document.AddMapping(components, DefaultComponent);
+  }
+  if (!transform.IsValid() || !transform.IsMapping()) {
+    ShowStatus("Déplacement non enregistré : le Transform de '" + id +
+               "' n'est pas un mapping");
+    return;
+  }
+  const std::string text = "[" + std::to_string(static_cast<int>(position.x)) +
+                           ", " + std::to_string(static_cast<int>(position.y)) +
+                           "]";
+  m_document.SetValueFromText(transform, PositionField, text);
+  m_isModified = true;
+  RefreshInspectedComponent();
+  ShowStatus("Déplacée, non sauvegardée : " + id);
+}
+
+void zorynth::SceneAssetEditor::RefreshInspectedComponent() {
+  for (int index = 0; index < m_componentNodeCount; index++) {
+    if (m_componentNodes[index] == m_inspectedComponentNode) {
+      InspectComponent(index);
+      return;
+    }
   }
 }

@@ -74,6 +74,8 @@ private:
   void Reopen();
   void ShowPreview();
   void SelectPickedEntity();
+  void ApplyMovedEntity();
+  void RefreshInspectedComponent();
   void RefreshModified();
   void RequestOpen(std::string_view path);
   void RemoveEmptyOverrides(YamlNode entities);
