@@ -29,7 +29,7 @@ components:
     walk_back: assets/animations/knight_walk_back.animation.yaml
     walk_right: assets/animations/knight_walk_right.animation.yaml
     walk_left: assets/animations/knight_walk_left.animation.yaml
-  HealthComponent: {max_health: 100, health: 100}
+  HealthComponent: {max_health: 100, health: 100, invincibility_duration: 0.6}
   PlayerHealthPublisherComponent: {health: self}
   ExperienceComponent:
     base_required_experience: 5
