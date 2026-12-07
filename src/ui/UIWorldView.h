@@ -57,6 +57,7 @@ protected:
 private:
   sf::Vector2f ToWorldPoint(sf::Vector2f point) const;
   void PickEntity(sf::Vector2f point);
+  int FindEntityByOrigin(sf::Vector2f worldPoint) const;
   Handle<Transform> FindSelectedTransform() const;
   void DrawGizmo();
   bool IsOnGizmo(sf::Vector2f point) const;

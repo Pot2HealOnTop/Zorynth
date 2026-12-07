@@ -230,7 +230,14 @@ void zorynth::UIWorldView::PickEntity(sf::Vector2f point) {
   if (GetRect().size.x <= 0.f || GetRect().size.y <= 0.f) {
     return;
   }
-  const sf::Vector2f worldPoint = ToWorldPoint(point);
+  const int pickedIndex = FindEntityByOrigin(ToWorldPoint(point));
+  if (pickedIndex >= 0) {
+    m_pickedEntityId = m_sceneDirectory.GetId(pickedIndex);
+    m_hasPickedEntity = true;
+  }
+}
+
+int zorynth::UIWorldView::FindEntityByOrigin(sf::Vector2f worldPoint) const {
   float bestDistance = PickRadius / m_camera.GetZoom();
   int bestIndex = -1;
   for (int index = 0; index < m_sceneDirectory.GetCount(); index++) {
@@ -249,10 +256,7 @@ void zorynth::UIWorldView::PickEntity(sf::Vector2f point) {
       bestIndex = index;
     }
   }
-  if (bestIndex >= 0) {
-    m_pickedEntityId = m_sceneDirectory.GetId(bestIndex);
-    m_hasPickedEntity = true;
-  }
+  return bestIndex;
 }
 
 zorynth::Handle<zorynth::Transform>
