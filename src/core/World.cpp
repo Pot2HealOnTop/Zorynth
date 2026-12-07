@@ -82,6 +82,9 @@ void zorynth::World::Render(sf::RenderTarget &target, const sf::View &view) {
 #ifdef ZORYNTH_DEBUG
   if (m_physics.IsDebugDrawEnabled()) {
     m_physics.DrawDebug(target);
+    for (std::size_t index = 0; index < m_entityCount; index++) {
+      m_entities[index].Get().DrawDebug(target);
+    }
   }
 #endif
 }
