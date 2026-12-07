@@ -7,10 +7,19 @@ components:
   CircleColliderComponent:
     transform: self
     radius: 12
-    mobility: static
+    mobility: movable
     trigger: true
     channel: pickup
     blocks: []
     overlaps: [player]
     generate_overlap_events: true
   ExperiencePickupComponent: {collider: self, amount: 1}
+  TargetSensorComponent:
+    transform: self
+    radius: 120
+    target_channels: [player]
+  AttractToSensedTargetComponent:
+    transform: self
+    sensor: self
+    acceleration: 900
+    max_speed: 600
