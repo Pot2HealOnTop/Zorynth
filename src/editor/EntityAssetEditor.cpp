@@ -32,6 +32,15 @@ constexpr std::string_view RootLabel = "racine";
 constexpr std::string_view DebugLabelSuffix = " (debug)";
 constexpr std::string_view BackupExtension = ".backup";
 
+void RemoveGroupIfEmpty(zorynth::YamlDocument &document, zorynth::YamlNode root,
+                        std::string_view key) {
+  const zorynth::YamlNode components = root.Find(key);
+  if (components.IsValid() && components.IsMapping() &&
+      components.GetCount() == 0) {
+    document.RemoveKey(root, key);
+  }
+}
+
 bool HasComponent(zorynth::YamlNode root, std::string_view key,
                   std::string_view type) {
   const zorynth::YamlNode components = root.Find(key);
@@ -97,6 +106,10 @@ void zorynth::EntityAssetEditor::OnButtonPressed(UIButton &button) {
     AddComponent(m_componentType.Get().GetTypedString());
     return;
   }
+  if (&button == &m_removeComponentButton.Get()) {
+    RemoveSelectedComponent();
+    return;
+  }
   const std::string_view path = m_assetList.Get().FindPath(button);
   if (!path.empty()) {
     RequestOpen(path);
@@ -133,6 +146,8 @@ void zorynth::EntityAssetEditor::OnInitialize(const GameContext &context) {
   m_componentType = FindPart<UITextField>("component_type");
   m_addComponentButton = FindPart<UIButton>("add_component");
   m_addComponentButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_removeComponentButton = FindPart<UIButton>("remove_component");
+  m_removeComponentButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_assets = &context.Assets;
   m_describeWorld = std::make_unique<World>(context.Assets);
   m_describedEntity = m_describeWorld->Spawn();
@@ -226,6 +241,7 @@ void zorynth::EntityAssetEditor::AddComponentNodes(
         rootNode.Get().AddNode(std::string(name) + std::string(labelSuffix));
     m_componentFields[m_treeNodeCount] = components.GetValue(index);
     m_componentNames[m_treeNodeCount] = name;
+    m_componentGroups[m_treeNodeCount] = components;
     m_componentTypes[m_treeNodeCount] = ComponentRegistry::Find(name);
     m_treeNodeCount++;
   }
@@ -239,6 +255,7 @@ void zorynth::EntityAssetEditor::ClearTree() {
     m_treeNodes[index].Reset();
     m_componentFields[index] = {};
     m_componentNames[index].clear();
+    m_componentGroups[index] = {};
     m_componentTypes[index] = nullptr;
   }
   m_treeNodeCount = 0;
@@ -363,5 +380,22 @@ bool zorynth::EntityAssetEditor::AddComponent(std::string_view type) {
     m_tree.Get().Select(m_treeNodes[index]);
   }
   ShowStatus("Ajouté, non sauvegardé : " + std::string(type));
+  return true;
+}
+
+bool zorynth::EntityAssetEditor::RemoveSelectedComponent() {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0) {
+    ShowStatus("Sélectionnez le component à supprimer dans l'arbre");
+    return false;
+  }
+  const std::string name = m_componentNames[index];
+  m_document.RemoveKey(m_componentGroups[index], name);
+  const YamlNode root = m_document.GetRoot();
+  RemoveGroupIfEmpty(m_document, root, EntityAsset::ComponentsKey);
+  RemoveGroupIfEmpty(m_document, root, ComponentLayers::DebugComponentsKey);
+  m_isModified = true;
+  RebuildTree();
+  ShowStatus("Supprimé, non sauvegardé : " + name);
   return true;
 }

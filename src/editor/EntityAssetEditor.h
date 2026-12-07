@@ -35,6 +35,7 @@ public:
   bool Open(std::string_view path);
   bool Save();
   bool AddComponent(std::string_view type);
+  bool RemoveSelectedComponent();
   bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
@@ -74,10 +75,12 @@ private:
   Handle<UIButton> m_saveButton;
   Handle<UITextField> m_componentType;
   Handle<UIButton> m_addComponentButton;
+  Handle<UIButton> m_removeComponentButton;
   Handle<UITreeNode> m_inspectedNode;
   Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
   YamlNode m_componentFields[MaxTreeNodes]{};
   std::string m_componentNames[MaxTreeNodes];
+  YamlNode m_componentGroups[MaxTreeNodes]{};
   const ComponentType *m_componentTypes[MaxTreeNodes]{};
   int m_treeNodeCount = 0;
   AssetManager *m_assets = nullptr;
