@@ -111,6 +111,36 @@ bool zorynth::DataSourceEditor::CreateSource(std::string_view name,
   return Save();
 }
 
+bool zorynth::DataSourceEditor::DeleteSelected() {
+  RefreshModified();
+  if (m_selected < 0 || m_isRemoved[m_selected]) {
+    ShowStatus("Aucune data source sélectionnée");
+    return false;
+  }
+  if (IsDeclaredInCode(m_selected)) {
+    ShowStatus("Une data source déclarée en C++ ne peut pas être supprimée");
+    return false;
+  }
+  if (m_isModified) {
+    ShowStatus("Sauvegardez d'abord les modifications en cours");
+    return false;
+  }
+  const int deleted = m_selected;
+  m_document.RemoveKey(m_document.GetRoot(), m_names[deleted]);
+  m_isModified = true;
+  if (!Save()) {
+    OpenFile(m_origins[deleted]);
+    return false;
+  }
+  m_isRemoved[deleted] = true;
+  m_sourceList.Get().RemoveAsset(m_labels[deleted]);
+  m_selected = -1;
+  m_inspector.Get().Clear();
+  m_title.Get().SetString(NoSourceTitle);
+  ShowStatus("Supprimée : " + m_names[deleted]);
+  return true;
+}
+
 void zorynth::DataSourceEditor::OnFatal() {
   const bool hasPendingChange =
       m_inspector.IsValid() && m_inspector.Get().ConsumeChange();
@@ -132,6 +162,10 @@ void zorynth::DataSourceEditor::OnFatal() {
 void zorynth::DataSourceEditor::OnButtonPressed(UIButton &button) {
   if (&button == &m_saveButton.Get()) {
     Save();
+    return;
+  }
+  if (&button == &m_deleteButton.Get()) {
+    DeleteSelected();
     return;
   }
   if (&button == &m_newButton.Get()) {
@@ -162,6 +196,8 @@ void zorynth::DataSourceEditor::OnInitialize(const GameContext &context) {
   m_newFile = FindPart<UITextField>("new_file");
   m_newButton = FindPart<UIButton>("new_source");
   m_newButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_deleteButton = FindPart<UIButton>("delete_source");
+  m_deleteButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_assets = &context.Assets;
   m_title.Get().SetString(NoSourceTitle);
   ListSources();
@@ -284,7 +320,7 @@ bool zorynth::DataSourceEditor::EnsureSourcesFile(const std::string &file) {
 
 int zorynth::DataSourceEditor::FindSource(std::string_view name) const {
   for (int index = 0; index < m_sourceCount; index++) {
-    if (m_names[index] == name) {
+    if (!m_isRemoved[index] && m_names[index] == name) {
       return index;
     }
   }

@@ -26,6 +26,7 @@ public:
   int GetSelected() const { return m_selected; }
   bool IsDeclaredInCode(int index) const;
   bool Save();
+  bool DeleteSelected();
   bool CreateSource(std::string_view name, std::string_view type,
                     std::string_view file);
   bool IsModified() const { return m_isModified; }
@@ -66,11 +67,13 @@ private:
   Handle<UITextField> m_newType;
   Handle<UITextField> m_newFile;
   Handle<UIButton> m_newButton;
+  Handle<UIButton> m_deleteButton;
   AssetManager *m_assets = nullptr;
   std::string m_names[MaxSources];
   std::string m_typeNames[MaxSources];
   std::string m_origins[MaxSources];
   std::string m_labels[MaxSources];
+  bool m_isRemoved[MaxSources]{};
   int m_sourceCount = 0;
   int m_selected = -1;
   YamlDocument m_document;
