@@ -31,6 +31,7 @@ REGISTER_UI_ELEMENT(SceneAssetEditor);
 constexpr std::string_view NoAssetTitle = "Aucune scène ouverte";
 constexpr std::string_view AssetFolder = "assets";
 constexpr std::string_view SceneExtension = ".scene.yaml";
+constexpr std::string_view EditorFolder = "assets/editor/";
 constexpr std::string_view DefaultComponent = "Transform";
 constexpr std::string_view PositionField = "position";
 constexpr std::string_view FolderValue = "true";
@@ -299,6 +300,9 @@ void zorynth::SceneAssetEditor::ListAssets(AssetManager &assets) {
 
 bool zorynth::SceneAssetEditor::ListAsset(std::string_view path,
                                           AssetManager &assets) {
+  if (path.starts_with(EditorFolder)) {
+    return true;
+  }
   if (m_assetList.Get().IsFull()) {
     ShowStatus("Trop de scènes : seules les " +
                std::to_string(EditorAssetList::MaxAssets) +
