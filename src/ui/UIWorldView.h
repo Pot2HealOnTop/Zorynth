@@ -35,7 +35,7 @@ private:
   std::unique_ptr<World> m_world;
   sf::RenderTexture m_texture;
   bool m_hasRendered = false;
-  bool m_isShowingColliders = false;
+  bool m_isShowingDebug = false;
   sf::Vector2f m_pressPoint;
   sf::Vector2f m_pressCameraPosition;
 };
