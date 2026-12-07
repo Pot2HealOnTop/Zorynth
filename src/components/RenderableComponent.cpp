@@ -50,6 +50,15 @@ zorynth::RenderableComponent::GetDrawTransform() const {
   return m_transform;
 }
 
+sf::FloatRect zorynth::RenderableComponent::GetWorldBounds() const {
+  const sf::FloatRect bounds = GetDrawableBounds();
+  const Handle<const Transform> drawTransform = GetDrawTransform();
+  if (!drawTransform.IsValid()) {
+    return bounds;
+  }
+  return drawTransform.Get().GetWorldMatrix().transformRect(bounds);
+}
+
 void zorynth::RenderableComponent::draw(sf::RenderTarget &target,
                                         sf::RenderStates states) const {
   if (!m_isVisible) {

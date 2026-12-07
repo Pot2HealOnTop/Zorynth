@@ -21,6 +21,9 @@ protected:
   void CleanUp_impl(const GameContext &context) override;
 
   const sf::Drawable &GetDrawable() const override { return m_shape; }
+  sf::FloatRect GetDrawableBounds() const override {
+    return m_shape.getGlobalBounds();
+  }
 
 private:
   sf::CircleShape m_shape;
