@@ -1,0 +1,15 @@
+components:
+  Transform: {}
+  CircleShapeComponent:
+    transform: self
+    radius: 6
+    color: [90, 220, 255]
+  CircleColliderComponent:
+    transform: self
+    radius: 12
+    mobility: static
+    trigger: true
+    channel: pickup
+    blocks: []
+    overlaps: [player]
+    generate_overlap_events: true
