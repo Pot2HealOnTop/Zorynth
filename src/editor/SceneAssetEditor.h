@@ -73,6 +73,7 @@ private:
   void InspectComponent(int index);
   void Reopen();
   void ShowPreview();
+  void SelectPickedEntity();
   void RefreshModified();
   void RequestOpen(std::string_view path);
   void RemoveEmptyOverrides(YamlNode entities);

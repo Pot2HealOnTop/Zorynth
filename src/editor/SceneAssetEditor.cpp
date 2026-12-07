@@ -252,6 +252,7 @@ void zorynth::SceneAssetEditor::OnInitialize(const GameContext &context) {
 void zorynth::SceneAssetEditor::OnUpdate(const GameContext &) {
   m_assetList.Get().Filter(m_search.Get().GetTypedString());
   RefreshModified();
+  SelectPickedEntity();
   const Handle<UITreeNode> selectedEntity = m_tree.Get().GetSelected();
   if (selectedEntity != m_listedEntityNode) {
     m_listedEntityNode = selectedEntity;
@@ -666,4 +667,15 @@ void zorynth::SceneAssetEditor::ShowPreview() {
     return;
   }
   m_preview.Get().ShowScene(m_assets->Reload(key));
+}
+
+void zorynth::SceneAssetEditor::SelectPickedEntity() {
+  std::string pickedId;
+  if (!m_preview.Get().ConsumePickedEntity(pickedId)) {
+    return;
+  }
+  const int index = FindEntityNodeIndex(pickedId);
+  if (index >= 0) {
+    m_tree.Get().Select(m_treeNodes[index]);
+  }
 }
