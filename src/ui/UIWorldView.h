@@ -18,6 +18,7 @@ public:
   ~UIWorldView() override;
 
   World &GetWorld();
+  void Describe(FieldVisitor &visitor) override;
 
 protected:
   void OnInitialize(const GameContext &context) override;
@@ -34,6 +35,7 @@ private:
   std::unique_ptr<World> m_world;
   sf::RenderTexture m_texture;
   bool m_hasRendered = false;
+  bool m_isShowingColliders = false;
   sf::Vector2f m_pressPoint;
   sf::Vector2f m_pressCameraPosition;
 };

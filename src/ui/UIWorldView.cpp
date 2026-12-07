@@ -1,5 +1,6 @@
 #include "ui/UIWorldView.h"
 #include "core/Fatal.h"
+#include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/World.h"
 #include "ui/UIElementType.h"
@@ -28,8 +29,16 @@ zorynth::World &zorynth::UIWorldView::GetWorld() {
   return *m_world;
 }
 
+void zorynth::UIWorldView::Describe(FieldVisitor &visitor) {
+  UIElement::Describe(visitor);
+  visitor.Field("show_colliders", m_isShowingColliders);
+}
+
 void zorynth::UIWorldView::OnInitialize(const GameContext &context) {
   m_world = std::make_unique<World>(context.Assets);
+#ifdef ZORYNTH_DEBUG
+  m_world->GetPhysics().SetDebugDrawEnabled(m_isShowingColliders);
+#endif
 }
 
 void zorynth::UIWorldView::OnUpdate(const GameContext &context) {
