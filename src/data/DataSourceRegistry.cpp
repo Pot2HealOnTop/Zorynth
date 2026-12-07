@@ -113,3 +113,11 @@ void zorynth::DataSourceRegistry::FatalNotFilteredSource(
   Fatal("DataSourceRegistry::Acquire: source '" + std::string(name) +
         "' exists but is not this filtered source");
 }
+
+void zorynth::DataSourceRegistry::MarkPersistent(std::uint64_t key) {
+  const int entryIndex = FindEntry(key);
+  if (entryIndex < 0) {
+    Fatal("DataSourceRegistry::MarkPersistent: unknown source");
+  }
+  m_entries[entryIndex].IsPersistent = true;
+}
