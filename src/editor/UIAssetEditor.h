@@ -38,6 +38,7 @@ public:
   bool CreateElement(std::string_view name);
   bool AddChildElement(std::string_view id, std::string_view type);
   bool RemoveSelectedElement();
+  bool AddSource(std::string_view name, std::string_view type);
   bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
@@ -85,6 +86,9 @@ private:
   int RegisterTreeNode(Handle<UITreeNode> node, YamlNode mapping,
                        Handle<UIElement> previewElement, int parentIndex,
                        std::string_view id);
+  void AddSourcesNode(Handle<UITreeNode> elementNode, int elementIndex);
+  bool IsSourcesNode(int index) const { return m_isSourcesNode[index]; }
+  int FindSourcesNodeIndex(int elementIndex) const;
   bool IsKnownElementType(std::string_view type) const;
   int FindChildNodeIndex(int parentIndex, std::string_view id) const;
 
@@ -112,10 +116,12 @@ private:
   Handle<UIElement> m_treeElements[MaxTreeNodes]{};
   int m_treeParentIndices[MaxTreeNodes]{};
   std::string m_treeIds[MaxTreeNodes];
+  bool m_isSourcesNode[MaxTreeNodes]{};
   Handle<UITextField> m_childId;
   Handle<UITextField> m_childType;
   Handle<UIButton> m_addChildButton;
   Handle<UIButton> m_removeElementButton;
+  Handle<UIButton> m_addSourceButton;
   int m_elementToolsPart = 0;
   Handle<UIInspector> m_inspector;
   Handle<UITreeNode> m_inspectedNode;

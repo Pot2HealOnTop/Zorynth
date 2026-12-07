@@ -2,9 +2,12 @@
 #include "assets/AssetManager.h"
 #include "assets/SoftAsset.h"
 #include "assets/UIAsset.h"
+#include "assets/UILayout.h"
 #include "core/Fatal.h"
 #include "core/FieldNameCollector.h"
 #include "core/GameContext.h"
+#include "data/DataSourceDeclaration.h"
+#include "data/DataSourceValueType.h"
 #include "generated/AssetCatalog.h"
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
@@ -31,8 +34,7 @@ constexpr std::string_view NoAssetTitle = "Aucun asset ouvert";
 constexpr std::string_view ChildrenKey = "children";
 constexpr std::string_view TypeKey = "type";
 constexpr std::string_view RootLabel = "racine";
-constexpr int MaxChildNodes = static_cast<int>(
-    zorynth::UIElement::MaxChildren - zorynth::UITreeNode::FirstChildNodeIndex);
+constexpr std::string_view SourcesLabel = "[sources]";
 
 zorynth::Handle<zorynth::UIElement>
 FindDirectChild(zorynth::Handle<zorynth::UIElement> parent,
@@ -165,6 +167,18 @@ bool ContainsIgnoringCase(std::string_view text, std::string_view pattern) {
   return false;
 }
 
+std::string ListValueTypeNames() {
+  std::string names;
+  for (int index = 0; index < zorynth::DataSourceValueType::GetCount();
+       index++) {
+    if (index > 0) {
+      names += ", ";
+    }
+    names += zorynth::DataSourceValueType::Get(index).GetName();
+  }
+  return names;
+}
+
 std::string FormatNodeLabel(std::string_view id, zorynth::YamlNode element) {
   std::string label(id);
   if (!element.IsMapping()) {
@@ -295,6 +309,11 @@ void zorynth::UIAssetEditor::OnButtonPressed(UIButton &button) {
     RemoveSelectedElement();
     return;
   }
+  if (&button == &m_addSourceButton.Get()) {
+    AddSource(m_childId.Get().GetTypedString(),
+              m_childType.Get().GetTypedString());
+    return;
+  }
   for (int index = 0; index < m_assetCount; index++) {
     if (&m_assetButtons[index].Get() == &button) {
       RequestOpen(m_assetPaths[index]);
@@ -388,9 +407,11 @@ void zorynth::UIAssetEditor::OnInitialize(const GameContext &context) {
   m_childType = FindPart<UITextField>("child_type");
   m_addChildButton = FindPart<UIButton>("add_child");
   m_removeElementButton = FindPart<UIButton>("remove_element");
+  m_addSourceButton = FindPart<UIButton>("add_source");
   m_elementToolsPart = AddResizedPart(FindPart<UIElement>("element_tools"));
   m_addChildButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_removeElementButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_addSourceButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_saveButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_newScreenButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_newElementButton.Get().Subscribe(HandleOf<ZObject>(*this));
@@ -531,9 +552,14 @@ zorynth::Handle<zorynth::UIElement> zorynth::UIAssetEditor::ShowPreview() {
 }
 
 void zorynth::UIAssetEditor::RefreshModified() {
-  if (m_inspector.Get().ConsumeChange()) {
-    m_isModified = true;
-    ShowStatus("Modifié, non sauvegardé");
+  if (!m_inspector.Get().ConsumeChange()) {
+    return;
+  }
+  m_isModified = true;
+  ShowStatus("Modifié, non sauvegardé");
+  const int selectedIndex = FindSelectedNodeIndex();
+  if (selectedIndex >= 0 && IsSourcesNode(selectedIndex)) {
+    InspectSelection();
   }
 }
 
@@ -552,6 +578,10 @@ void zorynth::UIAssetEditor::InspectSelection() {
   for (int index = 0; index < m_treeNodeCount; index++) {
     if (m_treeNodes[index] != m_inspectedNode) {
       continue;
+    }
+    if (IsSourcesNode(index)) {
+      m_inspector.Get().InspectKeys(m_document, m_treeMappings[index]);
+      return;
     }
     if (!m_treeElements[index].IsValid()) {
       m_inspector.Get().Clear();
@@ -576,6 +606,7 @@ void zorynth::UIAssetEditor::ClearTree() {
     m_treeElements[index].Reset();
     m_treeParentIndices[index] = NoParentIndex;
     m_treeIds[index].clear();
+    m_isSourcesNode[index] = false;
   }
   m_treeNodeCount = 0;
 }
@@ -590,6 +621,7 @@ void zorynth::UIAssetEditor::BuildTree(Handle<UIElement> previewRoot) {
       m_tree.Get().AddNode(FormatNodeLabel(RootLabel, root));
   const int rootIndex =
       RegisterTreeNode(rootNode, root, previewRoot, NoParentIndex, RootLabel);
+  AddSourcesNode(rootNode, rootIndex);
   AddChildNodes(rootNode, rootIndex, root, previewRoot);
 }
 
@@ -605,7 +637,8 @@ void zorynth::UIAssetEditor::AddChildNodes(Handle<UITreeNode> parent,
     return;
   }
   for (int index = 0; index < children.GetCount(); index++) {
-    if (index >= MaxChildNodes || m_treeNodeCount >= MaxTreeNodes) {
+    if (parent.Get().GetChildCount() >= MaxChildren ||
+        m_treeNodeCount >= MaxTreeNodes) {
       ShowStatus("Arbre tronqué : trop d'éléments à afficher");
       return;
     }
@@ -618,6 +651,7 @@ void zorynth::UIAssetEditor::AddChildNodes(Handle<UITreeNode> parent,
           FindDirectChild(previewElement, id);
       const int nodeIndex =
           RegisterTreeNode(node, child, previewChild, parentIndex, id);
+      AddSourcesNode(node, nodeIndex);
       AddChildNodes(node, nodeIndex, child, previewChild);
     }
   }
@@ -640,7 +674,39 @@ int zorynth::UIAssetEditor::RegisterTreeNode(Handle<UITreeNode> node,
 int zorynth::UIAssetEditor::FindChildNodeIndex(int parentIndex,
                                                std::string_view id) const {
   for (int index = 0; index < m_treeNodeCount; index++) {
-    if (m_treeParentIndices[index] == parentIndex && m_treeIds[index] == id) {
+    if (!IsSourcesNode(index) && m_treeParentIndices[index] == parentIndex &&
+        m_treeIds[index] == id) {
+      return index;
+    }
+  }
+  return NoParentIndex;
+}
+
+void zorynth::UIAssetEditor::AddSourcesNode(Handle<UITreeNode> elementNode,
+                                            int elementIndex) {
+  const YamlNode sources =
+      m_treeMappings[elementIndex].Find(UILayout::SourcesKey);
+  if (!sources.IsValid()) {
+    return;
+  }
+  if (!sources.IsMapping()) {
+    ShowStatus(sources.FormatError("'sources' n'est pas un mapping"));
+    return;
+  }
+  if (elementNode.Get().GetChildCount() >= MaxChildren ||
+      m_treeNodeCount >= MaxTreeNodes) {
+    ShowStatus("Arbre tronqué : trop d'éléments à afficher");
+    return;
+  }
+  const int index =
+      RegisterTreeNode(elementNode.Get().AddNode(SourcesLabel), sources, {},
+                       elementIndex, UILayout::SourcesKey);
+  m_isSourcesNode[index] = true;
+}
+
+int zorynth::UIAssetEditor::FindSourcesNodeIndex(int elementIndex) const {
+  for (int index = 0; index < m_treeNodeCount; index++) {
+    if (IsSourcesNode(index) && m_treeParentIndices[index] == elementIndex) {
       return index;
     }
   }
@@ -657,6 +723,10 @@ bool zorynth::UIAssetEditor::AddChildElement(std::string_view id,
   const int parentIndex = FindSelectedNodeIndex();
   if (parentIndex < 0) {
     ShowStatus("Sélectionnez l'élément parent dans l'arbre");
+    return false;
+  }
+  if (IsSourcesNode(parentIndex)) {
+    ShowStatus("Les sources ne peuvent pas avoir d'enfant");
     return false;
   }
   if (!IsValidAssetName(id)) {
@@ -710,6 +780,10 @@ bool zorynth::UIAssetEditor::RemoveSelectedElement() {
     ShowStatus("La racine ne peut pas être supprimée");
     return false;
   }
+  if (IsSourcesNode(index)) {
+    ShowStatus("Videz une ligne de l'inspecteur pour supprimer une source");
+    return false;
+  }
   const std::string id = m_treeIds[index];
   const YamlNode children = m_treeMappings[parentIndex].Find(ChildrenKey);
   m_document.RemoveKey(children, id);
@@ -722,5 +796,56 @@ bool zorynth::UIAssetEditor::RemoveSelectedElement() {
     return false;
   }
   ShowStatus("Supprimé et sauvegardé : " + id);
+  return true;
+}
+
+bool zorynth::UIAssetEditor::AddSource(std::string_view name,
+                                       std::string_view type) {
+  const int selectedIndex = FindSelectedNodeIndex();
+  if (selectedIndex < 0) {
+    ShowStatus("Sélectionnez l'élément qui déclare la source dans l'arbre");
+    return false;
+  }
+  if (!DataSourceDeclaration::IsValidName(name)) {
+    ShowStatus("Nom de source invalide : minuscules, chiffres, _ et . "
+               "uniquement");
+    return false;
+  }
+  if (DataSourceValueType::Find(type) == nullptr) {
+    ShowStatus("Type de source inconnu : '" + std::string(type) + "' (" +
+               ListValueTypeNames() + ")");
+    return false;
+  }
+  const int elementIndex = IsSourcesNode(selectedIndex)
+                               ? m_treeParentIndices[selectedIndex]
+                               : selectedIndex;
+  const YamlNode element = m_treeMappings[elementIndex];
+  YamlNode sources = element.Find(UILayout::SourcesKey);
+  const bool hasCreatedSources = !sources.IsValid();
+  if (hasCreatedSources) {
+    sources = m_document.AddMapping(element, UILayout::SourcesKey);
+  } else if (!sources.IsMapping()) {
+    ShowStatus(sources.FormatError("'sources' n'est pas un mapping"));
+    return false;
+  }
+  if (sources.Find(name).IsValid()) {
+    ShowStatus("La source '" + std::string(name) + "' existe déjà");
+    return false;
+  }
+  const YamlNode source = m_document.AddMapping(sources, name);
+  m_document.SetScalarValue(source, UILayout::TypeKey, type);
+  m_isModified = true;
+  if (!Save()) {
+    m_document.RemoveKey(sources, name);
+    if (hasCreatedSources) {
+      m_document.RemoveKey(element, UILayout::SourcesKey);
+    }
+    return false;
+  }
+  const int sourcesIndex = FindSourcesNodeIndex(elementIndex);
+  if (sourcesIndex >= 0) {
+    m_tree.Get().Select(m_treeNodes[sourcesIndex]);
+  }
+  ShowStatus("Source ajoutée et sauvegardée : " + std::string(name));
   return true;
 }

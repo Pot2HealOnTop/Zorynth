@@ -32,6 +32,7 @@ public:
 
   void Inspect(YamlDocument &document, YamlNode mapping,
                const FieldNameCollector &fields);
+  void InspectKeys(YamlDocument &document, YamlNode mapping);
   void Clear();
   bool ConsumeChange();
   bool IsSourceMode(int row) const;
@@ -48,6 +49,8 @@ protected:
   void OnCleanUp(const GameContext &context) override;
 
 private:
+  void StartInspecting(YamlDocument &document, YamlNode mapping, int rowCount);
+  void FinishInspecting(int rowCount);
   void AddRow();
   void ShowRow(int index, const std::string &name, bool isBindable);
   void ApplyRow(int index);

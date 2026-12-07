@@ -36,11 +36,29 @@ void zorynth::UIInspector::Describe(FieldVisitor &visitor) {
 
 void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
                                    const FieldNameCollector &fields) {
+  StartInspecting(document, mapping, fields.GetCount());
+  for (int index = 0; index < fields.GetCount(); index++) {
+    ShowRow(index, fields.GetName(index), fields.IsBindable(index));
+  }
+  FinishInspecting(fields.GetCount());
+}
+
+void zorynth::UIInspector::InspectKeys(YamlDocument &document,
+                                       YamlNode mapping) {
+  StartInspecting(document, mapping, mapping.GetCount());
+  for (int index = 0; index < mapping.GetCount(); index++) {
+    ShowRow(index, std::string(mapping.GetKey(index).GetScalar()), false);
+  }
+  FinishInspecting(mapping.GetCount());
+}
+
+void zorynth::UIInspector::StartInspecting(YamlDocument &document,
+                                           YamlNode mapping, int rowCount) {
   if (!mapping.IsValid() || !mapping.IsMapping() ||
       &mapping.GetDocument() != &document) {
     Fatal("UIInspector::Inspect: expected a mapping of the document");
   }
-  if (fields.GetCount() > MaxRows) {
+  if (rowCount > MaxRows) {
     Fatal("UIInspector::Inspect: too many fields");
   }
   if (!m_font.IsValid()) {
@@ -48,13 +66,13 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
   }
   m_document = &document;
   m_mapping = mapping;
-  while (m_rowCount < fields.GetCount()) {
+  while (m_rowCount < rowCount) {
     AddRow();
   }
-  for (int index = 0; index < fields.GetCount(); index++) {
-    ShowRow(index, fields.GetName(index), fields.IsBindable(index));
-  }
-  m_shownRowCount = fields.GetCount();
+}
+
+void zorynth::UIInspector::FinishInspecting(int rowCount) {
+  m_shownRowCount = rowCount;
   for (int index = m_shownRowCount; index < m_rowCount; index++) {
     m_rows[index].Get().SetVisible(false);
   }
