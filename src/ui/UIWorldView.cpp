@@ -1,6 +1,7 @@
 #include "ui/UIWorldView.h"
 #include "assets/EntityAsset.h"
 #include "assets/SceneAsset.h"
+#include "components/RenderableComponent.h"
 #include "components/Transform.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
@@ -231,6 +232,17 @@ void zorynth::UIWorldView::PickEntity(sf::Vector2f point) {
     return;
   }
   const sf::Vector2f worldPoint = ToWorldPoint(point);
+  int pickedIndex = FindEntityByOrigin(worldPoint);
+  if (pickedIndex < 0) {
+    pickedIndex = FindEntityByVisual(worldPoint);
+  }
+  if (pickedIndex >= 0) {
+    m_pickedEntityId = m_sceneDirectory.GetId(pickedIndex);
+    m_hasPickedEntity = true;
+  }
+}
+
+int zorynth::UIWorldView::FindEntityByOrigin(sf::Vector2f worldPoint) const {
   float bestDistance = PickRadius / m_camera.GetZoom();
   int bestIndex = -1;
   for (int index = 0; index < m_sceneDirectory.GetCount(); index++) {
@@ -249,10 +261,38 @@ void zorynth::UIWorldView::PickEntity(sf::Vector2f point) {
       bestIndex = index;
     }
   }
-  if (bestIndex >= 0) {
-    m_pickedEntityId = m_sceneDirectory.GetId(bestIndex);
-    m_hasPickedEntity = true;
+  return bestIndex;
+}
+
+int zorynth::UIWorldView::FindEntityByVisual(sf::Vector2f worldPoint) const {
+  int bestIndex = -1;
+  int bestZOrder = 0;
+  float bestArea = 0.f;
+  for (int index = 0; index < m_sceneDirectory.GetCount(); index++) {
+    const Handle<Entity> entity = m_sceneDirectory.GetEntity(index);
+    if (!entity.IsValid()) {
+      continue;
+    }
+    const Handle<RenderableComponent> renderable =
+        entity.Get().GetComponent<RenderableComponent>();
+    if (!renderable.IsValid() || !renderable.Get().IsVisible()) {
+      continue;
+    }
+    const sf::FloatRect bounds = renderable.Get().GetWorldBounds();
+    if (!bounds.contains(worldPoint)) {
+      continue;
+    }
+    const int zOrder = renderable.Get().GetZOrder();
+    const float area = bounds.size.x * bounds.size.y;
+    const bool isAbove = bestIndex < 0 || zOrder > bestZOrder;
+    const bool isSmallerAtSameLevel = zOrder == bestZOrder && area < bestArea;
+    if (isAbove || isSmallerAtSameLevel) {
+      bestIndex = index;
+      bestZOrder = zOrder;
+      bestArea = area;
+    }
   }
+  return bestIndex;
 }
 
 zorynth::Handle<zorynth::Transform>
