@@ -2,6 +2,7 @@
 #define __UI_WORLD_VIEW
 
 #include "assets/AssetHandle.h"
+#include "core/Camera.h"
 #include "ui/UIElement.h"
 #include <SFML/Graphics/RenderTexture.hpp>
 #include <memory>
@@ -41,6 +42,7 @@ private:
   AssetHandle<EntityAsset> m_shownEntity;
   bool m_hasShownEntityChanged = false;
   bool m_isShowingDebug = false;
+  Camera m_camera;
   sf::Vector2f m_pressPoint;
   sf::Vector2f m_pressCameraPosition;
 };
