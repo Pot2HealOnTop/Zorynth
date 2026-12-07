@@ -3,6 +3,7 @@
 #include "core/Fatal.h"
 #include "core/GameContext.h"
 #include "core/InputManager.h"
+#include "core/SceneLoader.h"
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
 #include <SFML/Graphics/View.hpp>
@@ -46,6 +47,7 @@ zorynth::UIRoot::~UIRoot() {
 
 void zorynth::UIRoot::Initialize(const GameContext &context) {
   m_assets = &context.Assets;
+  m_scenes = &context.Scenes;
   m_root->Initialize(context);
 }
 
@@ -55,6 +57,13 @@ zorynth::UIRoot::OpenScreen(const UIAsset &layout) {
     Fatal("UIRoot::OpenScreen: the UI root is not initialized");
   }
   return PushScreen(layout, *m_assets);
+}
+
+void zorynth::UIRoot::LoadScene(AssetKey<SceneAsset> scene) {
+  if (m_scenes == nullptr) {
+    Fatal("UIRoot::LoadScene: the UI root is not initialized");
+  }
+  m_scenes->RequestLoad(scene);
 }
 
 zorynth::UIRoot *zorynth::UIRoot::FindOwner(const UIElement &element) {

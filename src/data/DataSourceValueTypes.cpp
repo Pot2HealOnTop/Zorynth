@@ -1,6 +1,8 @@
 #include "assets/Animation.h"
 #include "assets/AssetHandle.h"
 #include "assets/FontAsset.h"
+#include "assets/SceneAsset.h"
+#include "assets/SoftAsset.h"
 #include "assets/TextureAsset.h"
 #include "assets/UIAsset.h"
 #include "data/DataSourceValueType.h"
@@ -16,3 +18,4 @@ REGISTER_DATA_SOURCE_VALUE_TYPE(font, zorynth::AssetHandle<zorynth::FontAsset>);
 REGISTER_DATA_SOURCE_VALUE_TYPE(animation,
                                 zorynth::AssetHandle<zorynth::AnimationAsset>);
 REGISTER_DATA_SOURCE_VALUE_TYPE(ui, zorynth::AssetHandle<zorynth::UIAsset>);
+REGISTER_DATA_SOURCE_VALUE_TYPE(scene, zorynth::SoftAsset<zorynth::SceneAsset>);
