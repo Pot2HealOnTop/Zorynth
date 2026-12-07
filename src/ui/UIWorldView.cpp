@@ -24,7 +24,7 @@ zorynth::GameContext CreateViewContext(const zorynth::GameContext &context,
                                        zorynth::World &world) {
   return zorynth::CreateWorldContext(context.ElapsedTime, world, context.Input,
                                      context.Assets, context.DataSources,
-                                     context.Scenes);
+                                     context.Scenes, context.Time);
 }
 
 float RoundScale(float value, float step) {

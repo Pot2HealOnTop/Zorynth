@@ -11,6 +11,7 @@ class CameraManager;
 class AssetManager;
 class DataSourceRegistry;
 class SceneLoader;
+class TimeScaler;
 class World;
 
 struct GameContext {
@@ -23,12 +24,13 @@ public:
   AssetManager &Assets;
   DataSourceRegistry &DataSources;
   SceneLoader &Scenes;
+  TimeScaler &Time;
 };
 
 GameContext CreateWorldContext(sf::Time elapsedTime, World &world,
                                InputManager &input, AssetManager &assets,
                                DataSourceRegistry &dataSources,
-                               SceneLoader &scenes);
+                               SceneLoader &scenes, TimeScaler &time);
 } // namespace zorynth
 
 #endif // __GAME_CONTEXT
