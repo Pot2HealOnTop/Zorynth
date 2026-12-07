@@ -15,8 +15,12 @@ public:
   float GetAmount() const;
   void SetAmount(float amount);
 
+  void SetKnockback(float knockback);
+  float GetKnockback() const { return m_knockback; }
+
 private:
   float m_amount = 0.f;
+  float m_knockback = 0.f;
 };
 } // namespace zorynth
 
