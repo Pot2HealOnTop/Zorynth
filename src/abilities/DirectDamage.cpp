@@ -1,4 +1,5 @@
 #include "DirectDamage.h"
+#include "core/DamageEvent.h"
 #include "core/FieldVisitor.h"
 #include "core/PolymorphicType.h"
 
@@ -9,14 +10,10 @@ void zorynth::DirectDamage::SetAmount(float amount) { m_amount = amount; }
 float zorynth::DirectDamage::GetAmount() const { return m_amount; }
 
 bool zorynth::DirectDamage::Apply(Handle<HealthComponent> health) {
-  if (!health.IsValid() || health.Get().IsDead()) {
+  if (!health.IsValid()) {
     return false;
   }
-
-  float healthAmount = health.Get().GetHealth();
-  health.Get().SetHealth(healthAmount - m_amount);
-
-  return true;
+  return health.Get().TakeDamage(DamageEvent{m_amount});
 }
 
 void zorynth::DirectDamage::Describe(FieldVisitor &visitor) {

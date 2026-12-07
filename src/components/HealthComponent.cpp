@@ -1,5 +1,6 @@
 #include "HealthComponent.h"
 #include "core/ComponentType.h"
+#include "core/DamageEvent.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/IHealthListener.h"
@@ -24,8 +25,26 @@ void zorynth::HealthComponent::CleanUp(const GameContext &) {}
 float zorynth::HealthComponent::GetHealth() const { return m_health; }
 
 void zorynth::HealthComponent::SetHealth(float health) {
+  if (ChangeHealth(health)) {
+    NotifyDeath();
+  }
+}
+
+bool zorynth::HealthComponent::TakeDamage(const DamageEvent &event) {
   if (m_isDead) {
-    return;
+    return false;
+  }
+  const bool isKilled = ChangeHealth(m_health - event.Amount);
+  NotifyDamaged(event);
+  if (isKilled) {
+    NotifyDeath();
+  }
+  return true;
+}
+
+bool zorynth::HealthComponent::ChangeHealth(float health) {
+  if (m_isDead) {
+    return false;
   }
   health = health > 0 ? health : 0;
   health = health <= m_maxHealth ? health : m_maxHealth;
@@ -33,8 +52,8 @@ void zorynth::HealthComponent::SetHealth(float health) {
   m_health = health;
   if (isKilled) {
     m_isDead = true;
-    NotifyDeath();
   }
+  return isKilled;
 }
 
 float zorynth::HealthComponent::GetMaxHealth() const { return m_maxHealth; }
@@ -88,12 +107,28 @@ void zorynth::HealthComponent::Unsubscribe(Handle<ZObject> listener) {
   Fatal("HealthComponent::Unsubscribe: listener not subscribed");
 }
 
-void zorynth::HealthComponent::NotifyDeath() {
-  Handle<ZObject> listeners[MaxListeners]{};
-  const int listenerCount = m_listenerCount;
-  for (int index = 0; index < listenerCount; index++) {
+int zorynth::HealthComponent::CopyListeners(
+    Handle<ZObject> (&listeners)[MaxListeners]) const {
+  for (int index = 0; index < m_listenerCount; index++) {
     listeners[index] = m_listeners[index];
   }
+  return m_listenerCount;
+}
+
+void zorynth::HealthComponent::NotifyDamaged(const DamageEvent &event) {
+  Handle<ZObject> listeners[MaxListeners]{};
+  const int listenerCount = CopyListeners(listeners);
+  for (int index = 0; index < listenerCount; index++) {
+    if (!listeners[index].IsValid()) {
+      continue;
+    }
+    AsListener(listeners[index].Get())->OnDamaged(HandleOf(*this), event);
+  }
+}
+
+void zorynth::HealthComponent::NotifyDeath() {
+  Handle<ZObject> listeners[MaxListeners]{};
+  const int listenerCount = CopyListeners(listeners);
   for (int index = 0; index < listenerCount; index++) {
     if (!listeners[index].IsValid()) {
       continue;
