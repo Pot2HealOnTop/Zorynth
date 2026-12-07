@@ -9,6 +9,7 @@
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
 #include "ui/UIInspector.h"
+#include "ui/UISuggestionList.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 #include "yaml/YamlDocument.h"
@@ -217,6 +218,7 @@ void zorynth::DataSourceEditor::OnInitialize(const GameContext &context) {
 void zorynth::DataSourceEditor::OnUpdate(const GameContext &) {
   m_sourceList.Get().Filter(m_search.Get().GetTypedString());
   RefreshModified();
+  SuggestValueTypes();
 }
 
 template <typename T>
@@ -431,4 +433,19 @@ void zorynth::DataSourceEditor::RefreshModified() {
 
 void zorynth::DataSourceEditor::ShowStatus(std::string_view message) {
   m_status.Get().SetString(message);
+}
+
+void zorynth::DataSourceEditor::SuggestValueTypes() {
+  if (!m_newType.Get().IsEditing()) {
+    return;
+  }
+  const Handle<UISuggestionList> suggestions =
+      UISuggestionList::FindFrom(*this);
+  if (!suggestions.IsValid() || suggestions.Get().IsOpenFor(m_newType.Get())) {
+    return;
+  }
+  suggestions.Get().Open(m_newType);
+  for (int index = 0; index < DataSourceValueType::GetCount(); index++) {
+    suggestions.Get().AddSuggestion(DataSourceValueType::Get(index).GetName());
+  }
 }
