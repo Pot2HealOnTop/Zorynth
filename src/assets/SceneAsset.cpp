@@ -26,6 +26,10 @@ bool zorynth::SceneAsset::Load(std::string_view path, AssetManager &assets) {
   return true;
 }
 
+bool zorynth::SceneAsset::IsFolder(YamlNode description) {
+  return description.IsMapping() && description.Find(FolderKey).IsValid();
+}
+
 void zorynth::SceneAsset::Spawn(World &world, AssetManager &assets) const {
   EntityDirectory directory;
   Handle<Entity> spawned[MaxEntities];
@@ -95,6 +99,26 @@ void zorynth::SceneAsset::CheckEntity(YamlNode entity) {
   }
 }
 
+void zorynth::SceneAsset::CheckFolder(YamlNode id, YamlNode folder) {
+  if (!IsValidAssetName(id.GetScalar())) {
+    id.Fail("folder name must be lowercase letters, digits or '_'");
+  }
+  const int count = folder.GetCount();
+  for (int index = 0; index < count; index++) {
+    const YamlNode key = folder.GetKey(index);
+    const YamlNode value = folder.GetValue(index);
+    if (key.GetScalar() == FolderKey) {
+      if (!value.IsScalar() || value.GetScalar() != "true") {
+        value.Fail("expected 'true' to mark a folder");
+      }
+    } else if (key.GetScalar() != ChildrenKey) {
+      key.Fail("unknown key '" + std::string(key.GetScalar()) +
+               "' in a folder, expected '" + std::string(FolderKey) + "' or '" +
+               std::string(ChildrenKey) + "'");
+    }
+  }
+}
+
 void zorynth::SceneAsset::CollectEntities(YamlNode entities, int parentIndex,
                                           AssetManager &assets) {
   if (!entities.IsMapping()) {
@@ -103,6 +127,14 @@ void zorynth::SceneAsset::CollectEntities(YamlNode entities, int parentIndex,
   const int count = entities.GetCount();
   for (int index = 0; index < count; index++) {
     const YamlNode description = entities.GetValue(index);
+    if (IsFolder(description)) {
+      CheckFolder(entities.GetKey(index), description);
+      const YamlNode children = description.Find(ChildrenKey);
+      if (children.IsValid()) {
+        CollectEntities(children, parentIndex, assets);
+      }
+      continue;
+    }
     AddEntry(entities.GetKey(index), description, parentIndex, assets);
     const YamlNode children = description.Find(ChildrenKey);
     if (children.IsValid()) {

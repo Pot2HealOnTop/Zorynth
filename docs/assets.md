@@ -216,6 +216,21 @@ accepte quatre clés :
   `Transform` (le parent et l'enfant doivent en avoir un ; la transform de
   l'enfant devient locale au parent).
 
+Une entrée qui contient `folder: true` est un dossier : elle ne crée aucune
+entité et n'accepte que `children`. Ses enfants sont rangés dessous dans
+l'éditeur mais spawnés comme s'ils étaient déclarés à la place du dossier
+(attachés au parent du dossier s'il y en a un). Le nom d'un dossier suit les
+mêmes règles qu'un id d'entité.
+
+```yaml
+entities:
+  enemies:
+    folder: true
+    children:
+      close_range_enemy:
+        entity: assets/entities/close_range_enemy.entity.yaml
+```
+
 ```yaml
 ui: assets/screens/hud.ui.yaml
 entities:

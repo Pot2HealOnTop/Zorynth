@@ -25,11 +25,13 @@ public:
   static constexpr std::string_view EntityKey = "entity";
   static constexpr std::string_view ComponentsKey = "components";
   static constexpr std::string_view ChildrenKey = "children";
+  static constexpr std::string_view FolderKey = "folder";
   static constexpr std::string_view UIKey = "ui";
 
   explicit SceneAsset(AssetKey<SceneAsset> key) : Asset(key) {}
 
   [[nodiscard]] bool Load(std::string_view path, AssetManager &assets);
+  static bool IsFolder(YamlNode description);
 
   void Spawn(World &world, AssetManager &assets) const;
   const AssetHandle<UIAsset> &GetUI() const { return m_ui; }
@@ -45,6 +47,7 @@ private:
   static void BuildLayers(const Entry &entry, ComponentLayers &layers);
   static void CheckRoot(YamlNode root);
   static void CheckEntity(YamlNode entity);
+  static void CheckFolder(YamlNode id, YamlNode folder);
   void ReadUI(YamlNode path, AssetManager &assets);
   void CollectEntities(YamlNode entities, int parentIndex,
                        AssetManager &assets);
