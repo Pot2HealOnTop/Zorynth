@@ -36,6 +36,8 @@ constexpr std::string_view EditorFolder = "assets/editor/";
 constexpr std::string_view DefaultComponent = "Transform";
 constexpr std::string_view PositionField = "position";
 constexpr std::string_view RotationField = "rotation";
+constexpr std::string_view ScaleField = "scale";
+constexpr int MaxScaleTextLength = 64;
 constexpr std::string_view FolderValue = "true";
 constexpr std::string_view FolderLabelSuffix = "/";
 constexpr std::string_view DebugLabelSuffix = " (debug)";
@@ -259,6 +261,7 @@ void zorynth::SceneAssetEditor::OnUpdate(const GameContext &) {
   SelectPickedEntity();
   ApplyMovedEntity();
   ApplyRotatedEntity();
+  ApplyScaledEntity();
   const Handle<UITreeNode> selectedEntity = m_tree.Get().GetSelected();
   if (selectedEntity != m_listedEntityNode) {
     m_listedEntityNode = selectedEntity;
@@ -750,6 +753,25 @@ void zorynth::SceneAssetEditor::ApplyRotatedEntity() {
   m_isModified = true;
   RefreshInspectedComponent();
   ShowStatus("Tournée, non sauvegardée : " + id);
+}
+
+void zorynth::SceneAssetEditor::ApplyScaledEntity() {
+  std::string id;
+  sf::Vector2f scale;
+  if (!m_preview.Get().ConsumeScaledEntity(id, scale)) {
+    return;
+  }
+  const YamlNode transform = FindOrAddTransformDescription(id);
+  if (!transform.IsValid()) {
+    return;
+  }
+  char text[MaxScaleTextLength]{};
+  std::snprintf(text, MaxScaleTextLength, "[%g, %g]",
+                static_cast<double>(scale.x), static_cast<double>(scale.y));
+  m_document.SetValueFromText(transform, ScaleField, text);
+  m_isModified = true;
+  RefreshInspectedComponent();
+  ShowStatus("Redimensionnée, non sauvegardée : " + id);
 }
 
 void zorynth::SceneAssetEditor::RefreshInspectedComponent() {

@@ -29,6 +29,9 @@ public:
   static constexpr sf::Color GizmoOutlineColor{255, 200, 40};
   static constexpr float RotationHandleDistance = 32.f;
   static constexpr float RotationHandleRadius = 6.f;
+  static constexpr float ScaleHandleDistance = 32.f;
+  static constexpr float ScaleHandleSize = 10.f;
+  static constexpr float ScaleStep = 0.1f;
 
   UIWorldView();
   ~UIWorldView() override;
@@ -40,6 +43,7 @@ public:
   void SetSelectedEntity(std::string_view id);
   bool ConsumeMovedEntity(std::string &id, sf::Vector2f &localPosition);
   bool ConsumeRotatedEntity(std::string &id, sf::Angle &localRotation);
+  bool ConsumeScaledEntity(std::string &id, sf::Vector2f &localScale);
   void Describe(FieldVisitor &visitor) override;
 
 protected:
@@ -68,6 +72,11 @@ private:
   bool IsOnRotationHandle(sf::Vector2f point) const;
   sf::Angle ComputePointerAngle(sf::Vector2f point) const;
   void RotateSelectedEntity(sf::Vector2f point);
+  sf::Vector2f GetScaleHandlePosition(const Transform &transform) const;
+  void DrawScaleHandle(const Transform &transform);
+  bool IsOnScaleHandle(sf::Vector2f point) const;
+  float ComputePointerDistance(sf::Vector2f point) const;
+  void ScaleSelectedEntity(sf::Vector2f point);
 
   std::unique_ptr<World> m_world;
   sf::RenderTexture m_texture;
@@ -88,6 +97,12 @@ private:
   bool m_hasRotatedEntity = false;
   std::string m_rotatedEntityId;
   sf::Angle m_rotatedEntityRotation;
+  bool m_isScalingEntity = false;
+  float m_scaleStartDistance = 0.f;
+  sf::Vector2f m_scaleStartLocal;
+  bool m_hasScaledEntity = false;
+  std::string m_scaledEntityId;
+  sf::Vector2f m_scaledEntityScale;
   bool m_isDragging = false;
   bool m_hasShownContentChanged = false;
   bool m_isShowingDebug = false;
