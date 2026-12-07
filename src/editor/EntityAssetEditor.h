@@ -6,19 +6,29 @@
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
 #include "yaml/YamlNode.h"
+#include <memory>
 #include <string>
 #include <string_view>
 
 namespace zorynth {
 class AssetManager;
 class EditorAssetList;
+class Entity;
+class UIInspector;
 class UIText;
 class UITextField;
 class UITreeNode;
 class UITreeView;
+class World;
+struct ComponentType;
 
 class EntityAssetEditor : public UIElement, public IUIButtonListener {
 public:
+  static constexpr int MaxTreeNodes = static_cast<int>(MaxChildren);
+
+  EntityAssetEditor();
+  ~EntityAssetEditor() override;
+
   bool Open(std::string_view path);
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
@@ -38,12 +48,25 @@ private:
   void BuildTree();
   void AddComponentNodes(Handle<UITreeNode> rootNode, YamlNode root,
                          std::string_view key, std::string_view labelSuffix);
+  void ClearTree();
+  void InspectSelection();
+  void InspectComponent(int index);
+  void RefreshModified();
 
   Handle<EditorAssetList> m_assetList;
   Handle<UITextField> m_search;
   Handle<UIText> m_title;
   Handle<UIText> m_status;
   Handle<UITreeView> m_tree;
+  Handle<UIInspector> m_inspector;
+  Handle<UITreeNode> m_inspectedNode;
+  Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
+  YamlNode m_componentFields[MaxTreeNodes]{};
+  const ComponentType *m_componentTypes[MaxTreeNodes]{};
+  int m_treeNodeCount = 0;
+  AssetManager *m_assets = nullptr;
+  std::unique_ptr<World> m_describeWorld;
+  Handle<Entity> m_describedEntity;
   YamlDocument m_document;
   std::string m_openedPath;
 };
