@@ -486,6 +486,9 @@ void zorynth::UIAssetEditor::InspectSelection() {
     FieldNameCollector fields(*m_assets);
     m_treeElements[index].Get().Describe(fields);
     m_inspector.Get().Inspect(m_document, m_treeMappings[index], fields);
+    UISourceList accessible;
+    accessible.CollectAccessible(m_treeElements[index].Get());
+    m_inspector.Get().SetSourceChoices(accessible);
     return;
   }
   m_inspector.Get().Clear();
@@ -635,6 +638,12 @@ void zorynth::UIAssetEditor::InspectPass(int index) {
   }
   m_inspector.Get().InspectEntries(m_document, m_treeMappings[index],
                                    UILayout::PassKey, declared);
+  const Handle<UIElement> scope = m_treeElements[index].Get().GetParent();
+  if (scope.IsValid()) {
+    UISourceList accessible;
+    accessible.CollectAccessible(scope.Get());
+    m_inspector.Get().SetSourceChoices(accessible);
+  }
 }
 
 bool zorynth::UIAssetEditor::IsInstance(YamlNode element) const {
