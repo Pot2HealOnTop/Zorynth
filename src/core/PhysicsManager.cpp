@@ -121,6 +121,15 @@ void zorynth::PhysicsManager::Step(sf::Time elapsed) {
   }
 }
 
+void zorynth::PhysicsManager::SyncPosesFromTransforms() {
+  for (std::size_t index = 0; index < m_movableCount; index++) {
+    m_movableColliders[index].Get().PushPoseToBody();
+  }
+  for (std::size_t index = 0; index < m_staticCount; index++) {
+    m_staticColliders[index].Get().PushPoseToBody();
+  }
+}
+
 void zorynth::PhysicsManager::Subscribe(Handle<ColliderComponent> collider,
                                         Handle<ZObject> listener) {
   if (!collider.IsValid() || !listener.IsValid()) {
