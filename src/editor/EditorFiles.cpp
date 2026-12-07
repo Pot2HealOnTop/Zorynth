@@ -54,6 +54,33 @@ std::string ExtractFatalMessage(const std::string &output) {
   return output.substr(messageStart,
                        output.find('\n', messageStart) - messageStart);
 }
+
+bool RunValidation(std::string_view arguments, std::string &error) {
+  std::error_code readError;
+  const std::filesystem::path executable = FindCurrentExecutable(readError);
+  if (readError) {
+    error = "validation impossible : binaire introuvable";
+    return false;
+  }
+  const std::string command =
+      ShellQuote + executable.string() + ShellQuote + std::string(arguments);
+  std::FILE *process = OpenPipe(command.c_str());
+  if (process == nullptr) {
+    error = "validation impossible";
+    return false;
+  }
+  std::string output;
+  char buffer[ReadChunkSize];
+  std::size_t count = 0;
+  while ((count = std::fread(buffer, 1, ReadChunkSize, process)) > 0) {
+    output.append(buffer, count);
+  }
+  if (ClosePipe(process) == 0) {
+    return true;
+  }
+  error = ExtractFatalMessage(output);
+  return false;
+}
 } // namespace
 
 bool zorynth::ReadFile(const std::string &path, std::string &content) {
@@ -83,28 +110,5 @@ bool zorynth::WriteFile(const std::string &path, const std::string &content) {
 }
 
 bool zorynth::ValidateAssets(std::string &error) {
-  std::error_code readError;
-  const std::filesystem::path executable = FindCurrentExecutable(readError);
-  if (readError) {
-    error = "validation impossible : binaire introuvable";
-    return false;
-  }
-  const std::string command = ShellQuote + executable.string() + ShellQuote +
-                              std::string(ValidationArguments);
-  std::FILE *process = OpenPipe(command.c_str());
-  if (process == nullptr) {
-    error = "validation impossible";
-    return false;
-  }
-  std::string output;
-  char buffer[ReadChunkSize];
-  std::size_t count = 0;
-  while ((count = std::fread(buffer, 1, ReadChunkSize, process)) > 0) {
-    output.append(buffer, count);
-  }
-  if (ClosePipe(process) == 0) {
-    return true;
-  }
-  error = ExtractFatalMessage(output);
-  return false;
+  return RunValidation(ValidationArguments, error);
 }
