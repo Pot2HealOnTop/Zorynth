@@ -27,6 +27,8 @@ public:
   static constexpr float GizmoSize = 12.f;
   static constexpr sf::Color GizmoFillColor{255, 200, 40, 120};
   static constexpr sf::Color GizmoOutlineColor{255, 200, 40};
+  static constexpr float RotationHandleDistance = 32.f;
+  static constexpr float RotationHandleRadius = 6.f;
 
   UIWorldView();
   ~UIWorldView() override;
@@ -37,6 +39,7 @@ public:
   bool ConsumePickedEntity(std::string &id);
   void SetSelectedEntity(std::string_view id);
   bool ConsumeMovedEntity(std::string &id, sf::Vector2f &localPosition);
+  bool ConsumeRotatedEntity(std::string &id, sf::Angle &localRotation);
   void Describe(FieldVisitor &visitor) override;
 
 protected:
@@ -58,6 +61,11 @@ private:
   void DrawGizmo();
   bool IsOnGizmo(sf::Vector2f point) const;
   void MoveSelectedEntity(sf::Vector2f point);
+  sf::Vector2f GetRotationHandlePosition(const Transform &transform) const;
+  void DrawRotationHandle(const Transform &transform);
+  bool IsOnRotationHandle(sf::Vector2f point) const;
+  sf::Angle ComputePointerAngle(sf::Vector2f point) const;
+  void RotateSelectedEntity(sf::Vector2f point);
 
   std::unique_ptr<World> m_world;
   sf::RenderTexture m_texture;
@@ -73,6 +81,11 @@ private:
   bool m_hasMovedEntity = false;
   std::string m_movedEntityId;
   sf::Vector2f m_movedEntityPosition;
+  bool m_isRotatingEntity = false;
+  sf::Angle m_rotateOffset;
+  bool m_hasRotatedEntity = false;
+  std::string m_rotatedEntityId;
+  sf::Angle m_rotatedEntityRotation;
   bool m_isDragging = false;
   bool m_hasShownContentChanged = false;
   bool m_isShowingDebug = false;

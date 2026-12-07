@@ -8,9 +8,12 @@
 #include "core/GameContext.h"
 #include "core/World.h"
 #include "ui/UIElementType.h"
+#include <SFML/Graphics/CircleShape.hpp>
+#include <SFML/Graphics/PrimitiveType.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
 #include <SFML/Graphics/Sprite.hpp>
+#include <SFML/Graphics/Vertex.hpp>
 #include <cmath>
 
 namespace {
@@ -67,6 +70,17 @@ bool zorynth::UIWorldView::ConsumeMovedEntity(std::string &id,
   m_hasMovedEntity = false;
   id = m_movedEntityId;
   localPosition = m_movedEntityPosition;
+  return true;
+}
+
+bool zorynth::UIWorldView::ConsumeRotatedEntity(std::string &id,
+                                                sf::Angle &localRotation) {
+  if (!m_hasRotatedEntity) {
+    return false;
+  }
+  m_hasRotatedEntity = false;
+  id = m_rotatedEntityId;
+  localRotation = m_rotatedEntityRotation;
   return true;
 }
 
@@ -128,6 +142,12 @@ bool zorynth::UIWorldView::OnPointerPressed(sf::Vector2f point) {
   m_pressPoint = point;
   m_pressCameraPosition = m_camera.GetPosition();
   m_isDragging = false;
+  m_isRotatingEntity = IsOnRotationHandle(point);
+  if (m_isRotatingEntity) {
+    m_rotateOffset = FindSelectedTransform().Get().GetRotation() -
+                     ComputePointerAngle(point);
+    return true;
+  }
   m_isMovingEntity = IsOnGizmo(point);
   if (m_isMovingEntity) {
     m_moveOffset =
@@ -141,6 +161,10 @@ void zorynth::UIWorldView::OnPointerDragged(sf::Vector2f point) {
     return;
   }
   m_isDragging = true;
+  if (m_isRotatingEntity) {
+    RotateSelectedEntity(point);
+    return;
+  }
   if (m_isMovingEntity) {
     MoveSelectedEntity(point);
     return;
@@ -156,10 +180,16 @@ void zorynth::UIWorldView::OnPointerReleased() {
     m_movedEntityPosition = transform.Get().GetLocalPosition();
     m_hasMovedEntity = true;
   }
+  if (m_isRotatingEntity && m_isDragging && transform.IsValid()) {
+    m_rotatedEntityId = m_selectedEntityId;
+    m_rotatedEntityRotation = transform.Get().GetLocalRotation();
+    m_hasRotatedEntity = true;
+  }
   if (!m_isDragging) {
     PickEntity(m_pressPoint);
   }
   m_isMovingEntity = false;
+  m_isRotatingEntity = false;
 }
 
 bool zorynth::UIWorldView::OnScroll(float delta) {
@@ -250,6 +280,7 @@ void zorynth::UIWorldView::DrawGizmo() {
   handle.setOutlineColor(GizmoOutlineColor);
   handle.setOutlineThickness(1.f / m_camera.GetZoom());
   m_texture.draw(handle);
+  DrawRotationHandle(transform.Get());
 }
 
 bool zorynth::UIWorldView::IsOnGizmo(sf::Vector2f point) const {
@@ -274,5 +305,59 @@ void zorynth::UIWorldView::MoveSelectedEntity(sf::Vector2f point) {
   moved.SetPosition(ToWorldPoint(point) + m_moveOffset);
   const sf::Vector2f local = moved.GetLocalPosition();
   moved.SetLocalPosition({std::round(local.x), std::round(local.y)});
+  m_world->GetPhysics().SyncPosesFromTransforms();
+}
+
+sf::Vector2f zorynth::UIWorldView::GetRotationHandlePosition(
+    const Transform &transform) const {
+  return transform.GetPosition() +
+         sf::Vector2f(RotationHandleDistance / m_camera.GetZoom(),
+                      transform.GetRotation());
+}
+
+void zorynth::UIWorldView::DrawRotationHandle(const Transform &transform) {
+  const sf::Vector2f handlePosition = GetRotationHandlePosition(transform);
+  const sf::Vertex line[] = {{transform.GetPosition(), GizmoOutlineColor},
+                             {handlePosition, GizmoOutlineColor}};
+  m_texture.draw(line, 2, sf::PrimitiveType::Lines);
+  const float radius = RotationHandleRadius / m_camera.GetZoom();
+  sf::CircleShape handle(radius);
+  handle.setOrigin({radius, radius});
+  handle.setPosition(handlePosition);
+  handle.setFillColor(GizmoFillColor);
+  handle.setOutlineColor(GizmoOutlineColor);
+  handle.setOutlineThickness(1.f / m_camera.GetZoom());
+  m_texture.draw(handle);
+}
+
+bool zorynth::UIWorldView::IsOnRotationHandle(sf::Vector2f point) const {
+  const Handle<Transform> transform = FindSelectedTransform();
+  if (!transform.IsValid()) {
+    return false;
+  }
+  const sf::Vector2f offset =
+      ToWorldPoint(point) - GetRotationHandlePosition(transform.Get());
+  return offset.length() * m_camera.GetZoom() <= RotationHandleRadius;
+}
+
+sf::Angle zorynth::UIWorldView::ComputePointerAngle(sf::Vector2f point) const {
+  const sf::Vector2f offset =
+      ToWorldPoint(point) - FindSelectedTransform().Get().GetPosition();
+  if (offset == sf::Vector2f{}) {
+    return sf::Angle::Zero;
+  }
+  return offset.angle();
+}
+
+void zorynth::UIWorldView::RotateSelectedEntity(sf::Vector2f point) {
+  const Handle<Transform> transform = FindSelectedTransform();
+  if (!transform.IsValid()) {
+    return;
+  }
+  Transform &rotated = transform.Get();
+  rotated.SetRotation(ComputePointerAngle(point) + m_rotateOffset);
+  const float localDegrees =
+      rotated.GetLocalRotation().wrapSigned().asDegrees();
+  rotated.SetLocalRotation(sf::degrees(std::round(localDegrees)));
   m_world->GetPhysics().SyncPosesFromTransforms();
 }
