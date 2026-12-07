@@ -23,9 +23,7 @@ public:
   void Render(sf::RenderTarget &target);
   void CleanUp(GameContext &context);
 
-  RenderManager &GetRenderer() { return m_world.GetRenderer(); }
-  PhysicsManager &GetPhysics() { return m_world.GetPhysics(); }
-  CameraManager &GetCameras() { return m_world.GetCameras(); }
+  World &GetWorld() { return m_world; }
   UIRoot &GetUI() { return m_ui; }
 
 private:
