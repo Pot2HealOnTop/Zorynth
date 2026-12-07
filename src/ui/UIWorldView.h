@@ -5,13 +5,16 @@
 #include "core/Camera.h"
 #include "core/EntityDirectory.h"
 #include "ui/UIElement.h"
+#include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/RenderTexture.hpp>
 #include <memory>
 #include <string>
+#include <string_view>
 
 namespace zorynth {
 class EntityAsset;
 class SceneAsset;
+class Transform;
 class World;
 
 class UIWorldView : public UIElement {
@@ -21,6 +24,9 @@ public:
   static constexpr float MaxZoom = 8.f;
   static constexpr float PickRadius = 16.f;
   static constexpr float ClickTolerance = 4.f;
+  static constexpr float GizmoSize = 12.f;
+  static constexpr sf::Color GizmoFillColor{255, 200, 40, 120};
+  static constexpr sf::Color GizmoOutlineColor{255, 200, 40};
 
   UIWorldView();
   ~UIWorldView() override;
@@ -29,6 +35,7 @@ public:
   void ShowEntity(const AssetHandle<EntityAsset> &asset);
   void ShowScene(const AssetHandle<SceneAsset> &asset);
   bool ConsumePickedEntity(std::string &id);
+  void SetSelectedEntity(std::string_view id);
   void Describe(FieldVisitor &visitor) override;
 
 protected:
@@ -46,6 +53,8 @@ protected:
 private:
   sf::Vector2f ToWorldPoint(sf::Vector2f point) const;
   void PickEntity(sf::Vector2f point);
+  Handle<Transform> FindSelectedTransform() const;
+  void DrawGizmo();
 
   std::unique_ptr<World> m_world;
   sf::RenderTexture m_texture;
@@ -55,6 +64,7 @@ private:
   EntityDirectory m_sceneDirectory;
   std::string m_pickedEntityId;
   bool m_hasPickedEntity = false;
+  std::string m_selectedEntityId;
   bool m_isDragging = false;
   bool m_hasShownContentChanged = false;
   bool m_isShowingDebug = false;

@@ -8,6 +8,7 @@
 #include "core/GameContext.h"
 #include "core/World.h"
 #include "ui/UIElementType.h"
+#include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
 #include <SFML/Graphics/Sprite.hpp>
 #include <cmath>
@@ -52,6 +53,10 @@ bool zorynth::UIWorldView::ConsumePickedEntity(std::string &id) {
   m_hasPickedEntity = false;
   id = m_pickedEntityId;
   return true;
+}
+
+void zorynth::UIWorldView::SetSelectedEntity(std::string_view id) {
+  m_selectedEntityId = id;
 }
 
 void zorynth::UIWorldView::Describe(FieldVisitor &visitor) {
@@ -100,6 +105,7 @@ void zorynth::UIWorldView::OnRenderOffscreen() {
   }
   m_texture.clear();
   m_world->Render(m_texture, m_camera.MakeView(sf::Vector2f(size)));
+  DrawGizmo();
   m_texture.display();
   m_hasRendered = true;
 }
@@ -190,4 +196,31 @@ void zorynth::UIWorldView::PickEntity(sf::Vector2f point) {
     m_pickedEntityId = m_sceneDirectory.GetId(bestIndex);
     m_hasPickedEntity = true;
   }
+}
+
+zorynth::Handle<zorynth::Transform>
+zorynth::UIWorldView::FindSelectedTransform() const {
+  if (m_selectedEntityId.empty()) {
+    return {};
+  }
+  const Handle<Entity> entity = m_sceneDirectory.Find(m_selectedEntityId);
+  if (!entity.IsValid()) {
+    return {};
+  }
+  return entity.Get().GetComponent<Transform>();
+}
+
+void zorynth::UIWorldView::DrawGizmo() {
+  const Handle<Transform> transform = FindSelectedTransform();
+  if (!transform.IsValid()) {
+    return;
+  }
+  const float size = GizmoSize / m_camera.GetZoom();
+  sf::RectangleShape handle({size, size});
+  handle.setOrigin({size / 2.f, size / 2.f});
+  handle.setPosition(transform.Get().GetPosition());
+  handle.setFillColor(GizmoFillColor);
+  handle.setOutlineColor(GizmoOutlineColor);
+  handle.setOutlineThickness(1.f / m_camera.GetZoom());
+  m_texture.draw(handle);
 }
