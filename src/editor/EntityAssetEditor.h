@@ -1,6 +1,7 @@
 #ifndef __ENTITY_ASSET_EDITOR
 #define __ENTITY_ASSET_EDITOR
 
+#include "core/Fatal.h"
 #include "core/Handle.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
@@ -22,7 +23,9 @@ class UITreeView;
 class World;
 struct ComponentType;
 
-class EntityAssetEditor : public UIElement, public IUIButtonListener {
+class EntityAssetEditor : public UIElement,
+                          public IUIButtonListener,
+                          public FatalListener {
 public:
   static constexpr int MaxTreeNodes = static_cast<int>(MaxChildren);
 
@@ -37,6 +40,7 @@ public:
   YamlDocument &GetDocument() { return m_document; }
 
   void OnButtonPressed(UIButton &button) override;
+  void OnFatal() override;
 
 protected:
   void OnInitialize(const GameContext &context) override;

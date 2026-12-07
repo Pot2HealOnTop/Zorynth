@@ -19,6 +19,7 @@
 #include "ui/UITreeNode.h"
 #include "ui/UITreeView.h"
 #include <cstddef>
+#include <cstdio>
 #include <string>
 
 namespace {
@@ -29,6 +30,7 @@ constexpr std::string_view AssetFolder = "assets";
 constexpr std::string_view EntityExtension = ".entity.yaml";
 constexpr std::string_view RootLabel = "racine";
 constexpr std::string_view DebugLabelSuffix = " (debug)";
+constexpr std::string_view BackupExtension = ".backup";
 } // namespace
 
 zorynth::EntityAssetEditor::EntityAssetEditor() = default;
@@ -87,6 +89,24 @@ void zorynth::EntityAssetEditor::OnButtonPressed(UIButton &button) {
   const std::string_view path = m_assetList.Get().FindPath(button);
   if (!path.empty()) {
     RequestOpen(path);
+  }
+}
+
+void zorynth::EntityAssetEditor::OnFatal() {
+  const bool hasPendingChange =
+      m_inspector.IsValid() && m_inspector.Get().ConsumeChange();
+  if (!IsOpen() || (!m_isModified && !hasPendingChange)) {
+    return;
+  }
+  const std::string backupPath = m_openedPath + std::string(BackupExtension);
+  if (m_document.TrySave(backupPath)) {
+    std::fprintf(stderr,
+                 "[zorynth] modifications non sauvegardées écrites "
+                 "dans %s\n",
+                 backupPath.c_str());
+  } else {
+    std::fprintf(stderr, "[zorynth] sauvegarde de secours impossible : %s\n",
+                 m_document.GetError().c_str());
   }
 }
 
