@@ -101,7 +101,7 @@ bool zorynth::SceneAssetEditor::Open(std::string_view path) {
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
   BuildTree();
-  ShowPreview();
+  ShowPreview(m_openedPath);
   return true;
 }
 
@@ -673,12 +673,10 @@ void zorynth::SceneAssetEditor::RequestOpen(std::string_view path) {
   Open(path);
 }
 
-void zorynth::SceneAssetEditor::ShowPreview() {
-  const AssetKey<SceneAsset> key =
-      m_assets->FindByPath<SceneAsset>(m_openedPath).GetKey();
+void zorynth::SceneAssetEditor::ShowPreview(const std::string &path) {
+  AssetKey<SceneAsset> key = m_assets->FindByPath<SceneAsset>(path).GetKey();
   if (key.IsNull()) {
-    m_preview.Get().ShowScene({});
-    return;
+    key = m_assets->RegisterFile<SceneAsset>(path).GetKey();
   }
   m_preview.Get().ShowScene(m_assets->Reload(key));
 }
