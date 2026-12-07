@@ -8,6 +8,8 @@
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
 #include "yaml/YamlNode.h"
+#include <SFML/System/Clock.hpp>
+#include <SFML/System/Time.hpp>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -79,6 +81,8 @@ private:
   void ApplyRotatedEntity();
   void ApplyScaledEntity();
   void RefreshInspectedComponent();
+  void MarkModified();
+  void RefreshPendingPreview();
   void RefreshModified();
   void RequestOpen(std::string_view path);
   void RemoveEmptyOverrides(YamlNode entities);
@@ -121,6 +125,8 @@ private:
   YamlDocument m_document;
   std::string m_openedPath;
   bool m_isModified = false;
+  bool m_hasPendingPreview = false;
+  sf::Clock m_pendingPreviewClock;
   std::string m_discardConfirmationPath;
 };
 } // namespace zorynth

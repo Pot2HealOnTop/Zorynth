@@ -36,6 +36,8 @@ constexpr std::string_view EditorFolder = "assets/editor/";
 constexpr std::string_view DefaultComponent = "Transform";
 constexpr std::string_view PositionField = "position";
 constexpr std::string_view RotationField = "rotation";
+constexpr std::string_view PreviewPath = "obj/scene_preview.scene.yaml";
+constexpr sf::Time PreviewDelay = sf::milliseconds(500);
 constexpr std::string_view ScaleField = "scale";
 constexpr int MaxScaleTextLength = 64;
 constexpr std::string_view FolderValue = "true";
@@ -97,6 +99,7 @@ bool zorynth::SceneAssetEditor::Open(std::string_view path) {
   m_openedPath = path;
   m_inspector.Get().ConsumeChange();
   m_isModified = false;
+  m_hasPendingPreview = false;
   m_discardConfirmationPath.clear();
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
@@ -153,7 +156,7 @@ bool zorynth::SceneAssetEditor::RemoveSelectedEntity() {
   const std::string id = m_entityIds[index];
   m_document.RemoveKey(m_entityGroups[index], id);
   RebuildTree();
-  m_isModified = true;
+  MarkModified();
   ShowStatus("Supprimée avec ses enfants, non sauvegardée : " + id);
   return true;
 }
@@ -262,6 +265,7 @@ void zorynth::SceneAssetEditor::OnUpdate(const GameContext &) {
   ApplyMovedEntity();
   ApplyRotatedEntity();
   ApplyScaledEntity();
+  RefreshPendingPreview();
   const Handle<UITreeNode> selectedEntity = m_tree.Get().GetSelected();
   if (selectedEntity != m_listedEntityNode) {
     m_listedEntityNode = selectedEntity;
@@ -466,7 +470,7 @@ zorynth::YamlNode zorynth::SceneAssetEditor::FindTargetGroup() {
 
 void zorynth::SceneAssetEditor::SelectAdded(std::string_view id,
                                             std::string_view message) {
-  m_isModified = true;
+  MarkModified();
   RebuildTree();
   const int index = FindEntityNodeIndex(id);
   if (index >= 0) {
@@ -655,9 +659,34 @@ void zorynth::SceneAssetEditor::RemoveEmptyInheritedComponents(
   }
 }
 
+void zorynth::SceneAssetEditor::MarkModified() {
+  m_isModified = true;
+  m_hasPendingPreview = true;
+  m_pendingPreviewClock.restart();
+}
+
+void zorynth::SceneAssetEditor::RefreshPendingPreview() {
+  if (!m_hasPendingPreview ||
+      m_pendingPreviewClock.getElapsedTime() < PreviewDelay) {
+    return;
+  }
+  m_hasPendingPreview = false;
+  const std::string previewPath(PreviewPath);
+  if (!m_document.TrySave(previewPath)) {
+    ShowStatus("Aperçu non mis à jour : écriture impossible");
+    return;
+  }
+  std::string error;
+  if (!ValidateScene(previewPath, error)) {
+    ShowStatus("Aperçu non mis à jour : " + error);
+    return;
+  }
+  ShowPreview(previewPath);
+}
+
 void zorynth::SceneAssetEditor::RefreshModified() {
   if (m_inspector.Get().ConsumeChange()) {
-    m_isModified = true;
+    MarkModified();
     ShowStatus("Modifiée, non sauvegardée");
   }
 }
@@ -730,7 +759,7 @@ void zorynth::SceneAssetEditor::ApplyMovedEntity() {
                            ", " + std::to_string(static_cast<int>(position.y)) +
                            "]";
   m_document.SetValueFromText(transform, PositionField, text);
-  m_isModified = true;
+  MarkModified();
   RefreshInspectedComponent();
   ShowStatus("Déplacée, non sauvegardée : " + id);
 }
@@ -748,7 +777,7 @@ void zorynth::SceneAssetEditor::ApplyRotatedEntity() {
   const long degrees = std::lround(rotation.wrapSigned().asDegrees());
   m_document.SetValueFromText(transform, RotationField,
                               std::to_string(degrees));
-  m_isModified = true;
+  MarkModified();
   RefreshInspectedComponent();
   ShowStatus("Tournée, non sauvegardée : " + id);
 }
@@ -767,7 +796,7 @@ void zorynth::SceneAssetEditor::ApplyScaledEntity() {
   std::snprintf(text, MaxScaleTextLength, "[%g, %g]",
                 static_cast<double>(scale.x), static_cast<double>(scale.y));
   m_document.SetValueFromText(transform, ScaleField, text);
-  m_isModified = true;
+  MarkModified();
   RefreshInspectedComponent();
   ShowStatus("Redimensionnée, non sauvegardée : " + id);
 }
