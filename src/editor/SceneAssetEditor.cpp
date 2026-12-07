@@ -688,15 +688,11 @@ void zorynth::SceneAssetEditor::SelectPickedEntity() {
   }
 }
 
-void zorynth::SceneAssetEditor::ApplyMovedEntity() {
-  std::string id;
-  sf::Vector2f position;
-  if (!m_preview.Get().ConsumeMovedEntity(id, position)) {
-    return;
-  }
+zorynth::YamlNode zorynth::SceneAssetEditor::FindOrAddTransformDescription(
+    const std::string &id) {
   const int index = FindEntityNodeIndex(id);
   if (index < 0 || !m_entityDescriptions[index].IsMapping()) {
-    return;
+    return {};
   }
   const YamlNode description = m_entityDescriptions[index];
   YamlNode components = description.Find(SceneAsset::ComponentsKey);
@@ -711,6 +707,19 @@ void zorynth::SceneAssetEditor::ApplyMovedEntity() {
   if (!transform.IsValid() || !transform.IsMapping()) {
     ShowStatus("Déplacement non enregistré : le Transform de '" + id +
                "' n'est pas un mapping");
+    return {};
+  }
+  return transform;
+}
+
+void zorynth::SceneAssetEditor::ApplyMovedEntity() {
+  std::string id;
+  sf::Vector2f position;
+  if (!m_preview.Get().ConsumeMovedEntity(id, position)) {
+    return;
+  }
+  const YamlNode transform = FindOrAddTransformDescription(id);
+  if (!transform.IsValid()) {
     return;
   }
   const std::string text = "[" + std::to_string(static_cast<int>(position.x)) +
