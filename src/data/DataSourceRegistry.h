@@ -46,6 +46,14 @@ public:
     return ValueDataSourceHandle<T>(*value);
   }
 
+  template <typename T>
+  [[nodiscard]] ValueDataSourceHandle<T>
+  AcquirePersistentValue(DataSourceKey<T> key) {
+    ValueDataSourceHandle<T> handle = AcquireValue(key);
+    MarkPersistent(key.GetValue());
+    return handle;
+  }
+
   template <typename TResult, typename... TParams>
   [[nodiscard]] DataSourceHandle<TResult>
   Acquire(const FilteredDataSourceKey<TResult, TParams...> &key) {
@@ -116,6 +124,7 @@ private:
   DataSourceBase &AddSource(std::uint64_t key, std::string_view name,
                             std::unique_ptr<DataSourceBase> source);
   int FindEntry(std::uint64_t key) const;
+  void MarkPersistent(std::uint64_t key);
   [[noreturn]] static void FatalNotValueSource(std::string_view name);
   [[noreturn]] static void FatalNotFilteredSource(std::string_view name);
 
