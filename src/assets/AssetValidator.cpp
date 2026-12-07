@@ -21,6 +21,7 @@ namespace {
 constexpr std::string_view EditorAssetFolder = "assets/editor/";
 constexpr std::string_view AssetFolder = "assets";
 constexpr std::string_view UIExtension = ".ui.yaml";
+constexpr std::string_view EntityExtension = ".entity.yaml";
 
 #ifdef ZORYNTH_EDITOR
 constexpr bool IsEditorBuild = true;
@@ -90,6 +91,23 @@ int ApplyUnlistedUIs(zorynth::AssetManager &assets) {
   return validated;
 }
 
+int SpawnUnlistedEntities(zorynth::AssetManager &assets) {
+  assets.RegisterUnlistedFiles<zorynth::EntityAsset>(AssetFolder,
+                                                     EntityExtension);
+  int validated = 0;
+  for (std::size_t index = 0; index < assets.GetRuntimeFileCount(); index++) {
+    const zorynth::SoftAsset<zorynth::EntityAsset> asset =
+        assets.FindByPath<zorynth::EntityAsset>(assets.GetRuntimeFile(index));
+    if (asset.GetKey().IsNull()) {
+      continue;
+    }
+    zorynth::World world(assets);
+    assets.Load(asset.GetKey())->Spawn(world, assets);
+    validated++;
+  }
+  return validated;
+}
+
 template <std::size_t Count>
 int ApplyAll(
     const std::array<const zorynth::AssetDeclaration<zorynth::UIAsset> *, Count>
@@ -121,6 +139,7 @@ int zorynth::AssetValidator::ValidateCatalog() {
   validated += ApplyAll(catalog::UIs, assets);
   if (IsEditorBuild) {
     validated += ApplyUnlistedUIs(assets);
+    validated += SpawnUnlistedEntities(assets);
   }
   return validated;
 }
