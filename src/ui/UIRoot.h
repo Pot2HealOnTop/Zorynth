@@ -1,6 +1,7 @@
 #ifndef __UI_ROOT
 #define __UI_ROOT
 
+#include "assets/AssetKey.h"
 #include "core/Fatal.h"
 #include "core/Handle.h"
 #include "core/ZObjectRegistry.h"
@@ -17,6 +18,8 @@ class View;
 
 namespace zorynth {
 class AssetManager;
+class SceneAsset;
+class SceneLoader;
 class UIAsset;
 struct GameContext;
 
@@ -75,6 +78,7 @@ public:
   }
 
   Handle<UIScreen> OpenScreen(const UIAsset &layout);
+  void LoadScene(AssetKey<SceneAsset> scene);
   static UIRoot *FindOwner(const UIElement &element);
 
   void PopScreen();
@@ -128,6 +132,7 @@ private:
   sf::Vector2f m_previousNavigation{};
   sf::Vector2u m_targetSize = DefaultReferenceSize;
   AssetManager *m_assets = nullptr;
+  SceneLoader *m_scenes = nullptr;
 };
 } // namespace zorynth
 
