@@ -11,6 +11,7 @@
 #include "core/GameContext.h"
 #include "editor/EditorAssetList.h"
 #include "editor/EditorComponentDescriber.h"
+#include "editor/EditorFiles.h"
 #include "generated/AssetCatalog.h"
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
@@ -20,6 +21,7 @@
 #include "ui/UITreeNode.h"
 #include "ui/UITreeView.h"
 #include <cstddef>
+#include <cstdio>
 #include <string>
 
 namespace {
@@ -33,6 +35,26 @@ constexpr std::string_view FolderValue = "true";
 constexpr std::string_view FolderLabelSuffix = "/";
 constexpr std::string_view DebugLabelSuffix = " (debug)";
 constexpr std::string_view AssetLabelSuffix = " (asset)";
+constexpr std::string_view BackupExtension = ".backup";
+
+bool IsEmptyMapping(zorynth::YamlNode node) {
+  return node.IsValid() && node.IsMapping() && node.GetCount() == 0;
+}
+
+bool HasInLevels(const zorynth::EntityAsset &asset, std::string_view groupKey,
+                 std::string_view name) {
+  for (int level = 0; level < asset.GetLevelCount(); level++) {
+    const zorynth::YamlNode components =
+        groupKey == zorynth::SceneAsset::ComponentsKey
+            ? asset.GetComponents(level)
+            : asset.GetDebugComponents(level);
+    if (components.IsValid() && components.IsMapping() &&
+        components.Find(name).IsValid()) {
+      return true;
+    }
+  }
+  return false;
+}
 
 bool HasEntityId(zorynth::YamlNode entities, std::string_view id) {
   if (!entities.IsValid() || !entities.IsMapping()) {
@@ -65,6 +87,9 @@ bool zorynth::SceneAssetEditor::Open(std::string_view path) {
     return false;
   }
   m_openedPath = path;
+  m_inspector.Get().ConsumeChange();
+  m_isModified = false;
+  m_discardConfirmationPath.clear();
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
   BuildTree();
@@ -119,11 +144,46 @@ bool zorynth::SceneAssetEditor::RemoveSelectedEntity() {
   const std::string id = m_entityIds[index];
   m_document.RemoveKey(m_entityGroups[index], id);
   RebuildTree();
+  m_isModified = true;
   ShowStatus("Supprimée avec ses enfants, non sauvegardée : " + id);
   return true;
 }
 
+bool zorynth::SceneAssetEditor::Save() {
+  RefreshModified();
+  if (!IsOpen()) {
+    ShowStatus("Aucune scène ouverte à sauvegarder");
+    return false;
+  }
+  std::string original;
+  if (!ReadFile(m_openedPath, original)) {
+    ShowStatus("Sauvegarde impossible : '" + m_openedPath + "' illisible");
+    return false;
+  }
+  const YamlNode root = m_document.GetRoot();
+  if (root.IsValid() && root.IsMapping()) {
+    RemoveEmptyOverrides(root.Find(SceneAsset::EntitiesKey));
+  }
+  if (!m_document.TrySave(m_openedPath)) {
+    ShowStatus(m_document.GetError());
+    return false;
+  }
+  std::string error;
+  if (!ValidateAssets(error)) {
+    WriteFile(m_openedPath, original);
+    ShowStatus("Sauvegarde annulée, scène invalide : " + error);
+    return false;
+  }
+  Reopen();
+  ShowStatus("Sauvegardée");
+  return true;
+}
+
 void zorynth::SceneAssetEditor::OnButtonPressed(UIButton &button) {
+  if (&button == &m_saveButton.Get()) {
+    Save();
+    return;
+  }
   if (&button == &m_addEntityButton.Get()) {
     AddEntity(m_entityId.Get().GetTypedString(),
               m_entityAsset.Get().GetTypedString());
@@ -139,7 +199,25 @@ void zorynth::SceneAssetEditor::OnButtonPressed(UIButton &button) {
   }
   const std::string_view path = m_assetList.Get().FindPath(button);
   if (!path.empty()) {
-    Open(path);
+    RequestOpen(path);
+  }
+}
+
+void zorynth::SceneAssetEditor::OnFatal() {
+  const bool hasPendingChange =
+      m_inspector.IsValid() && m_inspector.Get().ConsumeChange();
+  if (!IsOpen() || (!m_isModified && !hasPendingChange)) {
+    return;
+  }
+  const std::string backupPath = m_openedPath + std::string(BackupExtension);
+  if (m_document.TrySave(backupPath)) {
+    std::fprintf(stderr,
+                 "[zorynth] modifications non sauvegardées écrites "
+                 "dans %s\n",
+                 backupPath.c_str());
+  } else {
+    std::fprintf(stderr, "[zorynth] sauvegarde de secours impossible : %s\n",
+                 m_document.GetError().c_str());
   }
 }
 
@@ -160,6 +238,8 @@ void zorynth::SceneAssetEditor::OnInitialize(const GameContext &context) {
   m_addFolderButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_removeEntityButton = FindPart<UIButton>("remove_entity");
   m_removeEntityButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_saveButton = FindPart<UIButton>("save");
+  m_saveButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_assets = &context.Assets;
   m_title.Get().SetString(NoAssetTitle);
   ListAssets(context.Assets);
@@ -167,6 +247,7 @@ void zorynth::SceneAssetEditor::OnInitialize(const GameContext &context) {
 
 void zorynth::SceneAssetEditor::OnUpdate(const GameContext &) {
   m_assetList.Get().Filter(m_search.Get().GetTypedString());
+  RefreshModified();
   const Handle<UITreeNode> selectedEntity = m_tree.Get().GetSelected();
   if (selectedEntity != m_listedEntityNode) {
     m_listedEntityNode = selectedEntity;
@@ -368,6 +449,7 @@ zorynth::YamlNode zorynth::SceneAssetEditor::FindTargetGroup() {
 
 void zorynth::SceneAssetEditor::SelectAdded(std::string_view id,
                                             std::string_view message) {
+  m_isModified = true;
   RebuildTree();
   const int index = FindEntityNodeIndex(id);
   if (index >= 0) {
@@ -491,4 +573,83 @@ void zorynth::SceneAssetEditor::InspectComponent(int index) {
   FieldNameCollector collector(*m_assets);
   m_describer->Describe(*type, collector);
   m_inspector.Get().Inspect(m_document, fields, collector);
+}
+
+void zorynth::SceneAssetEditor::Reopen() {
+  const int selected = FindSelectedNodeIndex();
+  const std::string selectedId = selected >= 0 ? m_entityIds[selected] : "";
+  const std::string path = m_openedPath;
+  if (!Open(path)) {
+    return;
+  }
+  const int index = FindEntityNodeIndex(selectedId);
+  if (index >= 0) {
+    m_tree.Get().Select(m_treeNodes[index]);
+  }
+}
+
+void zorynth::SceneAssetEditor::RemoveEmptyOverrides(YamlNode entities) {
+  if (!entities.IsValid() || !entities.IsMapping()) {
+    return;
+  }
+  for (int index = 0; index < entities.GetCount(); index++) {
+    const YamlNode description = entities.GetValue(index);
+    if (!description.IsMapping()) {
+      continue;
+    }
+    RemoveEmptyOverrides(description.Find(SceneAsset::ChildrenKey));
+    const YamlNode path = description.Find(SceneAsset::EntityKey);
+    if (!path.IsValid() || !path.IsScalar()) {
+      continue;
+    }
+    const SoftAsset<EntityAsset> reference =
+        m_assets->FindByPath<EntityAsset>(path.GetScalar());
+    if (reference.IsNull()) {
+      continue;
+    }
+    const AssetHandle<EntityAsset> asset = m_assets->Load(reference.GetKey());
+    RemoveEmptyInheritedComponents(description, SceneAsset::ComponentsKey,
+                                   *asset);
+    RemoveEmptyInheritedComponents(description,
+                                   ComponentLayers::DebugComponentsKey, *asset);
+  }
+}
+
+void zorynth::SceneAssetEditor::RemoveEmptyInheritedComponents(
+    YamlNode description, std::string_view groupKey, const EntityAsset &asset) {
+  const YamlNode components = description.Find(groupKey);
+  if (!components.IsValid() || !components.IsMapping()) {
+    return;
+  }
+  int index = 0;
+  while (index < components.GetCount()) {
+    const std::string name(components.GetKey(index).GetScalar());
+    if (IsEmptyMapping(components.GetValue(index)) &&
+        HasInLevels(asset, groupKey, name)) {
+      m_document.RemoveKey(components, name);
+    } else {
+      index++;
+    }
+  }
+  if (IsEmptyMapping(components)) {
+    m_document.RemoveKey(description, groupKey);
+  }
+}
+
+void zorynth::SceneAssetEditor::RefreshModified() {
+  if (m_inspector.Get().ConsumeChange()) {
+    m_isModified = true;
+    ShowStatus("Modifiée, non sauvegardée");
+  }
+}
+
+void zorynth::SceneAssetEditor::RequestOpen(std::string_view path) {
+  RefreshModified();
+  if (m_isModified && m_discardConfirmationPath != path) {
+    m_discardConfirmationPath = path;
+    ShowStatus("Modifications non sauvegardées : cliquez à nouveau pour les "
+               "abandonner");
+    return;
+  }
+  Open(path);
 }
