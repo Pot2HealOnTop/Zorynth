@@ -34,6 +34,8 @@ public:
   static bool IsFolder(YamlNode description);
 
   void Spawn(World &world, AssetManager &assets) const;
+  void Spawn(World &world, AssetManager &assets,
+             EntityDirectory &directory) const;
   const AssetHandle<UIAsset> &GetUI() const { return m_ui; }
 
 private:
