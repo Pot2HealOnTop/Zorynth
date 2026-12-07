@@ -23,6 +23,7 @@ public:
 
   bool Open(std::string_view path);
   bool Save();
+  bool CreateAsset(std::string_view path, std::string_view type);
   bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
@@ -49,6 +50,9 @@ private:
   Handle<UIText> m_status;
   Handle<UIInspector> m_inspector;
   Handle<UIButton> m_saveButton;
+  Handle<UITextField> m_newPath;
+  Handle<UITextField> m_newType;
+  Handle<UIButton> m_newButton;
   AssetManager *m_assets = nullptr;
   std::string m_paths[MaxAssets];
   int m_pathCount = 0;

@@ -1,4 +1,5 @@
 #include "editor/DataAssetEditor.h"
+#include "assets/AssetKey.h"
 #include "core/GameContext.h"
 #include "editor/EditorFiles.h"
 #include "ui/UIButton.h"
@@ -21,9 +22,45 @@ constexpr std::string_view ExcludedFolders[] = {
     "assets/shaders/", "assets/entities/", "assets/scenes/",
     "assets/ui/",      "assets/screens/",  "assets/editor/"};
 
+struct DataAssetType {
+  std::string_view Name;
+  std::string_view Extension;
+  std::string_view Content;
+};
+
+constexpr DataAssetType DataAssetTypes[] = {
+    {"animation", ".animation.yaml",
+     "frame_size: [16, 16]\nframe_count: 1\nframe_duration: 0.1\nmode: loop\n"},
+    {"sources", ".sources.yaml", "{}\n"},
+};
+
+constexpr int DataAssetTypeCount =
+    static_cast<int>(sizeof(DataAssetTypes) / sizeof(DataAssetTypes[0]));
+
+const DataAssetType *FindDataAssetType(std::string_view name) {
+  for (int index = 0; index < DataAssetTypeCount; index++) {
+    if (DataAssetTypes[index].Name == name) {
+      return &DataAssetTypes[index];
+    }
+  }
+  return nullptr;
+}
+
+std::string ListDataAssetTypeNames() {
+  std::string names;
+  for (int index = 0; index < DataAssetTypeCount; index++) {
+    names += names.empty() ? "" : ", ";
+    names += DataAssetTypes[index].Name;
+  }
+  return names;
+}
+
+constexpr int ExcludedFolderCount =
+    static_cast<int>(sizeof(ExcludedFolders) / sizeof(ExcludedFolders[0]));
+
 bool IsInExcludedFolder(std::string_view path) {
-  for (const std::string_view folder : ExcludedFolders) {
-    if (path.starts_with(folder)) {
+  for (int index = 0; index < ExcludedFolderCount; index++) {
+    if (path.starts_with(ExcludedFolders[index])) {
       return true;
     }
   }
@@ -86,6 +123,45 @@ bool zorynth::DataAssetEditor::Save() {
   return true;
 }
 
+bool zorynth::DataAssetEditor::CreateAsset(std::string_view path,
+                                           std::string_view type) {
+  const DataAssetType *assetType = FindDataAssetType(type);
+  if (assetType == nullptr) {
+    ShowStatus("Type inconnu '" + std::string(type) +
+               "', types possibles : " + ListDataAssetTypeNames());
+    return false;
+  }
+  const std::string fullPath = std::string(AssetFolder) + "/" +
+                               std::string(path) +
+                               std::string(assetType->Extension);
+  if (path.empty() || !IsCanonicalAssetPath(fullPath) ||
+      IsInExcludedFolder(fullPath)) {
+    ShowStatus("Chemin invalide : relatif à assets/, minuscules, chiffres, "
+               "_ - et /, hors dossiers réservés");
+    return false;
+  }
+  std::error_code error;
+  if (std::filesystem::exists(fullPath, error)) {
+    ShowStatus("'" + fullPath + "' existe déjà");
+    return false;
+  }
+  std::filesystem::create_directories(
+      std::filesystem::path(fullPath).parent_path(), error);
+  if (error || !WriteFile(fullPath, std::string(assetType->Content))) {
+    ShowStatus("Création impossible : '" + fullPath + "' non inscriptible");
+    return false;
+  }
+  if (!ListAsset(fullPath)) {
+    return false;
+  }
+  m_search.Get().SetString("");
+  RequestOpen(fullPath);
+  if (IsOpen() && m_openedPath == fullPath) {
+    ShowStatus("Créé : " + fullPath);
+  }
+  return true;
+}
+
 void zorynth::DataAssetEditor::Reopen() {
   const std::string path = m_openedPath;
   Open(path);
@@ -94,6 +170,11 @@ void zorynth::DataAssetEditor::Reopen() {
 void zorynth::DataAssetEditor::OnButtonPressed(UIButton &button) {
   if (&button == &m_saveButton.Get()) {
     Save();
+    return;
+  }
+  if (&button == &m_newButton.Get()) {
+    CreateAsset(m_newPath.Get().GetTypedString(),
+                m_newType.Get().GetTypedString());
     return;
   }
   const std::string_view path = m_assetList.Get().FindPath(button);
@@ -128,6 +209,10 @@ void zorynth::DataAssetEditor::OnInitialize(const GameContext &context) {
   m_inspector = FindPart<UIInspector>("inspector");
   m_saveButton = FindPart<UIButton>("save");
   m_saveButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_newPath = FindPart<UITextField>("new_path");
+  m_newType = FindPart<UITextField>("new_type");
+  m_newButton = FindPart<UIButton>("new_asset");
+  m_newButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_assets = &context.Assets;
   m_title.Get().SetString(NoAssetTitle);
   ListAssets();
