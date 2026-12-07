@@ -13,3 +13,4 @@ components:
     blocks: []
     overlaps: [player]
     generate_overlap_events: true
+  ExperiencePickupComponent: {collider: self, amount: 1}
