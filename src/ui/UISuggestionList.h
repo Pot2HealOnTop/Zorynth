@@ -44,6 +44,7 @@ protected:
 
 private:
   void ApplyFilter(std::string_view filter);
+  std::string FindFilter() const;
   void PlaceUnderField();
 
   Handle<UIScrollView> m_list;
@@ -53,6 +54,7 @@ private:
   int m_count = 0;
   int m_shownCount = 0;
   std::string m_appliedFilter;
+  std::string m_openedText;
   AssetHandle<FontAsset> m_font;
   unsigned m_characterSize = DefaultCharacterSize;
   float m_rowHeight = DefaultRowHeight;

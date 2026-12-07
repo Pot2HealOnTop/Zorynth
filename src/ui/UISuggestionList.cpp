@@ -19,11 +19,16 @@ zorynth::UISuggestionList::UISuggestionList() {
 
 zorynth::Handle<zorynth::UISuggestionList>
 zorynth::UISuggestionList::FindFrom(UIElement &element) {
-  UIElement *top = &element;
-  while (top->GetParent().IsValid()) {
-    top = &top->GetParent().Get();
+  UIElement *ancestor = &element;
+  while (ancestor->GetParent().IsValid()) {
+    ancestor = &ancestor->GetParent().Get();
+    const Handle<UISuggestionList> found =
+        ancestor->FindChild<UISuggestionList>(ElementName);
+    if (found.IsValid()) {
+      return found;
+    }
   }
-  return top->FindChild<UISuggestionList>(ElementName);
+  return {};
 }
 
 void zorynth::UISuggestionList::Describe(FieldVisitor &visitor) {
@@ -47,6 +52,7 @@ void zorynth::UISuggestionList::Open(Handle<UITextField> field) {
   }
   Close();
   m_field = field;
+  m_openedText = field.Get().GetTypedString();
 }
 
 void zorynth::UISuggestionList::AddSuggestion(std::string_view text) {
@@ -113,7 +119,7 @@ void zorynth::UISuggestionList::OnUpdate(const GameContext &context) {
     Close();
     return;
   }
-  ApplyFilter(m_field.Get().GetTypedString());
+  ApplyFilter(FindFilter());
   SetVisible(m_shownCount > 0);
   PlaceUnderField();
 }
@@ -131,6 +137,11 @@ void zorynth::UISuggestionList::ApplyFilter(std::string_view filter) {
       m_shownCount++;
     }
   }
+}
+
+std::string zorynth::UISuggestionList::FindFilter() const {
+  const std::string typed = m_field.Get().GetTypedString();
+  return typed == m_openedText ? std::string() : typed;
 }
 
 void zorynth::UISuggestionList::PlaceUnderField() {
