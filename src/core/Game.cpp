@@ -87,7 +87,6 @@ void zorynth::Game::ToggleUIDemo() {
 #endif
 
 zorynth::GameContext zorynth::Game::CreateContext() {
-  return GameContext{m_frameClock.restart(), m_scene.GetRenderer(),
-                     m_inputManager, m_scene.GetPhysics(),
-                     m_scene.GetCameras(), m_assets, m_dataSources};
+  return CreateWorldContext(m_frameClock.restart(), m_scene.GetWorld(),
+                            m_inputManager, m_assets, m_dataSources);
 }
