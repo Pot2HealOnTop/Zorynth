@@ -8,6 +8,7 @@
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
 #include "ui/UISourceList.h"
+#include "ui/UISuggestionList.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 #include "yaml/YamlDocument.h"
@@ -53,6 +54,7 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
   StartInspecting(document, mapping, fields.GetCount());
   for (int index = 0; index < fields.GetCount(); index++) {
     ShowRow(index, fields.GetName(index), fields.IsBindable(index));
+    SetValueChoices(index, fields);
   }
   FinishInspecting(fields.GetCount());
 }
@@ -172,6 +174,39 @@ void zorynth::UIInspector::OnUpdate(const GameContext &context) {
       ApplyRow(index);
     }
   }
+  SuggestValueChoices();
+}
+
+void zorynth::UIInspector::SetValueChoices(int index,
+                                           const FieldNameCollector &fields) {
+  const int count = fields.GetEnumValueCount(index);
+  if (count > MaxValueChoices) {
+    Fatal("UIInspector::SetValueChoices: too many value choices");
+  }
+  for (int choice = 0; choice < count; choice++) {
+    m_valueChoices[index][choice] = fields.GetEnumValue(index, choice);
+  }
+  m_valueChoiceCounts[index] = count;
+}
+
+void zorynth::UIInspector::SuggestValueChoices() {
+  for (int index = 0; index < m_shownRowCount; index++) {
+    const Handle<UITextField> field = m_fields[index];
+    if (m_valueChoiceCounts[index] == 0 || m_isSourceMode[index] ||
+        !field.Get().IsEditing()) {
+      continue;
+    }
+    const Handle<UISuggestionList> suggestions =
+        UISuggestionList::FindFrom(*this);
+    if (!suggestions.IsValid() || suggestions.Get().IsOpenFor(field.Get())) {
+      return;
+    }
+    suggestions.Get().Open(field);
+    for (int choice = 0; choice < m_valueChoiceCounts[index]; choice++) {
+      suggestions.Get().AddSuggestion(m_valueChoices[index][choice]);
+    }
+    return;
+  }
 }
 
 void zorynth::UIInspector::OnCleanUp(const GameContext &context) {
@@ -213,6 +248,7 @@ void zorynth::UIInspector::AddRow() {
 void zorynth::UIInspector::ShowRow(int index, const std::string &name,
                                    bool isBindable) {
   m_fieldNames[index] = name;
+  m_valueChoiceCounts[index] = 0;
   m_rows[index].Get().SetVisible(true);
   m_labels[index].Get().SetString(name);
   m_modeButtons[index].Get().SetVisible(isBindable);

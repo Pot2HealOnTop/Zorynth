@@ -9,12 +9,13 @@ namespace zorynth {
 class FieldNameCollector final : public FieldVisitor {
 public:
   static constexpr int MaxFields = 64;
+  static constexpr int MaxEnumValues = 32;
 
   explicit FieldNameCollector(AssetManager &assets) : m_assets(assets) {}
 
   using FieldVisitor::Field;
 
-  void Field(std::string_view name, bool &) override { Add(name); }
+  void Field(std::string_view name, bool &) override;
   void Field(std::string_view name, int &) override { Add(name); }
   void Field(std::string_view name, float &) override { Add(name); }
   void Field(std::string_view name, sf::Vector2f &) override { Add(name); }
@@ -32,6 +33,8 @@ public:
   int GetCount() const { return m_count; }
   const std::string &GetName(int index) const;
   bool IsBindable(int index) const;
+  int GetEnumValueCount(int index) const;
+  std::string_view GetEnumValue(int index, int value) const;
 
 protected:
   BindingFieldKind BindingField(std::string_view name, std::string &,
@@ -54,17 +57,18 @@ protected:
     Add(name);
   }
   AssetManager &GetAssets() override { return m_assets; }
-  void EnumField(std::string_view name, int &, const std::string_view *,
-                 int) override {
-    Add(name);
-  }
+  void EnumField(std::string_view name, int &, const std::string_view *names,
+                 int count) override;
 
 private:
-  void Add(std::string_view name, bool isBindable = false);
+  int Add(std::string_view name, bool isBindable = false);
+  void SetEnumValues(int index, const std::string_view *names, int count);
 
   AssetManager &m_assets;
   std::string m_names[MaxFields];
   bool m_isBindable[MaxFields]{};
+  std::string_view m_enumValues[MaxFields][MaxEnumValues]{};
+  int m_enumValueCounts[MaxFields]{};
   int m_count = 0;
 };
 } // namespace zorynth
