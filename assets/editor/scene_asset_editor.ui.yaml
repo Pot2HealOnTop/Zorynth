@@ -31,7 +31,7 @@ children:
     type: UIText
     anchor_max: [1, 0]
     position: [296, 8]
-    size: [-304, 32]
+    size: [-440, 32]
     font: assets/fonts/roboto_bold.ttf
     character_size: 20
     alignment: [0, 0.5]
@@ -109,3 +109,12 @@ children:
     size: [392, -344]
     font: assets/fonts/roboto_regular.ttf
     label_width: 130
+  save:
+    type: assets/editor/editor_button.ui.yaml
+    anchor_min: [1, 0]
+    anchor_max: [1, 0]
+    pivot: [1, 0]
+    position: [-8, 8]
+    size: [120, 32]
+    children:
+      label: {string: "Sauvegarder"}

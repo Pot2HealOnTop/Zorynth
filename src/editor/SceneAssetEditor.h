@@ -35,6 +35,7 @@ public:
   bool AddEntity(std::string_view id, std::string_view assetPath);
   bool AddFolder(std::string_view id);
   bool RemoveSelectedEntity();
+  bool Save();
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
 
@@ -64,6 +65,11 @@ private:
   int FindComponentNodeIndex(std::string_view name,
                              std::string_view groupKey) const;
   void InspectComponent(int index);
+  void Reopen();
+  void RemoveEmptyOverrides(YamlNode entities);
+  void RemoveEmptyInheritedComponents(YamlNode description,
+                                      std::string_view groupKey,
+                                      const EntityAsset &asset);
   int FindSelectedNodeIndex() const;
   bool AddEntityNodes(Handle<UITreeNode> parent, YamlNode entities);
   Handle<UITreeNode> AddNode(Handle<UITreeNode> parent, std::string_view label);
@@ -88,6 +94,7 @@ private:
   Handle<UIButton> m_addEntityButton;
   Handle<UIButton> m_addFolderButton;
   Handle<UIButton> m_removeEntityButton;
+  Handle<UIButton> m_saveButton;
   Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
   std::string m_entityIds[MaxTreeNodes];
   YamlNode m_entityGroups[MaxTreeNodes]{};
