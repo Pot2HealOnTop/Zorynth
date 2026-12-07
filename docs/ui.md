@@ -274,7 +274,8 @@ inspector.Inspect(document, document.GetRoot().Find("children").Find("bar"),
 - `FieldNameCollector` (`src/core/FieldNameCollector.h`) est un
   `FieldVisitor` qui relève les noms des champs passés par un `Describe`
   (dans l'ordre, sans doublon, au plus 64), sans rien modifier. Un objet
-  polymorphe est un seul champ.
+  polymorphe est un seul champ. `IsBindable(index)` dit si le champ est une
+  valeur liable (voir [Liaison des champs](#liaison-des-champs)).
 - Chaque champ est une ligne : son nom (sur `label_width`, 140 par défaut),
   puis un `UITextField` qui contient le texte YAML de sa valeur sur une
   ligne (`FormatInline`), vide si le mapping n'a pas la clé (valeur par
@@ -286,6 +287,14 @@ inspector.Inspect(document, document.GetRoot().Find("children").Find("bar"),
   `ConsumeChange()` est vrai une fois et les commandes de `on_change` sont
   exécutées. La valeur n'est pas vérifiée contre le type du champ, c'est le
   rechargement de l'asset qui le fera.
+- Un champ liable a en plus, à droite, un bouton (`ModeButtonWidth`, 40) qui
+  bascule entre `val` (texte YAML de la valeur, comme ci-dessus) et `src` :
+  le champ ne contient que le nom de la source, et le valider écrit
+  `{source: nom}` (un nom invalide est refusé). Si la valeur est déjà une
+  liaison, seul son `source` change : `filter` et `params` restent. Basculer
+  ne modifie pas le document, seulement ce que montre le champ. Une ligne
+  s'ouvre en `src` si sa valeur a un `source`. Par code : `IsSourceMode(ligne)`,
+  `SetSourceMode(ligne, mode)`.
 - `Inspect` réutilise les lignes existantes (les lignes en trop sont
   cachées), on peut donc changer de mapping à chaque frame. `Clear()` cache
   tout. `font` est obligatoire ; `character_size` (16), `row_height` (28).

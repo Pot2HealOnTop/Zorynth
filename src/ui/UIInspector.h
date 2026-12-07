@@ -4,6 +4,7 @@
 #include "assets/AssetHandle.h"
 #include "assets/FontAsset.h"
 #include "core/Handle.h"
+#include "ui/IUIButtonListener.h"
 #include "ui/UICommandList.h"
 #include "ui/UIScrollView.h"
 #include "yaml/YamlNode.h"
@@ -11,16 +12,21 @@
 
 namespace zorynth {
 class FieldNameCollector;
+class UIButton;
 class UIText;
 class UITextField;
 class YamlDocument;
 
-class UIInspector : public UIScrollView {
+class UIInspector : public UIScrollView, public IUIButtonListener {
 public:
   static constexpr int MaxRows = static_cast<int>(MaxChildren);
   static constexpr unsigned DefaultCharacterSize = 16;
   static constexpr float DefaultRowHeight = 28.f;
   static constexpr float DefaultLabelWidth = 140.f;
+  static constexpr float ModeButtonWidth = 40.f;
+  static constexpr std::string_view SourceKey = "source";
+  static constexpr std::string_view SourceModeLabel = "src";
+  static constexpr std::string_view ValueModeLabel = "val";
 
   void Describe(FieldVisitor &visitor) override;
 
@@ -28,6 +34,10 @@ public:
                const FieldNameCollector &fields);
   void Clear();
   bool ConsumeChange();
+  bool IsSourceMode(int row) const;
+  void SetSourceMode(int row, bool isSourceMode);
+
+  void OnButtonPressed(UIButton &button) override;
 
   void SetFont(const AssetHandle<FontAsset> &font) { m_font = font; }
   const AssetHandle<FontAsset> &GetFont() const { return m_font; }
@@ -39,9 +49,15 @@ protected:
 
 private:
   void AddRow();
-  void ShowRow(int index, const std::string &name);
+  void ShowRow(int index, const std::string &name, bool isBindable);
   void ApplyRow(int index);
+  bool ApplyText(int index, const std::string &text);
+  bool ApplySource(int index, const std::string &sourceName);
+  void RefreshRowText(int index);
+  bool IsRowPending(int index) const;
+  std::string FormatRowText(int index) const;
   std::string FormatValue(const std::string &name) const;
+  std::string FindSourceName(const std::string &name) const;
 
   AssetHandle<FontAsset> m_font;
   unsigned m_characterSize = DefaultCharacterSize;
@@ -53,6 +69,9 @@ private:
   Handle<UIElement> m_rows[MaxRows]{};
   Handle<UIText> m_labels[MaxRows]{};
   Handle<UITextField> m_fields[MaxRows]{};
+  Handle<UIButton> m_modeButtons[MaxRows]{};
+  Handle<UIText> m_modeLabels[MaxRows]{};
+  bool m_isSourceMode[MaxRows]{};
   std::string m_fieldNames[MaxRows];
   std::string m_appliedTexts[MaxRows];
   int m_rowCount = 0;
