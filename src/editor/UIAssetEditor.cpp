@@ -14,6 +14,7 @@
 #include "ui/UIInspector.h"
 #include "ui/UIScreen.h"
 #include "ui/UIScrollView.h"
+#include "ui/UISourceList.h"
 #include "ui/UISplitter.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
@@ -35,6 +36,7 @@ constexpr std::string_view ChildrenKey = "children";
 constexpr std::string_view TypeKey = "type";
 constexpr std::string_view RootLabel = "racine";
 constexpr std::string_view SourcesLabel = "[sources]";
+constexpr std::string_view PassLabel = "[pass]";
 
 zorynth::Handle<zorynth::UIElement>
 FindDirectChild(zorynth::Handle<zorynth::UIElement> parent,
@@ -583,6 +585,10 @@ void zorynth::UIAssetEditor::InspectSelection() {
       m_inspector.Get().InspectKeys(m_document, m_treeMappings[index]);
       return;
     }
+    if (IsPassNode(index)) {
+      InspectPass(index);
+      return;
+    }
     if (!m_treeElements[index].IsValid()) {
       m_inspector.Get().Clear();
       ShowStatus("Élément introuvable dans l'aperçu : rien à inspecter");
@@ -606,7 +612,7 @@ void zorynth::UIAssetEditor::ClearTree() {
     m_treeElements[index].Reset();
     m_treeParentIndices[index] = NoParentIndex;
     m_treeIds[index].clear();
-    m_isSourcesNode[index] = false;
+    m_treeNodeKinds[index] = TreeNodeKind::Element;
   }
   m_treeNodeCount = 0;
 }
@@ -652,6 +658,7 @@ void zorynth::UIAssetEditor::AddChildNodes(Handle<UITreeNode> parent,
       const int nodeIndex =
           RegisterTreeNode(node, child, previewChild, parentIndex, id);
       AddSourcesNode(node, nodeIndex);
+      AddPassNode(node, nodeIndex);
       AddChildNodes(node, nodeIndex, child, previewChild);
     }
   }
@@ -674,7 +681,7 @@ int zorynth::UIAssetEditor::RegisterTreeNode(Handle<UITreeNode> node,
 int zorynth::UIAssetEditor::FindChildNodeIndex(int parentIndex,
                                                std::string_view id) const {
   for (int index = 0; index < m_treeNodeCount; index++) {
-    if (!IsSourcesNode(index) && m_treeParentIndices[index] == parentIndex &&
+    if (IsElementNode(index) && m_treeParentIndices[index] == parentIndex &&
         m_treeIds[index] == id) {
       return index;
     }
@@ -701,7 +708,50 @@ void zorynth::UIAssetEditor::AddSourcesNode(Handle<UITreeNode> elementNode,
   const int index =
       RegisterTreeNode(elementNode.Get().AddNode(SourcesLabel), sources, {},
                        elementIndex, UILayout::SourcesKey);
-  m_isSourcesNode[index] = true;
+  m_treeNodeKinds[index] = TreeNodeKind::Sources;
+}
+
+void zorynth::UIAssetEditor::AddPassNode(Handle<UITreeNode> elementNode,
+                                         int elementIndex) {
+  if (!IsInstance(m_treeMappings[elementIndex])) {
+    return;
+  }
+  if (elementNode.Get().GetChildCount() >= MaxChildren ||
+      m_treeNodeCount >= MaxTreeNodes) {
+    ShowStatus("Arbre tronqué : trop d'éléments à afficher");
+    return;
+  }
+  const int index = RegisterTreeNode(
+      elementNode.Get().AddNode(PassLabel), m_treeMappings[elementIndex],
+      m_treeElements[elementIndex], elementIndex, UILayout::PassKey);
+  m_treeNodeKinds[index] = TreeNodeKind::Pass;
+}
+
+void zorynth::UIAssetEditor::InspectPass(int index) {
+  if (!m_treeElements[index].IsValid()) {
+    m_inspector.Get().Clear();
+    ShowStatus("Instance introuvable dans l'aperçu : sources inconnues");
+    return;
+  }
+  const YamlNode pass = m_treeMappings[index].Find(UILayout::PassKey);
+  if (pass.IsValid() && !pass.IsMapping()) {
+    m_inspector.Get().Clear();
+    ShowStatus(pass.FormatError("'pass' n'est pas un mapping"));
+    return;
+  }
+  UISourceList declared;
+  declared.CollectDeclared(m_treeElements[index].Get());
+  if (declared.GetCount() == 0) {
+    ShowStatus("L'asset instancié ne déclare aucune source");
+  }
+  m_inspector.Get().InspectEntries(m_document, m_treeMappings[index],
+                                   UILayout::PassKey, declared);
+}
+
+bool zorynth::UIAssetEditor::IsInstance(YamlNode element) const {
+  const YamlNode type = element.Find(TypeKey);
+  return type.IsValid() && type.IsScalar() &&
+         !m_assets->FindByPath<UIAsset>(type.GetScalar()).GetKey().IsNull();
 }
 
 int zorynth::UIAssetEditor::FindSourcesNodeIndex(int elementIndex) const {
@@ -725,8 +775,8 @@ bool zorynth::UIAssetEditor::AddChildElement(std::string_view id,
     ShowStatus("Sélectionnez l'élément parent dans l'arbre");
     return false;
   }
-  if (IsSourcesNode(parentIndex)) {
-    ShowStatus("Les sources ne peuvent pas avoir d'enfant");
+  if (!IsElementNode(parentIndex)) {
+    ShowStatus("Sélectionnez un élément de l'arbre pour lui ajouter un enfant");
     return false;
   }
   if (!IsValidAssetName(id)) {
@@ -784,6 +834,11 @@ bool zorynth::UIAssetEditor::RemoveSelectedElement() {
     ShowStatus("Videz une ligne de l'inspecteur pour supprimer une source");
     return false;
   }
+  if (IsPassNode(index)) {
+    ShowStatus(
+        "Videz une ligne de l'inspecteur pour ne plus passer une source");
+    return false;
+  }
   const std::string id = m_treeIds[index];
   const YamlNode children = m_treeMappings[parentIndex].Find(ChildrenKey);
   m_document.RemoveKey(children, id);
@@ -816,9 +871,9 @@ bool zorynth::UIAssetEditor::AddSource(std::string_view name,
                ListValueTypeNames() + ")");
     return false;
   }
-  const int elementIndex = IsSourcesNode(selectedIndex)
-                               ? m_treeParentIndices[selectedIndex]
-                               : selectedIndex;
+  const int elementIndex = IsElementNode(selectedIndex)
+                               ? selectedIndex
+                               : m_treeParentIndices[selectedIndex];
   const YamlNode element = m_treeMappings[elementIndex];
   YamlNode sources = element.Find(UILayout::SourcesKey);
   const bool hasCreatedSources = !sources.IsValid();
