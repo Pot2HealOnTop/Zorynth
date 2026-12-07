@@ -7,6 +7,42 @@
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
+#include "core/World.h"
+#include <cstddef>
+
+namespace {
+bool IsActivePickup(
+    zorynth::Handle<zorynth::Entity> entity,
+    zorynth::Handle<zorynth::ExperiencePickupComponent> &pickup) {
+  if (!entity.IsValid() || entity.Get().GetWorld().IsPendingDestroy(entity)) {
+    return false;
+  }
+  pickup = entity.Get().GetComponent<zorynth::ExperiencePickupComponent>();
+  return pickup.IsValid() && !pickup.Get().IsCollected();
+}
+
+int CountActivePickups(zorynth::World &world) {
+  int count = 0;
+  zorynth::Handle<zorynth::ExperiencePickupComponent> pickup;
+  for (std::size_t index = 0; index < world.GetEntityCount(); index++) {
+    if (IsActivePickup(world.GetEntity(index), pickup)) {
+      count++;
+    }
+  }
+  return count;
+}
+
+zorynth::Handle<zorynth::ExperiencePickupComponent>
+FindOldestActivePickup(zorynth::World &world) {
+  zorynth::Handle<zorynth::ExperiencePickupComponent> pickup;
+  for (std::size_t index = 0; index < world.GetEntityCount(); index++) {
+    if (IsActivePickup(world.GetEntity(index), pickup)) {
+      return pickup;
+    }
+  }
+  return {};
+}
+} // namespace
 
 REGISTER_COMPONENT(ExperiencePickupComponent);
 
@@ -30,9 +66,36 @@ void zorynth::ExperiencePickupComponent::SetAmount(int amount) {
   m_amount = amount;
 }
 
+void zorynth::ExperiencePickupComponent::AddAmount(int amount) {
+  SetAmount(m_amount + amount);
+}
+
+void zorynth::ExperiencePickupComponent::SetMaxCount(int maxCount) {
+  if (maxCount < 0) {
+    Fatal("ExperiencePickupComponent::SetMaxCount: negative max count");
+  }
+  m_maxCount = maxCount;
+}
+
 void zorynth::ExperiencePickupComponent::Initialize(
     const GameContext &context) {
   context.Physics.Subscribe(m_collider, HandleOf(*this));
+  MergeIntoOldestIfFull();
+}
+
+void zorynth::ExperiencePickupComponent::MergeIntoOldestIfFull() {
+  World &world = GetOwner().Get().GetWorld();
+  if (m_maxCount == 0 || CountActivePickups(world) < m_maxCount) {
+    return;
+  }
+  const Handle<ExperiencePickupComponent> oldest =
+      FindOldestActivePickup(world);
+  if (!oldest.IsValid()) {
+    return;
+  }
+  oldest.Get().AddAmount(m_amount);
+  m_isCollected = true;
+  GetOwner().Get().Destroy();
 }
 
 void zorynth::ExperiencePickupComponent::Update(const GameContext &) {}
@@ -63,4 +126,7 @@ void zorynth::ExperiencePickupComponent::Describe(FieldVisitor &visitor) {
   int amount = m_amount;
   visitor.Field("amount", amount);
   SetAmount(amount);
+  int maxCount = m_maxCount;
+  visitor.Field("max_count", maxCount);
+  SetMaxCount(maxCount);
 }
