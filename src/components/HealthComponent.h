@@ -2,10 +2,13 @@
 #define __HEALTH_COMPONENT
 
 #include "core/Component.h"
+#include "core/Handle.h"
 
 namespace zorynth {
 class HealthComponent : public Component {
 public:
+  static constexpr int MaxListeners = 4;
+
   HealthComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) override;
@@ -23,10 +26,17 @@ public:
 
   bool IsDead() const { return m_isDead; }
 
+  void Subscribe(Handle<ZObject> listener);
+  void Unsubscribe(Handle<ZObject> listener);
+
 private:
+  void NotifyDeath();
+
   float m_health;
   float m_maxHealth;
   bool m_isDead = false;
+  Handle<ZObject> m_listeners[MaxListeners]{};
+  int m_listenerCount = 0;
 };
 } // namespace zorynth
 
