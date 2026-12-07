@@ -1,6 +1,5 @@
 #include "core/Camera.h"
 #include "core/Fatal.h"
-#include <SFML/Graphics/RenderTarget.hpp>
 
 zorynth::CameraPose zorynth::Lerp(const CameraPose &from, const CameraPose &to,
                                   float t) {
@@ -28,8 +27,4 @@ sf::View zorynth::Camera::MakeView(sf::Vector2f targetSize) const {
   sf::View view(m_pose.Position, targetSize / m_pose.Zoom);
   view.setRotation(m_pose.Rotation);
   return view;
-}
-
-void zorynth::Camera::Apply(sf::RenderTarget &target) const {
-  target.setView(MakeView(sf::Vector2f(target.getSize())));
 }

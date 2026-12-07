@@ -59,10 +59,6 @@ void zorynth::CameraManager::Update(sf::Time elapsed) {
   m_camera.SetPose(Lerp(m_blendFrom, target, t * t * (3.f - 2.f * t)));
 }
 
-void zorynth::CameraManager::Apply(sf::RenderTarget &target) const {
-  m_camera.Apply(target);
-}
-
 void zorynth::CameraManager::SetDefaultPose(const CameraPose &pose,
                                             sf::Time blendDuration) {
   m_defaultPose = pose;

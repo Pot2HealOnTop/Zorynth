@@ -7,6 +7,7 @@
 #include "core/PhysicsManager.h"
 #include "core/RenderManager.h"
 #include "core/ZObjectRegistry.h"
+#include <SFML/Graphics/View.hpp>
 #include <cstddef>
 
 namespace zorynth {
@@ -30,6 +31,7 @@ public:
   void Initialize(GameContext &context);
   void Update(GameContext &context);
   void Render(sf::RenderTarget &target);
+  void Render(sf::RenderTarget &target, const sf::View &view);
   void CleanUp(GameContext &context);
 
   Handle<Entity> Spawn();

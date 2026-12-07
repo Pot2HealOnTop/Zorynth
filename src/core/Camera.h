@@ -5,10 +5,6 @@
 #include <SFML/System/Angle.hpp>
 #include <SFML/System/Vector2.hpp>
 
-namespace sf {
-class RenderTarget;
-}
-
 namespace zorynth {
 struct CameraPose {
   sf::Vector2f Position{};
@@ -33,7 +29,6 @@ public:
   float GetZoom() const { return m_pose.Zoom; }
 
   sf::View MakeView(sf::Vector2f targetSize) const;
-  void Apply(sf::RenderTarget &target) const;
 
 private:
   CameraPose m_pose{};
