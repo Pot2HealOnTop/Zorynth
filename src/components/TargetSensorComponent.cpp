@@ -7,6 +7,9 @@
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
 #include "physics/CollisionChannel.h"
+#ifdef ZORYNTH_DEBUG
+#include "debug/DebugShapes.h"
+#endif
 
 REGISTER_COMPONENT(TargetSensorComponent);
 
@@ -92,6 +95,12 @@ int zorynth::TargetSensorComponent::FindNearest() const {
   }
   return nearest;
 }
+
+#ifdef ZORYNTH_DEBUG
+void zorynth::TargetSensorComponent::DrawDebug(sf::RenderTarget &target) const {
+  debug::DrawCircleOutline(target, GetCenter(), m_radius, sf::Color::Yellow);
+}
+#endif
 
 void zorynth::TargetSensorComponent::Describe(FieldVisitor &visitor) {
   Handle<Transform> transform = m_transform;
