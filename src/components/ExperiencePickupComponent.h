@@ -24,13 +24,21 @@ public:
   void SetAmount(int amount);
   int GetAmount() const { return m_amount; }
 
+  void AddAmount(int amount);
+
+  void SetMaxCount(int maxCount);
+  int GetMaxCount() const { return m_maxCount; }
+
   bool IsCollected() const { return m_isCollected; }
 
   void OnBeginOverlap(const CollisionEvent &event) override;
 
 private:
+  void MergeIntoOldestIfFull();
+
   Handle<ColliderComponent> m_collider;
   int m_amount = 1;
+  int m_maxCount = 0;
   bool m_isCollected = false;
 };
 } // namespace zorynth
