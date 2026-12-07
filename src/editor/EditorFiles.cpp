@@ -42,6 +42,8 @@ std::filesystem::path FindCurrentExecutable(std::error_code &error) {
 #endif
 
 constexpr std::string_view ValidationArguments = " --validate 2>&1";
+constexpr std::string_view SceneValidationOption = " --validate-scene ";
+constexpr std::string_view ErrorRedirection = " 2>&1";
 constexpr std::string_view FatalMarker = "FATAL: ";
 constexpr std::size_t ReadChunkSize = 4096;
 
@@ -53,6 +55,33 @@ std::string ExtractFatalMessage(const std::string &output) {
   const std::size_t messageStart = start + FatalMarker.size();
   return output.substr(messageStart,
                        output.find('\n', messageStart) - messageStart);
+}
+
+bool RunValidation(std::string_view arguments, std::string &error) {
+  std::error_code readError;
+  const std::filesystem::path executable = FindCurrentExecutable(readError);
+  if (readError) {
+    error = "validation impossible : binaire introuvable";
+    return false;
+  }
+  const std::string command =
+      ShellQuote + executable.string() + ShellQuote + std::string(arguments);
+  std::FILE *process = OpenPipe(command.c_str());
+  if (process == nullptr) {
+    error = "validation impossible";
+    return false;
+  }
+  std::string output;
+  char buffer[ReadChunkSize];
+  std::size_t count = 0;
+  while ((count = std::fread(buffer, 1, ReadChunkSize, process)) > 0) {
+    output.append(buffer, count);
+  }
+  if (ClosePipe(process) == 0) {
+    return true;
+  }
+  error = ExtractFatalMessage(output);
+  return false;
 }
 } // namespace
 
@@ -83,28 +112,12 @@ bool zorynth::WriteFile(const std::string &path, const std::string &content) {
 }
 
 bool zorynth::ValidateAssets(std::string &error) {
-  std::error_code readError;
-  const std::filesystem::path executable = FindCurrentExecutable(readError);
-  if (readError) {
-    error = "validation impossible : binaire introuvable";
-    return false;
-  }
-  const std::string command = ShellQuote + executable.string() + ShellQuote +
-                              std::string(ValidationArguments);
-  std::FILE *process = OpenPipe(command.c_str());
-  if (process == nullptr) {
-    error = "validation impossible";
-    return false;
-  }
-  std::string output;
-  char buffer[ReadChunkSize];
-  std::size_t count = 0;
-  while ((count = std::fread(buffer, 1, ReadChunkSize, process)) > 0) {
-    output.append(buffer, count);
-  }
-  if (ClosePipe(process) == 0) {
-    return true;
-  }
-  error = ExtractFatalMessage(output);
-  return false;
+  return RunValidation(ValidationArguments, error);
+}
+
+bool zorynth::ValidateScene(const std::string &path, std::string &error) {
+  const std::string arguments = std::string(SceneValidationOption) +
+                                ShellQuote + path + ShellQuote +
+                                std::string(ErrorRedirection);
+  return RunValidation(arguments, error);
 }
