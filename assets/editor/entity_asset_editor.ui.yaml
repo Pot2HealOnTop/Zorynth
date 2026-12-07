@@ -13,12 +13,28 @@ children:
         size: [-16, 28]
         font: assets/fonts/roboto_regular.ttf
         character_size: 14
+      new_entity_name:
+        type: UITextField
+        anchor_max: [1, 0]
+        position: [8, 40]
+        size: [-104, 28]
+        font: assets/fonts/roboto_regular.ttf
+        character_size: 14
+      new_entity:
+        type: assets/editor/editor_button.ui.yaml
+        anchor_min: [1, 0]
+        anchor_max: [1, 0]
+        pivot: [1, 0]
+        position: [-8, 40]
+        size: [88, 28]
+        children:
+          label: {string: "Nouvelle"}
       asset_list:
         type: EditorAssetList
         horizontal_scroll: true
         anchor_max: [1, 0.4]
-        position: [0, 40]
-        size: [0, -40]
+        position: [0, 72]
+        size: [0, -72]
         padding: 8
         spacing: 4
       tree:
