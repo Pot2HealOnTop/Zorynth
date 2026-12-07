@@ -45,3 +45,12 @@ children:
     font: assets/fonts/roboto_regular.ttf
     color: [230, 120, 100]
     alignment: [0, 0.5]
+  inspector:
+    type: UIInspector
+    anchor_min: [1, 0]
+    anchor_max: [1, 1]
+    pivot: [1, 0]
+    position: [-8, 48]
+    size: [392, -88]
+    font: assets/fonts/roboto_regular.ttf
+    label_width: 130

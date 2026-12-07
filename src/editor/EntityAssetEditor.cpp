@@ -3,11 +3,15 @@
 #include "assets/ComponentLayers.h"
 #include "assets/EntityAsset.h"
 #include "assets/SoftAsset.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
+#include "core/FieldNameCollector.h"
 #include "core/GameContext.h"
+#include "core/World.h"
 #include "editor/EditorAssetList.h"
 #include "generated/AssetCatalog.h"
 #include "ui/UIElementType.h"
+#include "ui/UIInspector.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 #include "ui/UITreeNode.h"
@@ -25,8 +29,12 @@ constexpr std::string_view RootLabel = "racine";
 constexpr std::string_view DebugLabelSuffix = " (debug)";
 } // namespace
 
+zorynth::EntityAssetEditor::EntityAssetEditor() = default;
+
+zorynth::EntityAssetEditor::~EntityAssetEditor() = default;
+
 bool zorynth::EntityAssetEditor::Open(std::string_view path) {
-  m_tree.Get().Clear();
+  ClearTree();
   if (!m_document.TryLoad(path)) {
     m_openedPath.clear();
     m_title.Get().SetString(NoAssetTitle);
@@ -53,12 +61,22 @@ void zorynth::EntityAssetEditor::OnInitialize(const GameContext &context) {
   m_title = FindPart<UIText>("title");
   m_status = FindPart<UIText>("status");
   m_tree = FindPart<UITreeView>("tree");
+  m_inspector = FindPart<UIInspector>("inspector");
+  m_assets = &context.Assets;
+  m_describeWorld = std::make_unique<World>(context.Assets);
+  m_describedEntity = m_describeWorld->Spawn();
   m_title.Get().SetString(NoAssetTitle);
   ListAssets(context.Assets);
 }
 
 void zorynth::EntityAssetEditor::OnUpdate(const GameContext &) {
   m_assetList.Get().Filter(m_search.Get().GetTypedString());
+  RefreshModified();
+  const Handle<UITreeNode> selected = m_tree.Get().GetSelected();
+  if (selected != m_inspectedNode) {
+    m_inspectedNode = selected;
+    InspectSelection();
+  }
 }
 
 template <typename T>
@@ -127,11 +145,67 @@ void zorynth::EntityAssetEditor::AddComponentNodes(
     return;
   }
   for (int index = 0; index < components.GetCount(); index++) {
-    if (rootNode.Get().GetChildCount() >= MaxChildren) {
+    if (rootNode.Get().GetChildCount() >= MaxChildren ||
+        m_treeNodeCount >= MaxTreeNodes) {
       ShowStatus("Arbre tronqué : trop de components à afficher");
       return;
     }
-    rootNode.Get().AddNode(std::string(components.GetKey(index).GetScalar()) +
-                           std::string(labelSuffix));
+    const std::string_view name = components.GetKey(index).GetScalar();
+    m_treeNodes[m_treeNodeCount] =
+        rootNode.Get().AddNode(std::string(name) + std::string(labelSuffix));
+    m_componentFields[m_treeNodeCount] = components.GetValue(index);
+    m_componentTypes[m_treeNodeCount] = ComponentRegistry::Find(name);
+    m_treeNodeCount++;
+  }
+}
+
+void zorynth::EntityAssetEditor::ClearTree() {
+  m_tree.Get().Clear();
+  m_inspector.Get().Clear();
+  m_inspectedNode.Reset();
+  for (int index = 0; index < m_treeNodeCount; index++) {
+    m_treeNodes[index].Reset();
+    m_componentFields[index] = {};
+    m_componentTypes[index] = nullptr;
+  }
+  m_treeNodeCount = 0;
+}
+
+void zorynth::EntityAssetEditor::InspectSelection() {
+  for (int index = 0; index < m_treeNodeCount; index++) {
+    if (m_treeNodes[index] == m_inspectedNode) {
+      InspectComponent(index);
+      return;
+    }
+  }
+  m_inspector.Get().Clear();
+}
+
+void zorynth::EntityAssetEditor::InspectComponent(int index) {
+  const ComponentType *type = m_componentTypes[index];
+  if (type == nullptr) {
+    m_inspector.Get().Clear();
+    ShowStatus("Type de component inconnu : rien à inspecter");
+    return;
+  }
+  if (!m_componentFields[index].IsMapping()) {
+    m_inspector.Get().Clear();
+    ShowStatus(m_componentFields[index].FormatError(
+        "les champs du component ne sont pas un mapping"));
+    return;
+  }
+  Entity &entity = m_describedEntity.Get();
+  Handle<Component> component = type->Find(entity);
+  if (!component.IsValid()) {
+    component = type->Add(entity);
+  }
+  FieldNameCollector fields(*m_assets);
+  component.Get().Describe(fields);
+  m_inspector.Get().Inspect(m_document, m_componentFields[index], fields);
+}
+
+void zorynth::EntityAssetEditor::RefreshModified() {
+  if (m_inspector.Get().ConsumeChange()) {
+    ShowStatus("Modifié, non sauvegardé");
   }
 }
