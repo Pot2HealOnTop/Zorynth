@@ -1,0 +1,32 @@
+children:
+  backdrop:
+    type: UIPanel
+    background_color: [20, 10, 10]
+    children:
+      content:
+        type: VerticalContainer
+        anchor_min: [0.5, 0.5]
+        anchor_max: [0.5, 0.5]
+        pivot: [0.5, 0.5]
+        size: [320, 136]
+        spacing: 24
+        children:
+          title_slot:
+            type: UIElement
+            size: [0, 64]
+            children:
+              title:
+                type: UIText
+                string: "Game Over"
+                font: assets/fonts/alagard.ttf
+                character_size: 64
+                color: [200, 50, 50]
+                alignment: [0.5, 0.5]
+          restart:
+            type: assets/ui/text_button.ui.yaml
+            size: [0, 48]
+            on_press:
+              command: load_scene
+              params: [self, assets/scenes/main.scene.yaml]
+            children:
+              label: {string: "Recommencer"}
