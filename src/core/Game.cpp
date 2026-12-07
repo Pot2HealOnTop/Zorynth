@@ -21,7 +21,8 @@ m_frameClock(),
 m_inputManager(),
 m_assets(),
 m_dataSources(),
-m_scene(m_assets) {}
+m_sceneLoader(),
+m_scene() {}
 
 zorynth::Game::~Game() {}
 
@@ -30,8 +31,7 @@ void zorynth::Game::Initialize() {
   m_assets.RegisterCatalog();
   LoadSharedSources();
   m_frameClock.restart();
-  GameContext context = CreateContext();
-  m_scene.Initialize(context, m_startScene);
+  LoadScene(m_startScene);
 }
 
 void zorynth::Game::Update() {
@@ -50,12 +50,31 @@ void zorynth::Game::Update() {
       ToggleUIDemo();
     }
 #endif
-    m_scene.Update(context);
-    m_dataSources.CollectUnused();
+    m_scene->Update(context);
 
     m_window.clear();
-    m_scene.Render(m_window);
+    m_scene->Render(m_window);
     m_window.display();
+
+    ApplyPendingSceneLoad();
+    m_dataSources.CollectUnused();
+  }
+}
+
+void zorynth::Game::LoadScene(AssetKey<SceneAsset> sceneKey) {
+  if (m_scene) {
+    GameContext context = CreateContext();
+    m_scene->CleanUp(context);
+  }
+  m_scene = std::make_unique<Scene>(m_assets);
+  GameContext context = CreateContext();
+  m_scene->Initialize(context, sceneKey);
+  m_assets.CollectUnused();
+}
+
+void zorynth::Game::ApplyPendingSceneLoad() {
+  if (m_sceneLoader.HasPendingLoad()) {
+    LoadScene(m_sceneLoader.TakePendingLoad());
   }
 }
 
@@ -71,7 +90,8 @@ void zorynth::Game::LoadSharedSources() {
 
 void zorynth::Game::CleanUp() {
   GameContext context = CreateContext();
-  m_scene.CleanUp(context);
+  m_scene->CleanUp(context);
+  m_scene.reset();
   m_assets.CollectUnused();
 }
 
@@ -81,12 +101,13 @@ void zorynth::Game::ToggleUIDemo() {
     m_uiDemo.Get().Close();
     return;
   }
-  m_uiDemo = m_scene.GetUI().PushScreen(
+  m_uiDemo = m_scene->GetUI().PushScreen(
       *m_assets.Load(catalog::ScreensUiDemoUI.GetKey()), m_assets);
 }
 #endif
 
 zorynth::GameContext zorynth::Game::CreateContext() {
-  return CreateWorldContext(m_frameClock.restart(), m_scene.GetWorld(),
-                            m_inputManager, m_assets, m_dataSources);
+  return CreateWorldContext(m_frameClock.restart(), m_scene->GetWorld(),
+                            m_inputManager, m_assets, m_dataSources,
+                            m_sceneLoader);
 }

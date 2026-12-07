@@ -10,6 +10,7 @@ class PhysicsManager;
 class CameraManager;
 class AssetManager;
 class DataSourceRegistry;
+class SceneLoader;
 class World;
 
 struct GameContext {
@@ -21,11 +22,13 @@ public:
   CameraManager &Cameras;
   AssetManager &Assets;
   DataSourceRegistry &DataSources;
+  SceneLoader &Scenes;
 };
 
 GameContext CreateWorldContext(sf::Time elapsedTime, World &world,
                                InputManager &input, AssetManager &assets,
-                               DataSourceRegistry &dataSources);
+                               DataSourceRegistry &dataSources,
+                               SceneLoader &scenes);
 } // namespace zorynth
 
 #endif // __GAME_CONTEXT
