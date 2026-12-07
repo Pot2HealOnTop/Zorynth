@@ -1,3 +1,8 @@
 children:
-  ui_asset_editor:
-    type: assets/editor/ui_asset_editor.ui.yaml
+  editors:
+    type: UITabView
+    font: assets/fonts/roboto_regular.ttf
+    character_size: 14
+    children:
+      ui:
+        type: assets/editor/ui_asset_editor.ui.yaml
