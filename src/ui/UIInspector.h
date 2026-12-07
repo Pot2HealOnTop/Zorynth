@@ -12,6 +12,7 @@
 
 namespace zorynth {
 class FieldNameCollector;
+class UISourceList;
 class UIButton;
 class UIText;
 class UITextField;
@@ -33,6 +34,8 @@ public:
   void Inspect(YamlDocument &document, YamlNode mapping,
                const FieldNameCollector &fields);
   void InspectKeys(YamlDocument &document, YamlNode mapping);
+  void InspectEntries(YamlDocument &document, YamlNode parent,
+                      std::string_view key, const UISourceList &names);
   void Clear();
   bool ConsumeChange();
   bool IsSourceMode(int row) const;
@@ -51,6 +54,7 @@ protected:
 private:
   void StartInspecting(YamlDocument &document, YamlNode mapping, int rowCount);
   void FinishInspecting(int rowCount);
+  void CreateEntriesMapping();
   void AddRow();
   void ShowRow(int index, const std::string &name, bool isBindable);
   void ApplyRow(int index);
@@ -69,6 +73,8 @@ private:
   UICommandList m_onChange;
   YamlDocument *m_document = nullptr;
   YamlNode m_mapping;
+  YamlNode m_entriesParent;
+  std::string m_entriesKey;
   Handle<UIElement> m_rows[MaxRows]{};
   Handle<UIText> m_labels[MaxRows]{};
   Handle<UITextField> m_fields[MaxRows]{};
