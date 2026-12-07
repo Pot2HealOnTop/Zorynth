@@ -3,6 +3,8 @@
 #include "core/FieldNameCollector.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+#include "data/DataSourceDeclaration.h"
+#include "ui/UIButton.h"
 #include "ui/UIElementType.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
@@ -50,7 +52,7 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
     AddRow();
   }
   for (int index = 0; index < fields.GetCount(); index++) {
-    ShowRow(index, fields.GetName(index));
+    ShowRow(index, fields.GetName(index), fields.IsBindable(index));
   }
   m_shownRowCount = fields.GetCount();
   for (int index = m_shownRowCount; index < m_rowCount; index++) {
@@ -68,6 +70,37 @@ void zorynth::UIInspector::Clear() {
   }
 }
 
+bool zorynth::UIInspector::IsSourceMode(int row) const {
+  if (row < 0 || row >= m_shownRowCount) {
+    Fatal("UIInspector::IsSourceMode: row out of range");
+  }
+  return m_isSourceMode[row];
+}
+
+void zorynth::UIInspector::SetSourceMode(int row, bool isSourceMode) {
+  if (row < 0 || row >= m_shownRowCount) {
+    Fatal("UIInspector::SetSourceMode: row out of range");
+  }
+  if (!m_modeButtons[row].Get().IsVisible()) {
+    Fatal("UIInspector::SetSourceMode: field '" + m_fieldNames[row] +
+          "' cannot be bound to a source");
+  }
+  if (IsRowPending(row)) {
+    ApplyRow(row);
+  }
+  m_isSourceMode[row] = isSourceMode;
+  RefreshRowText(row);
+}
+
+void zorynth::UIInspector::OnButtonPressed(UIButton &button) {
+  for (int index = 0; index < m_shownRowCount; index++) {
+    if (&m_modeButtons[index].Get() == &button) {
+      SetSourceMode(index, !m_isSourceMode[index]);
+      return;
+    }
+  }
+}
+
 bool zorynth::UIInspector::ConsumeChange() {
   const bool hasChanged = m_hasChanged;
   m_hasChanged = false;
@@ -82,8 +115,7 @@ void zorynth::UIInspector::OnInitialize(const GameContext &context) {
 void zorynth::UIInspector::OnUpdate(const GameContext &context) {
   UIScrollView::OnUpdate(context);
   for (int index = 0; index < m_shownRowCount; index++) {
-    const UITextField &field = m_fields[index].Get();
-    if (!field.IsEditing() && field.GetString() != m_appliedTexts[index]) {
+    if (IsRowPending(index)) {
       ApplyRow(index);
     }
   }
@@ -105,41 +137,104 @@ void zorynth::UIInspector::AddRow() {
   label.Get().SetAlignment({0.f, 0.5f});
   const Handle<UITextField> field = row.Get().AddChild<UITextField>();
   field.Get().SetPosition({m_labelWidth, 0.f});
-  field.Get().SetSize({-m_labelWidth, 0.f});
+  field.Get().SetSize({-m_labelWidth - ModeButtonWidth, 0.f});
   field.Get().SetFont(m_font);
   field.Get().SetCharacterSize(m_characterSize);
+  const Handle<UIButton> modeButton = row.Get().AddChild<UIButton>();
+  modeButton.Get().SetAnchors({1.f, 0.f}, {1.f, 1.f});
+  modeButton.Get().SetPivot({1.f, 0.f});
+  modeButton.Get().SetSize({ModeButtonWidth, 0.f});
+  modeButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  const Handle<UIText> modeLabel = modeButton.Get().AddChild<UIText>();
+  modeLabel.Get().SetFont(m_font);
+  modeLabel.Get().SetCharacterSize(m_characterSize);
+  modeLabel.Get().SetAlignment({0.5f, 0.5f});
   m_rows[m_rowCount] = row;
   m_labels[m_rowCount] = label;
   m_fields[m_rowCount] = field;
+  m_modeButtons[m_rowCount] = modeButton;
+  m_modeLabels[m_rowCount] = modeLabel;
   m_rowCount++;
 }
 
-void zorynth::UIInspector::ShowRow(int index, const std::string &name) {
+void zorynth::UIInspector::ShowRow(int index, const std::string &name,
+                                   bool isBindable) {
   m_fieldNames[index] = name;
-  m_appliedTexts[index] = FormatValue(name);
   m_rows[index].Get().SetVisible(true);
   m_labels[index].Get().SetString(name);
-  UITextField &field = m_fields[index].Get();
-  field.CancelEditing();
-  field.SetString(m_appliedTexts[index]);
+  m_modeButtons[index].Get().SetVisible(isBindable);
+  m_isSourceMode[index] = isBindable && !FindSourceName(name).empty();
+  m_fields[index].Get().CancelEditing();
+  RefreshRowText(index);
+}
+
+void zorynth::UIInspector::RefreshRowText(int index) {
+  m_appliedTexts[index] = FormatRowText(index);
+  m_fields[index].Get().SetString(m_appliedTexts[index]);
+  m_modeLabels[index].Get().SetString(m_isSourceMode[index] ? SourceModeLabel
+                                                            : ValueModeLabel);
+}
+
+bool zorynth::UIInspector::IsRowPending(int index) const {
+  const UITextField &field = m_fields[index].Get();
+  return !field.IsEditing() && field.GetString() != m_appliedTexts[index];
 }
 
 void zorynth::UIInspector::ApplyRow(int index) {
   UITextField &field = m_fields[index].Get();
   const std::string &name = m_fieldNames[index];
-  if (field.GetString().empty()) {
+  const std::string text = field.GetString();
+  if (text.empty()) {
     m_document->RemoveKey(m_mapping, name);
-  } else if (!m_document->SetValueFromText(m_mapping, name,
-                                           field.GetString())) {
+  } else if (!ApplyText(index, text)) {
     field.SetString(m_appliedTexts[index]);
     return;
   }
-  m_appliedTexts[index] = FormatValue(name);
-  field.SetString(m_appliedTexts[index]);
+  RefreshRowText(index);
   m_hasChanged = true;
   if (m_onChange.IsBound()) {
     m_onChange.Execute();
   }
+}
+
+bool zorynth::UIInspector::ApplyText(int index, const std::string &text) {
+  if (m_isSourceMode[index]) {
+    return ApplySource(index, text);
+  }
+  return m_document->SetValueFromText(m_mapping, m_fieldNames[index], text);
+}
+
+bool zorynth::UIInspector::ApplySource(int index,
+                                       const std::string &sourceName) {
+  if (!DataSourceDeclaration::IsValidName(sourceName)) {
+    return false;
+  }
+  const std::string &name = m_fieldNames[index];
+  const YamlNode value = m_mapping.Find(name);
+  if (!FindSourceName(name).empty()) {
+    m_document->SetScalarValue(value, SourceKey, sourceName);
+    return true;
+  }
+  return m_document->SetValueFromText(
+      m_mapping, name, "{" + std::string(SourceKey) + ": " + sourceName + "}");
+}
+
+std::string zorynth::UIInspector::FormatRowText(int index) const {
+  return m_isSourceMode[index] ? FindSourceName(m_fieldNames[index])
+                               : FormatValue(m_fieldNames[index]);
+}
+
+std::string
+zorynth::UIInspector::FindSourceName(const std::string &name) const {
+  const YamlNode value = m_mapping.Find(name);
+  if (!value.IsValid() || !value.IsMapping()) {
+    return {};
+  }
+  const YamlNode source = value.Find(SourceKey);
+  if (!source.IsValid() || !source.IsScalar()) {
+    return {};
+  }
+  return std::string(source.GetScalar());
 }
 
 std::string zorynth::UIInspector::FormatValue(const std::string &name) const {
