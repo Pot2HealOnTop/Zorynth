@@ -1,6 +1,12 @@
 #include "core/CameraManager.h"
 #include "components/VirtualPoseComponent.h"
 #include "core/Fatal.h"
+#include <cmath>
+
+namespace {
+constexpr float ShakeFrequencyX = 63.f;
+constexpr float ShakeFrequencyY = 51.f;
+} // namespace
 
 void zorynth::CameraManager::Register(Handle<VirtualPoseComponent> virtualPose) {
   if (!virtualPose.IsValid()) {
@@ -43,7 +49,37 @@ void zorynth::CameraManager::Update(sf::Time elapsed) {
     m_hasActive = best.IsValid();
   }
 
-  m_camera.SetPose(ResolveBlendedPose(elapsed));
+  CameraPose pose = ResolveBlendedPose(elapsed);
+  ApplyKick(pose, elapsed);
+  m_camera.SetPose(pose);
+}
+
+void zorynth::CameraManager::Kick(float zoom, float shake, sf::Time duration) {
+  if (zoom < 0.f || shake < 0.f || duration <= sf::Time::Zero) {
+    Fatal("CameraManager::Kick: zoom, shake and duration must be positive");
+  }
+  const bool isStronger =
+      !IsKicking() || zoom + shake >= m_kickZoom + m_kickShake;
+  if (!isStronger) {
+    return;
+  }
+  m_kickZoom = zoom;
+  m_kickShake = shake;
+  m_kickElapsed = sf::Time::Zero;
+  m_kickDuration = duration;
+}
+
+void zorynth::CameraManager::ApplyKick(CameraPose &pose, sf::Time elapsed) {
+  if (!IsKicking()) {
+    return;
+  }
+  m_kickElapsed += elapsed;
+  const float fade = 1.f - std::fmin(1.f, m_kickElapsed / m_kickDuration);
+  const float seconds = m_kickElapsed.asSeconds();
+  pose.Zoom *= 1.f + m_kickZoom * fade;
+  pose.Position += sf::Vector2f(std::sin(seconds * ShakeFrequencyX),
+                                std::cos(seconds * ShakeFrequencyY)) *
+                   (m_kickShake * fade);
 }
 
 zorynth::CameraPose
