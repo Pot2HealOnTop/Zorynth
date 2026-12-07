@@ -31,6 +31,7 @@ public:
 
   int GetCount() const { return m_count; }
   const std::string &GetName(int index) const;
+  bool IsBindable(int index) const;
 
 protected:
   BindingFieldKind BindingField(std::string_view name, std::string &,
@@ -59,10 +60,11 @@ protected:
   }
 
 private:
-  void Add(std::string_view name);
+  void Add(std::string_view name, bool isBindable = false);
 
   AssetManager &m_assets;
   std::string m_names[MaxFields];
+  bool m_isBindable[MaxFields]{};
   int m_count = 0;
 };
 } // namespace zorynth
