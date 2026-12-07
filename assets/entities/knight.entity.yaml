@@ -35,6 +35,7 @@ components:
     base_required_experience: 5
     required_experience_growth: 5
   PlayerExperiencePublisherComponent: {experience: self}
+  RecordLevelOnDeathComponent: {health: self, experience: self}
   SpawnLinkedEntityComponent:
     entity: assets/entities/sword.entity.yaml
     parent: self

@@ -8,7 +8,7 @@ children:
         anchor_min: [0.5, 0.5]
         anchor_max: [0.5, 0.5]
         pivot: [0.5, 0.5]
-        size: [320, 136]
+        size: [320, 192]
         spacing: 24
         children:
           title_slot:
@@ -21,6 +21,16 @@ children:
                 font: assets/fonts/alagard.ttf
                 character_size: 64
                 color: [200, 50, 50]
+                alignment: [0.5, 0.5]
+          reached_level_slot:
+            type: UIElement
+            size: [0, 32]
+            children:
+              reached_level:
+                type: UIText
+                string: {source: run.reached_level, filter: rounded}
+                font: assets/fonts/alagard.ttf
+                character_size: 32
                 alignment: [0.5, 0.5]
           restart:
             type: assets/ui/text_button.ui.yaml
