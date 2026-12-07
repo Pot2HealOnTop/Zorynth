@@ -10,6 +10,10 @@ class World;
 
 class UIWorldView : public UIElement {
 public:
+  static constexpr float ZoomStep = 1.1f;
+  static constexpr float MinZoom = 0.25f;
+  static constexpr float MaxZoom = 8.f;
+
   UIWorldView();
   ~UIWorldView() override;
 
@@ -20,6 +24,9 @@ protected:
   void OnUpdate(const GameContext &context) override;
   void OnCleanUp(const GameContext &context) override;
   void OnRenderOffscreen() override;
+  bool OnPointerPressed(sf::Vector2f point) override;
+  void OnPointerDragged(sf::Vector2f point) override;
+  bool OnScroll(float delta) override;
   void DrawSelf(sf::RenderTarget &target,
                 sf::RenderStates states) const override;
 
@@ -27,6 +34,8 @@ private:
   std::unique_ptr<World> m_world;
   sf::RenderTexture m_texture;
   bool m_hasRendered = false;
+  sf::Vector2f m_pressPoint;
+  sf::Vector2f m_pressCameraPosition;
 };
 } // namespace zorynth
 

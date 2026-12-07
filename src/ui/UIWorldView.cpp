@@ -5,6 +5,7 @@
 #include "ui/UIElementType.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 #include <SFML/Graphics/Sprite.hpp>
+#include <cmath>
 
 namespace {
 REGISTER_UI_ELEMENT(UIWorldView);
@@ -34,6 +35,7 @@ void zorynth::UIWorldView::OnInitialize(const GameContext &context) {
 void zorynth::UIWorldView::OnUpdate(const GameContext &context) {
   GameContext worldContext = CreateViewContext(context, *m_world);
   m_world->Initialize(worldContext);
+  m_world->GetCameras().Update(context.ElapsedTime);
 }
 
 void zorynth::UIWorldView::OnCleanUp(const GameContext &context) {
@@ -57,6 +59,39 @@ void zorynth::UIWorldView::OnRenderOffscreen() {
                                  sf::Vector2f(size)));
   m_texture.display();
   m_hasRendered = true;
+}
+
+bool zorynth::UIWorldView::OnPointerPressed(sf::Vector2f point) {
+  if (m_world == nullptr) {
+    return false;
+  }
+  m_pressPoint = point;
+  m_pressCameraPosition = m_world->GetCameras().GetDefaultPose().Position;
+  return true;
+}
+
+void zorynth::UIWorldView::OnPointerDragged(sf::Vector2f point) {
+  CameraManager &cameras = m_world->GetCameras();
+  CameraPose pose = cameras.GetDefaultPose();
+  pose.Position = m_pressCameraPosition - (point - m_pressPoint) / pose.Zoom;
+  cameras.SetDefaultPose(pose);
+}
+
+bool zorynth::UIWorldView::OnScroll(float delta) {
+  if (m_world == nullptr) {
+    return false;
+  }
+  CameraManager &cameras = m_world->GetCameras();
+  CameraPose pose = cameras.GetDefaultPose();
+  pose.Zoom *= std::pow(ZoomStep, delta);
+  if (pose.Zoom < MinZoom) {
+    pose.Zoom = MinZoom;
+  }
+  if (pose.Zoom > MaxZoom) {
+    pose.Zoom = MaxZoom;
+  }
+  cameras.SetDefaultPose(pose);
+  return true;
 }
 
 void zorynth::UIWorldView::DrawSelf(sf::RenderTarget &target,
