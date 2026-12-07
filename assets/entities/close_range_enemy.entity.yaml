@@ -19,3 +19,4 @@ components:
   MovementComponent: {transform: self, collider: self, max_speed: 150}
   MoveTowardTargetComponent: {movement: self, acceptance_radius: 40}
   HealthComponent: {max_health: 50, health: 50}
+  DestroyOnDeathComponent: {health: self, collider: self}
