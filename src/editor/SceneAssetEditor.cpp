@@ -21,6 +21,7 @@
 #include "ui/UITreeNode.h"
 #include "ui/UITreeView.h"
 #include "ui/UIWorldView.h"
+#include <cmath>
 #include <cstddef>
 #include <cstdio>
 #include <string>
@@ -34,6 +35,7 @@ constexpr std::string_view SceneExtension = ".scene.yaml";
 constexpr std::string_view EditorFolder = "assets/editor/";
 constexpr std::string_view DefaultComponent = "Transform";
 constexpr std::string_view PositionField = "position";
+constexpr std::string_view RotationField = "rotation";
 constexpr std::string_view FolderValue = "true";
 constexpr std::string_view FolderLabelSuffix = "/";
 constexpr std::string_view DebugLabelSuffix = " (debug)";
@@ -256,6 +258,7 @@ void zorynth::SceneAssetEditor::OnUpdate(const GameContext &) {
   RefreshModified();
   SelectPickedEntity();
   ApplyMovedEntity();
+  ApplyRotatedEntity();
   const Handle<UITreeNode> selectedEntity = m_tree.Get().GetSelected();
   if (selectedEntity != m_listedEntityNode) {
     m_listedEntityNode = selectedEntity;
@@ -688,15 +691,11 @@ void zorynth::SceneAssetEditor::SelectPickedEntity() {
   }
 }
 
-void zorynth::SceneAssetEditor::ApplyMovedEntity() {
-  std::string id;
-  sf::Vector2f position;
-  if (!m_preview.Get().ConsumeMovedEntity(id, position)) {
-    return;
-  }
+zorynth::YamlNode zorynth::SceneAssetEditor::FindOrAddTransformDescription(
+    const std::string &id) {
   const int index = FindEntityNodeIndex(id);
   if (index < 0 || !m_entityDescriptions[index].IsMapping()) {
-    return;
+    return {};
   }
   const YamlNode description = m_entityDescriptions[index];
   YamlNode components = description.Find(SceneAsset::ComponentsKey);
@@ -709,8 +708,21 @@ void zorynth::SceneAssetEditor::ApplyMovedEntity() {
     transform = m_document.AddMapping(components, DefaultComponent);
   }
   if (!transform.IsValid() || !transform.IsMapping()) {
-    ShowStatus("Déplacement non enregistré : le Transform de '" + id +
+    ShowStatus("Gizmo non enregistré : le Transform de '" + id +
                "' n'est pas un mapping");
+    return {};
+  }
+  return transform;
+}
+
+void zorynth::SceneAssetEditor::ApplyMovedEntity() {
+  std::string id;
+  sf::Vector2f position;
+  if (!m_preview.Get().ConsumeMovedEntity(id, position)) {
+    return;
+  }
+  const YamlNode transform = FindOrAddTransformDescription(id);
+  if (!transform.IsValid()) {
     return;
   }
   const std::string text = "[" + std::to_string(static_cast<int>(position.x)) +
@@ -720,6 +732,24 @@ void zorynth::SceneAssetEditor::ApplyMovedEntity() {
   m_isModified = true;
   RefreshInspectedComponent();
   ShowStatus("Déplacée, non sauvegardée : " + id);
+}
+
+void zorynth::SceneAssetEditor::ApplyRotatedEntity() {
+  std::string id;
+  sf::Angle rotation;
+  if (!m_preview.Get().ConsumeRotatedEntity(id, rotation)) {
+    return;
+  }
+  const YamlNode transform = FindOrAddTransformDescription(id);
+  if (!transform.IsValid()) {
+    return;
+  }
+  const long degrees = std::lround(rotation.wrapSigned().asDegrees());
+  m_document.SetValueFromText(transform, RotationField,
+                              std::to_string(degrees));
+  m_isModified = true;
+  RefreshInspectedComponent();
+  ShowStatus("Tournée, non sauvegardée : " + id);
 }
 
 void zorynth::SceneAssetEditor::RefreshInspectedComponent() {

@@ -74,7 +74,9 @@ private:
   void Reopen();
   void ShowPreview();
   void SelectPickedEntity();
+  YamlNode FindOrAddTransformDescription(const std::string &id);
   void ApplyMovedEntity();
+  void ApplyRotatedEntity();
   void RefreshInspectedComponent();
   void RefreshModified();
   void RequestOpen(std::string_view path);
