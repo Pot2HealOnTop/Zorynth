@@ -50,10 +50,31 @@ children:
     anchor_min: [1, 0]
     anchor_max: [1, 1]
     pivot: [1, 0]
-    position: [-8, 48]
-    size: [392, -88]
+    position: [-8, 84]
+    size: [392, -124]
     font: assets/fonts/roboto_regular.ttf
     label_width: 130
+  component_tools:
+    type: UIElement
+    anchor_min: [1, 0]
+    anchor_max: [1, 0]
+    pivot: [1, 0]
+    position: [-8, 48]
+    size: [392, 28]
+    children:
+      component_type:
+        type: UITextField
+        anchor_max: [0.6, 1]
+        size: [-4, 0]
+        font: assets/fonts/roboto_regular.ttf
+        character_size: 14
+        string: "Transform"
+      add_component:
+        type: assets/editor/editor_button.ui.yaml
+        anchor_min: [0.6, 0]
+        anchor_max: [1, 1]
+        children:
+          label: {string: "Ajouter"}
   save:
     type: assets/editor/editor_button.ui.yaml
     anchor_min: [1, 0]

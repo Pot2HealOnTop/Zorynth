@@ -34,6 +34,7 @@ public:
 
   bool Open(std::string_view path);
   bool Save();
+  bool AddComponent(std::string_view type);
   bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
@@ -55,6 +56,8 @@ private:
   void AddComponentNodes(Handle<UITreeNode> rootNode, YamlNode root,
                          std::string_view key, std::string_view labelSuffix);
   void ClearTree();
+  void RebuildTree();
+  int FindComponentNodeIndex(std::string_view type) const;
   void InspectSelection();
   void InspectComponent(int index);
   void RefreshModified();
@@ -69,9 +72,12 @@ private:
   Handle<UITreeView> m_tree;
   Handle<UIInspector> m_inspector;
   Handle<UIButton> m_saveButton;
+  Handle<UITextField> m_componentType;
+  Handle<UIButton> m_addComponentButton;
   Handle<UITreeNode> m_inspectedNode;
   Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
   YamlNode m_componentFields[MaxTreeNodes]{};
+  std::string m_componentNames[MaxTreeNodes];
   const ComponentType *m_componentTypes[MaxTreeNodes]{};
   int m_treeNodeCount = 0;
   AssetManager *m_assets = nullptr;
