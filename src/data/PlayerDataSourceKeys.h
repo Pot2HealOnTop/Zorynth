@@ -10,6 +10,13 @@ inline constexpr DataSourceKey<float> PlayerHealth{"player.health"};
 inline constexpr DataSourceKey<float> PlayerMaxHealth{"player.max_health"};
 inline constexpr FilteredDataSourceKey<float, float, float> PlayerHealthRatio{
     "player.health_ratio", ComputeRatio, PlayerHealth, PlayerMaxHealth};
+inline constexpr DataSourceKey<float> PlayerLevel{"player.level"};
+inline constexpr DataSourceKey<float> PlayerExperience{"player.experience"};
+inline constexpr DataSourceKey<float> PlayerRequiredExperience{
+    "player.required_experience"};
+inline constexpr FilteredDataSourceKey<float, float, float>
+    PlayerExperienceRatio{"player.experience_ratio", ComputeRatio,
+                          PlayerExperience, PlayerRequiredExperience};
 } // namespace zorynth
 
 #endif // __PLAYER_DATA_SOURCE_KEYS
