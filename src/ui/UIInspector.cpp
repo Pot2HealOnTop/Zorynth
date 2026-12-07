@@ -4,6 +4,7 @@
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "data/DataSourceDeclaration.h"
+#include "data/DataSourceFilter.h"
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
 #include "ui/UISourceList.h"
@@ -13,6 +14,18 @@
 
 namespace {
 REGISTER_UI_ELEMENT(UIInspector);
+
+constexpr char FilterSeparatorCharacter = '|';
+
+std::string_view TrimSpaces(std::string_view text) {
+  while (!text.empty() && text.front() == ' ') {
+    text.remove_prefix(1);
+  }
+  while (!text.empty() && text.back() == ' ') {
+    text.remove_suffix(1);
+  }
+  return text;
+}
 } // namespace
 
 void zorynth::UIInspector::Describe(FieldVisitor &visitor) {
@@ -254,28 +267,50 @@ bool zorynth::UIInspector::ApplyText(int index, const std::string &text) {
   return m_document->SetValueFromText(m_mapping, m_fieldNames[index], text);
 }
 
-bool zorynth::UIInspector::ApplySource(int index,
-                                       const std::string &sourceName) {
+bool zorynth::UIInspector::ApplySource(int index, const std::string &text) {
+  const std::size_t separator = text.find(FilterSeparatorCharacter);
+  const std::string sourceName(
+      TrimSpaces(std::string_view(text).substr(0, separator)));
+  const std::string filterName(
+      separator == std::string::npos
+          ? std::string_view()
+          : TrimSpaces(std::string_view(text).substr(separator + 1)));
   if (!DataSourceDeclaration::IsValidName(sourceName)) {
     return false;
   }
-  const std::string &name = m_fieldNames[index];
-  const YamlNode value = m_mapping.Find(name);
-  if (!FindSourceName(name).empty()) {
-    m_document->SetScalarValue(value, SourceKey, sourceName);
-    return true;
+  if (!filterName.empty() && DataSourceFilter::Find(filterName) == nullptr) {
+    return false;
   }
-  return m_document->SetValueFromText(
-      m_mapping, name, "{" + std::string(SourceKey) + ": " + sourceName + "}");
+  const std::string &name = m_fieldNames[index];
+  if (FindSourceName(name).empty()) {
+    std::string binding = "{" + std::string(SourceKey) + ": " + sourceName;
+    if (!filterName.empty()) {
+      binding += ", " + std::string(FilterKey) + ": " + filterName;
+    }
+    return m_document->SetValueFromText(m_mapping, name, binding + "}");
+  }
+  const YamlNode value = m_mapping.Find(name);
+  m_document->SetScalarValue(value, SourceKey, sourceName);
+  if (filterName.empty()) {
+    m_document->RemoveKey(value, FilterKey);
+  } else {
+    m_document->SetScalarValue(value, FilterKey, filterName);
+  }
+  return true;
 }
 
 std::string zorynth::UIInspector::FormatRowText(int index) const {
-  return m_isSourceMode[index] ? FindSourceName(m_fieldNames[index])
+  return m_isSourceMode[index] ? FormatSource(m_fieldNames[index])
                                : FormatValue(m_fieldNames[index]);
 }
 
 std::string
 zorynth::UIInspector::FindSourceName(const std::string &name) const {
+  return FindBindingValue(name, SourceKey);
+}
+
+std::string zorynth::UIInspector::FindBindingValue(const std::string &name,
+                                                   std::string_view key) const {
   if (!m_mapping.IsValid()) {
     return {};
   }
@@ -283,11 +318,19 @@ zorynth::UIInspector::FindSourceName(const std::string &name) const {
   if (!value.IsValid() || !value.IsMapping()) {
     return {};
   }
-  const YamlNode source = value.Find(SourceKey);
-  if (!source.IsValid() || !source.IsScalar()) {
+  const YamlNode binding = value.Find(key);
+  if (!binding.IsValid() || !binding.IsScalar()) {
     return {};
   }
-  return std::string(source.GetScalar());
+  return std::string(binding.GetScalar());
+}
+
+std::string zorynth::UIInspector::FormatSource(const std::string &name) const {
+  const std::string filterName = FindBindingValue(name, FilterKey);
+  if (filterName.empty()) {
+    return FindSourceName(name);
+  }
+  return FindSourceName(name) + std::string(FilterSeparator) + filterName;
 }
 
 std::string zorynth::UIInspector::FormatValue(const std::string &name) const {
