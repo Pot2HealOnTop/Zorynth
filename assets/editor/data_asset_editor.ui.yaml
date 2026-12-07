@@ -1,0 +1,48 @@
+type: DataAssetEditor
+children:
+  sidebar:
+    type: UIPanel
+    anchor_max: [0, 1]
+    size: [280, 0]
+    background_color: [25, 25, 32]
+    children:
+      search:
+        type: UITextField
+        anchor_max: [1, 0]
+        position: [8, 8]
+        size: [-16, 28]
+        font: assets/fonts/roboto_regular.ttf
+        character_size: 14
+      asset_list:
+        type: EditorAssetList
+        horizontal_scroll: true
+        anchor_max: [1, 1]
+        position: [0, 44]
+        size: [0, -44]
+        padding: 8
+        spacing: 4
+  title:
+    type: UIText
+    anchor_max: [1, 0]
+    position: [296, 8]
+    size: [-440, 32]
+    font: assets/fonts/roboto_bold.ttf
+    character_size: 20
+    alignment: [0, 0.5]
+  status:
+    type: UIText
+    anchor_min: [0, 1]
+    anchor_max: [1, 1]
+    pivot: [0, 1]
+    position: [296, -8]
+    size: [-304, 24]
+    font: assets/fonts/roboto_regular.ttf
+    color: [230, 120, 100]
+    alignment: [0, 0.5]
+  inspector:
+    type: UIInspector
+    anchor_max: [1, 1]
+    position: [296, 48]
+    size: [-304, -88]
+    font: assets/fonts/roboto_regular.ttf
+    label_width: 180
