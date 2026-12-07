@@ -34,6 +34,8 @@ public:
   Handle<const ColliderComponent> GetCollider() const { return m_collider; }
 
   void AddMoveInput(sf::Vector2f input);
+  void AddImpulse(sf::Vector2f impulse);
+  bool IsStaggered() const { return m_isStaggered; }
   sf::Vector2f GetMoveInput() const { return m_moveInput; }
   sf::Vector2f GetVelocity() const { return m_velocity; }
 
@@ -55,6 +57,7 @@ private:
   void Accelerate(sf::Vector2f direction, float deltaSeconds);
   void ApplyFriction(float deltaSeconds);
   void ClampVelocity();
+  void RecoverFromStagger(float deltaSeconds);
   bool IsDrivenByCollider() const;
 
   Handle<Transform> m_transform;
@@ -65,6 +68,7 @@ private:
   float m_maxSpeed = DefaultMaxSpeed;
   float m_friction = DefaultFriction;
   float m_stopThreshold = DefaultStopThreshold;
+  bool m_isStaggered = false;
 };
 } // namespace zorynth
 
