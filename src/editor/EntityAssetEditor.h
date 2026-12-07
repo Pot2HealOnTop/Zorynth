@@ -1,6 +1,7 @@
 #ifndef __ENTITY_ASSET_EDITOR
 #define __ENTITY_ASSET_EDITOR
 
+#include "core/Fatal.h"
 #include "core/Handle.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
@@ -22,7 +23,9 @@ class UITreeView;
 class World;
 struct ComponentType;
 
-class EntityAssetEditor : public UIElement, public IUIButtonListener {
+class EntityAssetEditor : public UIElement,
+                          public IUIButtonListener,
+                          public FatalListener {
 public:
   static constexpr int MaxTreeNodes = static_cast<int>(MaxChildren);
 
@@ -30,11 +33,14 @@ public:
   ~EntityAssetEditor() override;
 
   bool Open(std::string_view path);
+  bool Save();
+  bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
   YamlDocument &GetDocument() { return m_document; }
 
   void OnButtonPressed(UIButton &button) override;
+  void OnFatal() override;
 
 protected:
   void OnInitialize(const GameContext &context) override;
@@ -52,6 +58,9 @@ private:
   void InspectSelection();
   void InspectComponent(int index);
   void RefreshModified();
+  void Reopen();
+  void RequestOpen(std::string_view path);
+  int FindSelectedNodeIndex() const;
 
   Handle<EditorAssetList> m_assetList;
   Handle<UITextField> m_search;
@@ -59,6 +68,7 @@ private:
   Handle<UIText> m_status;
   Handle<UITreeView> m_tree;
   Handle<UIInspector> m_inspector;
+  Handle<UIButton> m_saveButton;
   Handle<UITreeNode> m_inspectedNode;
   Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
   YamlNode m_componentFields[MaxTreeNodes]{};
@@ -69,6 +79,8 @@ private:
   Handle<Entity> m_describedEntity;
   YamlDocument m_document;
   std::string m_openedPath;
+  bool m_isModified = false;
+  std::string m_discardConfirmationPath;
 };
 } // namespace zorynth
 
