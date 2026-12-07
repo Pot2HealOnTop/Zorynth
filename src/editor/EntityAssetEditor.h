@@ -30,6 +30,8 @@ public:
   ~EntityAssetEditor() override;
 
   bool Open(std::string_view path);
+  bool Save();
+  bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
   YamlDocument &GetDocument() { return m_document; }
@@ -52,6 +54,8 @@ private:
   void InspectSelection();
   void InspectComponent(int index);
   void RefreshModified();
+  void Reopen();
+  int FindSelectedNodeIndex() const;
 
   Handle<EditorAssetList> m_assetList;
   Handle<UITextField> m_search;
@@ -59,6 +63,7 @@ private:
   Handle<UIText> m_status;
   Handle<UITreeView> m_tree;
   Handle<UIInspector> m_inspector;
+  Handle<UIButton> m_saveButton;
   Handle<UITreeNode> m_inspectedNode;
   Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
   YamlNode m_componentFields[MaxTreeNodes]{};
@@ -69,6 +74,7 @@ private:
   Handle<Entity> m_describedEntity;
   YamlDocument m_document;
   std::string m_openedPath;
+  bool m_isModified = false;
 };
 } // namespace zorynth
 

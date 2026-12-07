@@ -9,7 +9,9 @@
 #include "core/GameContext.h"
 #include "core/World.h"
 #include "editor/EditorAssetList.h"
+#include "editor/EditorFiles.h"
 #include "generated/AssetCatalog.h"
+#include "ui/UIButton.h"
 #include "ui/UIElementType.h"
 #include "ui/UIInspector.h"
 #include "ui/UIText.h"
@@ -42,13 +44,45 @@ bool zorynth::EntityAssetEditor::Open(std::string_view path) {
     return false;
   }
   m_openedPath = path;
+  m_inspector.Get().ConsumeChange();
+  m_isModified = false;
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
   BuildTree();
   return true;
 }
 
+bool zorynth::EntityAssetEditor::Save() {
+  RefreshModified();
+  if (!IsOpen()) {
+    ShowStatus("Aucune entity ouverte à sauvegarder");
+    return false;
+  }
+  std::string original;
+  if (!ReadFile(m_openedPath, original)) {
+    ShowStatus("Sauvegarde impossible : '" + m_openedPath + "' illisible");
+    return false;
+  }
+  if (!m_document.TrySave(m_openedPath)) {
+    ShowStatus(m_document.GetError());
+    return false;
+  }
+  std::string error;
+  if (!ValidateAssets(error)) {
+    WriteFile(m_openedPath, original);
+    ShowStatus("Sauvegarde annulée, entity invalide : " + error);
+    return false;
+  }
+  Reopen();
+  ShowStatus("Sauvegardé");
+  return true;
+}
+
 void zorynth::EntityAssetEditor::OnButtonPressed(UIButton &button) {
+  if (&button == &m_saveButton.Get()) {
+    Save();
+    return;
+  }
   const std::string_view path = m_assetList.Get().FindPath(button);
   if (!path.empty()) {
     Open(path);
@@ -62,6 +96,8 @@ void zorynth::EntityAssetEditor::OnInitialize(const GameContext &context) {
   m_status = FindPart<UIText>("status");
   m_tree = FindPart<UITreeView>("tree");
   m_inspector = FindPart<UIInspector>("inspector");
+  m_saveButton = FindPart<UIButton>("save");
+  m_saveButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_assets = &context.Assets;
   m_describeWorld = std::make_unique<World>(context.Assets);
   m_describedEntity = m_describeWorld->Spawn();
@@ -206,6 +242,26 @@ void zorynth::EntityAssetEditor::InspectComponent(int index) {
 
 void zorynth::EntityAssetEditor::RefreshModified() {
   if (m_inspector.Get().ConsumeChange()) {
+    m_isModified = true;
     ShowStatus("Modifié, non sauvegardé");
   }
+}
+
+void zorynth::EntityAssetEditor::Reopen() {
+  const int selectedIndex = FindSelectedNodeIndex();
+  const std::string path = m_openedPath;
+  if (!Open(path) || selectedIndex < 0 || selectedIndex >= m_treeNodeCount) {
+    return;
+  }
+  m_tree.Get().Select(m_treeNodes[selectedIndex]);
+}
+
+int zorynth::EntityAssetEditor::FindSelectedNodeIndex() const {
+  const Handle<UITreeNode> selected = m_tree.Get().GetSelected();
+  for (int index = 0; index < m_treeNodeCount; index++) {
+    if (m_treeNodes[index] == selected) {
+      return index;
+    }
+  }
+  return -1;
 }
