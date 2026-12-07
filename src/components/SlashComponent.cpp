@@ -166,7 +166,7 @@ void zorynth::SlashComponent::HitTargetsInArc() {
         (AngleOf(sensor.GetTargetPosition(index) - center) - m_startAngle)
             .wrapUnsigned();
     if (delta <= m_arc) {
-      m_damage->Apply(entity.Get().GetComponent<HealthComponent>());
+      m_damage->Apply(entity.Get().GetComponent<HealthComponent>(), {});
     }
   }
 }

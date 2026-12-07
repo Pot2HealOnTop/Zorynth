@@ -9,7 +9,7 @@ class DirectDamage : public Damage {
 public:
   DirectDamage() = default;
   explicit DirectDamage(float amount) : m_amount(amount) {}
-  virtual bool Apply(Handle<HealthComponent> health);
+  bool Apply(Handle<HealthComponent> health, sf::Vector2f direction) override;
   void Describe(FieldVisitor &visitor) override;
 
   float GetAmount() const;

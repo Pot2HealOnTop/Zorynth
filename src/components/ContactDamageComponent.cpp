@@ -36,7 +36,7 @@ void zorynth::ContactDamageComponent::Update(const GameContext &context) {
     contact.Timer += elapsed;
     if (contact.Timer >= m_interval) {
       contact.Timer -= m_interval;
-      m_damage->Apply(contact.Health);
+      m_damage->Apply(contact.Health, {});
     }
   }
 }
@@ -58,7 +58,7 @@ void zorynth::ContactDamageComponent::OnHit(const CollisionEvent &event) {
   if (!health.IsValid() || m_contactCount >= MaxContacts) {
     return;
   }
-  m_damage->Apply(health);
+  m_damage->Apply(health, {});
   m_contacts[m_contactCount] = {health, 0.f};
   m_contactCount++;
 }
