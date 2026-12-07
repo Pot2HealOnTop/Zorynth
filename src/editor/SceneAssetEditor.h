@@ -77,6 +77,7 @@ private:
   YamlNode FindOrAddTransformDescription(const std::string &id);
   void ApplyMovedEntity();
   void ApplyRotatedEntity();
+  void ApplyScaledEntity();
   void RefreshInspectedComponent();
   void RefreshModified();
   void RequestOpen(std::string_view path);
