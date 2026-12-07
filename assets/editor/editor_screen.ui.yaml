@@ -8,3 +8,5 @@ children:
         type: assets/editor/ui_asset_editor.ui.yaml
       entity:
         type: assets/editor/entity_asset_editor.ui.yaml
+      scene:
+        type: assets/editor/scene_asset_editor.ui.yaml
