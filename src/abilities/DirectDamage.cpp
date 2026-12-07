@@ -9,7 +9,7 @@ void zorynth::DirectDamage::SetAmount(float amount) { m_amount = amount; }
 float zorynth::DirectDamage::GetAmount() const { return m_amount; }
 
 bool zorynth::DirectDamage::Apply(Handle<HealthComponent> health) {
-  if (!health.IsValid()) {
+  if (!health.IsValid() || health.Get().IsDead()) {
     return false;
   }
 
