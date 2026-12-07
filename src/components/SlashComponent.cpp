@@ -14,6 +14,10 @@ sf::Angle AngleOf(sf::Vector2f direction) {
   return direction == sf::Vector2f{} ? sf::Angle::Zero : direction.angle();
 }
 
+sf::Vector2f NormalizedOrZero(sf::Vector2f vector) {
+  return vector == sf::Vector2f{} ? vector : vector.normalized();
+}
+
 REGISTER_COMPONENT(SlashComponent);
 } // namespace
 
@@ -162,11 +166,11 @@ void zorynth::SlashComponent::HitTargetsInArc() {
     if (!entity.IsValid()) {
       continue;
     }
-    const sf::Angle delta =
-        (AngleOf(sensor.GetTargetPosition(index) - center) - m_startAngle)
-            .wrapUnsigned();
+    const sf::Vector2f toTarget = sensor.GetTargetPosition(index) - center;
+    const sf::Angle delta = (AngleOf(toTarget) - m_startAngle).wrapUnsigned();
     if (delta <= m_arc) {
-      m_damage->Apply(entity.Get().GetComponent<HealthComponent>());
+      m_damage->Apply(entity.Get().GetComponent<HealthComponent>(),
+                      NormalizedOrZero(toTarget));
     }
   }
 }

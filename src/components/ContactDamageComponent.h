@@ -50,6 +50,7 @@ private:
   };
 
   void RemoveContact(int index);
+  sf::Vector2f DirectionToward(Handle<HealthComponent> health) const;
 
   Handle<ColliderComponent> m_collider;
   physics::CollisionChannel m_targetChannel = physics::CollisionChannel::World;
