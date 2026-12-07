@@ -20,6 +20,11 @@ components:
   MoveTowardTargetComponent: {movement: self, acceptance_radius: 40}
   HealthComponent: {max_health: 50, health: 50, invincibility_duration: 0.15}
   DestroyOnDeathComponent: {health: self, collider: self}
+  HitFlashComponent:
+    health: self
+    sprite: self
+    color: [255, 120, 120]
+    duration: 0.08
   SpawnOnDeathComponent:
     health: self
     transform: self
