@@ -1,5 +1,6 @@
 #include "components/ContactDamageComponent.h"
 #include "components/ColliderComponent.h"
+#include "components/Transform.h"
 #include "core/ComponentType.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
@@ -36,7 +37,7 @@ void zorynth::ContactDamageComponent::Update(const GameContext &context) {
     contact.Timer += elapsed;
     if (contact.Timer >= m_interval) {
       contact.Timer -= m_interval;
-      m_damage->Apply(contact.Health, {});
+      m_damage->Apply(contact.Health, DirectionToward(contact.Health));
     }
   }
 }
@@ -58,7 +59,7 @@ void zorynth::ContactDamageComponent::OnHit(const CollisionEvent &event) {
   if (!health.IsValid() || m_contactCount >= MaxContacts) {
     return;
   }
-  m_damage->Apply(health, {});
+  m_damage->Apply(health, DirectionToward(health));
   m_contacts[m_contactCount] = {health, 0.f};
   m_contactCount++;
 }
@@ -99,4 +100,20 @@ void zorynth::ContactDamageComponent::Describe(FieldVisitor &visitor) {
   float interval = m_interval;
   visitor.Field("interval", interval);
   SetInterval(interval);
+}
+
+sf::Vector2f zorynth::ContactDamageComponent::DirectionToward(
+    Handle<HealthComponent> health) const {
+  if (!m_collider.IsValid() || !health.IsValid()) {
+    return {};
+  }
+  const Handle<const Transform> self = m_collider.Get().GetTransform();
+  const Handle<Transform> target =
+      health.Get().GetOwner().Get().GetComponent<Transform>();
+  if (!self.IsValid() || !target.IsValid()) {
+    return {};
+  }
+  const sf::Vector2f toTarget =
+      target.Get().GetPosition() - self.Get().GetPosition();
+  return toTarget == sf::Vector2f{} ? toTarget : toTarget.normalized();
 }
