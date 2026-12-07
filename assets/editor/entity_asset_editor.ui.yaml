@@ -61,6 +61,17 @@ children:
     font: assets/fonts/roboto_regular.ttf
     color: [230, 120, 100]
     alignment: [0, 0.5]
+  preview_frame:
+    type: UIPanel
+    position: [296, 48]
+    size: [-704, -88]
+    outline_color: [70, 70, 90]
+    outline_thickness: 1
+    clip_children: true
+    children:
+      preview:
+        type: UIWorldView
+        show_debug: true
   inspector:
     type: UIInspector
     anchor_min: [1, 0]
