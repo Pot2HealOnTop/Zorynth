@@ -21,9 +21,12 @@ public:
 
   float GetHealthPercentage() const;
 
+  bool IsDead() const { return m_isDead; }
+
 private:
   float m_health;
   float m_maxHealth;
+  bool m_isDead = false;
 };
 } // namespace zorynth
 
