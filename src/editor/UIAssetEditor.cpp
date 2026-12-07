@@ -1,4 +1,5 @@
 #include "editor/UIAssetEditor.h"
+#include "assets/AssetDeclaration.h"
 #include "assets/AssetManager.h"
 #include "assets/SoftAsset.h"
 #include "assets/UIAsset.h"
@@ -63,21 +64,6 @@ constexpr std::string_view NewElementContent = "type: UIElement\n";
 
 constexpr int NoParentIndex = -1;
 
-bool IsValidAssetName(std::string_view name) {
-  if (name.empty()) {
-    return false;
-  }
-  for (std::size_t index = 0; index < name.size(); index++) {
-    const char character = name[index];
-    const bool isAllowed = (character >= 'a' && character <= 'z') ||
-                           (character >= '0' && character <= '9') ||
-                           character == '_';
-    if (!isAllowed) {
-      return false;
-    }
-  }
-  return true;
-}
 std::string ListValueTypeNames() {
   std::string names;
   for (int index = 0; index < zorynth::DataSourceValueType::GetCount();
