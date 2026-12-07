@@ -5,11 +5,13 @@
 
 namespace zorynth {
 class HealthComponent;
+struct DamageEvent;
 
 class IHealthListener {
 public:
   virtual ~IHealthListener() = default;
 
+  virtual void OnDamaged(Handle<HealthComponent>, const DamageEvent &) {}
   virtual void OnDeath(Handle<HealthComponent>) {}
 };
 } // namespace zorynth

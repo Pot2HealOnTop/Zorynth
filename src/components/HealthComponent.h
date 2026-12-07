@@ -5,9 +5,11 @@
 #include "core/Handle.h"
 
 namespace zorynth {
+struct DamageEvent;
+
 class HealthComponent : public Component {
 public:
-  static constexpr int MaxListeners = 4;
+  static constexpr int MaxListeners = 8;
 
   HealthComponent(Handle<Entity> owner);
 
@@ -24,12 +26,17 @@ public:
 
   float GetHealthPercentage() const;
 
+  bool TakeDamage(const DamageEvent &event);
+
   bool IsDead() const { return m_isDead; }
 
   void Subscribe(Handle<ZObject> listener);
   void Unsubscribe(Handle<ZObject> listener);
 
 private:
+  bool ChangeHealth(float health);
+  int CopyListeners(Handle<ZObject> (&listeners)[MaxListeners]) const;
+  void NotifyDamaged(const DamageEvent &event);
   void NotifyDeath();
 
   float m_health;
