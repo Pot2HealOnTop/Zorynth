@@ -34,6 +34,7 @@ public:
 
   bool Open(std::string_view path);
   bool Save();
+  bool CreateEntity(std::string_view name);
   bool AddComponent(std::string_view type);
   bool RemoveSelectedComponent();
   bool IsModified() const { return m_isModified; }
@@ -68,6 +69,8 @@ private:
 
   Handle<EditorAssetList> m_assetList;
   Handle<UITextField> m_search;
+  Handle<UITextField> m_newEntityName;
+  Handle<UIButton> m_newEntityButton;
   Handle<UIText> m_title;
   Handle<UIText> m_status;
   Handle<UITreeView> m_tree;

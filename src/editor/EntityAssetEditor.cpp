@@ -1,4 +1,5 @@
 #include "editor/EntityAssetEditor.h"
+#include "assets/AssetDeclaration.h"
 #include "assets/AssetManager.h"
 #include "assets/ComponentLayers.h"
 #include "assets/EntityAsset.h"
@@ -20,7 +21,9 @@
 #include "ui/UITreeView.h"
 #include <cstddef>
 #include <cstdio>
+#include <filesystem>
 #include <string>
+#include <system_error>
 
 namespace {
 REGISTER_UI_ELEMENT(EntityAssetEditor);
@@ -31,6 +34,8 @@ constexpr std::string_view EntityExtension = ".entity.yaml";
 constexpr std::string_view RootLabel = "racine";
 constexpr std::string_view DebugLabelSuffix = " (debug)";
 constexpr std::string_view BackupExtension = ".backup";
+constexpr std::string_view EntityFolder = "assets/entities/";
+constexpr std::string_view NewEntityContent = "components:\n  Transform: {}\n";
 
 void RemoveGroupIfEmpty(zorynth::YamlDocument &document, zorynth::YamlNode root,
                         std::string_view key) {
@@ -97,9 +102,46 @@ bool zorynth::EntityAssetEditor::Save() {
   return true;
 }
 
+bool zorynth::EntityAssetEditor::CreateEntity(std::string_view name) {
+  if (!IsValidAssetName(name)) {
+    ShowStatus("Nom invalide : minuscules, chiffres et _ uniquement");
+    return false;
+  }
+  const std::string path = std::string(EntityFolder) + std::string(name) +
+                           std::string(EntityExtension);
+  std::error_code existsError;
+  if (std::filesystem::exists(path, existsError) ||
+      !m_assets->FindByPath<EntityAsset>(path).GetKey().IsNull()) {
+    ShowStatus("'" + path + "' existe déjà");
+    return false;
+  }
+  if (m_assetList.Get().IsFull()) {
+    ShowStatus("Trop d'entity assets listés : création impossible");
+    return false;
+  }
+  if (!WriteFile(path, std::string(NewEntityContent))) {
+    ShowStatus("Création impossible : '" + path + "' non inscriptible");
+    return false;
+  }
+  const SoftAsset<EntityAsset> asset =
+      m_assets->RegisterFile<EntityAsset>(path);
+  m_assetList.Get().AddAsset(m_assets->GetPath(asset.GetKey()), *m_assets,
+                             HandleOf<ZObject>(*this));
+  m_search.Get().SetString("");
+  RequestOpen(path);
+  if (IsOpen() && m_openedPath == path) {
+    ShowStatus("Créée : " + path);
+  }
+  return true;
+}
+
 void zorynth::EntityAssetEditor::OnButtonPressed(UIButton &button) {
   if (&button == &m_saveButton.Get()) {
     Save();
+    return;
+  }
+  if (&button == &m_newEntityButton.Get()) {
+    CreateEntity(m_newEntityName.Get().GetTypedString());
     return;
   }
   if (&button == &m_addComponentButton.Get()) {
@@ -137,6 +179,9 @@ void zorynth::EntityAssetEditor::OnFatal() {
 void zorynth::EntityAssetEditor::OnInitialize(const GameContext &context) {
   m_assetList = FindPart<EditorAssetList>("asset_list");
   m_search = FindPart<UITextField>("search");
+  m_newEntityName = FindPart<UITextField>("new_entity_name");
+  m_newEntityButton = FindPart<UIButton>("new_entity");
+  m_newEntityButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_title = FindPart<UIText>("title");
   m_status = FindPart<UIText>("status");
   m_tree = FindPart<UITreeView>("tree");
