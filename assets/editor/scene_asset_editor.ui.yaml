@@ -45,3 +45,40 @@ children:
     font: assets/fonts/roboto_regular.ttf
     color: [230, 120, 100]
     alignment: [0, 0.5]
+  entity_tools:
+    type: UIElement
+    anchor_min: [1, 0]
+    anchor_max: [1, 0]
+    pivot: [1, 0]
+    position: [-8, 48]
+    size: [392, 60]
+    children:
+      entity_id:
+        type: UITextField
+        anchor_max: [0.4, 0]
+        size: [-4, 28]
+        font: assets/fonts/roboto_regular.ttf
+        character_size: 14
+        string: "nouvelle_entite"
+      entity_asset:
+        type: UITextField
+        anchor_min: [0.4, 0]
+        anchor_max: [1, 0]
+        size: [0, 28]
+        font: assets/fonts/roboto_regular.ttf
+        character_size: 14
+      add_entity:
+        type: assets/editor/editor_button.ui.yaml
+        anchor_max: [0.5, 0]
+        position: [0, 32]
+        size: [-4, 28]
+        children:
+          label: {string: "Ajouter"}
+      remove_entity:
+        type: assets/editor/editor_button.ui.yaml
+        anchor_min: [0.5, 0]
+        anchor_max: [1, 0]
+        position: [4, 32]
+        size: [-4, 28]
+        children:
+          label: {string: "Supprimer"}

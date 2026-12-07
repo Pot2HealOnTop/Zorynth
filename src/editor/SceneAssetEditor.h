@@ -1,6 +1,7 @@
 #ifndef __SCENE_ASSET_EDITOR
 #define __SCENE_ASSET_EDITOR
 
+#include "assets/SceneAsset.h"
 #include "core/Handle.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
@@ -19,7 +20,11 @@ class UITreeView;
 
 class SceneAssetEditor : public UIElement, public IUIButtonListener {
 public:
+  static constexpr int MaxTreeNodes = SceneAsset::MaxEntities;
+
   bool Open(std::string_view path);
+  bool AddEntity(std::string_view id, std::string_view assetPath);
+  bool RemoveSelectedEntity();
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
 
@@ -35,6 +40,10 @@ private:
   bool ListAsset(std::string_view path, AssetManager &assets);
   void ShowStatus(std::string_view message);
   void BuildTree();
+  void ClearTree();
+  void RebuildTree();
+  int FindEntityNodeIndex(std::string_view id) const;
+  int FindSelectedNodeIndex() const;
   bool AddEntityNodes(Handle<UITreeNode> parent, YamlNode entities);
   Handle<UITreeNode> AddNode(Handle<UITreeNode> parent, std::string_view label);
 
@@ -43,6 +52,15 @@ private:
   Handle<UIText> m_title;
   Handle<UIText> m_status;
   Handle<UITreeView> m_tree;
+  Handle<UITextField> m_entityId;
+  Handle<UITextField> m_entityAsset;
+  Handle<UIButton> m_addEntityButton;
+  Handle<UIButton> m_removeEntityButton;
+  Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
+  std::string m_entityIds[MaxTreeNodes];
+  YamlNode m_entityGroups[MaxTreeNodes]{};
+  int m_treeNodeCount = 0;
+  AssetManager *m_assets = nullptr;
   YamlDocument m_document;
   std::string m_openedPath;
 };
