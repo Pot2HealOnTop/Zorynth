@@ -24,6 +24,7 @@ public:
 
   bool Open(std::string_view path);
   bool AddEntity(std::string_view id, std::string_view assetPath);
+  bool AddFolder(std::string_view id);
   bool RemoveSelectedEntity();
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
@@ -43,6 +44,9 @@ private:
   void ClearTree();
   void RebuildTree();
   int FindEntityNodeIndex(std::string_view id) const;
+  bool CheckNewId(std::string_view id);
+  YamlNode FindTargetGroup();
+  void SelectAdded(std::string_view id, std::string_view message);
   int FindSelectedNodeIndex() const;
   bool AddEntityNodes(Handle<UITreeNode> parent, YamlNode entities);
   Handle<UITreeNode> AddNode(Handle<UITreeNode> parent, std::string_view label);
@@ -55,10 +59,13 @@ private:
   Handle<UITextField> m_entityId;
   Handle<UITextField> m_entityAsset;
   Handle<UIButton> m_addEntityButton;
+  Handle<UIButton> m_addFolderButton;
   Handle<UIButton> m_removeEntityButton;
   Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
   std::string m_entityIds[MaxTreeNodes];
   YamlNode m_entityGroups[MaxTreeNodes]{};
+  YamlNode m_entityDescriptions[MaxTreeNodes]{};
+  bool m_isFolder[MaxTreeNodes]{};
   int m_treeNodeCount = 0;
   AssetManager *m_assets = nullptr;
   YamlDocument m_document;

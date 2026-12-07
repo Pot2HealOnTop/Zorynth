@@ -69,16 +69,24 @@ children:
         character_size: 14
       add_entity:
         type: assets/editor/editor_button.ui.yaml
-        anchor_max: [0.5, 0]
+        anchor_max: [0.34, 0]
         position: [0, 32]
         size: [-4, 28]
         children:
           label: {string: "Ajouter"}
+      add_folder:
+        type: assets/editor/editor_button.ui.yaml
+        anchor_min: [0.34, 0]
+        anchor_max: [0.67, 0]
+        position: [0, 32]
+        size: [-4, 28]
+        children:
+          label: {string: "Dossier"}
       remove_entity:
         type: assets/editor/editor_button.ui.yaml
-        anchor_min: [0.5, 0]
+        anchor_min: [0.67, 0]
         anchor_max: [1, 0]
-        position: [4, 32]
-        size: [-4, 28]
+        position: [0, 32]
+        size: [0, 28]
         children:
           label: {string: "Supprimer"}

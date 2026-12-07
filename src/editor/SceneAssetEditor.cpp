@@ -24,6 +24,8 @@ constexpr std::string_view NoAssetTitle = "Aucune scène ouverte";
 constexpr std::string_view AssetFolder = "assets";
 constexpr std::string_view SceneExtension = ".scene.yaml";
 constexpr std::string_view DefaultComponent = "Transform";
+constexpr std::string_view FolderValue = "true";
+constexpr std::string_view FolderLabelSuffix = "/";
 
 bool HasEntityId(zorynth::YamlNode entities, std::string_view id) {
   if (!entities.IsValid() || !entities.IsMapping()) {
@@ -60,12 +62,7 @@ bool zorynth::SceneAssetEditor::Open(std::string_view path) {
 
 bool zorynth::SceneAssetEditor::AddEntity(std::string_view id,
                                           std::string_view assetPath) {
-  if (!IsOpen()) {
-    ShowStatus("Ouvrez une scène avant d'ajouter une entity");
-    return false;
-  }
-  if (!IsValidAssetName(id)) {
-    ShowStatus("Identifiant invalide : minuscules, chiffres et _ uniquement");
+  if (!CheckNewId(id)) {
     return false;
   }
   if (!assetPath.empty() &&
@@ -73,35 +70,32 @@ bool zorynth::SceneAssetEditor::AddEntity(std::string_view id,
     ShowStatus("Entity asset inconnu : '" + std::string(assetPath) + "'");
     return false;
   }
-  const YamlNode root = m_document.GetRoot();
-  if (!root.IsValid() || !root.IsMapping()) {
-    ShowStatus("La racine de la scène n'est pas un mapping");
+  const YamlNode group = FindTargetGroup();
+  if (!group.IsValid()) {
     return false;
   }
-  YamlNode entities = root.Find(SceneAsset::EntitiesKey);
-  if (HasEntityId(entities, id)) {
-    ShowStatus("L'identifiant '" + std::string(id) + "' est déjà utilisé");
-    return false;
-  }
-  if (!entities.IsValid()) {
-    entities = m_document.AddMapping(root, SceneAsset::EntitiesKey);
-  } else if (!entities.IsMapping()) {
-    ShowStatus(entities.FormatError("'entities' n'est pas un mapping"));
-    return false;
-  }
-  const YamlNode entity = m_document.AddMapping(entities, id);
+  const YamlNode entity = m_document.AddMapping(group, id);
   if (!assetPath.empty()) {
     m_document.SetScalarValue(entity, SceneAsset::EntityKey, assetPath);
   }
   const YamlNode components =
       m_document.AddMapping(entity, SceneAsset::ComponentsKey);
   m_document.AddMapping(components, DefaultComponent);
-  RebuildTree();
-  const int index = FindEntityNodeIndex(id);
-  if (index >= 0) {
-    m_tree.Get().Select(m_treeNodes[index]);
+  SelectAdded(id, "Ajoutée, non sauvegardée : ");
+  return true;
+}
+
+bool zorynth::SceneAssetEditor::AddFolder(std::string_view id) {
+  if (!CheckNewId(id)) {
+    return false;
   }
-  ShowStatus("Ajoutée, non sauvegardée : " + std::string(id));
+  const YamlNode group = FindTargetGroup();
+  if (!group.IsValid()) {
+    return false;
+  }
+  const YamlNode folder = m_document.AddMapping(group, id);
+  m_document.SetScalarValue(folder, SceneAsset::FolderKey, FolderValue);
+  SelectAdded(id, "Dossier ajouté, non sauvegardé : ");
   return true;
 }
 
@@ -124,6 +118,10 @@ void zorynth::SceneAssetEditor::OnButtonPressed(UIButton &button) {
               m_entityAsset.Get().GetTypedString());
     return;
   }
+  if (&button == &m_addFolderButton.Get()) {
+    AddFolder(m_entityId.Get().GetTypedString());
+    return;
+  }
   if (&button == &m_removeEntityButton.Get()) {
     RemoveSelectedEntity();
     return;
@@ -144,6 +142,8 @@ void zorynth::SceneAssetEditor::OnInitialize(const GameContext &context) {
   m_entityAsset = FindPart<UITextField>("entity_asset");
   m_addEntityButton = FindPart<UIButton>("add_entity");
   m_addEntityButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_addFolderButton = FindPart<UIButton>("add_folder");
+  m_addFolderButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_removeEntityButton = FindPart<UIButton>("remove_entity");
   m_removeEntityButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_assets = &context.Assets;
@@ -216,8 +216,13 @@ bool zorynth::SceneAssetEditor::AddEntityNodes(Handle<UITreeNode> parent,
   }
   for (int index = 0; index < entities.GetCount(); index++) {
     const std::string_view id = entities.GetKey(index).GetScalar();
+    const YamlNode description = entities.GetValue(index);
+    const bool isFolder = SceneAsset::IsFolder(description);
+    const std::string label =
+        isFolder ? std::string(id) + std::string(FolderLabelSuffix)
+                 : std::string(id);
     const Handle<UITreeNode> node = m_treeNodeCount < MaxTreeNodes
-                                        ? AddNode(parent, id)
+                                        ? AddNode(parent, label)
                                         : Handle<UITreeNode>{};
     if (!node.IsValid()) {
       ShowStatus("Arbre tronqué : trop d'entités à afficher");
@@ -226,8 +231,9 @@ bool zorynth::SceneAssetEditor::AddEntityNodes(Handle<UITreeNode> parent,
     m_treeNodes[m_treeNodeCount] = node;
     m_entityIds[m_treeNodeCount] = id;
     m_entityGroups[m_treeNodeCount] = entities;
+    m_entityDescriptions[m_treeNodeCount] = description;
+    m_isFolder[m_treeNodeCount] = isFolder;
     m_treeNodeCount++;
-    const YamlNode description = entities.GetValue(index);
     const YamlNode children = description.IsMapping()
                                   ? description.Find(SceneAsset::ChildrenKey)
                                   : YamlNode{};
@@ -259,6 +265,8 @@ void zorynth::SceneAssetEditor::ClearTree() {
     m_treeNodes[index].Reset();
     m_entityIds[index].clear();
     m_entityGroups[index] = {};
+    m_entityDescriptions[index] = {};
+    m_isFolder[index] = false;
   }
   m_treeNodeCount = 0;
 }
@@ -285,4 +293,54 @@ int zorynth::SceneAssetEditor::FindSelectedNodeIndex() const {
     }
   }
   return -1;
+}
+
+bool zorynth::SceneAssetEditor::CheckNewId(std::string_view id) {
+  if (!IsOpen()) {
+    ShowStatus("Ouvrez une scène avant d'y ajouter quelque chose");
+    return false;
+  }
+  if (!IsValidAssetName(id)) {
+    ShowStatus("Identifiant invalide : minuscules, chiffres et _ uniquement");
+    return false;
+  }
+  const YamlNode root = m_document.GetRoot();
+  if (!root.IsValid() || !root.IsMapping()) {
+    ShowStatus("La racine de la scène n'est pas un mapping");
+    return false;
+  }
+  if (HasEntityId(root.Find(SceneAsset::EntitiesKey), id)) {
+    ShowStatus("L'identifiant '" + std::string(id) + "' est déjà utilisé");
+    return false;
+  }
+  return true;
+}
+
+zorynth::YamlNode zorynth::SceneAssetEditor::FindTargetGroup() {
+  const int selected = FindSelectedNodeIndex();
+  const bool isInFolder = selected >= 0 && m_isFolder[selected];
+  const YamlNode owner =
+      isInFolder ? m_entityDescriptions[selected] : m_document.GetRoot();
+  const std::string_view key =
+      isInFolder ? SceneAsset::ChildrenKey : SceneAsset::EntitiesKey;
+  const YamlNode group = owner.Find(key);
+  if (!group.IsValid()) {
+    return m_document.AddMapping(owner, key);
+  }
+  if (!group.IsMapping()) {
+    ShowStatus(
+        group.FormatError("'" + std::string(key) + "' n'est pas un mapping"));
+    return {};
+  }
+  return group;
+}
+
+void zorynth::SceneAssetEditor::SelectAdded(std::string_view id,
+                                            std::string_view message) {
+  RebuildTree();
+  const int index = FindEntityNodeIndex(id);
+  if (index >= 0) {
+    m_tree.Get().Select(m_treeNodes[index]);
+  }
+  ShowStatus(std::string(message) + std::string(id));
 }
