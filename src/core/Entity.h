@@ -26,6 +26,9 @@ public:
   void Initialize(const GameContext &context);
   void Update(const GameContext &context);
   void CleanUp(const GameContext &context);
+#ifdef ZORYNTH_DEBUG
+  void DrawDebug(sf::RenderTarget &target) const;
+#endif
 
   template <typename T> bool HasComponent() const {
     return GetComponent<T>().IsValid();

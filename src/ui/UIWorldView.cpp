@@ -31,13 +31,13 @@ zorynth::World &zorynth::UIWorldView::GetWorld() {
 
 void zorynth::UIWorldView::Describe(FieldVisitor &visitor) {
   UIElement::Describe(visitor);
-  visitor.Field("show_colliders", m_isShowingColliders);
+  visitor.Field("show_debug", m_isShowingDebug);
 }
 
 void zorynth::UIWorldView::OnInitialize(const GameContext &context) {
   m_world = std::make_unique<World>(context.Assets);
 #ifdef ZORYNTH_DEBUG
-  m_world->GetPhysics().SetDebugDrawEnabled(m_isShowingColliders);
+  m_world->GetPhysics().SetDebugDrawEnabled(m_isShowingDebug);
 #endif
 }
 

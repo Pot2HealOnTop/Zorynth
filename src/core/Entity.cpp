@@ -20,6 +20,16 @@ void zorynth::Entity::Update(const GameContext &context) {
   InitializePending(context);
 }
 
+#ifdef ZORYNTH_DEBUG
+void zorynth::Entity::DrawDebug(sf::RenderTarget &target) const {
+  for (std::size_t index = 0; index < m_initializedCount; index++) {
+    if (m_components[index].IsValid()) {
+      m_components[index].Get().DrawDebug(target);
+    }
+  }
+}
+#endif
+
 void zorynth::Entity::CleanUp(const GameContext &context) {
   for (std::size_t index = m_initializedCount; index > 0; index--) {
     if (m_components[index - 1].IsValid()) {
