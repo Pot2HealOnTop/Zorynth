@@ -14,6 +14,7 @@ components:
     channel: player
     blocks: [world, enemy]
     overlaps: [enemy_projectile, pickup]
+    generate_overlap_events: true
     weight: 10
   MovementComponent: {transform: self, collider: self}
   PlayerApplyMoveComponent: {movement: self}
@@ -30,6 +31,9 @@ components:
     walk_left: assets/animations/knight_walk_left.animation.yaml
   HealthComponent: {max_health: 100, health: 100}
   PlayerHealthPublisherComponent: {health: self}
+  ExperienceComponent:
+    base_required_experience: 5
+    required_experience_growth: 5
   SpawnLinkedEntityComponent:
     entity: assets/entities/sword.entity.yaml
     parent: self
