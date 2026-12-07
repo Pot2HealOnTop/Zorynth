@@ -42,6 +42,8 @@ std::filesystem::path FindCurrentExecutable(std::error_code &error) {
 #endif
 
 constexpr std::string_view ValidationArguments = " --validate 2>&1";
+constexpr std::string_view SceneValidationOption = " --validate-scene ";
+constexpr std::string_view ErrorRedirection = " 2>&1";
 constexpr std::string_view FatalMarker = "FATAL: ";
 constexpr std::size_t ReadChunkSize = 4096;
 
@@ -111,4 +113,11 @@ bool zorynth::WriteFile(const std::string &path, const std::string &content) {
 
 bool zorynth::ValidateAssets(std::string &error) {
   return RunValidation(ValidationArguments, error);
+}
+
+bool zorynth::ValidateScene(const std::string &path, std::string &error) {
+  const std::string arguments = std::string(SceneValidationOption) +
+                                ShellQuote + path + ShellQuote +
+                                std::string(ErrorRedirection);
+  return RunValidation(arguments, error);
 }
