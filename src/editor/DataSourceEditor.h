@@ -48,7 +48,8 @@ private:
   int FindSource(std::string_view name) const;
   bool CheckNewSource(std::string_view name, std::string_view type,
                       std::string_view file);
-  bool EnsureSourcesFile(const std::string &file);
+  bool WriteNewSourcesFile(const std::string &file, std::string_view name,
+                           std::string_view type);
   void Select(int index);
   void RequestSelect(int index);
   bool OpenFile(const std::string &path);
