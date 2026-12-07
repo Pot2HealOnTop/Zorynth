@@ -1,6 +1,8 @@
 #include "ui/UIWorldView.h"
 #include "assets/EntityAsset.h"
 #include "assets/SceneAsset.h"
+#include "components/Transform.h"
+#include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
@@ -43,6 +45,15 @@ void zorynth::UIWorldView::ShowScene(const AssetHandle<SceneAsset> &asset) {
   m_hasShownContentChanged = true;
 }
 
+bool zorynth::UIWorldView::ConsumePickedEntity(std::string &id) {
+  if (!m_hasPickedEntity) {
+    return false;
+  }
+  m_hasPickedEntity = false;
+  id = m_pickedEntityId;
+  return true;
+}
+
 void zorynth::UIWorldView::Describe(FieldVisitor &visitor) {
   UIElement::Describe(visitor);
   visitor.Field("show_debug", m_isShowingDebug);
@@ -60,11 +71,12 @@ void zorynth::UIWorldView::OnUpdate(const GameContext &context) {
   if (m_hasShownContentChanged) {
     m_hasShownContentChanged = false;
     m_world->CleanUp(worldContext);
+    m_sceneDirectory = EntityDirectory{};
     if (m_shownEntity.IsValid()) {
       m_world->Spawn(m_shownEntity);
     }
     if (m_shownScene.IsValid()) {
-      m_shownScene->Spawn(*m_world, context.Assets);
+      m_shownScene->Spawn(*m_world, context.Assets, m_sceneDirectory);
     }
   }
   m_world->Initialize(worldContext);
@@ -98,12 +110,23 @@ bool zorynth::UIWorldView::OnPointerPressed(sf::Vector2f point) {
   }
   m_pressPoint = point;
   m_pressCameraPosition = m_camera.GetPosition();
+  m_isDragging = false;
   return true;
 }
 
 void zorynth::UIWorldView::OnPointerDragged(sf::Vector2f point) {
+  if (!m_isDragging && (point - m_pressPoint).length() <= ClickTolerance) {
+    return;
+  }
+  m_isDragging = true;
   m_camera.SetPosition(m_pressCameraPosition -
                        (point - m_pressPoint) / m_camera.GetZoom());
+}
+
+void zorynth::UIWorldView::OnPointerReleased() {
+  if (!m_isDragging) {
+    PickEntity(m_pressPoint);
+  }
 }
 
 bool zorynth::UIWorldView::OnScroll(float delta) {
@@ -129,4 +152,42 @@ void zorynth::UIWorldView::DrawSelf(sf::RenderTarget &target,
   sf::Sprite sprite(m_texture.getTexture());
   sprite.setPosition(GetRect().position);
   target.draw(sprite, states);
+}
+
+sf::Vector2f zorynth::UIWorldView::ToWorldPoint(sf::Vector2f point) const {
+  const sf::FloatRect rect = GetRect();
+  const sf::Vector2f local = point - rect.position;
+  const sf::Vector2f normalized(2.f * local.x / rect.size.x - 1.f,
+                                1.f - 2.f * local.y / rect.size.y);
+  return m_camera.MakeView(rect.size).getInverseTransform().transformPoint(
+      normalized);
+}
+
+void zorynth::UIWorldView::PickEntity(sf::Vector2f point) {
+  if (GetRect().size.x <= 0.f || GetRect().size.y <= 0.f) {
+    return;
+  }
+  const sf::Vector2f worldPoint = ToWorldPoint(point);
+  float bestDistance = PickRadius / m_camera.GetZoom();
+  int bestIndex = -1;
+  for (int index = 0; index < m_sceneDirectory.GetCount(); index++) {
+    const Handle<Entity> entity = m_sceneDirectory.GetEntity(index);
+    if (!entity.IsValid()) {
+      continue;
+    }
+    const Handle<Transform> transform = entity.Get().GetComponent<Transform>();
+    if (!transform.IsValid()) {
+      continue;
+    }
+    const float distance =
+        (transform.Get().GetPosition() - worldPoint).length();
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      bestIndex = index;
+    }
+  }
+  if (bestIndex >= 0) {
+    m_pickedEntityId = m_sceneDirectory.GetId(bestIndex);
+    m_hasPickedEntity = true;
+  }
 }

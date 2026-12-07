@@ -23,3 +23,18 @@ zorynth::EntityDirectory::Find(std::string_view id) const {
   }
   return {};
 }
+
+std::string_view zorynth::EntityDirectory::GetId(int index) const {
+  if (index < 0 || index >= m_count) {
+    Fatal("EntityDirectory::GetId: index out of range");
+  }
+  return m_ids[index];
+}
+
+zorynth::Handle<zorynth::Entity>
+zorynth::EntityDirectory::GetEntity(int index) const {
+  if (index < 0 || index >= m_count) {
+    Fatal("EntityDirectory::GetEntity: index out of range");
+  }
+  return m_entities[index];
+}
