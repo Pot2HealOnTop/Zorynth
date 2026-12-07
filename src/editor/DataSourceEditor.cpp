@@ -1,5 +1,7 @@
 #include "editor/DataSourceEditor.h"
+#include "assets/AssetKey.h"
 #include "core/Fatal.h"
+#include "core/FieldNameCollector.h"
 #include "core/GameContext.h"
 #include "data/DataSourceDeclaration.h"
 #include "data/DataSourceValueType.h"
@@ -23,6 +25,7 @@ constexpr std::string_view AssetFolder = "assets";
 constexpr std::string_view SourcesExtension = ".sources.yaml";
 constexpr std::string_view TypeKey = "type";
 constexpr std::string_view FilterKey = "filter";
+constexpr std::string_view ValueKey = "value";
 constexpr std::string_view FilteredTypeName = "filtre";
 constexpr std::string_view UnknownTypeName = "?";
 constexpr std::string_view BackupExtension = ".backup";
@@ -79,6 +82,76 @@ bool zorynth::DataSourceEditor::Save() {
   return true;
 }
 
+bool zorynth::DataSourceEditor::CreateSource(std::string_view name,
+                                             std::string_view type,
+                                             std::string_view file) {
+  RefreshModified();
+  if (!CheckNewSource(name, type, file)) {
+    return false;
+  }
+  const std::string path(file);
+  if (m_isModified && path != m_openedFile) {
+    ShowStatus("Sauvegardez d'abord les modifications de " + m_openedFile);
+    return false;
+  }
+  std::error_code error;
+  if (!std::filesystem::exists(path, error)) {
+    if (!WriteNewSourcesFile(path, name, type) || !OpenFile(path) ||
+        !AddSource(name, type, path)) {
+      return false;
+    }
+    Select(m_sourceCount - 1);
+    ShowStatus("Créée dans " + path);
+    return true;
+  }
+  if (path != m_openedFile && !OpenFile(path)) {
+    return false;
+  }
+  const YamlNode root = m_document.GetRoot();
+  if (!root.IsValid() || !root.IsMapping()) {
+    ShowStatus("La racine de '" + path + "' n'est pas un mapping");
+    return false;
+  }
+  const YamlNode description = m_document.AddMapping(root, name);
+  m_document.SetValueFromText(description, TypeKey, type);
+  if (!AddSource(name, type, path)) {
+    return false;
+  }
+  Select(m_sourceCount - 1);
+  m_isModified = true;
+  return Save();
+}
+
+bool zorynth::DataSourceEditor::DeleteSelected() {
+  RefreshModified();
+  if (m_selected < 0 || m_isRemoved[m_selected]) {
+    ShowStatus("Aucune data source sélectionnée");
+    return false;
+  }
+  if (IsDeclaredInCode(m_selected)) {
+    ShowStatus("Une data source déclarée en C++ ne peut pas être supprimée");
+    return false;
+  }
+  if (m_isModified) {
+    ShowStatus("Sauvegardez d'abord les modifications en cours");
+    return false;
+  }
+  const int deleted = m_selected;
+  m_document.RemoveKey(m_document.GetRoot(), m_names[deleted]);
+  m_isModified = true;
+  if (!Save()) {
+    OpenFile(m_origins[deleted]);
+    return false;
+  }
+  m_isRemoved[deleted] = true;
+  m_sourceList.Get().RemoveAsset(m_labels[deleted]);
+  m_selected = -1;
+  m_inspector.Get().Clear();
+  m_title.Get().SetString(NoSourceTitle);
+  ShowStatus("Supprimée : " + m_names[deleted]);
+  return true;
+}
+
 void zorynth::DataSourceEditor::OnFatal() {
   const bool hasPendingChange =
       m_inspector.IsValid() && m_inspector.Get().ConsumeChange();
@@ -102,6 +175,16 @@ void zorynth::DataSourceEditor::OnButtonPressed(UIButton &button) {
     Save();
     return;
   }
+  if (&button == &m_deleteButton.Get()) {
+    DeleteSelected();
+    return;
+  }
+  if (&button == &m_newButton.Get()) {
+    CreateSource(m_newName.Get().GetTypedString(),
+                 m_newType.Get().GetTypedString(),
+                 m_newFile.Get().GetTypedString());
+    return;
+  }
   const std::string_view label = m_sourceList.Get().FindPath(button);
   for (int index = 0; index < m_sourceCount; index++) {
     if (label.data() == m_labels[index].data()) {
@@ -119,6 +202,13 @@ void zorynth::DataSourceEditor::OnInitialize(const GameContext &context) {
   m_inspector = FindPart<UIInspector>("inspector");
   m_saveButton = FindPart<UIButton>("save");
   m_saveButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_newName = FindPart<UITextField>("new_name");
+  m_newType = FindPart<UITextField>("new_type");
+  m_newFile = FindPart<UITextField>("new_file");
+  m_newButton = FindPart<UIButton>("new_source");
+  m_newButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  m_deleteButton = FindPart<UIButton>("delete_source");
+  m_deleteButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_assets = &context.Assets;
   m_title.Get().SetString(NoSourceTitle);
   ListSources();
@@ -202,9 +292,48 @@ bool zorynth::DataSourceEditor::AddSource(std::string_view name,
   return true;
 }
 
+bool zorynth::DataSourceEditor::CheckNewSource(std::string_view name,
+                                               std::string_view type,
+                                               std::string_view file) {
+  if (!DataSourceDeclaration::IsValidName(name)) {
+    ShowStatus("Nom invalide : minuscules, chiffres, '_' et '.'");
+    return false;
+  }
+  if (FindSource(name) >= 0) {
+    ShowStatus("'" + std::string(name) + "' existe déjà");
+    return false;
+  }
+  if (DataSourceValueType::Find(type) == nullptr) {
+    ShowStatus("Type de valeur inconnu : '" + std::string(type) + "'");
+    return false;
+  }
+  if (!file.starts_with(std::string(AssetFolder) + "/") ||
+      !file.ends_with(SourcesExtension) || !IsCanonicalAssetPath(file)) {
+    ShowStatus("Fichier invalide : un chemin assets/....sources.yaml");
+    return false;
+  }
+  return true;
+}
+
+bool zorynth::DataSourceEditor::WriteNewSourcesFile(const std::string &file,
+                                                    std::string_view name,
+                                                    std::string_view type) {
+  std::error_code error;
+  std::filesystem::create_directories(std::filesystem::path(file).parent_path(),
+                                      error);
+  const std::string content = std::string(name) + ":\n  " +
+                              std::string(TypeKey) + ": " + std::string(type) +
+                              "\n";
+  if (error || !WriteFile(file, content)) {
+    ShowStatus("Création impossible : '" + file + "' non inscriptible");
+    return false;
+  }
+  return true;
+}
+
 int zorynth::DataSourceEditor::FindSource(std::string_view name) const {
   for (int index = 0; index < m_sourceCount; index++) {
-    if (m_names[index] == name) {
+    if (!m_isRemoved[index] && m_names[index] == name) {
       return index;
     }
   }
@@ -269,7 +398,15 @@ void zorynth::DataSourceEditor::InspectSelected() {
   }
   m_title.Get().SetString(m_names[m_selected] + " : " +
                           m_typeNames[m_selected]);
-  m_inspector.Get().InspectKeys(m_document, description);
+  if (description.Find(FilterKey).IsValid()) {
+    m_inspector.Get().InspectKeys(m_document, description);
+    return;
+  }
+  FieldNameCollector fields(*m_assets);
+  std::string unused;
+  fields.Field(TypeKey, unused);
+  fields.Field(ValueKey, unused);
+  m_inspector.Get().Inspect(m_document, description, fields);
 }
 
 void zorynth::DataSourceEditor::RefreshTypeNames() {

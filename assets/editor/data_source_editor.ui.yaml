@@ -13,12 +13,45 @@ children:
         size: [-16, 28]
         font: assets/fonts/roboto_regular.ttf
         character_size: 14
+      new_name:
+        type: UITextField
+        anchor_max: [1, 0]
+        position: [8, 40]
+        size: [-16, 28]
+        font: assets/fonts/roboto_regular.ttf
+        character_size: 14
+        string: "game.nouvelle_source"
+      new_type:
+        type: UITextField
+        anchor_max: [1, 0]
+        position: [8, 72]
+        size: [-104, 28]
+        font: assets/fonts/roboto_regular.ttf
+        character_size: 14
+        string: "float"
+      new_source:
+        type: assets/editor/editor_button.ui.yaml
+        anchor_min: [1, 0]
+        anchor_max: [1, 0]
+        pivot: [1, 0]
+        position: [-8, 72]
+        size: [88, 28]
+        children:
+          label: {string: "Créer"}
+      new_file:
+        type: UITextField
+        anchor_max: [1, 0]
+        position: [8, 104]
+        size: [-16, 28]
+        font: assets/fonts/roboto_regular.ttf
+        character_size: 14
+        string: "assets/sources/global.sources.yaml"
       source_list:
         type: EditorAssetList
         horizontal_scroll: true
         anchor_max: [1, 1]
-        position: [0, 44]
-        size: [0, -44]
+        position: [0, 140]
+        size: [0, -140]
         padding: 8
         spacing: 4
   title:
@@ -55,3 +88,12 @@ children:
     size: [120, 32]
     children:
       label: {string: "Sauvegarder"}
+  delete_source:
+    type: assets/editor/editor_button.ui.yaml
+    anchor_min: [1, 0]
+    anchor_max: [1, 0]
+    pivot: [1, 0]
+    position: [-136, 8]
+    size: [120, 32]
+    children:
+      label: {string: "Supprimer"}

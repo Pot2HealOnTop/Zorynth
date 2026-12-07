@@ -18,6 +18,7 @@ public:
 
   void AddAsset(std::string_view path, AssetManager &assets,
                 Handle<ZObject> listener);
+  void RemoveAsset(std::string_view path);
   void Filter(std::string_view filter);
   std::string_view FindPath(const UIButton &button) const;
   bool IsFull() const { return m_count >= MaxAssets; }

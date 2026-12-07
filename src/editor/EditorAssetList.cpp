@@ -52,6 +52,24 @@ void zorynth::EditorAssetList::AddAsset(std::string_view path,
   m_count++;
 }
 
+void zorynth::EditorAssetList::RemoveAsset(std::string_view path) {
+  for (int index = 0; index < m_count; index++) {
+    if (m_paths[index].data() != path.data()) {
+      continue;
+    }
+    RemoveChild(m_buttons[index].Cast<UIElement>());
+    for (int next = index + 1; next < m_count; next++) {
+      m_buttons[next - 1] = m_buttons[next];
+      m_paths[next - 1] = m_paths[next];
+    }
+    m_count--;
+    m_buttons[m_count].Reset();
+    m_paths[m_count] = {};
+    return;
+  }
+  Fatal("EditorAssetList::RemoveAsset: unknown path");
+}
+
 void zorynth::EditorAssetList::Filter(std::string_view filter) {
   if (filter == m_appliedFilter) {
     return;
