@@ -1,15 +1,20 @@
 #include "editor/SceneAssetEditor.h"
 #include "assets/AssetDeclaration.h"
 #include "assets/AssetManager.h"
+#include "assets/ComponentLayers.h"
 #include "assets/EntityAsset.h"
 #include "assets/SceneAsset.h"
 #include "assets/SoftAsset.h"
+#include "core/ComponentType.h"
 #include "core/Fatal.h"
+#include "core/FieldNameCollector.h"
 #include "core/GameContext.h"
 #include "editor/EditorAssetList.h"
+#include "editor/EditorComponentDescriber.h"
 #include "generated/AssetCatalog.h"
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
+#include "ui/UIInspector.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 #include "ui/UITreeNode.h"
@@ -26,6 +31,8 @@ constexpr std::string_view SceneExtension = ".scene.yaml";
 constexpr std::string_view DefaultComponent = "Transform";
 constexpr std::string_view FolderValue = "true";
 constexpr std::string_view FolderLabelSuffix = "/";
+constexpr std::string_view DebugLabelSuffix = " (debug)";
+constexpr std::string_view AssetLabelSuffix = " (asset)";
 
 bool HasEntityId(zorynth::YamlNode entities, std::string_view id) {
   if (!entities.IsValid() || !entities.IsMapping()) {
@@ -44,6 +51,10 @@ bool HasEntityId(zorynth::YamlNode entities, std::string_view id) {
   return false;
 }
 } // namespace
+
+zorynth::SceneAssetEditor::SceneAssetEditor() = default;
+
+zorynth::SceneAssetEditor::~SceneAssetEditor() = default;
 
 bool zorynth::SceneAssetEditor::Open(std::string_view path) {
   ClearTree();
@@ -138,6 +149,9 @@ void zorynth::SceneAssetEditor::OnInitialize(const GameContext &context) {
   m_title = FindPart<UIText>("title");
   m_status = FindPart<UIText>("status");
   m_tree = FindPart<UITreeView>("tree");
+  m_componentTree = FindPart<UITreeView>("components");
+  m_inspector = FindPart<UIInspector>("inspector");
+  m_describer = std::make_unique<EditorComponentDescriber>(context.Assets);
   m_entityId = FindPart<UITextField>("entity_id");
   m_entityAsset = FindPart<UITextField>("entity_asset");
   m_addEntityButton = FindPart<UIButton>("add_entity");
@@ -153,6 +167,21 @@ void zorynth::SceneAssetEditor::OnInitialize(const GameContext &context) {
 
 void zorynth::SceneAssetEditor::OnUpdate(const GameContext &) {
   m_assetList.Get().Filter(m_search.Get().GetTypedString());
+  const Handle<UITreeNode> selectedEntity = m_tree.Get().GetSelected();
+  if (selectedEntity != m_listedEntityNode) {
+    m_listedEntityNode = selectedEntity;
+    ListComponents();
+  }
+  const Handle<UITreeNode> selectedComponent =
+      m_componentTree.Get().GetSelected();
+  if (selectedComponent != m_inspectedComponentNode) {
+    m_inspectedComponentNode = selectedComponent;
+    for (int index = 0; index < m_componentNodeCount; index++) {
+      if (m_componentNodes[index] == selectedComponent) {
+        InspectComponent(index);
+      }
+    }
+  }
 }
 
 template <typename T>
@@ -260,6 +289,8 @@ zorynth::SceneAssetEditor::AddNode(Handle<UITreeNode> parent,
 }
 
 void zorynth::SceneAssetEditor::ClearTree() {
+  ClearComponents();
+  m_listedEntityNode.Reset();
   m_tree.Get().Clear();
   for (int index = 0; index < m_treeNodeCount; index++) {
     m_treeNodes[index].Reset();
@@ -343,4 +374,121 @@ void zorynth::SceneAssetEditor::SelectAdded(std::string_view id,
     m_tree.Get().Select(m_treeNodes[index]);
   }
   ShowStatus(std::string(message) + std::string(id));
+}
+
+void zorynth::SceneAssetEditor::ListComponents() {
+  ClearComponents();
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || m_isFolder[index]) {
+    return;
+  }
+  const YamlNode description = m_entityDescriptions[index];
+  if (!description.IsMapping()) {
+    ShowStatus(description.FormatError("l'entity n'est pas un mapping"));
+    return;
+  }
+  m_listedDescription = description;
+  AddComponentNodes(description.Find(SceneAsset::ComponentsKey),
+                    SceneAsset::ComponentsKey, "");
+  AddComponentNodes(description.Find(ComponentLayers::DebugComponentsKey),
+                    ComponentLayers::DebugComponentsKey, DebugLabelSuffix);
+  AddAssetComponentNodes(description);
+}
+
+void zorynth::SceneAssetEditor::ClearComponents() {
+  m_componentTree.Get().Clear();
+  m_inspector.Get().Clear();
+  m_inspectedComponentNode.Reset();
+  m_listedDescription = {};
+  for (int index = 0; index < m_componentNodeCount; index++) {
+    m_componentNodes[index].Reset();
+    m_componentNames[index].clear();
+    m_componentGroupKeys[index] = {};
+  }
+  m_componentNodeCount = 0;
+}
+
+void zorynth::SceneAssetEditor::AddComponentNodes(
+    YamlNode components, std::string_view groupKey,
+    std::string_view labelSuffix) {
+  if (!components.IsValid() || !components.IsMapping()) {
+    return;
+  }
+  for (int index = 0; index < components.GetCount(); index++) {
+    const std::string_view name = components.GetKey(index).GetScalar();
+    if (FindComponentNodeIndex(name, groupKey) >= 0) {
+      continue;
+    }
+    if (m_componentNodeCount >= MaxComponentNodes ||
+        m_componentTree.Get().GetChildCount() >= MaxChildren) {
+      ShowStatus("Liste tronquée : trop de components à afficher");
+      return;
+    }
+    m_componentNodes[m_componentNodeCount] = m_componentTree.Get().AddNode(
+        std::string(name) + std::string(labelSuffix));
+    m_componentNames[m_componentNodeCount] = name;
+    m_componentGroupKeys[m_componentNodeCount] = groupKey;
+    m_componentNodeCount++;
+  }
+}
+
+void zorynth::SceneAssetEditor::AddAssetComponentNodes(YamlNode description) {
+  const YamlNode path = description.Find(SceneAsset::EntityKey);
+  if (!path.IsValid() || !path.IsScalar()) {
+    return;
+  }
+  const SoftAsset<EntityAsset> reference =
+      m_assets->FindByPath<EntityAsset>(path.GetScalar());
+  if (reference.IsNull()) {
+    ShowStatus(path.FormatError("entity asset inconnu"));
+    return;
+  }
+  const AssetHandle<EntityAsset> asset = m_assets->Load(reference.GetKey());
+  for (int level = 0; level < asset->GetLevelCount(); level++) {
+    AddComponentNodes(asset->GetComponents(level), SceneAsset::ComponentsKey,
+                      AssetLabelSuffix);
+    AddComponentNodes(
+        asset->GetDebugComponents(level), ComponentLayers::DebugComponentsKey,
+        std::string(DebugLabelSuffix) + std::string(AssetLabelSuffix));
+  }
+}
+
+int zorynth::SceneAssetEditor::FindComponentNodeIndex(
+    std::string_view name, std::string_view groupKey) const {
+  for (int index = 0; index < m_componentNodeCount; index++) {
+    if (m_componentNames[index] == name &&
+        m_componentGroupKeys[index] == groupKey) {
+      return index;
+    }
+  }
+  return -1;
+}
+
+void zorynth::SceneAssetEditor::InspectComponent(int index) {
+  m_inspector.Get().Clear();
+  const ComponentType *type = ComponentRegistry::Find(m_componentNames[index]);
+  if (type == nullptr) {
+    ShowStatus("Type de component inconnu : rien à inspecter");
+    return;
+  }
+  const std::string_view groupKey = m_componentGroupKeys[index];
+  YamlNode group = m_listedDescription.Find(groupKey);
+  if (!group.IsValid()) {
+    group = m_document.AddMapping(m_listedDescription, groupKey);
+  } else if (!group.IsMapping()) {
+    ShowStatus(group.FormatError("'" + std::string(groupKey) +
+                                 "' n'est pas un mapping"));
+    return;
+  }
+  YamlNode fields = group.Find(m_componentNames[index]);
+  if (!fields.IsValid()) {
+    fields = m_document.AddMapping(group, m_componentNames[index]);
+  } else if (!fields.IsMapping()) {
+    ShowStatus(
+        fields.FormatError("les champs du component ne sont pas un mapping"));
+    return;
+  }
+  FieldNameCollector collector(*m_assets);
+  m_describer->Describe(*type, collector);
+  m_inspector.Get().Inspect(m_document, fields, collector);
 }

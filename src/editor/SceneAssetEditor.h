@@ -7,12 +7,17 @@
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
 #include "yaml/YamlNode.h"
+#include <memory>
 #include <string>
 #include <string_view>
 
 namespace zorynth {
+struct ComponentType;
 class AssetManager;
 class EditorAssetList;
+class EditorComponentDescriber;
+class EntityAsset;
+class UIInspector;
 class UIText;
 class UITextField;
 class UITreeNode;
@@ -21,6 +26,10 @@ class UITreeView;
 class SceneAssetEditor : public UIElement, public IUIButtonListener {
 public:
   static constexpr int MaxTreeNodes = SceneAsset::MaxEntities;
+  static constexpr int MaxComponentNodes = static_cast<int>(MaxChildren);
+
+  SceneAssetEditor();
+  ~SceneAssetEditor() override;
 
   bool Open(std::string_view path);
   bool AddEntity(std::string_view id, std::string_view assetPath);
@@ -47,6 +56,14 @@ private:
   bool CheckNewId(std::string_view id);
   YamlNode FindTargetGroup();
   void SelectAdded(std::string_view id, std::string_view message);
+  void ListComponents();
+  void ClearComponents();
+  void AddComponentNodes(YamlNode components, std::string_view groupKey,
+                         std::string_view labelSuffix);
+  void AddAssetComponentNodes(YamlNode description);
+  int FindComponentNodeIndex(std::string_view name,
+                             std::string_view groupKey) const;
+  void InspectComponent(int index);
   int FindSelectedNodeIndex() const;
   bool AddEntityNodes(Handle<UITreeNode> parent, YamlNode entities);
   Handle<UITreeNode> AddNode(Handle<UITreeNode> parent, std::string_view label);
@@ -56,6 +73,16 @@ private:
   Handle<UIText> m_title;
   Handle<UIText> m_status;
   Handle<UITreeView> m_tree;
+  Handle<UITreeView> m_componentTree;
+  Handle<UIInspector> m_inspector;
+  Handle<UITreeNode> m_listedEntityNode;
+  Handle<UITreeNode> m_inspectedComponentNode;
+  Handle<UITreeNode> m_componentNodes[MaxComponentNodes]{};
+  std::string m_componentNames[MaxComponentNodes];
+  std::string_view m_componentGroupKeys[MaxComponentNodes]{};
+  int m_componentNodeCount = 0;
+  YamlNode m_listedDescription;
+  std::unique_ptr<EditorComponentDescriber> m_describer;
   Handle<UITextField> m_entityId;
   Handle<UITextField> m_entityAsset;
   Handle<UIButton> m_addEntityButton;
