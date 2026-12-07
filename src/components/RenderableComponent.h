@@ -4,6 +4,7 @@
 #include "core/Component.h"
 #include "core/Handle.h"
 #include <SFML/Graphics/Drawable.hpp>
+#include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RenderStates.hpp>
 
 namespace zorynth {
@@ -29,6 +30,8 @@ public:
   void SetVisible(bool isVisible) { m_isVisible = isVisible; }
   bool IsVisible() const { return m_isVisible; }
 
+  sf::FloatRect GetWorldBounds() const;
+
 protected:
   virtual void Initialize_impl(const GameContext &context) = 0;
   virtual void CleanUp_impl(const GameContext &context) = 0;
@@ -36,6 +39,7 @@ protected:
   void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
 
   virtual const sf::Drawable &GetDrawable() const = 0;
+  virtual sf::FloatRect GetDrawableBounds() const = 0;
   virtual Handle<const Transform> GetDrawTransform() const;
 
 private:

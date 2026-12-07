@@ -35,6 +35,9 @@ protected:
   void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
 
   const sf::Drawable &GetDrawable() const override { return m_sprite; }
+  sf::FloatRect GetDrawableBounds() const override {
+    return m_sprite.getGlobalBounds();
+  }
 
 private:
   void DescribeTexture(FieldVisitor &visitor);
