@@ -55,6 +55,7 @@ private:
   void InspectComponent(int index);
   void RefreshModified();
   void Reopen();
+  void RequestOpen(std::string_view path);
   int FindSelectedNodeIndex() const;
 
   Handle<EditorAssetList> m_assetList;
@@ -75,6 +76,7 @@ private:
   YamlDocument m_document;
   std::string m_openedPath;
   bool m_isModified = false;
+  std::string m_discardConfirmationPath;
 };
 } // namespace zorynth
 

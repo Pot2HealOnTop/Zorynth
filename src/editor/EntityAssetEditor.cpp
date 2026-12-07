@@ -46,6 +46,7 @@ bool zorynth::EntityAssetEditor::Open(std::string_view path) {
   m_openedPath = path;
   m_inspector.Get().ConsumeChange();
   m_isModified = false;
+  m_discardConfirmationPath.clear();
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
   BuildTree();
@@ -85,7 +86,7 @@ void zorynth::EntityAssetEditor::OnButtonPressed(UIButton &button) {
   }
   const std::string_view path = m_assetList.Get().FindPath(button);
   if (!path.empty()) {
-    Open(path);
+    RequestOpen(path);
   }
 }
 
@@ -245,6 +246,17 @@ void zorynth::EntityAssetEditor::RefreshModified() {
     m_isModified = true;
     ShowStatus("Modifié, non sauvegardé");
   }
+}
+
+void zorynth::EntityAssetEditor::RequestOpen(std::string_view path) {
+  RefreshModified();
+  if (m_isModified && m_discardConfirmationPath != path) {
+    m_discardConfirmationPath = path;
+    ShowStatus("Modifications non sauvegardées : cliquez à nouveau pour les "
+               "abandonner");
+    return;
+  }
+  Open(path);
 }
 
 void zorynth::EntityAssetEditor::Reopen() {
