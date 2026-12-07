@@ -23,7 +23,8 @@ REGISTER_UI_ELEMENT(UIWorldView);
 zorynth::GameContext CreateViewContext(const zorynth::GameContext &context,
                                        zorynth::World &world) {
   return zorynth::CreateWorldContext(context.ElapsedTime, world, context.Input,
-                                     context.Assets, context.DataSources);
+                                     context.Assets, context.DataSources,
+                                     context.Scenes);
 }
 
 float RoundScale(float value, float step) {

@@ -5,10 +5,12 @@
 #include "assets/AssetManager.h"
 #include "core/InputManager.h"
 #include "core/Scene.h"
+#include "core/SceneLoader.h"
 #include "data/DataSourceRegistry.h"
 #include "ui/UIScreen.h"
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Clock.hpp>
+#include <memory>
 
 namespace zorynth {
 class DataSourcesAsset;
@@ -33,6 +35,8 @@ public:
 private:
   GameContext CreateContext();
   void LoadSharedSources();
+  void LoadScene(AssetKey<SceneAsset> sceneKey);
+  void ApplyPendingSceneLoad();
 #ifdef ZORYNTH_DEBUG
   void ToggleUIDemo();
 #endif
@@ -44,7 +48,8 @@ private:
   AssetManager m_assets;
   DataSourceRegistry m_dataSources;
   AssetHandle<DataSourcesAsset> m_sharedSources[MaxSharedSourceAssets]{};
-  Scene m_scene;
+  SceneLoader m_sceneLoader;
+  std::unique_ptr<Scene> m_scene;
 #ifdef ZORYNTH_DEBUG
   Handle<UIScreen> m_uiDemo;
 #endif
