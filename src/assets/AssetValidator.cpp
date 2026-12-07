@@ -143,3 +143,12 @@ int zorynth::AssetValidator::ValidateCatalog() {
   }
   return validated;
 }
+
+void zorynth::AssetValidator::ValidateScene(std::string_view path) {
+  AssetManager assets;
+  assets.RegisterCatalog();
+  const SoftAsset<SceneAsset> scene = assets.RegisterFile<SceneAsset>(path);
+  const AssetHandle<SceneAsset> asset = assets.Load(scene.GetKey());
+  World world(assets);
+  asset->Spawn(world, assets);
+}
