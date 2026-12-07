@@ -6,3 +6,5 @@ children:
     children:
       ui:
         type: assets/editor/ui_asset_editor.ui.yaml
+      entity:
+        type: assets/editor/entity_asset_editor.ui.yaml
