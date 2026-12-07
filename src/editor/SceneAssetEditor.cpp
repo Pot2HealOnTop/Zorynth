@@ -36,6 +36,8 @@ constexpr std::string_view EditorFolder = "assets/editor/";
 constexpr std::string_view DefaultComponent = "Transform";
 constexpr std::string_view PositionField = "position";
 constexpr std::string_view RotationField = "rotation";
+constexpr std::string_view PreviewPath = "obj/scene_preview.scene.yaml";
+constexpr sf::Time PreviewDelay = sf::milliseconds(500);
 constexpr std::string_view ScaleField = "scale";
 constexpr int MaxScaleTextLength = 64;
 constexpr std::string_view FolderValue = "true";
@@ -97,6 +99,7 @@ bool zorynth::SceneAssetEditor::Open(std::string_view path) {
   m_openedPath = path;
   m_inspector.Get().ConsumeChange();
   m_isModified = false;
+  m_hasPendingPreview = false;
   m_discardConfirmationPath.clear();
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
@@ -262,6 +265,7 @@ void zorynth::SceneAssetEditor::OnUpdate(const GameContext &) {
   ApplyMovedEntity();
   ApplyRotatedEntity();
   ApplyScaledEntity();
+  RefreshPendingPreview();
   const Handle<UITreeNode> selectedEntity = m_tree.Get().GetSelected();
   if (selectedEntity != m_listedEntityNode) {
     m_listedEntityNode = selectedEntity;
@@ -655,7 +659,30 @@ void zorynth::SceneAssetEditor::RemoveEmptyInheritedComponents(
   }
 }
 
-void zorynth::SceneAssetEditor::MarkModified() { m_isModified = true; }
+void zorynth::SceneAssetEditor::MarkModified() {
+  m_isModified = true;
+  m_hasPendingPreview = true;
+  m_pendingPreviewClock.restart();
+}
+
+void zorynth::SceneAssetEditor::RefreshPendingPreview() {
+  if (!m_hasPendingPreview ||
+      m_pendingPreviewClock.getElapsedTime() < PreviewDelay) {
+    return;
+  }
+  m_hasPendingPreview = false;
+  const std::string previewPath(PreviewPath);
+  if (!m_document.TrySave(previewPath)) {
+    ShowStatus("Aperçu non mis à jour : écriture impossible");
+    return;
+  }
+  std::string error;
+  if (!ValidateScene(previewPath, error)) {
+    ShowStatus("Aperçu non mis à jour : " + error);
+    return;
+  }
+  ShowPreview(previewPath);
+}
 
 void zorynth::SceneAssetEditor::RefreshModified() {
   if (m_inspector.Get().ConsumeChange()) {
