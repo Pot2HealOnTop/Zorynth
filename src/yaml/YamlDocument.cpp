@@ -442,7 +442,7 @@ std::string zorynth::YamlDocument::FormatInline(YamlNode node) const {
 bool zorynth::YamlDocument::SetValueFromText(YamlNode mapping,
                                              std::string_view key,
                                              std::string_view text) {
-  yaml_node_t &node = GetEditableNode(mapping, YAML_MAPPING_NODE);
+  GetEditableNode(mapping, YAML_MAPPING_NODE);
   yaml_document_t parsed{};
   if (!ParseText(text, parsed)) {
     return false;
@@ -454,6 +454,7 @@ bool zorynth::YamlDocument::SetValueFromText(YamlNode mapping,
   }
   const int pairIndex = FindPair(mapping, key);
   if (pairIndex >= 0) {
+    yaml_node_t &node = GetEditableNode(mapping, YAML_MAPPING_NODE);
     node.data.mapping.pairs.start[pairIndex].value = value;
   } else {
     AddPair(mapping, key, value);
