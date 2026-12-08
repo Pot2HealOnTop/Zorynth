@@ -24,9 +24,7 @@ components:
   SlowMotionOnDamagedComponent: {health: self, scale: 0.2, duration: 0.07}
   CameraKickOnDamagedComponent:
     health: self
-    zoom: 0.05
-    shake: 2
-    duration: 0.12
+    shake: assets/camera_shakes/enemy_hit.camera_shake.yaml
   SpawnParticlesOnDamagedComponent:
     health: self
     transform: self

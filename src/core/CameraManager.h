@@ -34,7 +34,6 @@ public:
 
   bool IsBlending() const { return m_blendDuration > sf::Time::Zero; }
 
-  void Kick(float zoom, float shake, sf::Time duration);
   void Shake(const CameraShake &shake);
   bool IsShaking() const { return m_shakeElapsed < m_shake.Duration; }
 
