@@ -66,8 +66,15 @@ protected:
 
 private:
   enum class TreeNodeKind { Element, Sources, Pass };
-  enum class ContextAction { Copy, PasteAsChild, Duplicate, Rename, Remove };
-  static constexpr int MaxContextActions = 5;
+  enum class ContextAction {
+    Copy,
+    PasteAsChild,
+    Duplicate,
+    Rename,
+    Remove,
+    AddSource
+  };
+  static constexpr int MaxContextActions = 6;
 
   void AddContextAction(UIContextMenu &menu, std::string_view label,
                         ContextAction action);
