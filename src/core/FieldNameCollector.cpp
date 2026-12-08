@@ -23,6 +23,24 @@ bool zorynth::FieldNameCollector::IsReference(int index) const {
   return m_isReference[index];
 }
 
+int zorynth::FieldNameCollector::GetListCapacity(int index) const {
+  GetName(index);
+  return m_listCapacities[index];
+}
+
+void zorynth::FieldNameCollector::EnumListField(std::string_view name, bool *,
+                                                const std::string_view *names,
+                                                int count) {
+  const int index = Add(name);
+  SetEnumValues(index, names, count);
+  m_listCapacities[index] = count;
+}
+
+void zorynth::FieldNameCollector::TimeListField(std::string_view name,
+                                                sf::Time *, int capacity) {
+  m_listCapacities[Add(name)] = capacity;
+}
+
 int zorynth::FieldNameCollector::GetEnumValueCount(int index) const {
   GetName(index);
   return m_enumValueCounts[index];
