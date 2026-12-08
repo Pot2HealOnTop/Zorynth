@@ -61,15 +61,19 @@ void zorynth::UITreeView::Select(Handle<UITreeNode> node) {
 zorynth::Handle<zorynth::UITreeNode>
 zorynth::UITreeView::FindNodeOf(UIElement &element) const {
   UIElement *current = &element;
+  UITreeNode *found = nullptr;
   while (current != nullptr && current != this) {
     UITreeNode *node = dynamic_cast<UITreeNode *>(current);
-    if (node != nullptr) {
-      return HandleOf<UITreeNode>(*node);
+    if (found == nullptr && node != nullptr) {
+      found = node;
     }
     const Handle<UIElement> parent = current->GetParent();
     current = parent.IsValid() ? &parent.Get() : nullptr;
   }
-  return {};
+  if (current != this || found == nullptr) {
+    return {};
+  }
+  return HandleOf<UITreeNode>(*found);
 }
 
 void zorynth::UITreeView::SetCharacterSize(unsigned characterSize) {
