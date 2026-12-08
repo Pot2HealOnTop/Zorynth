@@ -32,6 +32,13 @@ bool IsValidAnchor(sf::Vector2f anchor) {
   return IsInUnitRange(anchor.x) && IsInUnitRange(anchor.y);
 }
 
+float ConstrainLength(float length, float minLength, float maxLength) {
+  if (maxLength > 0.f && length > maxLength) {
+    length = maxLength;
+  }
+  return length < minLength ? minLength : length;
+}
+
 sf::Vector2f Scale(sf::Vector2f left, sf::Vector2f right) {
   return {left.x * right.x, left.y * right.y};
 }
@@ -197,6 +204,12 @@ void zorynth::UIElement::Describe(FieldVisitor &visitor) {
   visitor.Field("pivot", m_pivot);
   visitor.Field("position", m_position);
   visitor.Field("size", m_size);
+  sf::Vector2f minSize = m_minSize;
+  sf::Vector2f maxSize = m_maxSize;
+  visitor.Field("min_size", minSize);
+  visitor.Field("max_size", maxSize);
+  SetMinSize(minSize);
+  SetMaxSize(maxSize);
   visitor.Field("focusable", m_isFocusable);
   visitor.Field("init", m_initCommands);
   visitor.Field("update", m_updateCommands);
@@ -237,12 +250,41 @@ void zorynth::UIElement::SetAnchors(sf::Vector2f anchorMin,
   m_anchorMax = anchorMax;
 }
 
+void zorynth::UIElement::SetMinSize(sf::Vector2f minSize) {
+  if (minSize.x < 0.f || minSize.y < 0.f) {
+    Fatal("UIElement::SetMinSize: min size must not be negative");
+  }
+  m_minSize = minSize;
+}
+
+void zorynth::UIElement::SetMaxSize(sf::Vector2f maxSize) {
+  if (maxSize.x < 0.f || maxSize.y < 0.f) {
+    Fatal("UIElement::SetMaxSize: max size must not be negative");
+  }
+  m_maxSize = maxSize;
+}
+
+void zorynth::UIElement::MeasureLayout() {
+  for (std::size_t index = 0; index < m_childCount; index++) {
+    UIElement &child = m_children[index].Get();
+    if (child.m_isVisible) {
+      child.MeasureLayout();
+    }
+  }
+  m_measuredMinSize = ComputeMinSize();
+}
+
+sf::Vector2f zorynth::UIElement::ApplySizeConstraints(sf::Vector2f size) const {
+  return {ConstrainLength(size.x, m_measuredMinSize.x, m_maxSize.x),
+          ConstrainLength(size.y, m_measuredMinSize.y, m_maxSize.y)};
+}
+
 void zorynth::UIElement::UpdateLayout(sf::FloatRect parentRect) {
   const sf::Vector2f anchorStart =
       parentRect.position + Scale(parentRect.size, m_anchorMin);
   const sf::Vector2f anchorSpan =
       Scale(parentRect.size, m_anchorMax - m_anchorMin);
-  const sf::Vector2f size = anchorSpan + m_size;
+  const sf::Vector2f size = ApplySizeConstraints(anchorSpan + m_size);
   const sf::Vector2f pivotPoint =
       anchorStart + Scale(anchorSpan, m_pivot) + m_position;
   m_rect = sf::FloatRect(pivotPoint - Scale(size, m_pivot), size);
