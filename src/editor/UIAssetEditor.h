@@ -9,6 +9,7 @@
 #include "ui/IUIContextMenuListener.h"
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
+#include <SFML/Graphics/Color.hpp>
 #include <string>
 #include <string_view>
 
@@ -32,6 +33,8 @@ public:
   static constexpr std::string_view EditorAssetFolder = "assets/editor/";
   static constexpr int MaxTreeNodes = 256;
   static constexpr float MinPreviewWidth = 160.f;
+  static constexpr sf::Color SelectionOutlineColor{255, 200, 40};
+  static constexpr float SelectionOutlineThickness = 2.f;
 
   bool Open(std::string_view path);
   bool Save();
@@ -58,6 +61,8 @@ protected:
   void OnInitialize(const GameContext &context) override;
   void OnUpdate(const GameContext &context) override;
   bool OnContextClick(UIElement &target, sf::Vector2f point) override;
+  void DrawOverlay(sf::RenderTarget &target,
+                   sf::RenderStates states) const override;
 
 private:
   enum class TreeNodeKind { Element, Sources, Pass };

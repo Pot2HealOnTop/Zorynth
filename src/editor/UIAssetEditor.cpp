@@ -25,9 +25,12 @@
 #include "ui/UITextField.h"
 #include "ui/UITreeNode.h"
 #include "ui/UITreeView.h"
+#include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/Graphics/RenderTarget.hpp>
 #include <cstddef>
 #include <cstdio>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <system_error>
 
@@ -823,6 +826,26 @@ bool zorynth::UIAssetEditor::OnContextClick(UIElement &target,
     AddContextAction(menu.Get(), "Supprimer", ContextAction::Remove);
   }
   return true;
+}
+
+void zorynth::UIAssetEditor::DrawOverlay(sf::RenderTarget &target,
+                                         sf::RenderStates states) const {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || !m_treeElements[index].IsValid() || !m_preview.IsValid()) {
+    return;
+  }
+  const std::optional<sf::FloatRect> visibleRect =
+      m_treeElements[index].Get().GetRect().findIntersection(
+          m_preview.Get().GetRect());
+  if (!visibleRect.has_value()) {
+    return;
+  }
+  sf::RectangleShape outline(visibleRect->size);
+  outline.setPosition(visibleRect->position);
+  outline.setFillColor(sf::Color::Transparent);
+  outline.setOutlineColor(SelectionOutlineColor);
+  outline.setOutlineThickness(-SelectionOutlineThickness);
+  target.draw(outline, states);
 }
 
 void zorynth::UIAssetEditor::AddContextAction(UIContextMenu &menu,
