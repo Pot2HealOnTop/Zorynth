@@ -32,6 +32,8 @@ public:
   static constexpr float ScaleHandleDistance = 32.f;
   static constexpr float ScaleHandleSize = 10.f;
   static constexpr float ScaleStep = 0.1f;
+  static constexpr sf::Color SelectionOutlineColor{255, 200, 40, 200};
+  static constexpr float SelectionOutlineThickness = 2.f;
 
   UIWorldView();
   ~UIWorldView() override;
@@ -65,6 +67,7 @@ private:
   int FindEntityByVisual(sf::Vector2f worldPoint) const;
   Handle<Transform> FindSelectedTransform() const;
   void DrawGizmo();
+  void DrawSelectionBounds();
   bool IsOnGizmo(sf::Vector2f point) const;
   void MoveSelectedEntity(sf::Vector2f point);
   sf::Vector2f GetRotationHandlePosition(const Transform &transform) const;
