@@ -91,6 +91,9 @@ bool zorynth::DataAssetEditor::Open(std::string_view path) {
     ShowStatus("La racine de '" + std::string(path) + "' n'est pas un mapping");
     return false;
   }
+  if (path != m_openedPath) {
+    m_history.Reset(m_document.Format());
+  }
   m_openedPath = path;
   m_inspector.Get().ConsumeChange();
   m_isModified = false;
@@ -232,15 +235,74 @@ void zorynth::DataAssetEditor::SetupSplitLayout() {
   m_splitLayout.AddPart(m_inspector, EditorSplitLayout::Role::BesideSidebar);
 }
 
-void zorynth::DataAssetEditor::OnUpdate(const GameContext &context) {
-  if (IsVisibleInHierarchy() &&
-      context.Input.GetUIActionMap().Save.IsPressedThisFrame()) {
+void zorynth::DataAssetEditor::HandleShortcuts(const action::UI &actions) {
+  if (actions.Save.IsPressedThisFrame()) {
     Save();
+  }
+  if (HasDescendantCapturingKeyboard()) {
+    return;
+  }
+  if (actions.Undo.IsPressedThisFrame()) {
+    UndoChange();
+  }
+  if (actions.Redo.IsPressedThisFrame()) {
+    RedoChange();
+  }
+}
+
+void zorynth::DataAssetEditor::RecordHistory(const action::UI &actions) {
+  const bool isEditing =
+      actions.Click.GetValue() || HasDescendantCapturingKeyboard();
+  if (IsOpen() && IsVisibleInHierarchy() && !isEditing) {
+    m_history.Record(m_document.Format());
+  }
+}
+
+bool zorynth::DataAssetEditor::UndoChange() {
+  std::string text;
+  if (!m_history.Undo(text)) {
+    ShowStatus("Rien à annuler");
+    return false;
+  }
+  RestoreText(text);
+  ShowStatus("Annulé, non sauvegardé");
+  return true;
+}
+
+bool zorynth::DataAssetEditor::RedoChange() {
+  std::string text;
+  if (!m_history.Redo(text)) {
+    ShowStatus("Rien à rétablir");
+    return false;
+  }
+  RestoreText(text);
+  ShowStatus("Rétabli, non sauvegardé");
+  return true;
+}
+
+void zorynth::DataAssetEditor::RestoreText(const std::string &text) {
+  m_inspector.Get().Clear();
+  if (!m_document.TryLoadText(text)) {
+    ShowStatus(m_document.GetError());
+    return;
+  }
+  const YamlNode root = m_document.GetRoot();
+  if (root.IsValid() && root.IsMapping()) {
+    m_inspector.Get().InspectKeys(m_document, root);
+  }
+  m_isModified = true;
+}
+
+void zorynth::DataAssetEditor::OnUpdate(const GameContext &context) {
+  const action::UI &actions = context.Input.GetUIActionMap();
+  if (IsVisibleInHierarchy()) {
+    HandleShortcuts(actions);
   }
   m_splitLayout.Apply(GetRect().size.x,
                       EditorSplitLayout::DefaultMinCenterWidth);
   m_assetList.Get().Filter(m_search.Get().GetTypedString());
   RefreshModified();
+  RecordHistory(actions);
 }
 
 template <typename T>

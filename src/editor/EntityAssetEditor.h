@@ -3,6 +3,7 @@
 
 #include "core/Fatal.h"
 #include "core/Handle.h"
+#include "editor/EditorHistory.h"
 #include "editor/EditorSplitLayout.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/IUIContextMenuListener.h"
@@ -14,6 +15,9 @@
 #include <string_view>
 
 namespace zorynth {
+namespace action {
+class UI;
+}
 class AssetManager;
 class EditorAssetList;
 class EditorComponentDescriber;
@@ -58,6 +62,11 @@ protected:
   bool OnContextClick(UIElement &target, sf::Vector2f point) override;
 
 private:
+  void HandleShortcuts(const action::UI &actions);
+  void RecordHistory(const action::UI &actions);
+  bool UndoChange();
+  bool RedoChange();
+  void RestoreText(const std::string &text);
   template <typename T> Handle<T> FindPart(std::string_view name);
   void ListAssets(AssetManager &assets);
   bool ListAsset(std::string_view path, AssetManager &assets);
@@ -102,6 +111,7 @@ private:
   AssetManager *m_assets = nullptr;
   std::unique_ptr<EditorComponentDescriber> m_describer;
   YamlDocument m_document;
+  EditorHistory m_history;
   std::string m_openedPath;
   bool m_isModified = false;
   std::string m_discardConfirmationPath;
