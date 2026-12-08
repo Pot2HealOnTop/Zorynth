@@ -4,6 +4,14 @@
 namespace {
 constexpr int BoolValueCount = 2;
 constexpr std::string_view BoolValueNames[BoolValueCount] = {"true", "false"};
+constexpr int VectorPartCount = 2;
+constexpr std::string_view VectorPartNames[VectorPartCount] = {"x", "y"};
+constexpr int ColorPartCount = 4;
+constexpr std::string_view ColorPartNames[ColorPartCount] = {"r", "g", "b",
+                                                             "a"};
+constexpr int RectPartCount = 4;
+constexpr std::string_view RectPartNames[RectPartCount] = {"left", "top",
+                                                           "width", "height"};
 } // namespace
 
 const std::string &zorynth::FieldNameCollector::GetName(int index) const {
@@ -39,6 +47,40 @@ void zorynth::FieldNameCollector::EnumListField(std::string_view name, bool *,
 void zorynth::FieldNameCollector::TimeListField(std::string_view name,
                                                 sf::Time *, int capacity) {
   m_listCapacities[Add(name)] = capacity;
+}
+
+int zorynth::FieldNameCollector::GetPartCount(int index) const {
+  GetName(index);
+  return m_partCounts[index];
+}
+
+const std::string_view *
+zorynth::FieldNameCollector::GetPartNames(int index) const {
+  GetName(index);
+  return m_partNames[index];
+}
+
+void zorynth::FieldNameCollector::Field(std::string_view name, sf::Vector2f &) {
+  SetParts(Add(name), VectorPartNames, VectorPartCount);
+}
+
+void zorynth::FieldNameCollector::Field(std::string_view name, sf::Vector2i &) {
+  SetParts(Add(name), VectorPartNames, VectorPartCount);
+}
+
+void zorynth::FieldNameCollector::Field(std::string_view name, sf::Color &) {
+  SetParts(Add(name), ColorPartNames, ColorPartCount);
+}
+
+void zorynth::FieldNameCollector::Field(std::string_view name, sf::IntRect &) {
+  SetParts(Add(name), RectPartNames, RectPartCount);
+}
+
+void zorynth::FieldNameCollector::SetParts(int index,
+                                           const std::string_view *names,
+                                           int count) {
+  m_partNames[index] = names;
+  m_partCounts[index] = count;
 }
 
 int zorynth::FieldNameCollector::GetEnumValueCount(int index) const {
