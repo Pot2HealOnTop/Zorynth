@@ -155,6 +155,7 @@ protected:
   virtual bool OnPointerPressed(sf::Vector2f) { return false; }
   virtual void OnPointerDragged(sf::Vector2f) {}
   virtual void OnPointerReleased() {}
+  virtual bool OnContextClick(UIElement &, sf::Vector2f) { return false; }
   virtual void DrawOverlay(sf::RenderTarget &, sf::RenderStates) const {}
 
 private:

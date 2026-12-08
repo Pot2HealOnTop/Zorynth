@@ -20,6 +20,7 @@ public:
     Submit.Bind(Key(Scan::Space));
     Cancel.Bind(Key(Scan::Escape));
     Click.Bind(Mouse(sf::Mouse::Button::Left));
+    ContextClick.Bind(Mouse(sf::Mouse::Button::Right));
     Disable();
   }
 
@@ -29,6 +30,7 @@ public:
     Submit.Update(focused, m_enabled, blockingMap);
     Cancel.Update(focused, m_enabled, blockingMap);
     Click.Update(focused, m_enabled, blockingMap);
+    ContextClick.Update(focused, m_enabled, blockingMap);
     Pointer.Update(window, m_enabled);
     Wheel.Update(m_enabled && focused);
     HorizontalWheel.Update(m_enabled && focused);
@@ -41,13 +43,15 @@ public:
 
   bool IsBoundTo(const Input &input) const override {
     return Navigate.IsBoundTo(input) || Submit.IsBoundTo(input) ||
-           Cancel.IsBoundTo(input) || Click.IsBoundTo(input);
+           Cancel.IsBoundTo(input) || Click.IsBoundTo(input) ||
+           ContextClick.IsBoundTo(input);
   }
 
   Action<sf::Vector2f> Navigate;
   Action<bool> Submit;
   Action<bool> Cancel;
   Action<bool> Click;
+  Action<bool> ContextClick;
   PointerAction Pointer;
   WheelAction Wheel{sf::Mouse::Wheel::Vertical};
   WheelAction HorizontalWheel{sf::Mouse::Wheel::Horizontal};

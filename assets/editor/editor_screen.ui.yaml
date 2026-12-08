@@ -18,3 +18,7 @@ children:
     type: UISuggestionList
     font: assets/fonts/roboto_regular.ttf
     character_size: 14
+  context_menu:
+    type: UIContextMenu
+    font: assets/fonts/roboto_regular.ttf
+    character_size: 14
