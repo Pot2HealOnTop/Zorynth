@@ -80,3 +80,12 @@ children:
     size: [120, 32]
     children:
       label: {string: "Sauvegarder"}
+  sidebar_splitter:
+    type: UISplitter
+    axis: x
+    min_offset: -120
+    max_offset: 400
+    anchor_max: [0, 1]
+    position: [284, 0]
+    size: [8, 0]
+    background_color: [45, 45, 58]

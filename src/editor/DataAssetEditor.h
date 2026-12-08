@@ -4,6 +4,7 @@
 #include "core/Fatal.h"
 #include "core/Handle.h"
 #include "editor/EditorAssetList.h"
+#include "editor/EditorSplitLayout.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
@@ -40,6 +41,7 @@ private:
   void ListAssets();
   bool ListAsset(const std::string &path);
   void ShowStatus(std::string_view message);
+  void SetupSplitLayout();
   void RefreshModified();
   void RequestOpen(std::string_view path);
   void Reopen();
@@ -49,6 +51,7 @@ private:
   Handle<UIText> m_title;
   Handle<UIText> m_status;
   Handle<UIInspector> m_inspector;
+  EditorSplitLayout m_splitLayout;
   Handle<UIButton> m_saveButton;
   Handle<UITextField> m_newPath;
   Handle<UITextField> m_newType;
