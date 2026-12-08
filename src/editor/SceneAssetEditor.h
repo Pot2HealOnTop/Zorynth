@@ -4,6 +4,7 @@
 #include "assets/SceneAsset.h"
 #include "core/Fatal.h"
 #include "core/Handle.h"
+#include "editor/EditorHistory.h"
 #include "editor/EditorSplitLayout.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/IUIContextMenuListener.h"
@@ -73,6 +74,10 @@ protected:
 
 private:
   void HandleShortcuts(const action::UI &actions);
+  void RecordHistory(const action::UI &actions);
+  bool UndoChange();
+  bool RedoChange();
+  void RestoreText(const std::string &text);
   enum class ContextAction {
     Copy,
     Paste,
@@ -176,6 +181,7 @@ private:
   int m_treeNodeCount = 0;
   AssetManager *m_assets = nullptr;
   YamlDocument m_document;
+  EditorHistory m_history;
   std::string m_openedPath;
   bool m_isModified = false;
   bool m_hasPendingPreview = false;
