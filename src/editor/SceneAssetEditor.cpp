@@ -114,6 +114,24 @@ bool HasEntityId(zorynth::YamlNode entities, std::string_view id) {
   }
   return false;
 }
+
+int CountEntityId(zorynth::YamlNode entities, std::string_view id) {
+  if (!entities.IsValid() || !entities.IsMapping()) {
+    return 0;
+  }
+  int count = 0;
+  for (int index = 0; index < entities.GetCount(); index++) {
+    if (entities.GetKey(index).GetScalar() == id) {
+      count++;
+    }
+    const zorynth::YamlNode description = entities.GetValue(index);
+    if (description.IsMapping()) {
+      count +=
+          CountEntityId(description.Find(zorynth::SceneAsset::ChildrenKey), id);
+    }
+  }
+  return count;
+}
 } // namespace
 
 zorynth::SceneAssetEditor::SceneAssetEditor() = default;
@@ -471,13 +489,27 @@ bool zorynth::SceneAssetEditor::InsertEntity(YamlNode group,
     ShowStatus("Le presse-papiers ne contient pas une entity");
     return false;
   }
-  if (entity.Find(SceneAsset::ChildrenKey).IsValid()) {
-    m_document.RemoveKey(group, id);
-    ShowStatus("Seule une entity sans enfants peut être collée");
-    return false;
-  }
+  RenameDuplicatedChildIds(entity);
   SelectAdded(id, "Collée, non sauvegardée : ");
   return true;
+}
+
+void zorynth::SceneAssetEditor::RenameDuplicatedChildIds(YamlNode entity) {
+  const YamlNode children = entity.Find(SceneAsset::ChildrenKey);
+  if (!children.IsValid() || !children.IsMapping()) {
+    return;
+  }
+  const YamlNode entities = m_document.GetRoot().Find(SceneAsset::EntitiesKey);
+  for (int index = 0; index < children.GetCount(); index++) {
+    const std::string id(children.GetKey(index).GetScalar());
+    if (CountEntityId(entities, id) > 1) {
+      m_document.RenameKey(children, id, FindFreeEntityId(id));
+    }
+    const YamlNode child = children.GetValue(index);
+    if (child.IsMapping()) {
+      RenameDuplicatedChildIds(child);
+    }
+  }
 }
 
 std::string

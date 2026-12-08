@@ -85,6 +85,7 @@ private:
                         ContextAction action);
   bool InsertEntity(YamlNode group, std::string_view baseId,
                     const std::string &text);
+  void RenameDuplicatedChildIds(YamlNode entity);
   std::string FindFreeEntityId(std::string_view base) const;
   void ListAssets(AssetManager &assets);
   bool ListAsset(std::string_view path, AssetManager &assets);
