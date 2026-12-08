@@ -66,8 +66,8 @@ zorynth::FieldNameCollector::GetPartNames(int index) const {
   return m_partNames[index];
 }
 
-const std::string &
-zorynth::FieldNameCollector::GetDefaultPart(int index, int part) const {
+const std::string &zorynth::FieldNameCollector::GetDefaultPart(int index,
+                                                               int part) const {
   if (part < 0 || part >= GetPartCount(index)) {
     Fatal("FieldNameCollector::GetDefaultPart: part out of range");
   }
