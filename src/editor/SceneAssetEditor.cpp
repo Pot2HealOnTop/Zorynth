@@ -609,6 +609,7 @@ void zorynth::SceneAssetEditor::InspectComponent(int index) {
   FieldNameCollector collector(*m_assets);
   m_describer->Describe(*type, collector);
   m_inspector.Get().Inspect(m_document, fields, collector);
+  m_inspector.Get().SetReferenceChoices(m_entityIds, m_treeNodeCount);
 }
 
 void zorynth::SceneAssetEditor::Reopen() {
