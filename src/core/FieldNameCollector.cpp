@@ -31,6 +31,11 @@ bool zorynth::FieldNameCollector::IsReference(int index) const {
   return m_isReference[index];
 }
 
+bool zorynth::FieldNameCollector::IsCommand(int index) const {
+  GetName(index);
+  return m_isCommand[index];
+}
+
 int zorynth::FieldNameCollector::GetListCapacity(int index) const {
   GetName(index);
   return m_listCapacities[index];
