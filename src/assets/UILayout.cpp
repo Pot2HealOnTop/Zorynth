@@ -286,10 +286,12 @@ void zorynth::UILayout::AddSource(UIElement &element, YamlNode name,
     name.Fail("data source name must be lowercase letters, digits, '_' "
               "or '.'");
   }
-  if (!description.IsMapping()) {
-    description.Fail("expected a mapping describing the data source");
-  }
-  if (description.Find(SourceFilterKey).IsValid()) {
+  if (description.IsScalar()) {
+    AddDefaultValueSource(element, name, description, assets);
+  } else if (!description.IsMapping()) {
+    description.Fail("expected a value type or a mapping describing the data "
+                     "source");
+  } else if (description.Find(SourceFilterKey).IsValid()) {
     AddFilteredSource(element, name, description);
   } else if (description.Find(TypeKey).IsValid()) {
     AddValueSource(element, name, description, assets);
@@ -297,6 +299,20 @@ void zorynth::UILayout::AddSource(UIElement &element, YamlNode name,
     description.Fail("expected a " + Quote(TypeKey) + " or a " +
                      Quote(SourceFilterKey) + " key");
   }
+}
+
+void zorynth::UILayout::AddDefaultValueSource(UIElement &element, YamlNode name,
+                                              YamlNode typeName,
+                                              AssetManager &assets) {
+  const DataSourceValueType *type =
+      DataSourceValueType::Find(typeName.GetScalar());
+  if (type == nullptr) {
+    typeName.Fail("unknown data source value type " +
+                  Quote(typeName.GetScalar()));
+  }
+  YamlFieldReader reader(YamlNode{}, assets);
+  element.GetLocalSources().AddValue(name.GetScalar(),
+                                     type->CreateValue(reader, SourceValueKey));
 }
 
 void zorynth::UILayout::AddValueSource(UIElement &element, YamlNode name,

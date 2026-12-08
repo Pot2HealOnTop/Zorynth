@@ -71,6 +71,8 @@ private:
                          int layerCount, AssetManager &assets);
   static void AddSource(UIElement &element, YamlNode name, YamlNode description,
                         AssetManager &assets);
+  static void AddDefaultValueSource(UIElement &element, YamlNode name,
+                                    YamlNode typeName, AssetManager &assets);
   static void AddValueSource(UIElement &element, YamlNode name,
                              YamlNode description, AssetManager &assets);
   static void AddFilteredSource(UIElement &element, YamlNode name,
