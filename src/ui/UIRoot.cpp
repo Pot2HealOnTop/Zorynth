@@ -219,6 +219,21 @@ void zorynth::UIRoot::ClickAt(sf::Vector2f point) {
   }
 }
 
+void zorynth::UIRoot::ContextClickAt(sf::Vector2f point) {
+  RefreshFocus();
+  const Handle<UIElement> clicked = FindFocusableAt(point);
+  if (!clicked.IsValid()) {
+    return;
+  }
+  SetFocus(clicked);
+  UIElement *receiver = &clicked.Get();
+  while (receiver != nullptr &&
+         !receiver->OnContextClick(clicked.Get(), point)) {
+    const Handle<UIElement> parent = receiver->GetParent();
+    receiver = parent.IsValid() ? &parent.Get() : nullptr;
+  }
+}
+
 void zorynth::UIRoot::RefreshFocus() {
   CollectFocusables();
   if (IsCollectedFocusable(m_focus)) {
@@ -354,6 +369,9 @@ void zorynth::UIRoot::HandleMouse(const action::UI &actions) {
   }
   if (actions.Click.IsPressedThisFrame() && !PressAt(point)) {
     ClickAt(point);
+  }
+  if (actions.ContextClick.IsPressedThisFrame()) {
+    ContextClickAt(point);
   }
   if (actions.Wheel.GetValue() != 0.f) {
     ScrollAt(point, actions.Wheel.GetValue());
