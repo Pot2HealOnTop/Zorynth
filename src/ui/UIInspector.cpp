@@ -71,6 +71,10 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
     SetListCapacity(m_inspectedFieldCount - 1, fields.GetListCapacity(index));
     SetParts(m_inspectedFieldCount - 1, fields.GetPartNames(index),
              fields.GetPartCount(index));
+    for (int part = 0; part < fields.GetPartCount(index); part++) {
+      m_defaultParts[m_inspectedFieldCount - 1][part] =
+          fields.GetDefaultPart(index, part);
+    }
   }
   BuildRows();
 }
@@ -166,7 +170,7 @@ void zorynth::UIInspector::AddInspectedField(const std::string &name,
 
 void zorynth::UIInspector::SetParts(int field, const std::string_view *names,
                                     int count) {
-  if (count < 0 || (count > 0 && names == nullptr)) {
+  if (count < 0 || count > MaxParts || (count > 0 && names == nullptr)) {
     Fatal("UIInspector::SetParts: invalid part names");
   }
   m_partNames[field] = names;
@@ -182,11 +186,10 @@ int zorynth::UIInspector::CountShownEntries(int field) const {
   if (IsStructured(field)) {
     return CountStructureParts(field);
   }
-  const int count = CountListEntries(field);
-  if (IsComposite(field) && count > m_partCounts[field]) {
+  if (IsComposite(field)) {
     return m_partCounts[field];
   }
-  return count;
+  return CountListEntries(field);
 }
 
 void zorynth::UIInspector::ShowFoldMarker(int row) {
@@ -713,6 +716,9 @@ bool zorynth::UIInspector::ApplyText(int index, const std::string &text) {
   if (IsListEntry(index) && IsStructured(m_rowFields[index])) {
     return ApplyPart(m_rowFields[index], m_rowEntries[index], text);
   }
+  if (IsListEntry(index) && IsComposite(m_rowFields[index])) {
+    return ApplyCompositePart(m_rowFields[index], m_rowEntries[index], text);
+  }
   if (IsListEntry(index)) {
     const YamlNode list = FindList(m_rowFields[index]);
     if (!list.IsValid() || m_rowEntries[index] >= list.GetCount()) {
@@ -725,6 +731,25 @@ bool zorynth::UIInspector::ApplyText(int index, const std::string &text) {
     return ApplySource(index, text);
   }
   return m_document->SetValueFromText(m_mapping, m_fieldNames[index], text);
+}
+
+bool zorynth::UIInspector::ApplyCompositePart(int field, int part,
+                                              const std::string &text) {
+  if (text.empty()) {
+    return false;
+  }
+  YamlNode list = FindList(field);
+  if (!list.IsValid()) {
+    if (m_mapping.Find(m_inspectedNames[field]).IsValid()) {
+      return false;
+    }
+    list = m_document->AddSequence(m_mapping, m_inspectedNames[field]);
+  }
+  while (list.GetCount() <= part) {
+    m_document->AppendScalar(list, m_defaultParts[field][list.GetCount()]);
+  }
+  m_document->SetScalar(list.GetItem(part), text);
+  return true;
 }
 
 bool zorynth::UIInspector::ApplySource(int index, const std::string &text) {
