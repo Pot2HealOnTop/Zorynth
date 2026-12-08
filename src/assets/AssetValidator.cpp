@@ -76,8 +76,13 @@ void ApplyUI(const zorynth::UIAsset &asset, zorynth::AssetManager &assets) {
   }
 }
 
-int ApplyUnlistedUIs(zorynth::AssetManager &assets) {
+void RegisterUnlistedFiles(zorynth::AssetManager &assets) {
   assets.RegisterUnlistedFiles<zorynth::UIAsset>(AssetFolder, UIExtension);
+  assets.RegisterUnlistedFiles<zorynth::EntityAsset>(AssetFolder,
+                                                     EntityExtension);
+}
+
+int ApplyUnlistedUIs(zorynth::AssetManager &assets) {
   int validated = 0;
   for (std::size_t index = 0; index < assets.GetRuntimeFileCount(); index++) {
     const zorynth::SoftAsset<zorynth::UIAsset> asset =
@@ -92,8 +97,6 @@ int ApplyUnlistedUIs(zorynth::AssetManager &assets) {
 }
 
 int SpawnUnlistedEntities(zorynth::AssetManager &assets) {
-  assets.RegisterUnlistedFiles<zorynth::EntityAsset>(AssetFolder,
-                                                     EntityExtension);
   int validated = 0;
   for (std::size_t index = 0; index < assets.GetRuntimeFileCount(); index++) {
     const zorynth::SoftAsset<zorynth::EntityAsset> asset =
@@ -128,6 +131,9 @@ int ApplyAll(
 int zorynth::AssetValidator::ValidateCatalog() {
   AssetManager assets;
   assets.RegisterCatalog();
+  if (IsEditorBuild) {
+    RegisterUnlistedFiles(assets);
+  }
   int validated = 0;
   validated += LoadAll(catalog::Textures, assets);
   validated += LoadAll(catalog::Shaders, assets);

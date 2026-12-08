@@ -36,6 +36,16 @@
 
 namespace {
 constexpr std::string_view DefaultPastedId = "element";
+
+std::string FormatAssetContent(const zorynth::YamlDocument &document,
+                               zorynth::YamlNode element) {
+  std::string content;
+  for (int index = 0; index < element.GetCount(); index++) {
+    content += document.FormatInline(element.GetKey(index)) + ": " +
+               document.FormatInline(element.GetValue(index)) + "\n";
+  }
+  return content;
+}
 REGISTER_UI_ELEMENT(UIAssetEditor);
 
 constexpr std::string_view NoAssetTitle = "Aucun asset ouvert";
@@ -164,9 +174,24 @@ bool zorynth::UIAssetEditor::CreateElement(std::string_view name) {
 bool zorynth::UIAssetEditor::CreateAsset(std::string_view folder,
                                          std::string_view name,
                                          std::string_view content) {
+  const std::string path = WriteNewAsset(folder, name, content);
+  if (path.empty()) {
+    return false;
+  }
+  m_search.Get().SetString("");
+  RequestOpen(path);
+  if (IsOpen() && m_openedPath == path) {
+    ShowStatus("Créé : " + path);
+  }
+  return true;
+}
+
+std::string zorynth::UIAssetEditor::WriteNewAsset(std::string_view folder,
+                                                  std::string_view name,
+                                                  std::string_view content) {
   if (!IsValidAssetName(name)) {
     ShowStatus("Nom invalide : minuscules, chiffres et _ uniquement");
-    return false;
+    return {};
   }
   const std::string path =
       std::string(folder) + std::string(name) + std::string(UIExtension);
@@ -174,25 +199,20 @@ bool zorynth::UIAssetEditor::CreateAsset(std::string_view folder,
   if (std::filesystem::exists(path, existsError) ||
       !m_assets->FindByPath<UIAsset>(path).GetKey().IsNull()) {
     ShowStatus("'" + path + "' existe déjà");
-    return false;
+    return {};
   }
   if (m_assetList.Get().IsFull()) {
     ShowStatus("Trop d'UI assets listés : création impossible");
-    return false;
+    return {};
   }
   if (!WriteFile(path, std::string(content))) {
     ShowStatus("Création impossible : '" + path + "' non inscriptible");
-    return false;
+    return {};
   }
   const SoftAsset<UIAsset> asset = m_assets->RegisterFile<UIAsset>(path);
   m_assetList.Get().AddAsset(m_assets->GetPath(asset.GetKey()), *m_assets,
                              HandleOf<ZObject>(*this));
-  m_search.Get().SetString("");
-  RequestOpen(path);
-  if (IsOpen() && m_openedPath == path) {
-    ShowStatus("Créé : " + path);
-  }
-  return true;
+  return path;
 }
 
 void zorynth::UIAssetEditor::OnButtonPressed(UIButton &button) {
@@ -779,6 +799,39 @@ bool zorynth::UIAssetEditor::RenameSelectedElement(std::string_view id) {
   return true;
 }
 
+bool zorynth::UIAssetEditor::ConvertSelectedToAsset(std::string_view name) {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || !IsElementNode(index) ||
+      m_treeParentIndices[index] == NoParentIndex) {
+    ShowStatus("Sélectionnez un élément autre que la racine à convertir");
+    return false;
+  }
+  const YamlNode element = m_treeMappings[index];
+  const std::string path = WriteNewAsset(
+      ElementFolder, name, FormatAssetContent(m_document, element));
+  if (path.empty()) {
+    return false;
+  }
+  const std::string id = m_treeIds[index];
+  const YamlNode children =
+      m_treeMappings[m_treeParentIndices[index]].Find(ChildrenKey);
+  const std::string previous = m_document.FormatInline(element);
+  m_document.SetValueFromText(children, id, "{type: " + path + "}");
+  m_isModified = true;
+  if (!Save()) {
+    const std::string error = m_status.Get().GetString();
+    m_document.SetValueFromText(children, id, previous);
+    m_assetList.Get().RemoveAsset(
+        m_assets->GetPath(m_assets->FindByPath<UIAsset>(path).GetKey()));
+    std::error_code removeError;
+    std::filesystem::remove(path, removeError);
+    ShowStatus(error + " (conversion annulée)");
+    return false;
+  }
+  ShowStatus("Converti en " + path + " et sauvegardé");
+  return true;
+}
+
 void zorynth::UIAssetEditor::OnContextAction(int action) {
   if (action < 0 || action >= m_contextActionCount) {
     return;
@@ -798,6 +851,9 @@ void zorynth::UIAssetEditor::OnContextAction(int action) {
     break;
   case ContextAction::Remove:
     RemoveSelectedElement();
+    break;
+  case ContextAction::ConvertToAsset:
+    ConvertSelectedToAsset(m_childId.Get().GetTypedString());
     break;
   case ContextAction::AddSource:
     AddSource(m_childId.Get().GetTypedString(),
@@ -832,6 +888,8 @@ bool zorynth::UIAssetEditor::OnContextClick(UIElement &target,
     AddContextAction(menu.Get(), "Dupliquer", ContextAction::Duplicate);
     AddContextAction(menu.Get(), "Renommer avec l'id saisi",
                      ContextAction::Rename);
+    AddContextAction(menu.Get(), "Convertir en asset (nommé par l'id saisi)",
+                     ContextAction::ConvertToAsset);
     AddContextAction(menu.Get(), "Supprimer", ContextAction::Remove);
   }
   return true;
