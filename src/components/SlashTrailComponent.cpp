@@ -1,5 +1,5 @@
 #include "components/SlashTrailComponent.h"
-#include "components/SlashComponent.h"
+#include "components/AttackComponent.h"
 #include "components/Transform.h"
 #include "core/ComponentType.h"
 #include "core/Fatal.h"
@@ -20,7 +20,7 @@ REGISTER_COMPONENT(SlashTrailComponent);
 zorynth::SlashTrailComponent::SlashTrailComponent(Handle<Entity> owner)
     : RenderableComponent(owner), m_vertices(sf::PrimitiveType::Triangles) {}
 
-void zorynth::SlashTrailComponent::SetSlash(Handle<SlashComponent> slash) {
+void zorynth::SlashTrailComponent::SetSlash(Handle<AttackComponent> slash) {
   if (slash.IsValid() && slash.Get().GetOwner() != GetOwner()) {
     Fatal("SlashTrailComponent::SetSlash: slash owned by another entity");
   }
@@ -36,7 +36,7 @@ void zorynth::SlashTrailComponent::Update(const GameContext &context) {
   if (!m_slash.IsValid()) {
     return;
   }
-  if (m_slash.Get().IsSlashing()) {
+  if (m_slash.Get().IsAttacking()) {
     m_retractElapsed = sf::Time::Zero;
     Rebuild(0.f);
     return;
@@ -56,7 +56,7 @@ void zorynth::SlashTrailComponent::CleanUp_impl(const GameContext &) {
 
 void zorynth::SlashTrailComponent::Describe(FieldVisitor &visitor) {
   RenderableComponent::Describe(visitor);
-  Handle<SlashComponent> slash = m_slash;
+  Handle<AttackComponent> slash = m_slash;
   visitor.Field("slash", slash);
   SetSlash(slash);
   visitor.Field("centered_on_parent", m_isCenteredOnParent);
@@ -123,7 +123,7 @@ void zorynth::SlashTrailComponent::SetRetractDuration(sf::Time duration) {
 }
 
 void zorynth::SlashTrailComponent::Rebuild(float retract) {
-  const SlashComponent &slash = m_slash.Get();
+  const AttackComponent &slash = m_slash.Get();
   const sf::Angle swept = slash.GetSweptArc();
   sf::Angle tail = swept > m_length ? swept - m_length : sf::Angle::Zero;
   tail += (swept - tail) * retract;

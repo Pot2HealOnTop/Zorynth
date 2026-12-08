@@ -10,7 +10,7 @@
 #include <SFML/System/Vector2.hpp>
 
 namespace zorynth {
-class SlashComponent;
+class AttackComponent;
 
 class SlashTrailComponent : public RenderableComponent {
 public:
@@ -19,9 +19,9 @@ public:
   void Update(const GameContext &context) override;
   void Describe(FieldVisitor &visitor) override;
 
-  void SetSlash(Handle<SlashComponent> slash);
-  Handle<SlashComponent> GetSlash() { return m_slash; }
-  Handle<const SlashComponent> GetSlash() const { return m_slash; }
+  void SetSlash(Handle<AttackComponent> slash);
+  Handle<AttackComponent> GetSlash() { return m_slash; }
+  Handle<const AttackComponent> GetSlash() const { return m_slash; }
 
   void SetCenteredOnParent(bool isCenteredOnParent) {
     m_isCenteredOnParent = isCenteredOnParent;
@@ -61,7 +61,7 @@ private:
   Cell Classify(sf::Vector2f point, sf::Angle start, sf::Angle covered) const;
   void AppendRun(int fromX, int toX, int y, Cell cell);
 
-  Handle<SlashComponent> m_slash;
+  Handle<AttackComponent> m_slash;
   bool m_isCenteredOnParent = false;
   sf::VertexArray m_vertices;
   sf::Color m_color = sf::Color::White;

@@ -1,5 +1,5 @@
 #include "components/SlowMotionWhileSlashingComponent.h"
-#include "components/SlashComponent.h"
+#include "components/AttackComponent.h"
 #include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
@@ -25,9 +25,9 @@ void zorynth::SlowMotionWhileSlashingComponent::Update(const GameContext &) {
   if (!m_slash.IsValid() || m_time == nullptr) {
     return;
   }
-  const SlashComponent &slash = m_slash.Get();
-  const bool hasStartedSlashing = slash.IsSlashing() && !m_wasSlashing;
-  m_wasSlashing = slash.IsSlashing();
+  const AttackComponent &slash = m_slash.Get();
+  const bool hasStartedSlashing = slash.IsAttacking() && !m_wasSlashing;
+  m_wasSlashing = slash.IsAttacking();
   if (hasStartedSlashing) {
     m_time->RequestSlowMotion(m_scale, slash.GetDuration() / m_scale);
   }
@@ -39,7 +39,7 @@ void zorynth::SlowMotionWhileSlashingComponent::CleanUp(const GameContext &) {
 
 void zorynth::SlowMotionWhileSlashingComponent::Describe(
     FieldVisitor &visitor) {
-  Handle<SlashComponent> slash = m_slash;
+  Handle<AttackComponent> slash = m_slash;
   visitor.Field("slash", slash);
   SetSlash(slash);
   float scale = m_scale;
@@ -48,7 +48,7 @@ void zorynth::SlowMotionWhileSlashingComponent::Describe(
 }
 
 void zorynth::SlowMotionWhileSlashingComponent::SetSlash(
-    Handle<SlashComponent> slash) {
+    Handle<AttackComponent> slash) {
   if (slash.IsValid() && slash.Get().GetOwner() != GetOwner()) {
     Fatal("SlowMotionWhileSlashingComponent::SetSlash: slash owned by another "
           "entity");

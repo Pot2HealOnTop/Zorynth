@@ -9,7 +9,7 @@
 
 namespace zorynth {
 class CameraManager;
-class SlashComponent;
+class AttackComponent;
 
 class CameraShakeOnSlashComponent : public Component {
 public:
@@ -20,9 +20,9 @@ public:
   void CleanUp(const GameContext &context) override;
   void Describe(FieldVisitor &visitor) override;
 
-  void SetSlash(Handle<SlashComponent> slash);
-  Handle<SlashComponent> GetSlash() { return m_slash; }
-  Handle<const SlashComponent> GetSlash() const { return m_slash; }
+  void SetSlash(Handle<AttackComponent> slash);
+  Handle<AttackComponent> GetSlash() { return m_slash; }
+  Handle<const AttackComponent> GetSlash() const { return m_slash; }
 
   void SetShake(AssetHandle<CameraShakeAsset> shake) {
     m_shake = std::move(shake);
@@ -30,7 +30,7 @@ public:
   const AssetHandle<CameraShakeAsset> &GetShake() const { return m_shake; }
 
 private:
-  Handle<SlashComponent> m_slash;
+  Handle<AttackComponent> m_slash;
   AssetHandle<CameraShakeAsset> m_shake;
   bool m_wasSlashing = false;
   CameraManager *m_cameras = nullptr;

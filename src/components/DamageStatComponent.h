@@ -6,7 +6,7 @@
 #include "core/Handle.h"
 
 namespace zorynth {
-class SlashComponent;
+class AttackComponent;
 
 class DamageStatComponent : public Component {
 public:
@@ -17,12 +17,12 @@ public:
   void CleanUp(const GameContext &context) override;
   void Describe(FieldVisitor &visitor) override;
 
-  void SetSlash(Handle<SlashComponent> slash);
-  Handle<SlashComponent> GetSlash() { return m_slash; }
-  Handle<const SlashComponent> GetSlash() const { return m_slash; }
+  void SetSlash(Handle<AttackComponent> slash);
+  Handle<AttackComponent> GetSlash() { return m_slash; }
+  Handle<const AttackComponent> GetSlash() const { return m_slash; }
 
 private:
-  Handle<SlashComponent> m_slash;
+  Handle<AttackComponent> m_slash;
   float m_base = 0.f;
   StatsWatcher m_watcher;
 };
