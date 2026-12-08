@@ -60,6 +60,8 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
     m_isInspectedReference[m_inspectedFieldCount - 1] =
         fields.IsReference(index);
     SetListCapacity(m_inspectedFieldCount - 1, fields.GetListCapacity(index));
+    SetParts(m_inspectedFieldCount - 1, fields.GetPartNames(index),
+             fields.GetPartCount(index));
   }
   BuildRows();
 }
@@ -139,8 +141,48 @@ void zorynth::UIInspector::AddInspectedField(const std::string &name,
   m_isInspectedReference[m_inspectedFieldCount] = false;
   m_valueChoiceCounts[m_inspectedFieldCount] = 0;
   m_listCapacities[m_inspectedFieldCount] = 0;
-  m_isListCollapsed[m_inspectedFieldCount] = false;
+  m_isCollapsed[m_inspectedFieldCount] = false;
+  m_partNames[m_inspectedFieldCount] = nullptr;
+  m_partCounts[m_inspectedFieldCount] = 0;
   m_inspectedFieldCount++;
+}
+
+void zorynth::UIInspector::SetParts(int field, const std::string_view *names,
+                                    int count) {
+  if (count < 0 || (count > 0 && names == nullptr)) {
+    Fatal("UIInspector::SetParts: invalid part names");
+  }
+  m_partNames[field] = names;
+  m_partCounts[field] = count;
+  m_isCollapsed[field] = count > 0;
+}
+
+bool zorynth::UIInspector::IsFoldable(int field) const {
+  return m_listCapacities[field] > 0 || IsComposite(field);
+}
+
+int zorynth::UIInspector::CountShownEntries(int field) const {
+  const int count = CountListEntries(field);
+  if (IsComposite(field) && count > m_partCounts[field]) {
+    return m_partCounts[field];
+  }
+  return count;
+}
+
+void zorynth::UIInspector::ShowFoldMarker(int row) {
+  const int field = m_rowFields[row];
+  m_labels[row].Get().SetString(
+      std::string(m_isCollapsed[field] ? CollapsedPrefix : ExpandedPrefix) +
+      m_inspectedNames[field]);
+}
+
+void zorynth::UIInspector::ToggleFold(int row) {
+  if (IsRowPending(row)) {
+    ApplyRow(row);
+  }
+  const int field = m_rowFields[row];
+  m_isCollapsed[field] = !m_isCollapsed[field];
+  BuildRows();
 }
 
 void zorynth::UIInspector::SetListCapacity(int field, int capacity) {
@@ -160,8 +202,11 @@ void zorynth::UIInspector::BuildRows() {
     m_rowEntries[row] = NoEntry;
     ShowRow(row, m_inspectedNames[field], m_isInspectedBindable[field]);
     row++;
-    if (m_listCapacities[field] > 0) {
-      m_modeButtons[row - 1].Get().SetVisible(true);
+    if (IsFoldable(field)) {
+      ShowFoldMarker(row - 1);
+      if (m_listCapacities[field] > 0) {
+        m_modeButtons[row - 1].Get().SetVisible(true);
+      }
       const int remainingFields = m_inspectedFieldCount - field - 1;
       row += ShowListEntries(field, row, MaxRows - row - remainingFields);
     }
@@ -171,10 +216,10 @@ void zorynth::UIInspector::BuildRows() {
 
 int zorynth::UIInspector::ShowListEntries(int field, int firstRow,
                                           int maxRows) {
-  if (m_isListCollapsed[field]) {
+  if (m_isCollapsed[field]) {
     return 0;
   }
-  const int count = CountListEntries(field);
+  const int count = CountShownEntries(field);
   int shown = 0;
   while (shown < count && shown < maxRows) {
     while (m_rowCount <= firstRow + shown) {
@@ -190,7 +235,13 @@ void zorynth::UIInspector::ShowListEntry(int row, int field, int entry) {
   m_rowFields[row] = field;
   m_rowEntries[row] = entry;
   ShowRow(row, m_inspectedNames[field], false);
-  m_labels[row].Get().SetString("    [" + std::to_string(entry) + "]");
+  if (IsComposite(field)) {
+    m_labels[row].Get().SetString(std::string(EntryIndent) +
+                                  std::string(m_partNames[field][entry]));
+    return;
+  }
+  m_labels[row].Get().SetString(std::string(EntryIndent) + "[" +
+                                std::to_string(entry) + "]");
   m_modeButtons[row].Get().SetVisible(true);
 }
 
@@ -299,6 +350,14 @@ void zorynth::UIInspector::SetSourceMode(int row, bool isSourceMode) {
 
 void zorynth::UIInspector::OnButtonPressed(UIButton &button) {
   for (int index = 0; index < m_shownRowCount; index++) {
+    if (&m_labelButtons[index].Get() == &button) {
+      if (!IsListEntry(index) && IsFoldable(m_rowFields[index])) {
+        ToggleFold(index);
+      }
+      return;
+    }
+  }
+  for (int index = 0; index < m_shownRowCount; index++) {
     if (&m_modeButtons[index].Get() != &button) {
       continue;
     }
@@ -307,8 +366,7 @@ void zorynth::UIInspector::OnButtonPressed(UIButton &button) {
       m_document->RemoveItem(FindList(field), m_rowEntries[index]);
       OnListChanged();
     } else if (IsListHeader(index)) {
-      m_isListCollapsed[field] = !m_isListCollapsed[field];
-      BuildRows();
+      ToggleFold(index);
     } else {
       SetSourceMode(index, !m_isSourceMode[index]);
     }
@@ -441,9 +499,12 @@ void zorynth::UIInspector::OnCleanUp(const GameContext &context) {
 void zorynth::UIInspector::AddRow() {
   const Handle<UIElement> row = AddChild<UIElement>();
   row.Get().SetSize({0.f, m_rowHeight});
-  const Handle<UIText> label = row.Get().AddChild<UIText>();
-  label.Get().SetAnchors({0.f, 0.f}, {0.f, 1.f});
-  label.Get().SetSize({m_labelWidth, 0.f});
+  const Handle<UIButton> labelButton = row.Get().AddChild<UIButton>();
+  labelButton.Get().SetAnchors({0.f, 0.f}, {0.f, 1.f});
+  labelButton.Get().SetSize({m_labelWidth, 0.f});
+  labelButton.Get().SetNormalColor(sf::Color::Transparent);
+  labelButton.Get().Subscribe(HandleOf<ZObject>(*this));
+  const Handle<UIText> label = labelButton.Get().AddChild<UIText>();
   label.Get().SetFont(m_font);
   label.Get().SetCharacterSize(m_characterSize);
   label.Get().SetAlignment({0.f, 0.5f});
@@ -463,6 +524,7 @@ void zorynth::UIInspector::AddRow() {
   modeLabel.Get().SetAlignment({0.5f, 0.5f});
   m_rows[m_rowCount] = row;
   m_labels[m_rowCount] = label;
+  m_labelButtons[m_rowCount] = labelButton;
   m_fields[m_rowCount] = field;
   m_modeButtons[m_rowCount] = modeButton;
   m_modeLabels[m_rowCount] = modeLabel;
@@ -491,8 +553,8 @@ std::string_view zorynth::UIInspector::FindModeLabel(int row) const {
     return RemoveEntryLabel;
   }
   if (IsListHeader(row)) {
-    return m_isListCollapsed[m_rowFields[row]] ? CollapsedListLabel
-                                               : ExpandedListLabel;
+    return m_isCollapsed[m_rowFields[row]] ? CollapsedListLabel
+                                           : ExpandedListLabel;
   }
   return m_isSourceMode[row] ? SourceModeLabel : ValueModeLabel;
 }
@@ -524,6 +586,9 @@ void zorynth::UIInspector::ApplyRow(int index) {
     return;
   }
   RefreshRowText(index);
+  if (IsComposite(m_rowFields[index])) {
+    BuildRows();
+  }
   m_hasChanged = true;
   if (m_onChange.IsBound()) {
     m_onChange.Execute();

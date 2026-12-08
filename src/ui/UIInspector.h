@@ -38,6 +38,9 @@ public:
   static constexpr std::string_view ValueModeLabel = "val";
   static constexpr std::string_view ExpandedListLabel = "v";
   static constexpr std::string_view CollapsedListLabel = ">";
+  static constexpr std::string_view ExpandedPrefix = "v ";
+  static constexpr std::string_view CollapsedPrefix = "> ";
+  static constexpr std::string_view EntryIndent = "    ";
   static constexpr std::string_view RemoveEntryLabel = "x";
   static constexpr std::string_view DefaultListEntry = "0";
   static constexpr int NoEntry = -1;
@@ -70,6 +73,12 @@ private:
   void StartInspecting(YamlDocument &document, YamlNode mapping);
   void AddInspectedField(const std::string &name, bool isBindable);
   void SetListCapacity(int field, int capacity);
+  void SetParts(int field, const std::string_view *names, int count);
+  bool IsFoldable(int field) const;
+  bool IsComposite(int field) const { return m_partCounts[field] > 0; }
+  int CountShownEntries(int field) const;
+  void ShowFoldMarker(int row);
+  void ToggleFold(int row);
   void BuildRows();
   int ShowListEntries(int field, int firstRow, int maxRows);
   std::string_view FindModeLabel(int row) const;
@@ -133,7 +142,10 @@ private:
   int m_rowFields[MaxRows]{};
   int m_rowEntries[MaxRows]{};
   int m_listCapacities[MaxRows]{};
-  bool m_isListCollapsed[MaxRows]{};
+  bool m_isCollapsed[MaxRows]{};
+  const std::string_view *m_partNames[MaxRows]{};
+  int m_partCounts[MaxRows]{};
+  Handle<UIButton> m_labelButtons[MaxRows]{};
   std::string m_sourceChoices[MaxSourceChoices];
   int m_sourceChoiceCount = 0;
   std::string m_referenceChoices[MaxReferenceChoices];
