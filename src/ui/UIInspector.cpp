@@ -55,6 +55,7 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
   for (int index = 0; index < fields.GetCount(); index++) {
     ShowRow(index, fields.GetName(index), fields.IsBindable(index));
     SetValueChoices(index, fields);
+    m_isReferenceRow[index] = fields.IsReference(index);
   }
   FinishInspecting(fields.GetCount());
 }
@@ -76,6 +77,17 @@ void zorynth::UIInspector::SetSourceChoices(const UISourceList &sources) {
     m_sourceChoices[m_sourceChoiceCount] = sources.GetName(index);
     m_sourceChoiceCount++;
   }
+}
+
+void zorynth::UIInspector::SetReferenceChoices(const std::string *entityIds,
+                                               int count) {
+  if (count < 0 || count > MaxReferenceChoices) {
+    Fatal("UIInspector::SetReferenceChoices: invalid entity count");
+  }
+  for (int index = 0; index < count; index++) {
+    m_referenceChoices[index] = entityIds[index];
+  }
+  m_referenceChoiceCount = count;
 }
 
 void zorynth::UIInspector::InspectEntries(YamlDocument &document,
@@ -112,6 +124,7 @@ void zorynth::UIInspector::StartInspecting(YamlDocument &document,
   m_entriesParent = {};
   m_entriesKey.clear();
   m_sourceChoiceCount = 0;
+  m_referenceChoiceCount = 0;
   while (m_rowCount < rowCount) {
     AddRow();
   }
@@ -205,12 +218,16 @@ void zorynth::UIInspector::SuggestValueChoices() {
   for (int index = 0; index < m_shownRowCount; index++) {
     const bool hasSourceValue = HasSourceValue(index);
     if (m_valueChoiceCounts[index] == 0 && !hasSourceValue &&
-        !HasKeyChoices(index)) {
+        !HasKeyChoices(index) && !m_isReferenceRow[index]) {
       continue;
     }
     const Handle<UISuggestionList> suggestions =
         UISuggestionList::OpenWhileEditing(*this, m_fields[index]);
     if (!suggestions.IsValid()) {
+      continue;
+    }
+    if (m_isReferenceRow[index]) {
+      SuggestReferences(suggestions.Get());
       continue;
     }
     if (HasKeyChoices(index)) {
@@ -263,6 +280,14 @@ void zorynth::UIInspector::SuggestKeyChoices(
   SuggestSources(suggestions);
 }
 
+void zorynth::UIInspector::SuggestReferences(
+    UISuggestionList &suggestions) const {
+  suggestions.AddSuggestion(SelfReference);
+  for (int index = 0; index < m_referenceChoiceCount; index++) {
+    suggestions.AddSuggestion(m_referenceChoices[index]);
+  }
+}
+
 void zorynth::UIInspector::SuggestSources(UISuggestionList &suggestions) const {
   for (int index = 0; index < m_sourceChoiceCount; index++) {
     suggestions.AddSuggestion(m_sourceChoices[index]);
@@ -309,6 +334,7 @@ void zorynth::UIInspector::ShowRow(int index, const std::string &name,
                                    bool isBindable) {
   m_fieldNames[index] = name;
   m_valueChoiceCounts[index] = 0;
+  m_isReferenceRow[index] = false;
   m_rows[index].Get().SetVisible(true);
   m_labels[index].Get().SetString(name);
   m_modeButtons[index].Get().SetVisible(isBindable);
