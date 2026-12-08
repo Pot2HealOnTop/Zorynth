@@ -110,6 +110,16 @@ public:
   void SetSize(sf::Vector2f size) { m_size = size; }
   sf::Vector2f GetSize() const { return m_size; }
 
+  void SetMinSize(sf::Vector2f minSize);
+  sf::Vector2f GetMinSize() const { return m_minSize; }
+
+  void SetMaxSize(sf::Vector2f maxSize);
+  sf::Vector2f GetMaxSize() const { return m_maxSize; }
+
+  void MeasureLayout();
+  sf::Vector2f GetMeasuredMinSize() const { return m_measuredMinSize; }
+  sf::Vector2f ApplySizeConstraints(sf::Vector2f size) const;
+
   void UpdateLayout(sf::FloatRect parentRect);
   sf::FloatRect GetRect() const { return m_rect; }
 
@@ -147,6 +157,7 @@ protected:
   virtual void OnRenderOffscreen() {}
   virtual void OnCleanUp(const GameContext &) {}
   virtual void DrawSelf(sf::RenderTarget &, sf::RenderStates) const {}
+  virtual sf::Vector2f ComputeMinSize() const { return m_minSize; }
   virtual void LayoutChildren();
   void PlaceChild(std::size_t index, sf::FloatRect rect);
   virtual void OnFocusGained() {}
@@ -192,6 +203,9 @@ private:
   sf::Vector2f m_pivot{0.f, 0.f};
   sf::Vector2f m_position{};
   sf::Vector2f m_size{};
+  sf::Vector2f m_minSize{};
+  sf::Vector2f m_maxSize{};
+  sf::Vector2f m_measuredMinSize{};
   sf::FloatRect m_rect{};
   bool m_isVisible = true;
   bool m_isClippingChildren = false;
