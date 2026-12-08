@@ -132,6 +132,8 @@ void zorynth::UIInspector::StartInspecting(YamlDocument &document,
     Fatal("UIInspector::Inspect: font is not set");
   }
   m_document = &document;
+  m_isReinspecting = mapping == m_lastInspectedMapping;
+  m_lastInspectedMapping = mapping;
   m_mapping = mapping;
   m_entriesParent = {};
   m_entriesKey.clear();
@@ -145,13 +147,18 @@ void zorynth::UIInspector::AddInspectedField(const std::string &name,
   if (m_inspectedFieldCount >= MaxRows) {
     Fatal("UIInspector::Inspect: too many fields");
   }
+  const bool hasKeptFold =
+      m_isReinspecting && m_inspectedNames[m_inspectedFieldCount] == name;
   m_inspectedNames[m_inspectedFieldCount] = name;
   m_isInspectedBindable[m_inspectedFieldCount] = isBindable;
   m_isInspectedReference[m_inspectedFieldCount] = false;
   m_isInspectedCommand[m_inspectedFieldCount] = false;
   m_valueChoiceCounts[m_inspectedFieldCount] = 0;
   m_listCapacities[m_inspectedFieldCount] = 0;
-  m_isCollapsed[m_inspectedFieldCount] = true;
+  m_hasKeptFold[m_inspectedFieldCount] = hasKeptFold;
+  if (!hasKeptFold) {
+    m_isCollapsed[m_inspectedFieldCount] = true;
+  }
   m_partNames[m_inspectedFieldCount] = nullptr;
   m_partCounts[m_inspectedFieldCount] = 0;
   m_inspectedFieldCount++;
@@ -203,7 +210,7 @@ void zorynth::UIInspector::SetListCapacity(int field, int capacity) {
     Fatal("UIInspector::SetListCapacity: negative capacity");
   }
   m_listCapacities[field] = capacity;
-  if (capacity > 0) {
+  if (capacity > 0 && !m_hasKeptFold[field]) {
     m_isCollapsed[field] = false;
   }
 }

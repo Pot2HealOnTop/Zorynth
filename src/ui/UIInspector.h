@@ -165,6 +165,8 @@ private:
   UICommandList m_onChange;
   YamlDocument *m_document = nullptr;
   YamlNode m_mapping;
+  YamlNode m_lastInspectedMapping;
+  bool m_isReinspecting = false;
   YamlNode m_entriesParent;
   std::string m_entriesKey;
   Handle<UIElement> m_rows[MaxRows]{};
@@ -186,6 +188,7 @@ private:
   int m_rowEntries[MaxRows]{};
   int m_listCapacities[MaxRows]{};
   bool m_isCollapsed[MaxRows]{};
+  bool m_hasKeptFold[MaxRows]{};
   const std::string_view *m_partNames[MaxRows]{};
   int m_partCounts[MaxRows]{};
   Handle<UIButton> m_labelButtons[MaxRows]{};
