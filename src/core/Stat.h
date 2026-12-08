@@ -1,0 +1,18 @@
+#ifndef __STAT
+#define __STAT
+
+#include "core/EnumName.h"
+#include <cstdint>
+
+namespace zorynth {
+enum class Stat : std::uint8_t { Damage, Speed, MaxHealth, Range };
+
+inline constexpr EnumName<Stat> StatNames[] = {
+    {"damage", Stat::Damage},
+    {"speed", Stat::Speed},
+    {"max_health", Stat::MaxHealth},
+    {"range", Stat::Range},
+};
+} // namespace zorynth
+
+#endif // __STAT
