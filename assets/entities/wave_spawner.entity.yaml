@@ -1,0 +1,9 @@
+components:
+  Transform: {}
+  TargetSensorComponent:
+    transform: self
+    radius: 350
+    target_channels: [player]
+  WaveSpawnerComponent: {transform: self}
+  StartWavesOnSensedComponent: {sensor: self, spawner: self}
+  TargetSpawnedEntitiesComponent: {sensor: self, spawner: self}
