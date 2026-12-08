@@ -83,6 +83,8 @@ private:
 
   template <typename T> Handle<T> FindPart(std::string_view name);
   void ListAssets(AssetManager &assets);
+  std::string WriteNewAsset(std::string_view folder, std::string_view name,
+                            std::string_view content);
   void SuggestChildTypes();
   void ShowStatus(std::string_view message);
   void ClearPreview();

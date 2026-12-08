@@ -164,9 +164,24 @@ bool zorynth::UIAssetEditor::CreateElement(std::string_view name) {
 bool zorynth::UIAssetEditor::CreateAsset(std::string_view folder,
                                          std::string_view name,
                                          std::string_view content) {
+  const std::string path = WriteNewAsset(folder, name, content);
+  if (path.empty()) {
+    return false;
+  }
+  m_search.Get().SetString("");
+  RequestOpen(path);
+  if (IsOpen() && m_openedPath == path) {
+    ShowStatus("Créé : " + path);
+  }
+  return true;
+}
+
+std::string zorynth::UIAssetEditor::WriteNewAsset(std::string_view folder,
+                                                  std::string_view name,
+                                                  std::string_view content) {
   if (!IsValidAssetName(name)) {
     ShowStatus("Nom invalide : minuscules, chiffres et _ uniquement");
-    return false;
+    return {};
   }
   const std::string path =
       std::string(folder) + std::string(name) + std::string(UIExtension);
@@ -174,25 +189,20 @@ bool zorynth::UIAssetEditor::CreateAsset(std::string_view folder,
   if (std::filesystem::exists(path, existsError) ||
       !m_assets->FindByPath<UIAsset>(path).GetKey().IsNull()) {
     ShowStatus("'" + path + "' existe déjà");
-    return false;
+    return {};
   }
   if (m_assetList.Get().IsFull()) {
     ShowStatus("Trop d'UI assets listés : création impossible");
-    return false;
+    return {};
   }
   if (!WriteFile(path, std::string(content))) {
     ShowStatus("Création impossible : '" + path + "' non inscriptible");
-    return false;
+    return {};
   }
   const SoftAsset<UIAsset> asset = m_assets->RegisterFile<UIAsset>(path);
   m_assetList.Get().AddAsset(m_assets->GetPath(asset.GetKey()), *m_assets,
                              HandleOf<ZObject>(*this));
-  m_search.Get().SetString("");
-  RequestOpen(path);
-  if (IsOpen() && m_openedPath == path) {
-    ShowStatus("Créé : " + path);
-  }
-  return true;
+  return path;
 }
 
 void zorynth::UIAssetEditor::OnButtonPressed(UIButton &button) {
