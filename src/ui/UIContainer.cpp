@@ -38,6 +38,35 @@ void zorynth::UIContainer::SetSpacing(float spacing) {
   m_spacing = spacing;
 }
 
+sf::Vector2f zorynth::UIContainer::ComputeContentSize() const {
+  float length = 0.f;
+  float thickness = 0.f;
+  int placedCount = 0;
+  for (std::size_t index = 0; index < GetChildCount(); index++) {
+    const UIElement &child = GetChild(index).Get();
+    if (!child.IsVisible()) {
+      continue;
+    }
+    const sf::Vector2f childSize = child.GetMeasuredMinSize();
+    const sf::Vector2f declaredSize = child.GetSize();
+    const float childLength =
+        m_axis == Axis::Vertical ? childSize.y : childSize.x;
+    const float declaredLength =
+        m_axis == Axis::Vertical ? declaredSize.y : declaredSize.x;
+    const float childThickness =
+        m_axis == Axis::Vertical ? childSize.x : childSize.y;
+    length += childLength > declaredLength ? childLength : declaredLength;
+    thickness = childThickness > thickness ? childThickness : thickness;
+    placedCount++;
+  }
+  if (placedCount > 0) {
+    length += static_cast<float>(placedCount - 1) * m_spacing;
+  }
+  const sf::Vector2f padding{2.f * m_padding, 2.f * m_padding};
+  return padding + (m_axis == Axis::Vertical ? sf::Vector2f{thickness, length}
+                                             : sf::Vector2f{length, thickness});
+}
+
 void zorynth::UIContainer::LayoutChildren() { LayoutChildrenIn(GetRect()); }
 
 float zorynth::UIContainer::LayoutChildrenIn(sf::FloatRect rect) {

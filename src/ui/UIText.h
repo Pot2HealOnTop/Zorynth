@@ -40,6 +40,7 @@ public:
   sf::Vector2f GetAlignment() const { return m_alignment; }
 
 protected:
+  sf::Vector2f ComputeContentSize() const override;
   void OnInitialize(const GameContext &context) override;
   void OnUpdate(const GameContext &context) override;
   void OnCleanUp(const GameContext &context) override;

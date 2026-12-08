@@ -116,6 +116,11 @@ public:
   void SetMaxSize(sf::Vector2f maxSize);
   sf::Vector2f GetMaxSize() const { return m_maxSize; }
 
+  void SetFittingContent(bool isFittingContent) {
+    m_isFittingContent = isFittingContent;
+  }
+  bool IsFittingContent() const { return m_isFittingContent; }
+
   void MeasureLayout();
   sf::Vector2f GetMeasuredMinSize() const { return m_measuredMinSize; }
   sf::Vector2f ApplySizeConstraints(sf::Vector2f size) const;
@@ -157,7 +162,8 @@ protected:
   virtual void OnRenderOffscreen() {}
   virtual void OnCleanUp(const GameContext &) {}
   virtual void DrawSelf(sf::RenderTarget &, sf::RenderStates) const {}
-  virtual sf::Vector2f ComputeMinSize() const { return m_minSize; }
+  sf::Vector2f ComputeMinSize() const;
+  virtual sf::Vector2f ComputeContentSize() const;
   virtual void LayoutChildren();
   void PlaceChild(std::size_t index, sf::FloatRect rect);
   virtual void OnFocusGained() {}
@@ -207,6 +213,7 @@ private:
   sf::Vector2f m_maxSize{};
   sf::Vector2f m_measuredMinSize{};
   sf::FloatRect m_rect{};
+  bool m_isFittingContent = false;
   bool m_isVisible = true;
   bool m_isClippingChildren = false;
   bool m_isInteractive = true;

@@ -25,6 +25,7 @@ public:
 protected:
   explicit UIContainer(Axis axis) : m_axis(axis) {}
 
+  sf::Vector2f ComputeContentSize() const override;
   void LayoutChildren() override;
   float LayoutChildrenIn(sf::FloatRect rect);
 
