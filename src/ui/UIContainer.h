@@ -30,8 +30,12 @@ protected:
   float LayoutChildrenIn(sf::FloatRect rect);
 
 private:
+  float GetLength(sf::Vector2f size) const;
+  float ComputeBaseLength(const UIElement &child) const;
+  float ComputeFlexLength(const UIElement &child, float baseLength,
+                          float freeLength, float totalFlex) const;
   sf::FloatRect ComputeSlot(sf::FloatRect innerRect, float offset,
-                            sf::Vector2f childSize) const;
+                            const UIElement &child, float length) const;
 
   Axis m_axis;
   float m_padding = 0.f;

@@ -71,6 +71,19 @@ void zorynth::UIContainer::LayoutChildren() { LayoutChildrenIn(GetRect()); }
 
 float zorynth::UIContainer::LayoutChildrenIn(sf::FloatRect rect) {
   const sf::FloatRect innerRect = Shrink(rect, m_padding);
+  float baseLengths[MaxChildren]{};
+  float usedLength = 0.f;
+  float totalFlex = 0.f;
+  for (std::size_t index = 0; index < GetChildCount(); index++) {
+    const UIElement &child = GetChild(index).Get();
+    if (!child.IsVisible()) {
+      continue;
+    }
+    baseLengths[index] = ComputeBaseLength(child);
+    usedLength += baseLengths[index] + m_spacing;
+    totalFlex += child.GetFlex();
+  }
+  const float freeLength = GetLength(innerRect.size) - usedLength + m_spacing;
   float offset = 0.f;
   bool hasPlacedChild = false;
   for (std::size_t index = 0; index < GetChildCount(); index++) {
@@ -78,7 +91,9 @@ float zorynth::UIContainer::LayoutChildrenIn(sf::FloatRect rect) {
     if (!child.IsVisible()) {
       continue;
     }
-    const sf::FloatRect slot = ComputeSlot(innerRect, offset, child.GetSize());
+    const float length =
+        ComputeFlexLength(child, baseLengths[index], freeLength, totalFlex);
+    const sf::FloatRect slot = ComputeSlot(innerRect, offset, child, length);
     PlaceChild(index, slot);
     const float slotLength =
         m_axis == Axis::Vertical ? slot.size.y : slot.size.x;
@@ -89,13 +104,39 @@ float zorynth::UIContainer::LayoutChildrenIn(sf::FloatRect rect) {
   return contentLength + 2.f * m_padding;
 }
 
+float zorynth::UIContainer::GetLength(sf::Vector2f size) const {
+  return m_axis == Axis::Vertical ? size.y : size.x;
+}
+
+float zorynth::UIContainer::ComputeBaseLength(const UIElement &child) const {
+  return GetLength(child.ApplySizeConstraints(child.GetSize()));
+}
+
+float zorynth::UIContainer::ComputeFlexLength(const UIElement &child,
+                                              float baseLength,
+                                              float freeLength,
+                                              float totalFlex) const {
+  if (child.GetFlex() <= 0.f || freeLength <= 0.f) {
+    return baseLength;
+  }
+  const float grownLength =
+      baseLength + freeLength * child.GetFlex() / totalFlex;
+  const sf::Vector2f grownSize = m_axis == Axis::Vertical
+                                     ? sf::Vector2f{0.f, grownLength}
+                                     : sf::Vector2f{grownLength, 0.f};
+  return GetLength(child.ApplySizeConstraints(grownSize));
+}
+
 sf::FloatRect zorynth::UIContainer::ComputeSlot(sf::FloatRect innerRect,
                                                 float offset,
-                                                sf::Vector2f childSize) const {
+                                                const UIElement &child,
+                                                float length) const {
   if (m_axis == Axis::Vertical) {
+    const float width = child.ApplySizeConstraints({innerRect.size.x, 0.f}).x;
     return sf::FloatRect({innerRect.position.x, innerRect.position.y + offset},
-                         {innerRect.size.x, childSize.y});
+                         {width, length});
   }
+  const float height = child.ApplySizeConstraints({0.f, innerRect.size.y}).y;
   return sf::FloatRect({innerRect.position.x + offset, innerRect.position.y},
-                       {childSize.x, innerRect.size.y});
+                       {length, height});
 }

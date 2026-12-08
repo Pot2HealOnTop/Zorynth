@@ -222,6 +222,9 @@ void zorynth::UIElement::Describe(FieldVisitor &visitor) {
   SetMinSize(minSize);
   SetMaxSize(maxSize);
   visitor.Field("fit_content", m_isFittingContent);
+  float flex = m_flex;
+  visitor.Field("flex", flex);
+  SetFlex(flex);
   visitor.Field("focusable", m_isFocusable);
   visitor.Field("init", m_initCommands);
   visitor.Field("update", m_updateCommands);
@@ -274,6 +277,13 @@ void zorynth::UIElement::SetMaxSize(sf::Vector2f maxSize) {
     Fatal("UIElement::SetMaxSize: max size must not be negative");
   }
   m_maxSize = maxSize;
+}
+
+void zorynth::UIElement::SetFlex(float flex) {
+  if (flex < 0.f) {
+    Fatal("UIElement::SetFlex: flex must not be negative");
+  }
+  m_flex = flex;
 }
 
 void zorynth::UIElement::MeasureLayout() {

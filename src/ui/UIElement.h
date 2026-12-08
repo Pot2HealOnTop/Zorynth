@@ -121,6 +121,9 @@ public:
   }
   bool IsFittingContent() const { return m_isFittingContent; }
 
+  void SetFlex(float flex);
+  float GetFlex() const { return m_flex; }
+
   void MeasureLayout();
   sf::Vector2f GetMeasuredMinSize() const { return m_measuredMinSize; }
   sf::Vector2f ApplySizeConstraints(sf::Vector2f size) const;
@@ -212,6 +215,7 @@ private:
   sf::Vector2f m_minSize{};
   sf::Vector2f m_maxSize{};
   sf::Vector2f m_measuredMinSize{};
+  float m_flex = 0.f;
   sf::FloatRect m_rect{};
   bool m_isFittingContent = false;
   bool m_isVisible = true;
