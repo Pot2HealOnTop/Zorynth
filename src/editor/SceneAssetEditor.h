@@ -81,6 +81,7 @@ private:
   static constexpr int MaxContextActions = 8;
 
   template <typename T> Handle<T> FindPart(std::string_view name);
+  Handle<UITreeNode> FindPreviewNodeAt(sf::Vector2f point) const;
   void AddContextAction(UIContextMenu &menu, std::string_view label,
                         ContextAction action);
   bool InsertEntity(YamlNode group, std::string_view baseId,

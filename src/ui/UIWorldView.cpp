@@ -262,18 +262,26 @@ sf::Vector2f zorynth::UIWorldView::ToWorldPoint(sf::Vector2f point) const {
 }
 
 void zorynth::UIWorldView::PickEntity(sf::Vector2f point) {
+  const std::string id = FindEntityIdAt(point);
+  if (!id.empty()) {
+    m_pickedEntityId = id;
+    m_hasPickedEntity = true;
+  }
+}
+
+std::string zorynth::UIWorldView::FindEntityIdAt(sf::Vector2f point) const {
   if (GetRect().size.x <= 0.f || GetRect().size.y <= 0.f) {
-    return;
+    return {};
   }
   const sf::Vector2f worldPoint = ToWorldPoint(point);
   int pickedIndex = FindEntityByOrigin(worldPoint);
   if (pickedIndex < 0) {
     pickedIndex = FindEntityByVisual(worldPoint);
   }
-  if (pickedIndex >= 0) {
-    m_pickedEntityId = m_sceneDirectory.GetId(pickedIndex);
-    m_hasPickedEntity = true;
+  if (pickedIndex < 0) {
+    return {};
   }
+  return std::string(m_sceneDirectory.GetId(pickedIndex));
 }
 
 int zorynth::UIWorldView::FindEntityByOrigin(sf::Vector2f worldPoint) const {

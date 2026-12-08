@@ -447,7 +447,9 @@ bool zorynth::SceneAssetEditor::OnContextClick(UIElement &target,
                      ContextAction::RemoveComponent);
     return true;
   }
-  const Handle<UITreeNode> node = m_tree.Get().FindNodeOf(target);
+  const Handle<UITreeNode> node = &target == &m_preview.Get()
+                                      ? FindPreviewNodeAt(point)
+                                      : m_tree.Get().FindNodeOf(target);
   if (!node.IsValid()) {
     return false;
   }
@@ -465,6 +467,12 @@ bool zorynth::SceneAssetEditor::OnContextClick(UIElement &target,
                    ContextAction::ConvertToAsset);
   AddContextAction(menu.Get(), "Supprimer", ContextAction::Remove);
   return true;
+}
+
+zorynth::Handle<zorynth::UITreeNode>
+zorynth::SceneAssetEditor::FindPreviewNodeAt(sf::Vector2f point) const {
+  const int index = FindEntityNodeIndex(m_preview.Get().FindEntityIdAt(point));
+  return index >= 0 ? m_treeNodes[index] : Handle<UITreeNode>{};
 }
 
 void zorynth::SceneAssetEditor::AddContextAction(UIContextMenu &menu,
