@@ -921,8 +921,7 @@ bool zorynth::UIAssetEditor::AddSource(std::string_view name,
     ShowStatus("La source '" + std::string(name) + "' existe déjà");
     return false;
   }
-  const YamlNode source = m_document.AddMapping(sources, name);
-  m_document.SetScalarValue(source, UILayout::TypeKey, type);
+  m_document.SetScalarValue(sources, name, type);
   m_isModified = true;
   if (!Save()) {
     m_document.RemoveKey(sources, name);
