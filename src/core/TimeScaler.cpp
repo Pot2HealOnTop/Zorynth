@@ -14,6 +14,7 @@ void zorynth::TimeScaler::RequestSlowMotion(float scale, sf::Time duration) {
 }
 
 sf::Time zorynth::TimeScaler::Scale(sf::Time realElapsed) {
+  m_realElapsed = realElapsed;
   const float scale = GetScale();
   if (IsSlowed()) {
     m_remaining -= realElapsed;
