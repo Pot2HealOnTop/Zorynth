@@ -24,6 +24,9 @@ REGISTER_UI_ELEMENT(UIInspector);
 enum ContextAction { CopyValueAction, PasteValueAction, ResetValueAction };
 
 constexpr char FilterSeparatorCharacter = '|';
+constexpr int SourcePart = 0;
+constexpr int FilterPart = 1;
+constexpr int BindingPartCount = 2;
 
 std::string_view TrimSpaces(std::string_view text) {
   while (!text.empty() && text.front() == ' ') {
@@ -148,7 +151,7 @@ void zorynth::UIInspector::AddInspectedField(const std::string &name,
   m_isInspectedCommand[m_inspectedFieldCount] = false;
   m_valueChoiceCounts[m_inspectedFieldCount] = 0;
   m_listCapacities[m_inspectedFieldCount] = 0;
-  m_isCollapsed[m_inspectedFieldCount] = false;
+  m_isCollapsed[m_inspectedFieldCount] = true;
   m_partNames[m_inspectedFieldCount] = nullptr;
   m_partCounts[m_inspectedFieldCount] = 0;
   m_inspectedFieldCount++;
@@ -161,14 +164,17 @@ void zorynth::UIInspector::SetParts(int field, const std::string_view *names,
   }
   m_partNames[field] = names;
   m_partCounts[field] = count;
-  m_isCollapsed[field] = count > 0;
 }
 
 bool zorynth::UIInspector::IsFoldable(int field) const {
-  return m_listCapacities[field] > 0 || IsComposite(field);
+  return m_listCapacities[field] > 0 || IsComposite(field) ||
+         IsStructured(field);
 }
 
 int zorynth::UIInspector::CountShownEntries(int field) const {
+  if (IsStructured(field)) {
+    return CountStructureParts(field);
+  }
   const int count = CountListEntries(field);
   if (IsComposite(field) && count > m_partCounts[field]) {
     return m_partCounts[field];
@@ -197,6 +203,9 @@ void zorynth::UIInspector::SetListCapacity(int field, int capacity) {
     Fatal("UIInspector::SetListCapacity: negative capacity");
   }
   m_listCapacities[field] = capacity;
+  if (capacity > 0) {
+    m_isCollapsed[field] = false;
+  }
 }
 
 void zorynth::UIInspector::BuildRows() {
@@ -242,6 +251,11 @@ void zorynth::UIInspector::ShowListEntry(int row, int field, int entry) {
   m_rowFields[row] = field;
   m_rowEntries[row] = entry;
   ShowRow(row, m_inspectedNames[field], false);
+  if (IsStructured(field)) {
+    m_labels[row].Get().SetString(std::string(EntryIndent) +
+                                  FormatPartLabel(field, entry));
+    return;
+  }
   if (IsComposite(field)) {
     m_labels[row].Get().SetString(std::string(EntryIndent) +
                                   std::string(m_partNames[field][entry]));
@@ -483,6 +497,14 @@ void zorynth::UIInspector::SetValueChoices(int field,
 void zorynth::UIInspector::SuggestValueChoices() {
   for (int index = 0; index < m_shownRowCount; index++) {
     const int field = m_rowFields[index];
+    if (IsListEntry(index) && IsStructured(field)) {
+      const Handle<UISuggestionList> suggestions =
+          UISuggestionList::OpenWhileEditing(*this, m_fields[index]);
+      if (suggestions.IsValid()) {
+        SuggestPart(field, m_rowEntries[index], suggestions.Get());
+      }
+      continue;
+    }
     const bool hasSourceValue = HasSourceValue(index);
     const bool isReference = m_isInspectedReference[field];
     const bool isCommand = m_isInspectedCommand[field];
@@ -510,12 +532,6 @@ void zorynth::UIInspector::SuggestValueChoices() {
     }
     if (hasSourceValue) {
       SuggestSources(suggestions.Get());
-      if (m_isSourceMode[index]) {
-        const std::string text = m_fields[index].Get().GetTypedString();
-        SuggestFilters(suggestions.Get(),
-                       TrimSpaces(std::string_view(text).substr(
-                           0, text.find(FilterSeparatorCharacter))));
-      }
       continue;
     }
     for (int choice = 0; choice < m_valueChoiceCounts[field]; choice++) {
@@ -670,7 +686,7 @@ void zorynth::UIInspector::ApplyRow(int index) {
     return;
   }
   RefreshRowText(index);
-  if (IsComposite(m_rowFields[index])) {
+  if (IsFoldable(m_rowFields[index])) {
     BuildRows();
   }
   m_hasChanged = true;
@@ -687,6 +703,9 @@ void zorynth::UIInspector::CreateEntriesMapping() {
 }
 
 bool zorynth::UIInspector::ApplyText(int index, const std::string &text) {
+  if (IsListEntry(index) && IsStructured(m_rowFields[index])) {
+    return ApplyPart(m_rowFields[index], m_rowEntries[index], text);
+  }
   if (IsListEntry(index)) {
     const YamlNode list = FindList(m_rowFields[index]);
     if (!list.IsValid() || m_rowEntries[index] >= list.GetCount()) {
@@ -734,6 +753,9 @@ bool zorynth::UIInspector::ApplySource(int index, const std::string &text) {
 }
 
 std::string zorynth::UIInspector::FormatRowText(int index) const {
+  if (IsListEntry(index) && IsStructured(m_rowFields[index])) {
+    return FormatPart(m_rowFields[index], m_rowEntries[index]);
+  }
   if (IsListEntry(index)) {
     const YamlNode list = FindList(m_rowFields[index]);
     return list.IsValid() && m_rowEntries[index] < list.GetCount()
@@ -782,4 +804,104 @@ std::string zorynth::UIInspector::FormatValue(const std::string &name) const {
   }
   const YamlNode value = m_mapping.Find(name);
   return value.IsValid() ? m_document->FormatInline(value) : std::string();
+}
+
+zorynth::UIInspector::Structure
+zorynth::UIInspector::FindStructure(int field) const {
+  const YamlNode value = FindStructureValue(field);
+  if (!value.IsValid()) {
+    return Structure::None;
+  }
+  if (m_isInspectedBindable[field] && value.Find(SourceKey).IsValid()) {
+    return Structure::Binding;
+  }
+  return Structure::None;
+}
+
+zorynth::YamlNode zorynth::UIInspector::FindStructureValue(int field) const {
+  if (!m_mapping.IsValid()) {
+    return {};
+  }
+  const YamlNode value = m_mapping.Find(m_inspectedNames[field]);
+  return value.IsValid() && value.IsMapping() ? value : YamlNode{};
+}
+
+int zorynth::UIInspector::CountStructureParts(int field) const {
+  switch (FindStructure(field)) {
+  case Structure::Binding:
+    return BindingPartCount;
+  case Structure::None:
+    break;
+  }
+  return 0;
+}
+
+std::string zorynth::UIInspector::FormatPartLabel(int field, int part) const {
+  if (FindStructure(field) == Structure::Binding) {
+    return std::string(part == SourcePart ? SourceKey : FilterKey);
+  }
+  return {};
+}
+
+zorynth::YamlNode zorynth::UIInspector::FindPartNode(int field,
+                                                     int part) const {
+  const YamlNode value = FindStructureValue(field);
+  if (FindStructure(field) == Structure::Binding) {
+    return value.Find(part == SourcePart ? SourceKey : FilterKey);
+  }
+  return {};
+}
+
+std::string zorynth::UIInspector::FormatPart(int field, int part) const {
+  const YamlNode node = FindPartNode(field, part);
+  if (!node.IsValid()) {
+    return {};
+  }
+  return node.IsScalar() ? std::string(node.GetScalar())
+                         : m_document->FormatInline(node);
+}
+
+bool zorynth::UIInspector::ApplyPart(int field, int part,
+                                     const std::string &text) {
+  const YamlNode value = FindStructureValue(field);
+  const std::string_view trimmed = TrimSpaces(text);
+  switch (FindStructure(field)) {
+  case Structure::Binding:
+    return ApplyBindingPart(value, part, trimmed);
+  case Structure::None:
+    break;
+  }
+  return false;
+}
+
+bool zorynth::UIInspector::ApplyBindingPart(YamlNode value, int part,
+                                            std::string_view text) {
+  if (part == SourcePart) {
+    if (!DataSourceDeclaration::IsValidName(text)) {
+      return false;
+    }
+    m_document->SetScalarValue(value, SourceKey, text);
+    return true;
+  }
+  if (text.empty()) {
+    m_document->RemoveKey(value, FilterKey);
+    return true;
+  }
+  if (DataSourceFilter::Find(text) == nullptr) {
+    return false;
+  }
+  m_document->SetScalarValue(value, FilterKey, text);
+  return true;
+}
+
+void zorynth::UIInspector::SuggestPart(int field, int part,
+                                       UISuggestionList &suggestions) const {
+  if (FindStructure(field) != Structure::Binding) {
+    return;
+  }
+  if (part == SourcePart) {
+    SuggestSources(suggestions);
+    return;
+  }
+  SuggestFilters(suggestions, {});
 }
