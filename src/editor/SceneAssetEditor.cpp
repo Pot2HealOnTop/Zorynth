@@ -195,14 +195,50 @@ bool zorynth::SceneAssetEditor::AddComponentToSelected(std::string_view type) {
   }
   m_document.AddMapping(components, type);
   MarkModified();
-  ListComponents();
-  const int componentIndex =
-      FindComponentNodeIndex(type, SceneAsset::ComponentsKey);
-  if (componentIndex >= 0) {
-    m_componentTree.Get().Select(m_componentNodes[componentIndex]);
-  }
+  RelistComponents(type);
   ShowStatus("Ajouté, non sauvegardé : " + std::string(type));
   return true;
+}
+
+bool zorynth::SceneAssetEditor::RemoveSelectedComponent() {
+  const int index = FindSelectedComponentIndex();
+  if (index < 0) {
+    ShowStatus("Sélectionnez le component à retirer");
+    return false;
+  }
+  const std::string name = m_componentNames[index];
+  const std::string_view groupKey = m_componentGroupKeys[index];
+  const YamlNode group = m_listedDescription.Find(groupKey);
+  if (!group.IsValid() || !group.IsMapping() || !group.Find(name).IsValid()) {
+    ShowStatus("'" + name + "' vient de l'entity asset : rien à retirer");
+    return false;
+  }
+  m_document.RemoveKey(group, name);
+  if (IsEmptyMapping(group)) {
+    m_document.RemoveKey(m_listedDescription, groupKey);
+  }
+  MarkModified();
+  RelistComponents({});
+  ShowStatus("Retiré de la scène, non sauvegardé : " + name +
+             " (s'il vient de l'entity asset, ses valeurs d'origine restent)");
+  return true;
+}
+
+void zorynth::SceneAssetEditor::RelistComponents(
+    std::string_view componentToSelect) {
+  ClearComponents();
+  m_listedEntityNode.Reset();
+  m_pendingComponentSelection = componentToSelect;
+}
+
+int zorynth::SceneAssetEditor::FindSelectedComponentIndex() const {
+  const Handle<UITreeNode> selected = m_componentTree.Get().GetSelected();
+  for (int index = 0; index < m_componentNodeCount; index++) {
+    if (m_componentNodes[index] == selected) {
+      return index;
+    }
+  }
+  return -1;
 }
 
 bool zorynth::SceneAssetEditor::CopySelectedEntity() {
@@ -280,18 +316,33 @@ void zorynth::SceneAssetEditor::OnContextAction(int action) {
   case ContextAction::Remove:
     RemoveSelectedEntity();
     break;
+  case ContextAction::RemoveComponent:
+    RemoveSelectedComponent();
+    break;
   }
 }
 
 bool zorynth::SceneAssetEditor::OnContextClick(UIElement &target,
                                                sf::Vector2f point) {
-  const Handle<UITreeNode> node = m_tree.Get().FindNodeOf(target);
   const Handle<UIContextMenu> menu = UIContextMenu::FindFrom(*this);
-  if (!node.IsValid() || !menu.IsValid()) {
+  if (!menu.IsValid()) {
+    return false;
+  }
+  m_contextActionCount = 0;
+  const Handle<UITreeNode> componentNode =
+      m_componentTree.Get().FindNodeOf(target);
+  if (componentNode.IsValid()) {
+    m_componentTree.Get().Select(componentNode);
+    menu.Get().Open(point, HandleOf<ZObject>(*this));
+    AddContextAction(menu.Get(), "Retirer de l'entity",
+                     ContextAction::RemoveComponent);
+    return true;
+  }
+  const Handle<UITreeNode> node = m_tree.Get().FindNodeOf(target);
+  if (!node.IsValid()) {
     return false;
   }
   m_tree.Get().Select(node);
-  m_contextActionCount = 0;
   menu.Get().Open(point, HandleOf<ZObject>(*this));
   AddContextAction(menu.Get(), "Copier", ContextAction::Copy);
   AddContextAction(menu.Get(), "Coller", ContextAction::Paste);
@@ -735,6 +786,19 @@ void zorynth::SceneAssetEditor::ListComponents() {
   AddComponentNodes(description.Find(ComponentLayers::DebugComponentsKey),
                     ComponentLayers::DebugComponentsKey, DebugLabelSuffix);
   AddAssetComponentNodes(description);
+  SelectPendingComponent();
+}
+
+void zorynth::SceneAssetEditor::SelectPendingComponent() {
+  if (m_pendingComponentSelection.empty()) {
+    return;
+  }
+  const int index = FindComponentNodeIndex(m_pendingComponentSelection,
+                                           SceneAsset::ComponentsKey);
+  m_pendingComponentSelection.clear();
+  if (index >= 0) {
+    m_componentTree.Get().Select(m_componentNodes[index]);
+  }
 }
 
 void zorynth::SceneAssetEditor::ClearComponents() {

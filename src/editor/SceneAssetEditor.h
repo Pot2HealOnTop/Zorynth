@@ -46,6 +46,7 @@ public:
   bool AddFolder(std::string_view id);
   bool RemoveSelectedEntity();
   bool AddComponentToSelected(std::string_view type);
+  bool RemoveSelectedComponent();
   bool CopySelectedEntity();
   bool PasteEntity();
   bool DuplicateSelectedEntity();
@@ -65,8 +66,15 @@ protected:
   bool OnContextClick(UIElement &target, sf::Vector2f point) override;
 
 private:
-  enum class ContextAction { Copy, Paste, Duplicate, Rename, Remove };
-  static constexpr int MaxContextActions = 5;
+  enum class ContextAction {
+    Copy,
+    Paste,
+    Duplicate,
+    Rename,
+    Remove,
+    RemoveComponent
+  };
+  static constexpr int MaxContextActions = 6;
 
   template <typename T> Handle<T> FindPart(std::string_view name);
   void AddContextAction(UIContextMenu &menu, std::string_view label,
@@ -94,6 +102,9 @@ private:
   void AddAssetComponentNodes(YamlNode description);
   int FindComponentNodeIndex(std::string_view name,
                              std::string_view groupKey) const;
+  int FindSelectedComponentIndex() const;
+  void RelistComponents(std::string_view componentToSelect);
+  void SelectPendingComponent();
   void InspectComponent(int index);
   void Reopen();
   void ShowPreview(const std::string &path);
@@ -139,6 +150,7 @@ private:
   std::string m_copiedText;
   Handle<UITextField> m_entityAsset;
   Handle<UITextField> m_componentType;
+  std::string m_pendingComponentSelection;
   Handle<UIButton> m_addEntityButton;
   Handle<UIButton> m_addFolderButton;
   Handle<UIButton> m_removeEntityButton;
