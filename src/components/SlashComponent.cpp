@@ -95,6 +95,7 @@ void zorynth::SlashComponent::Update(const GameContext &context) {
 
 void zorynth::SlashComponent::CleanUp(const GameContext &) {
   m_isSlashing = false;
+  m_hitTargetCount = 0;
 }
 
 void zorynth::SlashComponent::SetCooldown(sf::Time cooldown) {
@@ -143,11 +144,12 @@ void zorynth::SlashComponent::Start(sf::Angle startAngle, sf::Angle arc) {
     m_orbit.Get().SetAngle(m_startAngle);
   }
   SetVisualVisible(true);
-  HitTargetsInArc();
+  CollectTargetsInArc();
 }
 
 void zorynth::SlashComponent::Finish() {
   m_isSlashing = false;
+  DamageCollectedTargets();
   if (m_orbit.IsValid()) {
     m_orbit.Get().SetAngle(m_startAngle + m_arc);
     m_orbit.Get().SetPaused(false);
@@ -155,8 +157,9 @@ void zorynth::SlashComponent::Finish() {
   SetVisualVisible(false);
 }
 
-void zorynth::SlashComponent::HitTargetsInArc() {
-  if (!m_damage || !m_sensor.IsValid()) {
+void zorynth::SlashComponent::CollectTargetsInArc() {
+  m_hitTargetCount = 0;
+  if (!m_sensor.IsValid()) {
     return;
   }
   const TargetSensorComponent &sensor = m_sensor.Get();
@@ -169,8 +172,24 @@ void zorynth::SlashComponent::HitTargetsInArc() {
     const sf::Vector2f toTarget = sensor.GetTargetPosition(index) - center;
     const sf::Angle delta = (AngleOf(toTarget) - m_startAngle).wrapUnsigned();
     if (delta <= m_arc) {
+      m_hitTargets[m_hitTargetCount] = entity;
+      m_hitDirections[m_hitTargetCount] = NormalizedOrZero(toTarget);
+      m_hitTargetCount++;
+    }
+  }
+}
+
+void zorynth::SlashComponent::DamageCollectedTargets() {
+  const int hitTargetCount = m_hitTargetCount;
+  m_hitTargetCount = 0;
+  if (!m_damage) {
+    return;
+  }
+  for (int index = 0; index < hitTargetCount; index++) {
+    const Handle<Entity> entity = m_hitTargets[index];
+    if (entity.IsValid()) {
       m_damage->Apply(entity.Get().GetComponent<HealthComponent>(),
-                      NormalizedOrZero(toTarget));
+                      m_hitDirections[index]);
     }
   }
 }
