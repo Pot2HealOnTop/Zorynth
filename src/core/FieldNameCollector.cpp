@@ -18,6 +18,11 @@ bool zorynth::FieldNameCollector::IsBindable(int index) const {
   return m_isBindable[index];
 }
 
+bool zorynth::FieldNameCollector::IsReference(int index) const {
+  GetName(index);
+  return m_isReference[index];
+}
+
 int zorynth::FieldNameCollector::GetEnumValueCount(int index) const {
   GetName(index);
   return m_enumValueCounts[index];
@@ -71,7 +76,7 @@ zorynth::FieldNameCollector::BeginObject(std::string_view name, int &,
 bool zorynth::FieldNameCollector::ComponentField(std::string_view name,
                                                  bool (*)(const Component &),
                                                  Handle<Component> &) {
-  Add(name);
+  m_isReference[Add(name)] = true;
   return false;
 }
 

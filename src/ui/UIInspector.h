@@ -25,6 +25,8 @@ public:
   static constexpr int MaxRows = static_cast<int>(MaxChildren);
   static constexpr int MaxValueChoices = 32;
   static constexpr int MaxSourceChoices = 256;
+  static constexpr int MaxReferenceChoices = 256;
+  static constexpr std::string_view SelfReference = "self";
   static constexpr unsigned DefaultCharacterSize = 16;
   static constexpr float DefaultRowHeight = 28.f;
   static constexpr float DefaultLabelWidth = 140.f;
@@ -41,6 +43,7 @@ public:
                const FieldNameCollector &fields);
   void InspectKeys(YamlDocument &document, YamlNode mapping);
   void SetSourceChoices(const UISourceList &sources);
+  void SetReferenceChoices(const std::string *entityIds, int count);
   void InspectEntries(YamlDocument &document, YamlNode parent,
                       std::string_view key, const UISourceList &names);
   void Clear();
@@ -76,6 +79,7 @@ private:
                       std::string_view prefix) const;
   void SuggestKeyChoices(int index, UISuggestionList &suggestions) const;
   bool HasKeyChoices(int index) const;
+  void SuggestReferences(UISuggestionList &suggestions) const;
   bool IsRowPending(int index) const;
   std::string FormatRowText(int index) const;
   std::string FormatValue(const std::string &name) const;
@@ -105,6 +109,9 @@ private:
   int m_valueChoiceCounts[MaxRows]{};
   std::string m_sourceChoices[MaxSourceChoices];
   int m_sourceChoiceCount = 0;
+  bool m_isReferenceRow[MaxRows]{};
+  std::string m_referenceChoices[MaxReferenceChoices];
+  int m_referenceChoiceCount = 0;
   int m_rowCount = 0;
   int m_shownRowCount = 0;
   bool m_hasChanged = false;

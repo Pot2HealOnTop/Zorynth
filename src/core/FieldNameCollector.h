@@ -33,6 +33,7 @@ public:
   int GetCount() const { return m_count; }
   const std::string &GetName(int index) const;
   bool IsBindable(int index) const;
+  bool IsReference(int index) const;
   int GetEnumValueCount(int index) const;
   std::string_view GetEnumValue(int index, int value) const;
 
@@ -67,6 +68,7 @@ private:
   AssetManager &m_assets;
   std::string m_names[MaxFields];
   bool m_isBindable[MaxFields]{};
+  bool m_isReference[MaxFields]{};
   std::string_view m_enumValues[MaxFields][MaxEnumValues]{};
   int m_enumValueCounts[MaxFields]{};
   int m_count = 0;
