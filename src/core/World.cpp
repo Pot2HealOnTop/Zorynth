@@ -2,6 +2,7 @@
 #include "assets/EntityAsset.h"
 #include "core/Fatal.h"
 #include "core/GameContext.h"
+#include "core/IEntityPool.h"
 #include "core/InputManager.h"
 #include <SFML/Graphics/RenderTarget.hpp>
 #include <utility>
@@ -151,6 +152,9 @@ void zorynth::World::FlushDestroy(GameContext &context) {
     }
 
     std::size_t entityIndex = FindEntity(m_entities, m_entityCount, entity);
+    if (entityIndex < m_entityCount && ReturnToPool(entity, context)) {
+      continue;
+    }
     if (entityIndex < m_entityCount) {
       graveyard[graveyardCount] =
           TakeEntity(m_entities, m_entityCount, entityIndex);
@@ -160,6 +164,19 @@ void zorynth::World::FlushDestroy(GameContext &context) {
   }
 
   m_pendingDestroyCount = 0;
+}
+
+bool zorynth::World::ReturnToPool(Handle<Entity> entity,
+                                  GameContext &context) {
+  const Handle<ZObject> owner = entity.Get().GetPool();
+  IEntityPool *pool =
+      owner.IsValid() ? dynamic_cast<IEntityPool *>(&owner.Get()) : nullptr;
+  if (pool == nullptr) {
+    return false;
+  }
+  entity.Get().Sleep(context);
+  pool->OnEntityReturned(entity);
+  return true;
 }
 
 void zorynth::World::FlushSpawn(GameContext &context) {

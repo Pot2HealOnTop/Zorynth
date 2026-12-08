@@ -75,6 +75,8 @@ public:
   void Sleep(const GameContext &context);
   void Wake() { m_isSleeping = false; }
   bool IsSleeping() const { return m_isSleeping; }
+  void SetPool(Handle<ZObject> pool) { m_pool = pool; }
+  Handle<ZObject> GetPool() { return m_pool; }
 
 private:
   friend class World;
@@ -119,6 +121,7 @@ private:
   std::size_t m_pendingRemoveCount = 0;
   bool m_isPendingDestroy = false;
   bool m_isSleeping = false;
+  Handle<ZObject> m_pool;
 };
 } // namespace zorynth
 
