@@ -46,6 +46,7 @@ public:
   bool PasteAsChild();
   bool DuplicateSelectedElement();
   bool RenameSelectedElement(std::string_view id);
+  bool ConvertSelectedToAsset(std::string_view name);
   bool AddSource(std::string_view name, std::string_view type);
   bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
@@ -72,9 +73,10 @@ private:
     Duplicate,
     Rename,
     Remove,
-    AddSource
+    AddSource,
+    ConvertToAsset
   };
-  static constexpr int MaxContextActions = 6;
+  static constexpr int MaxContextActions = 7;
 
   void AddContextAction(UIContextMenu &menu, std::string_view label,
                         ContextAction action);
