@@ -10,6 +10,7 @@ class FieldNameCollector final : public FieldVisitor {
 public:
   static constexpr int MaxFields = 64;
   static constexpr int MaxEnumValues = 32;
+  static constexpr int MaxParts = 4;
 
   explicit FieldNameCollector(AssetManager &assets) : m_assets(assets) {}
 
@@ -18,12 +19,12 @@ public:
   void Field(std::string_view name, bool &) override;
   void Field(std::string_view name, int &) override { Add(name); }
   void Field(std::string_view name, float &) override { Add(name); }
-  void Field(std::string_view name, sf::Vector2f &) override;
-  void Field(std::string_view name, sf::Vector2i &) override;
+  void Field(std::string_view name, sf::Vector2f &value) override;
+  void Field(std::string_view name, sf::Vector2i &value) override;
   void Field(std::string_view name, sf::Angle &) override { Add(name); }
   void Field(std::string_view name, sf::Time &) override { Add(name); }
-  void Field(std::string_view name, sf::Color &) override;
-  void Field(std::string_view name, sf::IntRect &) override;
+  void Field(std::string_view name, sf::Color &value) override;
+  void Field(std::string_view name, sf::IntRect &value) override;
   void Field(std::string_view name, std::string &) override { Add(name); }
   void Field(std::string_view name, UICommandList &) override {
     m_isCommand[Add(name)] = true;
@@ -40,6 +41,7 @@ public:
   int GetListCapacity(int index) const;
   int GetPartCount(int index) const;
   const std::string_view *GetPartNames(int index) const;
+  const std::string &GetDefaultPart(int index, int part) const;
   int GetEnumValueCount(int index) const;
   std::string_view GetEnumValue(int index, int value) const;
 
@@ -67,6 +69,8 @@ private:
   int Add(std::string_view name, bool isBindable = false);
   void SetEnumValues(int index, const std::string_view *names, int count);
   void SetParts(int index, const std::string_view *names, int count);
+  void SetDefaultParts(int index, const int *values);
+  void SetDefaultParts(int index, const float *values);
 
   AssetManager &m_assets;
   std::string m_names[MaxFields];
@@ -76,6 +80,7 @@ private:
   int m_listCapacities[MaxFields]{};
   const std::string_view *m_partNames[MaxFields]{};
   int m_partCounts[MaxFields]{};
+  std::string m_defaultParts[MaxFields][MaxParts];
   std::string_view m_enumValues[MaxFields][MaxEnumValues]{};
   int m_enumValueCounts[MaxFields]{};
   int m_count = 0;

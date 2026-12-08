@@ -29,6 +29,7 @@ class UIInspector : public UIScrollView,
 public:
   static constexpr int MaxRows = static_cast<int>(MaxChildren);
   static constexpr int MaxValueChoices = 32;
+  static constexpr int MaxParts = 4;
   static constexpr int MaxSourceChoices = 256;
   static constexpr int MaxReferenceChoices = 256;
   static constexpr std::string_view SelfReference = "self";
@@ -90,6 +91,7 @@ private:
   void AddInspectedField(const std::string &name, bool isBindable);
   void SetListCapacity(int field, int capacity);
   void SetParts(int field, const std::string_view *names, int count);
+  bool ApplyCompositePart(int field, int part, const std::string &text);
   bool IsFoldable(int field) const;
   bool IsComposite(int field) const { return m_partCounts[field] > 0; }
   Structure FindStructure(int field) const;
@@ -191,6 +193,7 @@ private:
   bool m_hasKeptFold[MaxRows]{};
   const std::string_view *m_partNames[MaxRows]{};
   int m_partCounts[MaxRows]{};
+  std::string m_defaultParts[MaxRows][MaxParts];
   Handle<UIButton> m_labelButtons[MaxRows]{};
   std::string m_sourceChoices[MaxSourceChoices];
   int m_sourceChoiceCount = 0;
