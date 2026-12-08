@@ -166,8 +166,7 @@ void zorynth::World::FlushDestroy(GameContext &context) {
   m_pendingDestroyCount = 0;
 }
 
-bool zorynth::World::ReturnToPool(Handle<Entity> entity,
-                                  GameContext &context) {
+bool zorynth::World::ReturnToPool(Handle<Entity> entity, GameContext &context) {
   const Handle<ZObject> owner = entity.Get().GetPool();
   IEntityPool *pool =
       owner.IsValid() ? dynamic_cast<IEntityPool *>(&owner.Get()) : nullptr;
