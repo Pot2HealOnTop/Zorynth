@@ -10,7 +10,7 @@ class FieldVisitor;
 struct CameraShake {
   float Zoom = 0.f;
   float Amplitude = 0.f;
-  float Frequency = 60.f;
+  float Frequency = 10.f;
   sf::Time Duration = sf::seconds(0.1f);
 
   void Describe(FieldVisitor &visitor);

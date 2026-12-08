@@ -1,6 +1,7 @@
 #ifndef __CAMERA_MANAGER
 #define __CAMERA_MANAGER
 
+#include "assets/CameraShake.h"
 #include "core/Camera.h"
 #include "core/Handle.h"
 #include <SFML/System/Time.hpp>
@@ -34,7 +35,8 @@ public:
   bool IsBlending() const { return m_blendDuration > sf::Time::Zero; }
 
   void Kick(float zoom, float shake, sf::Time duration);
-  bool IsKicking() const { return m_kickElapsed < m_kickDuration; }
+  void Shake(const CameraShake &shake);
+  bool IsShaking() const { return m_shakeElapsed < m_shake.Duration; }
 
   Handle<const VirtualPoseComponent> GetActive() const { return m_active; }
   const Camera &GetCamera() const { return m_camera; }
@@ -43,7 +45,7 @@ private:
   Handle<VirtualPoseComponent> FindHighestPriority() const;
   CameraPose ResolveTargetPose() const;
   CameraPose ResolveBlendedPose(sf::Time elapsed);
-  void ApplyKick(CameraPose &pose, sf::Time elapsed);
+  void ApplyShake(CameraPose &pose, sf::Time elapsed);
   void StartBlend(sf::Time duration);
 
   Camera m_camera{};
@@ -59,10 +61,8 @@ private:
   sf::Time m_blendElapsed{};
   sf::Time m_blendDuration{};
 
-  float m_kickZoom = 0.f;
-  float m_kickShake = 0.f;
-  sf::Time m_kickElapsed{};
-  sf::Time m_kickDuration{};
+  CameraShake m_shake{};
+  sf::Time m_shakeElapsed = m_shake.Duration;
 };
 } // namespace zorynth
 
