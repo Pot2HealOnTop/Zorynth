@@ -6,7 +6,7 @@ components:
     count: 10
     speed: 320
     spread: 70
-    lifetime: 0.35
+    lifetime: 0.45
     drag: 6
-    size: 4
+    size: 8
     color: [255, 235, 180]
