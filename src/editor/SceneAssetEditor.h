@@ -4,6 +4,7 @@
 #include "assets/SceneAsset.h"
 #include "core/Fatal.h"
 #include "core/Handle.h"
+#include "editor/EditorSplitLayout.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
@@ -58,6 +59,7 @@ private:
   void ListAssets(AssetManager &assets);
   bool ListAsset(std::string_view path, AssetManager &assets);
   void ShowStatus(std::string_view message);
+  void SetupSplitLayout();
   void SuggestEntityAssets();
   void BuildTree();
   void ClearTree();
@@ -101,6 +103,7 @@ private:
   Handle<UITreeView> m_tree;
   Handle<UITreeView> m_componentTree;
   Handle<UIInspector> m_inspector;
+  EditorSplitLayout m_splitLayout;
   Handle<UIWorldView> m_preview;
   Handle<UITreeNode> m_listedEntityNode;
   Handle<UITreeNode> m_inspectedComponentNode;
