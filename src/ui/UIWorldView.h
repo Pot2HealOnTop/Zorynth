@@ -42,6 +42,7 @@ public:
   void ShowEntity(const AssetHandle<EntityAsset> &asset);
   void ShowScene(const AssetHandle<SceneAsset> &asset);
   bool ConsumePickedEntity(std::string &id);
+  std::string FindEntityIdAt(sf::Vector2f point) const;
   void SetSelectedEntity(std::string_view id);
   bool ConsumeMovedEntity(std::string &id, sf::Vector2f &localPosition);
   bool ConsumeRotatedEntity(std::string &id, sf::Angle &localRotation);
