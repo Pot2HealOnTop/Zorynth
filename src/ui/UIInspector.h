@@ -72,6 +72,10 @@ private:
   void SuggestValueChoices();
   bool HasSourceValue(int index) const;
   void SuggestSources(UISuggestionList &suggestions) const;
+  void SuggestFilters(UISuggestionList &suggestions,
+                      std::string_view prefix) const;
+  void SuggestKeyChoices(int index, UISuggestionList &suggestions) const;
+  bool HasKeyChoices(int index) const;
   bool IsRowPending(int index) const;
   std::string FormatRowText(int index) const;
   std::string FormatValue(const std::string &name) const;
