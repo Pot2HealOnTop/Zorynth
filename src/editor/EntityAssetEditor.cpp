@@ -15,6 +15,7 @@
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
 #include "ui/UIInspector.h"
+#include "ui/UISuggestionList.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 #include "ui/UITreeNode.h"
@@ -220,6 +221,24 @@ void zorynth::EntityAssetEditor::OnUpdate(const GameContext &) {
   if (selected != m_inspectedNode) {
     m_inspectedNode = selected;
     InspectSelection();
+  }
+  SuggestComponentTypes();
+}
+
+void zorynth::EntityAssetEditor::SuggestComponentTypes() {
+  const Handle<UISuggestionList> opened =
+      UISuggestionList::OpenWhileEditing(*this, m_componentType);
+  if (opened.IsValid()) {
+    for (int index = 0; index < ComponentRegistry::GetCount(); index++) {
+      opened.Get().AddSuggestion(ComponentRegistry::Get(index).Name);
+    }
+    return;
+  }
+  const Handle<UISuggestionList> suggestions =
+      UISuggestionList::FindFrom(*this);
+  if (suggestions.IsValid() &&
+      suggestions.Get().ConsumePick(m_componentType.Get())) {
+    AddComponent(m_componentType.Get().GetString());
   }
 }
 
