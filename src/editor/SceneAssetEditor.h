@@ -17,6 +17,9 @@
 #include <string_view>
 
 namespace zorynth {
+namespace action {
+class UI;
+}
 struct ComponentType;
 class AssetManager;
 class EditorAssetList;
@@ -51,6 +54,7 @@ public:
   bool CopySelectedEntity();
   bool PasteEntity();
   bool PasteEntityAsChild();
+  bool PasteEntityIntoSelection();
   bool DuplicateSelectedEntity();
   bool RenameSelectedEntity(std::string_view id);
   bool Save();
@@ -68,6 +72,7 @@ protected:
   bool OnContextClick(UIElement &target, sf::Vector2f point) override;
 
 private:
+  void HandleShortcuts(const action::UI &actions);
   enum class ContextAction {
     Copy,
     Paste,

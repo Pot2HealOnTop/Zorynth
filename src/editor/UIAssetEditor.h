@@ -14,6 +14,9 @@
 #include <string_view>
 
 namespace zorynth {
+namespace action {
+class UI;
+}
 class AssetManager;
 class EditorAssetList;
 class UIButton;
@@ -66,6 +69,7 @@ protected:
                    sf::RenderStates states) const override;
 
 private:
+  void HandleShortcuts(const action::UI &actions);
   enum class TreeNodeKind { Element, Sources, Pass };
   enum class ContextAction {
     Copy,

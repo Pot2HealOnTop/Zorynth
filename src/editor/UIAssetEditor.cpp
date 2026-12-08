@@ -417,10 +417,24 @@ void zorynth::UIAssetEditor::RefreshModified() {
   }
 }
 
-void zorynth::UIAssetEditor::OnUpdate(const GameContext &context) {
-  if (IsVisibleInHierarchy() &&
-      context.Input.GetUIActionMap().Save.IsPressedThisFrame()) {
+void zorynth::UIAssetEditor::HandleShortcuts(const action::UI &actions) {
+  if (actions.Save.IsPressedThisFrame()) {
     Save();
+  }
+  if (HasDescendantCapturingKeyboard()) {
+    return;
+  }
+  if (actions.Copy.IsPressedThisFrame()) {
+    CopySelectedElement();
+  }
+  if (actions.Paste.IsPressedThisFrame()) {
+    PasteAsChild();
+  }
+}
+
+void zorynth::UIAssetEditor::OnUpdate(const GameContext &context) {
+  if (IsVisibleInHierarchy()) {
+    HandleShortcuts(context.Input.GetUIActionMap());
   }
   m_splitLayout.Apply(GetRect().size.x, MinPreviewWidth);
   RefreshModified();
