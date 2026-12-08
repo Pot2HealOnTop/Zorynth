@@ -80,7 +80,20 @@ std::size_t zorynth::Entity::FindComponents(
   return foundCount;
 }
 
-bool zorynth::Entity::IsValid() const { return !m_isPendingDestroy; }
+bool zorynth::Entity::IsValid() const {
+  return !m_isPendingDestroy && !m_isSleeping;
+}
+
+void zorynth::Entity::Sleep(const GameContext &context) {
+  for (std::size_t index = m_initializedCount; index > 0; index--) {
+    if (m_components[index - 1].IsValid()) {
+      m_components[index - 1].Get().CleanUp(context);
+    }
+  }
+  m_initializedCount = 0;
+  m_isPendingDestroy = false;
+  m_isSleeping = true;
+}
 
 void zorynth::Entity::Destroy() { m_world.Destroy(HandleOf(*this)); }
 

@@ -60,7 +60,7 @@ void zorynth::World::Update(GameContext &context) {
 #endif
   for (std::size_t index = 0; index < m_entityCount; index++) {
     Entity &entity = m_entities[index].Get();
-    if (!entity.m_isPendingDestroy) {
+    if (!entity.m_isPendingDestroy && !entity.m_isSleeping) {
       entity.Update(context);
     }
   }
