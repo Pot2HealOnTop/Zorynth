@@ -11,10 +11,12 @@ public:
 
   bool IsSlowed() const { return m_remaining > sf::Time::Zero; }
   float GetScale() const { return IsSlowed() ? m_scale : 1.f; }
+  sf::Time GetRealElapsed() const { return m_realElapsed; }
 
 private:
   float m_scale = 1.f;
   sf::Time m_remaining = sf::Time::Zero;
+  sf::Time m_realElapsed = sf::Time::Zero;
 };
 } // namespace zorynth
 
