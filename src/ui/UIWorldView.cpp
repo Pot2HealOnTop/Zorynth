@@ -341,6 +341,25 @@ zorynth::UIWorldView::FindSelectedTransform() const {
   return entity.Get().GetComponent<Transform>();
 }
 
+void zorynth::UIWorldView::DrawSelectionBounds() {
+  const Handle<Entity> entity = m_sceneDirectory.Find(m_selectedEntityId);
+  if (!entity.IsValid()) {
+    return;
+  }
+  const Handle<RenderableComponent> renderable =
+      entity.Get().GetComponent<RenderableComponent>();
+  if (!renderable.IsValid() || !renderable.Get().IsVisible()) {
+    return;
+  }
+  const sf::FloatRect bounds = renderable.Get().GetWorldBounds();
+  sf::RectangleShape outline(bounds.size);
+  outline.setPosition(bounds.position);
+  outline.setFillColor(sf::Color::Transparent);
+  outline.setOutlineColor(SelectionOutlineColor);
+  outline.setOutlineThickness(SelectionOutlineThickness / m_camera.GetZoom());
+  m_texture.draw(outline);
+}
+
 void zorynth::UIWorldView::DrawGizmo() {
   const Handle<Transform> transform = FindSelectedTransform();
   if (!transform.IsValid()) {
@@ -354,6 +373,7 @@ void zorynth::UIWorldView::DrawGizmo() {
   handle.setOutlineColor(GizmoOutlineColor);
   handle.setOutlineThickness(1.f / m_camera.GetZoom());
   m_texture.draw(handle);
+  DrawSelectionBounds();
   DrawRotationHandle(transform.Get());
   DrawScaleHandle(transform.Get());
 }
