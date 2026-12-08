@@ -21,6 +21,11 @@ public:
     Cancel.Bind(Key(Scan::Escape));
     Click.Bind(Mouse(sf::Mouse::Button::Left));
     ContextClick.Bind(Mouse(sf::Mouse::Button::Right));
+    Save.Bind(Control(Scan::S));
+    Copy.Bind(Control(Scan::C));
+    Paste.Bind(Control(Scan::V));
+    Undo.Bind(Control(Scan::Z));
+    Redo.Bind(ControlShift(Scan::Z));
     Disable();
   }
 
@@ -31,6 +36,11 @@ public:
     Cancel.Update(focused, m_enabled, blockingMap);
     Click.Update(focused, m_enabled, blockingMap);
     ContextClick.Update(focused, m_enabled, blockingMap);
+    Save.Update(focused, m_enabled, blockingMap);
+    Copy.Update(focused, m_enabled, blockingMap);
+    Paste.Update(focused, m_enabled, blockingMap);
+    Undo.Update(focused, m_enabled, blockingMap);
+    Redo.Update(focused, m_enabled, blockingMap);
     Pointer.Update(window, m_enabled);
     Wheel.Update(m_enabled && focused);
     HorizontalWheel.Update(m_enabled && focused);
@@ -44,7 +54,9 @@ public:
   bool IsBoundTo(const Input &input) const override {
     return Navigate.IsBoundTo(input) || Submit.IsBoundTo(input) ||
            Cancel.IsBoundTo(input) || Click.IsBoundTo(input) ||
-           ContextClick.IsBoundTo(input);
+           ContextClick.IsBoundTo(input) || Save.IsBoundTo(input) ||
+           Copy.IsBoundTo(input) || Paste.IsBoundTo(input) ||
+           Undo.IsBoundTo(input) || Redo.IsBoundTo(input);
   }
 
   Action<sf::Vector2f> Navigate;
@@ -52,6 +64,11 @@ public:
   Action<bool> Cancel;
   Action<bool> Click;
   Action<bool> ContextClick;
+  Action<bool> Save;
+  Action<bool> Copy;
+  Action<bool> Paste;
+  Action<bool> Undo;
+  Action<bool> Redo;
   PointerAction Pointer;
   WheelAction Wheel{sf::Mouse::Wheel::Vertical};
   WheelAction HorizontalWheel{sf::Mouse::Wheel::Horizontal};
