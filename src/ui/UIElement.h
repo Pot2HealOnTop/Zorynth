@@ -115,6 +115,7 @@ public:
 
   void SetVisible(bool isVisible) { m_isVisible = isVisible; }
   bool IsVisible() const { return m_isVisible; }
+  bool IsVisibleInHierarchy() const;
 
   void SetClippingChildren(bool isClippingChildren) {
     m_isClippingChildren = isClippingChildren;

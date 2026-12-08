@@ -58,6 +58,18 @@ void zorynth::UIElement::Initialize(const GameContext &context) {
   ExecuteCommands(m_initCommands);
 }
 
+bool zorynth::UIElement::IsVisibleInHierarchy() const {
+  const UIElement *element = this;
+  while (element != nullptr) {
+    if (!element->IsVisible()) {
+      return false;
+    }
+    const Handle<const UIElement> parent = element->GetParent();
+    element = parent.IsValid() ? &parent.Get() : nullptr;
+  }
+  return true;
+}
+
 void zorynth::UIElement::Update(const GameContext &context) {
   if (!m_isUpdateEnabled) {
     return;
