@@ -17,6 +17,8 @@ components:
     generate_overlap_events: true
     weight: 10
   MovementComponent: {transform: self, collider: self}
+  StatsComponent: {}
+  SpeedStatComponent: {movement: self}
   PlayerApplyMoveComponent: {movement: self}
   KnightAnimatorComponent:
     movement: self
@@ -30,6 +32,7 @@ components:
     walk_right: assets/animations/knight_walk_right.animation.yaml
     walk_left: assets/animations/knight_walk_left.animation.yaml
   HealthComponent: {max_health: 100, health: 100, invincibility_duration: 0.6}
+  MaxHealthStatComponent: {health: self}
   PlayerHealthPublisherComponent: {health: self}
   CameraKickOnDamagedComponent:
     health: self

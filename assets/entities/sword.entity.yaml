@@ -26,6 +26,8 @@ components:
     min_arc: 90
     max_arc: 180
     margin: 20
+  DamageStatComponent: {slash: self}
+  RangeStatComponent: {sensor: self, trail: self}
   SlowMotionWhileSlashingComponent: {slash: self, scale: 0.4}
   CameraShakeOnSlashComponent:
     slash: self
