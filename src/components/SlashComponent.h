@@ -2,17 +2,18 @@
 #define __SLASH_COMPONENT
 
 #include "abilities/Damage.h"
+#include "components/TargetSensorComponent.h"
 #include "core/Component.h"
 #include "core/Handle.h"
 #include <SFML/System/Angle.hpp>
 #include <SFML/System/Time.hpp>
+#include <SFML/System/Vector2.hpp>
 #include <memory>
 #include <utility>
 
 namespace zorynth {
 class OrbitComponent;
 class SpriteComponent;
-class TargetSensorComponent;
 
 class SlashComponent : public Component {
 public:
@@ -60,7 +61,8 @@ public:
 private:
   void Start(sf::Angle startAngle, sf::Angle arc);
   void Finish();
-  void HitTargetsInArc();
+  void CollectTargetsInArc();
+  void DamageCollectedTargets();
   void SetVisualVisible(bool isVisible);
 
   Handle<TargetSensorComponent> m_sensor;
@@ -77,6 +79,9 @@ private:
   sf::Time m_slashElapsed = sf::Time::Zero;
   sf::Angle m_startAngle = sf::Angle::Zero;
   bool m_isSlashing = false;
+  Handle<Entity> m_hitTargets[TargetSensorComponent::MaxTargets]{};
+  sf::Vector2f m_hitDirections[TargetSensorComponent::MaxTargets]{};
+  int m_hitTargetCount = 0;
 };
 } // namespace zorynth
 
