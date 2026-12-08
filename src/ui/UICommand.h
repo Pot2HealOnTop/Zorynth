@@ -92,6 +92,7 @@ public:
   int GetParamCount() const { return m_paramCount; }
   const UICommandParam &GetParam(int index) const;
   std::string FormatTemplate() const;
+  std::string FormatParamTemplate(int index) const;
 
   void Execute(const UICommandArgument *arguments, int argumentCount) const;
 
