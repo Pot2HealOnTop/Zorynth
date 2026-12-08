@@ -15,6 +15,7 @@
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
 #include "ui/UIInspector.h"
+#include "ui/UISplitter.h"
 #include "ui/UISuggestionList.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
@@ -214,10 +215,30 @@ void zorynth::EntityAssetEditor::OnInitialize(const GameContext &context) {
   m_assets = &context.Assets;
   m_describer = std::make_unique<EditorComponentDescriber>(context.Assets);
   m_title.Get().SetString(NoAssetTitle);
+  SetupSplitLayout();
   ListAssets(context.Assets);
 }
 
+void zorynth::EntityAssetEditor::SetupSplitLayout() {
+  m_splitLayout.SetSplitters(FindPart<UISplitter>("sidebar_splitter"),
+                             FindPart<UISplitter>("inspector_splitter"),
+                             FindPart<UISplitter>("list_splitter"));
+  m_splitLayout.AddPart(FindPart<UIElement>("sidebar"),
+                        EditorSplitLayout::Role::Sidebar);
+  m_splitLayout.AddPart(m_title, EditorSplitLayout::Role::BesideSidebar);
+  m_splitLayout.AddPart(m_status, EditorSplitLayout::Role::BesideSidebar);
+  m_splitLayout.AddPart(FindPart<UIElement>("preview_frame"),
+                        EditorSplitLayout::Role::Center);
+  m_splitLayout.AddPart(m_inspector, EditorSplitLayout::Role::Right);
+  m_splitLayout.AddPart(FindPart<UIElement>("component_tools"),
+                        EditorSplitLayout::Role::Right);
+  m_splitLayout.AddPart(m_assetList, EditorSplitLayout::Role::List);
+  m_splitLayout.AddPart(m_tree, EditorSplitLayout::Role::BelowList);
+}
+
 void zorynth::EntityAssetEditor::OnUpdate(const GameContext &) {
+  m_splitLayout.Apply(GetRect().size.x,
+                      EditorSplitLayout::DefaultMinCenterWidth);
   m_assetList.Get().Filter(m_search.Get().GetTypedString());
   RefreshModified();
   const Handle<UITreeNode> selected = m_tree.Get().GetSelected();

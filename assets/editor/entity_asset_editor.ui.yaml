@@ -43,6 +43,16 @@ children:
         anchor_min: [0, 0.4]
         padding: 8
         font: assets/fonts/roboto_regular.ttf
+      list_splitter:
+        type: UISplitter
+        axis: y
+        min_offset: -200
+        max_offset: 300
+        anchor_min: [0, 0.4]
+        anchor_max: [1, 0.4]
+        position: [0, -3]
+        size: [0, 6]
+        background_color: [45, 45, 58]
   title:
     type: UIText
     anchor_max: [1, 0]
@@ -118,3 +128,22 @@ children:
     size: [120, 32]
     children:
       label: {string: "Sauvegarder"}
+  sidebar_splitter:
+    type: UISplitter
+    axis: x
+    min_offset: -120
+    max_offset: 400
+    anchor_max: [0, 1]
+    position: [284, 0]
+    size: [8, 0]
+    background_color: [45, 45, 58]
+  inspector_splitter:
+    type: UISplitter
+    axis: x
+    min_offset: -400
+    max_offset: 200
+    anchor_min: [1, 0]
+    anchor_max: [1, 1]
+    position: [-406, 48]
+    size: [6, -88]
+    background_color: [45, 45, 58]
