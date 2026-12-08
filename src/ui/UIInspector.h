@@ -5,6 +5,7 @@
 #include "assets/FontAsset.h"
 #include "core/Handle.h"
 #include "ui/IUIButtonListener.h"
+#include "ui/IUIContextMenuListener.h"
 #include "ui/UICommandList.h"
 #include "ui/UIScrollView.h"
 #include "yaml/YamlNode.h"
@@ -20,7 +21,9 @@ class UIText;
 class UITextField;
 class YamlDocument;
 
-class UIInspector : public UIScrollView, public IUIButtonListener {
+class UIInspector : public UIScrollView,
+                    public IUIButtonListener,
+                    public IUIContextMenuListener {
 public:
   static constexpr int MaxRows = static_cast<int>(MaxChildren);
   static constexpr int MaxValueChoices = 32;
@@ -44,6 +47,9 @@ public:
   static constexpr std::string_view RemoveEntryLabel = "x";
   static constexpr std::string_view DefaultListEntry = "0";
   static constexpr int NoEntry = -1;
+  static constexpr std::string_view CopyValueLabel = "Copier la valeur";
+  static constexpr std::string_view PasteValueLabel = "Coller la valeur";
+  static constexpr std::string_view ResetValueLabel = "Réinitialiser";
 
   void Describe(FieldVisitor &visitor) override;
 
@@ -60,6 +66,7 @@ public:
   void SetSourceMode(int row, bool isSourceMode);
 
   void OnButtonPressed(UIButton &button) override;
+  void OnContextAction(int action) override;
 
   void SetFont(const AssetHandle<FontAsset> &font) { m_font = font; }
   const AssetHandle<FontAsset> &GetFont() const { return m_font; }
@@ -68,6 +75,7 @@ protected:
   void OnInitialize(const GameContext &context) override;
   void OnUpdate(const GameContext &context) override;
   void OnCleanUp(const GameContext &context) override;
+  bool OnContextClick(UIElement &target, sf::Vector2f point) override;
 
 private:
   void StartInspecting(YamlDocument &document, YamlNode mapping);
@@ -90,6 +98,10 @@ private:
   bool ResizeList(int field, const std::string &text);
   std::string FindDefaultEntry(int field) const;
   void OnListChanged();
+  int FindRowOf(const UIElement &element) const;
+  void CopyRowValue(int row) const;
+  void PasteRowValue(int row);
+  void ResetRow(int row);
   void FinishInspecting(int rowCount);
   void CreateEntriesMapping();
   void AddRow();
@@ -153,6 +165,7 @@ private:
   int m_rowCount = 0;
   int m_shownRowCount = 0;
   bool m_hasChanged = false;
+  int m_contextRow = -1;
 };
 } // namespace zorynth
 

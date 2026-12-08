@@ -6,17 +6,21 @@
 #include "data/DataSourceDeclaration.h"
 #include "data/DataSourceFilter.h"
 #include "ui/UIButton.h"
+#include "ui/UIContextMenu.h"
 #include "ui/UIElementType.h"
 #include "ui/UISourceList.h"
 #include "ui/UISuggestionList.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 #include "yaml/YamlDocument.h"
+#include <SFML/Window/Clipboard.hpp>
 #include <charconv>
 #include <string>
 
 namespace {
 REGISTER_UI_ELEMENT(UIInspector);
+
+enum ContextAction { CopyValueAction, PasteValueAction, ResetValueAction };
 
 constexpr char FilterSeparatorCharacter = '|';
 
@@ -295,6 +299,71 @@ std::string zorynth::UIInspector::FindDefaultEntry(int field) const {
     return std::string(m_valueChoices[field][0]);
   }
   return std::string(DefaultListEntry);
+}
+
+bool zorynth::UIInspector::OnContextClick(UIElement &target,
+                                          sf::Vector2f point) {
+  const int row = FindRowOf(target);
+  if (row < 0 || m_document == nullptr) {
+    return false;
+  }
+  const Handle<UIContextMenu> menu = UIContextMenu::FindFrom(*this);
+  if (!menu.IsValid()) {
+    return false;
+  }
+  m_contextRow = row;
+  menu.Get().Open(point, HandleOf<ZObject>(*this));
+  menu.Get().AddAction(CopyValueLabel);
+  menu.Get().AddAction(PasteValueLabel);
+  if (!IsListEntry(row)) {
+    menu.Get().AddAction(ResetValueLabel);
+  }
+  return true;
+}
+
+void zorynth::UIInspector::OnContextAction(int action) {
+  if (m_contextRow < 0 || m_contextRow >= m_shownRowCount) {
+    return;
+  }
+  if (action == CopyValueAction) {
+    CopyRowValue(m_contextRow);
+  } else if (action == PasteValueAction) {
+    PasteRowValue(m_contextRow);
+  } else if (action == ResetValueAction) {
+    ResetRow(m_contextRow);
+  }
+}
+
+int zorynth::UIInspector::FindRowOf(const UIElement &element) const {
+  const UIElement *current = &element;
+  while (current != nullptr) {
+    for (int index = 0; index < m_shownRowCount; index++) {
+      if (&m_rows[index].Get() == current) {
+        return index;
+      }
+    }
+    const Handle<const UIElement> parent = current->GetParent();
+    current = parent.IsValid() ? &parent.Get() : nullptr;
+  }
+  return -1;
+}
+
+void zorynth::UIInspector::CopyRowValue(int row) const {
+  sf::Clipboard::setString(sf::String::fromUtf8(m_appliedTexts[row].begin(),
+                                                m_appliedTexts[row].end()));
+}
+
+void zorynth::UIInspector::PasteRowValue(int row) {
+  const sf::U8String text = sf::Clipboard::getString().toUtf8();
+  m_fields[row].Get().SetString(std::string(text.begin(), text.end()));
+}
+
+void zorynth::UIInspector::ResetRow(int row) {
+  if (!m_mapping.IsValid() || IsListEntry(row)) {
+    return;
+  }
+  m_document->RemoveKey(m_mapping, m_inspectedNames[m_rowFields[row]]);
+  OnListChanged();
 }
 
 void zorynth::UIInspector::OnListChanged() {
