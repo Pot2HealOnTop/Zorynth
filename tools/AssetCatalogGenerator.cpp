@@ -44,6 +44,11 @@ const AssetType AssetTypes[] = {
      "Animation",
      "Animations",
      {".animation.yaml"}},
+    {"DataAsset<CameraShake>",
+     "assets/CameraShake.h",
+     "CameraShake",
+     "CameraShakes",
+     {".camera_shake.yaml"}},
 };
 
 const AssetType &TextureType = AssetTypes[0];
