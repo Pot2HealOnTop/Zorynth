@@ -281,22 +281,24 @@ void zorynth::UIAssetEditor::OnInitialize(const GameContext &context) {
   m_newAssetName = FindPart<UITextField>("new_asset_name");
   m_newScreenButton = FindPart<UIButton>("new_screen");
   m_newElementButton = FindPart<UIButton>("new_element");
-  m_sidebarSplitter = FindPart<UISplitter>("sidebar_splitter");
-  m_inspectorSplitter = FindPart<UISplitter>("inspector_splitter");
-  m_listSplitter = FindPart<UISplitter>("list_splitter");
-  m_sidebarPart = AddResizedPart(FindPart<UIElement>("sidebar"));
-  m_titlePart = AddResizedPart(m_title);
-  m_statusPart = AddResizedPart(m_status);
-  m_previewPart = AddResizedPart(m_preview);
-  m_inspectorPart = AddResizedPart(m_inspector);
-  m_assetListPart = AddResizedPart(m_assetList);
-  m_treePart = AddResizedPart(m_tree);
+  m_splitLayout.SetSplitters(FindPart<UISplitter>("sidebar_splitter"),
+                             FindPart<UISplitter>("inspector_splitter"),
+                             FindPart<UISplitter>("list_splitter"));
+  m_splitLayout.AddPart(FindPart<UIElement>("sidebar"),
+                        EditorSplitLayout::Role::Sidebar);
+  m_splitLayout.AddPart(m_title, EditorSplitLayout::Role::BesideSidebar);
+  m_splitLayout.AddPart(m_status, EditorSplitLayout::Role::BesideSidebar);
+  m_splitLayout.AddPart(m_preview, EditorSplitLayout::Role::Center);
+  m_splitLayout.AddPart(m_inspector, EditorSplitLayout::Role::Right);
+  m_splitLayout.AddPart(m_assetList, EditorSplitLayout::Role::List);
+  m_splitLayout.AddPart(m_tree, EditorSplitLayout::Role::BelowList);
   m_childId = FindPart<UITextField>("child_id");
   m_childType = FindPart<UITextField>("child_type");
   m_addChildButton = FindPart<UIButton>("add_child");
   m_removeElementButton = FindPart<UIButton>("remove_element");
   m_addSourceButton = FindPart<UIButton>("add_source");
-  m_elementToolsPart = AddResizedPart(FindPart<UIElement>("element_tools"));
+  m_splitLayout.AddPart(FindPart<UIElement>("element_tools"),
+                        EditorSplitLayout::Role::Right);
   m_addChildButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_removeElementButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_addSourceButton.Get().Subscribe(HandleOf<ZObject>(*this));
@@ -316,56 +318,6 @@ zorynth::Handle<T> zorynth::UIAssetEditor::FindPart(std::string_view name) {
     Fatal("UIAssetEditor: missing element '" + std::string(name) + "'");
   }
   return part;
-}
-
-int zorynth::UIAssetEditor::AddResizedPart(Handle<UIElement> element) {
-  if (m_resizedPartCount >= MaxResizedParts) {
-    Fatal("UIAssetEditor::AddResizedPart: too many resized parts");
-  }
-  ResizedPart &part = m_resizedParts[m_resizedPartCount];
-  part.Element = element;
-  part.BasePosition = element.Get().GetPosition();
-  part.BaseSize = element.Get().GetSize();
-  m_resizedPartCount++;
-  return m_resizedPartCount - 1;
-}
-
-void zorynth::UIAssetEditor::ResizePart(int index, sf::Vector2f positionDelta,
-                                        sf::Vector2f sizeDelta) {
-  ResizedPart &part = m_resizedParts[index];
-  part.Element.Get().SetPosition(part.BasePosition + positionDelta);
-  part.Element.Get().SetSize(part.BaseSize + sizeDelta);
-}
-
-void zorynth::UIAssetEditor::ApplySplitters() {
-  KeepPreviewWidth();
-  const float sidebar = m_sidebarSplitter.Get().GetOffset();
-  const float inspector = m_inspectorSplitter.Get().GetOffset();
-  const float list = m_listSplitter.Get().GetOffset();
-  ResizePart(m_sidebarPart, {}, {sidebar, 0.f});
-  ResizePart(m_titlePart, {sidebar, 0.f}, {-sidebar, 0.f});
-  ResizePart(m_statusPart, {sidebar, 0.f}, {-sidebar, 0.f});
-  ResizePart(m_previewPart, {sidebar, 0.f}, {inspector - sidebar, 0.f});
-  ResizePart(m_inspectorPart, {}, {-inspector, 0.f});
-  ResizePart(m_elementToolsPart, {}, {-inspector, 0.f});
-  ResizePart(m_assetListPart, {}, {0.f, list});
-  ResizePart(m_treePart, {0.f, list}, {0.f, -list});
-}
-
-void zorynth::UIAssetEditor::KeepPreviewWidth() {
-  const float baseWidth =
-      GetRect().size.x + m_resizedParts[m_previewPart].BaseSize.x;
-  UISplitter &sidebar = m_sidebarSplitter.Get();
-  UISplitter &inspector = m_inspectorSplitter.Get();
-  const float missing = MinPreviewWidth - (baseWidth + inspector.GetOffset() -
-                                           sidebar.GetOffset());
-  if (missing <= 0.f) {
-    return;
-  }
-  const float sidebarBefore = sidebar.GetOffset();
-  sidebar.SetOffset(sidebarBefore - missing);
-  const float remaining = missing - (sidebarBefore - sidebar.GetOffset());
-  inspector.SetOffset(inspector.GetOffset() + remaining);
 }
 
 void zorynth::UIAssetEditor::ListAssets(AssetManager &assets) {
@@ -439,7 +391,7 @@ void zorynth::UIAssetEditor::RefreshModified() {
 }
 
 void zorynth::UIAssetEditor::OnUpdate(const GameContext &) {
-  ApplySplitters();
+  m_splitLayout.Apply(GetRect().size.x, MinPreviewWidth);
   RefreshModified();
   m_assetList.Get().Filter(m_search.Get().GetTypedString());
   const Handle<UITreeNode> selected = m_tree.Get().GetSelected();

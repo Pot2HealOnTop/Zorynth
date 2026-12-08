@@ -4,6 +4,7 @@
 #include "assets/AssetHandle.h"
 #include "core/Fatal.h"
 #include "core/Handle.h"
+#include "editor/EditorSplitLayout.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
@@ -17,7 +18,6 @@ class UIButton;
 class UIAsset;
 class UIInspector;
 class UITextField;
-class UISplitter;
 class UIText;
 class UITreeNode;
 class UITreeView;
@@ -28,7 +28,6 @@ class UIAssetEditor : public UIElement,
 public:
   static constexpr std::string_view EditorAssetFolder = "assets/editor/";
   static constexpr int MaxTreeNodes = 256;
-  static constexpr int MaxResizedParts = 16;
   static constexpr float MinPreviewWidth = 160.f;
 
   bool Open(std::string_view path);
@@ -54,18 +53,7 @@ protected:
 private:
   enum class TreeNodeKind { Element, Sources, Pass };
 
-  struct ResizedPart {
-    Handle<UIElement> Element;
-    sf::Vector2f BasePosition;
-    sf::Vector2f BaseSize;
-  };
-
   template <typename T> Handle<T> FindPart(std::string_view name);
-  int AddResizedPart(Handle<UIElement> element);
-  void ResizePart(int index, sf::Vector2f positionDelta,
-                  sf::Vector2f sizeDelta);
-  void ApplySplitters();
-  void KeepPreviewWidth();
   void ListAssets(AssetManager &assets);
   void SuggestChildTypes();
   void ShowStatus(std::string_view message);
@@ -108,18 +96,7 @@ private:
   Handle<UIText> m_status;
   Handle<UITreeView> m_tree;
   Handle<UIElement> m_preview;
-  Handle<UISplitter> m_sidebarSplitter;
-  Handle<UISplitter> m_inspectorSplitter;
-  Handle<UISplitter> m_listSplitter;
-  ResizedPart m_resizedParts[MaxResizedParts]{};
-  int m_resizedPartCount = 0;
-  int m_sidebarPart = 0;
-  int m_titlePart = 0;
-  int m_statusPart = 0;
-  int m_previewPart = 0;
-  int m_inspectorPart = 0;
-  int m_assetListPart = 0;
-  int m_treePart = 0;
+  EditorSplitLayout m_splitLayout;
   AssetManager *m_assets = nullptr;
   AssetHandle<UIAsset> m_previewAsset;
   Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
@@ -133,7 +110,6 @@ private:
   Handle<UIButton> m_addChildButton;
   Handle<UIButton> m_removeElementButton;
   Handle<UIButton> m_addSourceButton;
-  int m_elementToolsPart = 0;
   Handle<UIInspector> m_inspector;
   Handle<UITreeNode> m_inspectedNode;
   Handle<UIButton> m_saveButton;
