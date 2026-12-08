@@ -32,6 +32,17 @@ bool IsValidAnchor(sf::Vector2f anchor) {
   return IsInUnitRange(anchor.x) && IsInUnitRange(anchor.y);
 }
 
+float Larger(float left, float right) { return left > right ? left : right; }
+
+float ComputeRequiredLength(float anchorSpan, float position, float size,
+                            float minSize) {
+  if (anchorSpan > 0.f) {
+    return Larger(0.f, (minSize - size) / anchorSpan);
+  }
+  const float distance = position < 0.f ? -position : position;
+  return distance + Larger(size, minSize);
+}
+
 float ConstrainLength(float length, float minLength, float maxLength) {
   if (maxLength > 0.f && length > maxLength) {
     length = maxLength;
@@ -210,6 +221,7 @@ void zorynth::UIElement::Describe(FieldVisitor &visitor) {
   visitor.Field("max_size", maxSize);
   SetMinSize(minSize);
   SetMaxSize(maxSize);
+  visitor.Field("fit_content", m_isFittingContent);
   visitor.Field("focusable", m_isFocusable);
   visitor.Field("init", m_initCommands);
   visitor.Field("update", m_updateCommands);
@@ -272,6 +284,35 @@ void zorynth::UIElement::MeasureLayout() {
     }
   }
   m_measuredMinSize = ComputeMinSize();
+}
+
+sf::Vector2f zorynth::UIElement::ComputeMinSize() const {
+  if (!m_isFittingContent) {
+    return m_minSize;
+  }
+  const sf::Vector2f contentSize = ComputeContentSize();
+  return {Larger(m_minSize.x, contentSize.x),
+          Larger(m_minSize.y, contentSize.y)};
+}
+
+sf::Vector2f zorynth::UIElement::ComputeContentSize() const {
+  sf::Vector2f contentSize;
+  for (std::size_t index = 0; index < m_childCount; index++) {
+    const UIElement &child = m_children[index].Get();
+    if (!child.m_isVisible) {
+      continue;
+    }
+    const sf::Vector2f anchorSpan = child.m_anchorMax - child.m_anchorMin;
+    contentSize.x = Larger(
+        contentSize.x,
+        ComputeRequiredLength(anchorSpan.x, child.m_position.x, child.m_size.x,
+                              child.m_measuredMinSize.x));
+    contentSize.y = Larger(
+        contentSize.y,
+        ComputeRequiredLength(anchorSpan.y, child.m_position.y, child.m_size.y,
+                              child.m_measuredMinSize.y));
+  }
+  return contentSize;
 }
 
 sf::Vector2f zorynth::UIElement::ApplySizeConstraints(sf::Vector2f size) const {
