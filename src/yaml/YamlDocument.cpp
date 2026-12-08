@@ -508,3 +508,23 @@ bool zorynth::YamlDocument::SetValueFromText(YamlNode mapping,
   }
   return true;
 }
+
+bool zorynth::YamlDocument::SetItemFromText(YamlNode sequence, int index,
+                                            std::string_view text) {
+  if (index < 0 || index >= sequence.GetCount()) {
+    Fatal("YamlDocument::SetItemFromText: index out of range");
+  }
+  GetEditableNode(sequence, YAML_SEQUENCE_NODE);
+  yaml_document_t parsed{};
+  if (!ParseText(text, parsed)) {
+    return false;
+  }
+  const int value = CopyNode(parsed, 1, m_document, true);
+  yaml_document_delete(&parsed);
+  if (value == 0) {
+    Fatal("YamlDocument::SetItemFromText: cannot copy the value");
+  }
+  yaml_node_t &node = GetEditableNode(sequence, YAML_SEQUENCE_NODE);
+  node.data.sequence.items.start[index] = value;
+  return true;
+}

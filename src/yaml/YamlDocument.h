@@ -42,6 +42,7 @@ public:
   std::string FormatInline(YamlNode node) const;
   bool SetValueFromText(YamlNode mapping, std::string_view key,
                         std::string_view text);
+  bool SetItemFromText(YamlNode sequence, int index, std::string_view text);
 
 private:
   friend class YamlNode;
