@@ -25,7 +25,10 @@ void zorynth::HealthComponent::Update(const GameContext &context) {
   }
 }
 
-void zorynth::HealthComponent::CleanUp(const GameContext &) {}
+void zorynth::HealthComponent::CleanUp(const GameContext &) {
+  m_isDead = false;
+  m_invincibilityRemaining = sf::Time::Zero;
+}
 
 float zorynth::HealthComponent::GetHealth() const { return m_health; }
 

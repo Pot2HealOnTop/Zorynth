@@ -33,6 +33,10 @@ void zorynth::HitFlashComponent::Update(const GameContext &context) {
 }
 
 void zorynth::HitFlashComponent::CleanUp(const GameContext &) {
+  if (IsFlashing() && m_sprite.IsValid()) {
+    m_sprite.Get().SetColor(m_restColor);
+  }
+  m_remaining = sf::Time::Zero;
   if (m_health.IsValid()) {
     m_health.Get().Unsubscribe(HandleOf(*this));
   }

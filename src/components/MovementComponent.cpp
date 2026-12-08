@@ -52,7 +52,11 @@ void zorynth::MovementComponent::Update(const GameContext &context) {
   }
 }
 
-void zorynth::MovementComponent::CleanUp(const GameContext &) {}
+void zorynth::MovementComponent::CleanUp(const GameContext &) {
+  m_moveInput = Zero;
+  m_velocity = Zero;
+  m_isStaggered = false;
+}
 
 void zorynth::MovementComponent::SetTransform(Handle<Transform> transform) {
   if (transform.IsValid() && transform.Get().GetOwner() != GetOwner()) {

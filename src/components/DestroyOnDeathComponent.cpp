@@ -16,6 +16,9 @@ void zorynth::DestroyOnDeathComponent::Initialize(const GameContext &) {
     Fatal("DestroyOnDeathComponent::Initialize: no health to listen to");
   }
   m_health.Get().Subscribe(HandleOf(*this));
+  if (m_collider.IsValid()) {
+    m_collider.Get().SetEnabled(true);
+  }
 }
 
 void zorynth::DestroyOnDeathComponent::Update(const GameContext &) {}
