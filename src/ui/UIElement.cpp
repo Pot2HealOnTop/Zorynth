@@ -70,6 +70,17 @@ bool zorynth::UIElement::IsVisibleInHierarchy() const {
   return true;
 }
 
+bool zorynth::UIElement::HasDescendantCapturingKeyboard() const {
+  for (std::size_t index = 0; index < m_childCount; index++) {
+    const UIElement &child = m_children[index].Get();
+    if ((child.IsFocused() && child.IsCapturingKeyboard()) ||
+        child.HasDescendantCapturingKeyboard()) {
+      return true;
+    }
+  }
+  return false;
+}
+
 void zorynth::UIElement::Update(const GameContext &context) {
   if (!m_isUpdateEnabled) {
     return;

@@ -367,6 +367,10 @@ bool zorynth::SceneAssetEditor::PasteEntityAsChild() {
   return InsertEntity(group, FindPastedBaseId(text), text);
 }
 
+bool zorynth::SceneAssetEditor::PasteEntityIntoSelection() {
+  return FindSelectedNodeIndex() >= 0 ? PasteEntityAsChild() : PasteEntity();
+}
+
 std::string
 zorynth::SceneAssetEditor::FindPastedBaseId(const std::string &text) const {
   return text == m_copiedText && !m_copiedId.empty()
@@ -651,10 +655,24 @@ void zorynth::SceneAssetEditor::SetupSplitLayout() {
   m_splitLayout.AddPart(m_tree, EditorSplitLayout::Role::BelowList);
 }
 
-void zorynth::SceneAssetEditor::OnUpdate(const GameContext &context) {
-  if (IsVisibleInHierarchy() &&
-      context.Input.GetUIActionMap().Save.IsPressedThisFrame()) {
+void zorynth::SceneAssetEditor::HandleShortcuts(const action::UI &actions) {
+  if (actions.Save.IsPressedThisFrame()) {
     Save();
+  }
+  if (HasDescendantCapturingKeyboard()) {
+    return;
+  }
+  if (actions.Copy.IsPressedThisFrame()) {
+    CopySelectedEntity();
+  }
+  if (actions.Paste.IsPressedThisFrame()) {
+    PasteEntityIntoSelection();
+  }
+}
+
+void zorynth::SceneAssetEditor::OnUpdate(const GameContext &context) {
+  if (IsVisibleInHierarchy()) {
+    HandleShortcuts(context.Input.GetUIActionMap());
   }
   m_splitLayout.Apply(GetRect().size.x,
                       EditorSplitLayout::DefaultMinCenterWidth);

@@ -134,6 +134,7 @@ public:
   bool IsFocusable() const { return m_isFocusable; }
   bool IsFocused() const { return m_isFocused; }
   virtual bool IsCapturingKeyboard() const { return false; }
+  bool HasDescendantCapturingKeyboard() const;
 
   void SetInteractive(bool isInteractive) { m_isInteractive = isInteractive; }
   bool IsInteractive() const { return m_isInteractive; }
