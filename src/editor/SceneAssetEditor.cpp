@@ -170,6 +170,77 @@ bool zorynth::SceneAssetEditor::RemoveSelectedEntity() {
   return true;
 }
 
+bool zorynth::SceneAssetEditor::AddComponentToSelected(std::string_view type) {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || m_isFolder[index]) {
+    ShowStatus("Sélectionnez l'entity qui reçoit le component");
+    return false;
+  }
+  if (ComponentRegistry::Find(type) == nullptr) {
+    ShowStatus("Component inconnu : '" + std::string(type) + "'");
+    return false;
+  }
+  if (FindComponentNodeIndex(type, SceneAsset::ComponentsKey) >= 0 ||
+      FindComponentNodeIndex(type, ComponentLayers::DebugComponentsKey) >= 0) {
+    ShowStatus("L'entity a déjà un " + std::string(type));
+    return false;
+  }
+  const YamlNode description = m_entityDescriptions[index];
+  YamlNode components = description.Find(SceneAsset::ComponentsKey);
+  if (!components.IsValid()) {
+    components = m_document.AddMapping(description, SceneAsset::ComponentsKey);
+  } else if (!components.IsMapping()) {
+    ShowStatus(components.FormatError("'components' n'est pas un mapping"));
+    return false;
+  }
+  m_document.AddMapping(components, type);
+  MarkModified();
+  RelistComponents(type);
+  ShowStatus("Ajouté, non sauvegardé : " + std::string(type));
+  return true;
+}
+
+bool zorynth::SceneAssetEditor::RemoveSelectedComponent() {
+  const int index = FindSelectedComponentIndex();
+  if (index < 0) {
+    ShowStatus("Sélectionnez le component à retirer");
+    return false;
+  }
+  const std::string name = m_componentNames[index];
+  const std::string_view groupKey = m_componentGroupKeys[index];
+  const YamlNode group = m_listedDescription.Find(groupKey);
+  if (!group.IsValid() || !group.IsMapping() || !group.Find(name).IsValid()) {
+    ShowStatus("'" + name + "' vient de l'entity asset : rien à retirer");
+    return false;
+  }
+  m_document.RemoveKey(group, name);
+  if (IsEmptyMapping(group)) {
+    m_document.RemoveKey(m_listedDescription, groupKey);
+  }
+  MarkModified();
+  RelistComponents({});
+  ShowStatus("Retiré de la scène, non sauvegardé : " + name +
+             " (s'il vient de l'entity asset, ses valeurs d'origine restent)");
+  return true;
+}
+
+void zorynth::SceneAssetEditor::RelistComponents(
+    std::string_view componentToSelect) {
+  ClearComponents();
+  m_listedEntityNode.Reset();
+  m_pendingComponentSelection = componentToSelect;
+}
+
+int zorynth::SceneAssetEditor::FindSelectedComponentIndex() const {
+  const Handle<UITreeNode> selected = m_componentTree.Get().GetSelected();
+  for (int index = 0; index < m_componentNodeCount; index++) {
+    if (m_componentNodes[index] == selected) {
+      return index;
+    }
+  }
+  return -1;
+}
+
 bool zorynth::SceneAssetEditor::CopySelectedEntity() {
   const int index = FindSelectedNodeIndex();
   if (index < 0) {
@@ -245,18 +316,33 @@ void zorynth::SceneAssetEditor::OnContextAction(int action) {
   case ContextAction::Remove:
     RemoveSelectedEntity();
     break;
+  case ContextAction::RemoveComponent:
+    RemoveSelectedComponent();
+    break;
   }
 }
 
 bool zorynth::SceneAssetEditor::OnContextClick(UIElement &target,
                                                sf::Vector2f point) {
-  const Handle<UITreeNode> node = m_tree.Get().FindNodeOf(target);
   const Handle<UIContextMenu> menu = UIContextMenu::FindFrom(*this);
-  if (!node.IsValid() || !menu.IsValid()) {
+  if (!menu.IsValid()) {
+    return false;
+  }
+  m_contextActionCount = 0;
+  const Handle<UITreeNode> componentNode =
+      m_componentTree.Get().FindNodeOf(target);
+  if (componentNode.IsValid()) {
+    m_componentTree.Get().Select(componentNode);
+    menu.Get().Open(point, HandleOf<ZObject>(*this));
+    AddContextAction(menu.Get(), "Retirer de l'entity",
+                     ContextAction::RemoveComponent);
+    return true;
+  }
+  const Handle<UITreeNode> node = m_tree.Get().FindNodeOf(target);
+  if (!node.IsValid()) {
     return false;
   }
   m_tree.Get().Select(node);
-  m_contextActionCount = 0;
   menu.Get().Open(point, HandleOf<ZObject>(*this));
   AddContextAction(menu.Get(), "Copier", ContextAction::Copy);
   AddContextAction(menu.Get(), "Coller", ContextAction::Paste);
@@ -394,6 +480,7 @@ void zorynth::SceneAssetEditor::OnInitialize(const GameContext &context) {
   m_describer = std::make_unique<EditorComponentDescriber>(context.Assets);
   m_entityId = FindPart<UITextField>("entity_id");
   m_entityAsset = FindPart<UITextField>("entity_asset");
+  m_componentType = FindPart<UITextField>("component_type");
   m_addEntityButton = FindPart<UIButton>("add_entity");
   m_addEntityButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_addFolderButton = FindPart<UIButton>("add_folder");
@@ -420,6 +507,7 @@ void zorynth::SceneAssetEditor::SetupSplitLayout() {
                         EditorSplitLayout::Role::Center);
   m_splitLayout.AddPart(m_inspector, EditorSplitLayout::Role::Right);
   m_splitLayout.AddPart(m_componentTree, EditorSplitLayout::Role::Right);
+  m_splitLayout.AddPart(m_componentType, EditorSplitLayout::Role::Right);
   m_splitLayout.AddPart(FindPart<UIElement>("entity_tools"),
                         EditorSplitLayout::Role::Right);
   m_splitLayout.AddPart(m_assetList, EditorSplitLayout::Role::List);
@@ -452,6 +540,7 @@ void zorynth::SceneAssetEditor::OnUpdate(const GameContext &) {
     }
   }
   SuggestEntityAssets();
+  SuggestComponentTypes();
 }
 
 void zorynth::SceneAssetEditor::SuggestEntityAssets() {
@@ -462,6 +551,23 @@ void zorynth::SceneAssetEditor::SuggestEntityAssets() {
   }
   for (std::size_t index = 0; index < catalog::Entities.size(); index++) {
     suggestions.Get().AddSuggestion(catalog::Entities[index]->GetPath());
+  }
+}
+
+void zorynth::SceneAssetEditor::SuggestComponentTypes() {
+  const Handle<UISuggestionList> opened =
+      UISuggestionList::OpenWhileEditing(*this, m_componentType);
+  if (opened.IsValid()) {
+    for (int index = 0; index < ComponentRegistry::GetCount(); index++) {
+      opened.Get().AddSuggestion(ComponentRegistry::Get(index).Name);
+    }
+    return;
+  }
+  const Handle<UISuggestionList> suggestions =
+      UISuggestionList::FindFrom(*this);
+  if (suggestions.IsValid() &&
+      suggestions.Get().ConsumePick(m_componentType.Get())) {
+    AddComponentToSelected(m_componentType.Get().GetString());
   }
 }
 
@@ -680,6 +786,19 @@ void zorynth::SceneAssetEditor::ListComponents() {
   AddComponentNodes(description.Find(ComponentLayers::DebugComponentsKey),
                     ComponentLayers::DebugComponentsKey, DebugLabelSuffix);
   AddAssetComponentNodes(description);
+  SelectPendingComponent();
+}
+
+void zorynth::SceneAssetEditor::SelectPendingComponent() {
+  if (m_pendingComponentSelection.empty()) {
+    return;
+  }
+  const int index = FindComponentNodeIndex(m_pendingComponentSelection,
+                                           SceneAsset::ComponentsKey);
+  m_pendingComponentSelection.clear();
+  if (index >= 0) {
+    m_componentTree.Get().Select(m_componentNodes[index]);
+  }
 }
 
 void zorynth::SceneAssetEditor::ClearComponents() {
