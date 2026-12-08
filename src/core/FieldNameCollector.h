@@ -38,6 +38,7 @@ public:
   bool IsBindable(int index) const;
   bool IsReference(int index) const;
   bool IsCommand(int index) const;
+  bool IsColor(int index) const;
   int GetListCapacity(int index) const;
   int GetPartCount(int index) const;
   const std::string_view *GetPartNames(int index) const;
@@ -77,6 +78,7 @@ private:
   bool m_isBindable[MaxFields]{};
   bool m_isReference[MaxFields]{};
   bool m_isCommand[MaxFields]{};
+  bool m_isColor[MaxFields]{};
   int m_listCapacities[MaxFields]{};
   const std::string_view *m_partNames[MaxFields]{};
   int m_partCounts[MaxFields]{};

@@ -53,6 +53,7 @@ public:
   static constexpr std::string_view EntryIndent = "    ";
   static constexpr std::string_view RemoveEntryLabel = "x";
   static constexpr std::string_view DefaultListEntry = "0";
+  static constexpr std::string_view HexPartLabel = "hex";
   static constexpr int NoEntry = -1;
   static constexpr std::string_view CopyValueLabel = "Copier la valeur";
   static constexpr std::string_view PasteValueLabel = "Coller la valeur";
@@ -92,6 +93,10 @@ private:
   void SetListCapacity(int field, int capacity);
   void SetParts(int field, const std::string_view *names, int count);
   bool ApplyCompositePart(int field, int part, const std::string &text);
+  bool IsHexEntry(int field, int entry) const;
+  std::string FindCompositePart(int field, int part) const;
+  std::string FormatHexColor(int field) const;
+  bool ApplyHexColor(int field, std::string_view text);
   bool IsFoldable(int field) const;
   bool IsComposite(int field) const { return m_partCounts[field] > 0; }
   Structure FindStructure(int field) const;
@@ -183,6 +188,7 @@ private:
   bool m_isInspectedBindable[MaxRows]{};
   bool m_isInspectedReference[MaxRows]{};
   bool m_isInspectedCommand[MaxRows]{};
+  bool m_isInspectedColor[MaxRows]{};
   std::string_view m_valueChoices[MaxRows][MaxValueChoices]{};
   int m_valueChoiceCounts[MaxRows]{};
   int m_inspectedFieldCount = 0;
