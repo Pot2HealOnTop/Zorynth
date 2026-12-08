@@ -53,6 +53,7 @@ public:
   bool RemoveSelectedComponent();
   bool ConvertSelectedToAsset(std::string_view name);
   bool CopySelectedEntity();
+  bool CutSelectedEntity();
   bool PasteEntity();
   bool PasteEntityAsChild();
   bool PasteEntityIntoSelection();
@@ -80,6 +81,7 @@ private:
   void RestoreText(const std::string &text);
   enum class ContextAction {
     Copy,
+    Cut,
     Paste,
     PasteAsChild,
     Duplicate,
@@ -88,7 +90,7 @@ private:
     RemoveComponent,
     ConvertToAsset
   };
-  static constexpr int MaxContextActions = 8;
+  static constexpr int MaxContextActions = 9;
 
   template <typename T> Handle<T> FindPart(std::string_view name);
   Handle<UITreeNode> FindPreviewNodeAt(sf::Vector2f point) const;
