@@ -18,12 +18,12 @@ public:
   void Field(std::string_view name, bool &) override;
   void Field(std::string_view name, int &) override { Add(name); }
   void Field(std::string_view name, float &) override { Add(name); }
-  void Field(std::string_view name, sf::Vector2f &) override { Add(name); }
-  void Field(std::string_view name, sf::Vector2i &) override { Add(name); }
+  void Field(std::string_view name, sf::Vector2f &) override;
+  void Field(std::string_view name, sf::Vector2i &) override;
   void Field(std::string_view name, sf::Angle &) override { Add(name); }
   void Field(std::string_view name, sf::Time &) override { Add(name); }
-  void Field(std::string_view name, sf::Color &) override { Add(name); }
-  void Field(std::string_view name, sf::IntRect &) override { Add(name); }
+  void Field(std::string_view name, sf::Color &) override;
+  void Field(std::string_view name, sf::IntRect &) override;
   void Field(std::string_view name, std::string &) override { Add(name); }
   void Field(std::string_view name, UICommandList &) override { Add(name); }
   void Field(std::string_view name, std::unique_ptr<UICommandList> &) override {
@@ -35,6 +35,8 @@ public:
   bool IsBindable(int index) const;
   bool IsReference(int index) const;
   int GetListCapacity(int index) const;
+  int GetPartCount(int index) const;
+  const std::string_view *GetPartNames(int index) const;
   int GetEnumValueCount(int index) const;
   std::string_view GetEnumValue(int index, int value) const;
 
@@ -61,12 +63,15 @@ protected:
 private:
   int Add(std::string_view name, bool isBindable = false);
   void SetEnumValues(int index, const std::string_view *names, int count);
+  void SetParts(int index, const std::string_view *names, int count);
 
   AssetManager &m_assets;
   std::string m_names[MaxFields];
   bool m_isBindable[MaxFields]{};
   bool m_isReference[MaxFields]{};
   int m_listCapacities[MaxFields]{};
+  const std::string_view *m_partNames[MaxFields]{};
+  int m_partCounts[MaxFields]{};
   std::string_view m_enumValues[MaxFields][MaxEnumValues]{};
   int m_enumValueCounts[MaxFields]{};
   int m_count = 0;
