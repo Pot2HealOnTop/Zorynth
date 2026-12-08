@@ -59,6 +59,9 @@ protected:
   void EndObject() override;
   void EnumListField(std::string_view name, bool *isSet,
                      const std::string_view *names, int count) override;
+  bool BeginObjectList(std::string_view name, int &count,
+                       int capacity) override;
+  FieldVisitor &BeginListItem(int index) override;
   void TimeListField(std::string_view name, sf::Time *values,
                      int capacity) override;
   bool ComponentField(std::string_view name,
@@ -89,6 +92,7 @@ private:
   const IDataSourceScope *m_dataSourceScope = nullptr;
   const UILayout *m_uiLayout = nullptr;
   std::unique_ptr<YamlFieldReader> m_object;
+  YamlNode m_list;
   bool m_isSingleValue = false;
   bool m_isRead[MaxFields]{};
 };

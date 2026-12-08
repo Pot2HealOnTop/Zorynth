@@ -48,6 +48,21 @@ public:
     TimeListField(name, values, static_cast<int>(Count));
   }
 
+  template <typename T, std::size_t Capacity>
+  void Field(std::string_view name, T (&items)[Capacity], int &count) {
+    if (!BeginObjectList(name, count, static_cast<int>(Capacity))) {
+      return;
+    }
+    for (int index = 0; index < static_cast<int>(Capacity); index++) {
+      if (index >= count) {
+        items[index] = T{};
+        continue;
+      }
+      items[index].Describe(BeginListItem(index));
+      EndObject();
+    }
+  }
+
   template <typename E, std::size_t Count>
     requires std::is_enum_v<E>
   void Field(std::string_view name, E &value,
@@ -167,6 +182,9 @@ protected:
                                     const std::string_view *typeNames,
                                     int typeCount) = 0;
   virtual void EndObject() = 0;
+  virtual bool BeginObjectList(std::string_view name, int &count,
+                               int capacity) = 0;
+  virtual FieldVisitor &BeginListItem(int index) = 0;
   virtual void EnumListField(std::string_view name, bool *isSet,
                              const std::string_view *names, int count) = 0;
   virtual void TimeListField(std::string_view name, sf::Time *values,

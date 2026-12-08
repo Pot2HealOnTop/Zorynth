@@ -53,6 +53,11 @@ protected:
   FieldVisitor *BeginObject(std::string_view name, int &,
                             const std::string_view *, int) override;
   void EndObject() override {}
+  bool BeginObjectList(std::string_view name, int &, int) override {
+    Add(name);
+    return false;
+  }
+  FieldVisitor &BeginListItem(int) override { return *this; }
   void EnumListField(std::string_view name, bool *,
                      const std::string_view *names, int count) override;
   void TimeListField(std::string_view name, sf::Time *, int capacity) override;

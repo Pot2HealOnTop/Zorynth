@@ -287,6 +287,28 @@ void zorynth::YamlFieldReader::EndObject() {
   m_object.reset();
 }
 
+bool zorynth::YamlFieldReader::BeginObjectList(std::string_view name,
+                                               int &count, int capacity) {
+  m_list = Take(name);
+  if (!m_list.IsValid()) {
+    return false;
+  }
+  CheckItemCount(m_list, 0, capacity);
+  count = m_list.GetCount();
+  return true;
+}
+
+zorynth::FieldVisitor &zorynth::YamlFieldReader::BeginListItem(int index) {
+  const YamlNode item = m_list.GetItem(index);
+  if (!item.IsMapping()) {
+    item.Fail("expected a mapping");
+  }
+  m_object =
+      std::make_unique<YamlFieldReader>(item, m_assets, m_entity, m_directory);
+  m_object->SetDataSourceScope(m_dataSourceScope);
+  return *m_object;
+}
+
 void zorynth::YamlFieldReader::EnumListField(std::string_view name, bool *isSet,
                                              const std::string_view *names,
                                              int count) {
