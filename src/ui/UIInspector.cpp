@@ -27,6 +27,40 @@ constexpr char FilterSeparatorCharacter = '|';
 constexpr int SourcePart = 0;
 constexpr int FilterPart = 1;
 constexpr int BindingPartCount = 2;
+constexpr char HexPrefix = '#';
+constexpr int HexBase = 16;
+constexpr int HexDigitsPerComponent = 2;
+constexpr int ColorComponentCount = 4;
+constexpr int OpaqueComponentCount = 3;
+constexpr int OpaqueAlpha = 255;
+
+bool ParseHexComponents(std::string_view text, int *components) {
+  if (!text.empty() && text.front() == HexPrefix) {
+    text.remove_prefix(1);
+  }
+  const int count = static_cast<int>(text.size()) / HexDigitsPerComponent;
+  if (text.size() % HexDigitsPerComponent != 0 ||
+      (count != OpaqueComponentCount && count != ColorComponentCount)) {
+    return false;
+  }
+  components[ColorComponentCount - 1] = OpaqueAlpha;
+  for (int index = 0; index < count; index++) {
+    const char *begin = text.data() + index * HexDigitsPerComponent;
+    const char *end = begin + HexDigitsPerComponent;
+    const std::from_chars_result result =
+        std::from_chars(begin, end, components[index], HexBase);
+    if (result.ec != std::errc() || result.ptr != end) {
+      return false;
+    }
+  }
+  return true;
+}
+
+std::string FormatHexComponent(int component) {
+  constexpr std::string_view Digits = "0123456789ABCDEF";
+  return {Digits[static_cast<std::size_t>(component / HexBase % HexBase)],
+          Digits[static_cast<std::size_t>(component % HexBase)]};
+}
 
 std::string_view TrimSpaces(std::string_view text) {
   while (!text.empty() && text.front() == ' ') {
@@ -68,6 +102,7 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
     m_isInspectedReference[m_inspectedFieldCount - 1] =
         fields.IsReference(index);
     m_isInspectedCommand[m_inspectedFieldCount - 1] = fields.IsCommand(index);
+    m_isInspectedColor[m_inspectedFieldCount - 1] = fields.IsColor(index);
     SetListCapacity(m_inspectedFieldCount - 1, fields.GetListCapacity(index));
     SetParts(m_inspectedFieldCount - 1, fields.GetPartNames(index),
              fields.GetPartCount(index));
@@ -157,6 +192,7 @@ void zorynth::UIInspector::AddInspectedField(const std::string &name,
   m_isInspectedBindable[m_inspectedFieldCount] = isBindable;
   m_isInspectedReference[m_inspectedFieldCount] = false;
   m_isInspectedCommand[m_inspectedFieldCount] = false;
+  m_isInspectedColor[m_inspectedFieldCount] = false;
   m_valueChoiceCounts[m_inspectedFieldCount] = 0;
   m_listCapacities[m_inspectedFieldCount] = 0;
   m_hasKeptFold[m_inspectedFieldCount] = hasKeptFold;
@@ -187,7 +223,7 @@ int zorynth::UIInspector::CountShownEntries(int field) const {
     return CountStructureParts(field);
   }
   if (IsComposite(field)) {
-    return m_partCounts[field];
+    return m_partCounts[field] + (m_isInspectedColor[field] ? 1 : 0);
   }
   return CountListEntries(field);
 }
@@ -267,8 +303,10 @@ void zorynth::UIInspector::ShowListEntry(int row, int field, int entry) {
     return;
   }
   if (IsComposite(field)) {
+    const std::string_view label =
+        IsHexEntry(field, entry) ? HexPartLabel : m_partNames[field][entry];
     m_labels[row].Get().SetString(std::string(EntryIndent) +
-                                  std::string(m_partNames[field][entry]));
+                                  std::string(label));
     return;
   }
   m_labels[row].Get().SetString(std::string(EntryIndent) + "[" +
@@ -716,6 +754,10 @@ bool zorynth::UIInspector::ApplyText(int index, const std::string &text) {
   if (IsListEntry(index) && IsStructured(m_rowFields[index])) {
     return ApplyPart(m_rowFields[index], m_rowEntries[index], text);
   }
+  if (IsListEntry(index) &&
+      IsHexEntry(m_rowFields[index], m_rowEntries[index])) {
+    return ApplyHexColor(m_rowFields[index], text);
+  }
   if (IsListEntry(index) && IsComposite(m_rowFields[index])) {
     return ApplyCompositePart(m_rowFields[index], m_rowEntries[index], text);
   }
@@ -749,6 +791,47 @@ bool zorynth::UIInspector::ApplyCompositePart(int field, int part,
     m_document->AppendScalar(list, m_defaultParts[field][list.GetCount()]);
   }
   m_document->SetScalar(list.GetItem(part), text);
+  return true;
+}
+
+bool zorynth::UIInspector::IsHexEntry(int field, int entry) const {
+  return m_isInspectedColor[field] && entry == m_partCounts[field];
+}
+
+std::string zorynth::UIInspector::FindCompositePart(int field, int part) const {
+  const YamlNode list = FindList(field);
+  if (list.IsValid() && part < list.GetCount()) {
+    return std::string(list.GetItem(part).GetScalar());
+  }
+  return m_defaultParts[field][part];
+}
+
+std::string zorynth::UIInspector::FormatHexColor(int field) const {
+  std::string hex(1, HexPrefix);
+  for (int part = 0; part < m_partCounts[field]; part++) {
+    const std::string text = FindCompositePart(field, part);
+    int component = 0;
+    const char *end = text.data() + text.size();
+    const std::from_chars_result result =
+        std::from_chars(text.data(), end, component);
+    if (result.ec != std::errc() || result.ptr != end || component < 0 ||
+        component > OpaqueAlpha) {
+      return {};
+    }
+    hex += FormatHexComponent(component);
+  }
+  return hex;
+}
+
+bool zorynth::UIInspector::ApplyHexColor(int field, std::string_view text) {
+  int components[ColorComponentCount]{};
+  if (m_partCounts[field] != ColorComponentCount ||
+      !ParseHexComponents(text, components)) {
+    return false;
+  }
+  for (int part = 0; part < ColorComponentCount; part++) {
+    ApplyCompositePart(field, part, std::to_string(components[part]));
+  }
   return true;
 }
 
@@ -787,6 +870,10 @@ bool zorynth::UIInspector::ApplySource(int index, const std::string &text) {
 std::string zorynth::UIInspector::FormatRowText(int index) const {
   if (IsListEntry(index) && IsStructured(m_rowFields[index])) {
     return FormatPart(m_rowFields[index], m_rowEntries[index]);
+  }
+  if (IsListEntry(index) &&
+      IsHexEntry(m_rowFields[index], m_rowEntries[index])) {
+    return FormatHexColor(m_rowFields[index]);
   }
   if (IsListEntry(index)) {
     const YamlNode list = FindList(m_rowFields[index]);
