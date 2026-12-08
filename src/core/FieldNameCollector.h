@@ -25,15 +25,18 @@ public:
   void Field(std::string_view name, sf::Color &) override;
   void Field(std::string_view name, sf::IntRect &) override;
   void Field(std::string_view name, std::string &) override { Add(name); }
-  void Field(std::string_view name, UICommandList &) override { Add(name); }
+  void Field(std::string_view name, UICommandList &) override {
+    m_isCommand[Add(name)] = true;
+  }
   void Field(std::string_view name, std::unique_ptr<UICommandList> &) override {
-    Add(name);
+    m_isCommand[Add(name)] = true;
   }
 
   int GetCount() const { return m_count; }
   const std::string &GetName(int index) const;
   bool IsBindable(int index) const;
   bool IsReference(int index) const;
+  bool IsCommand(int index) const;
   int GetListCapacity(int index) const;
   int GetPartCount(int index) const;
   const std::string_view *GetPartNames(int index) const;
@@ -69,6 +72,7 @@ private:
   std::string m_names[MaxFields];
   bool m_isBindable[MaxFields]{};
   bool m_isReference[MaxFields]{};
+  bool m_isCommand[MaxFields]{};
   int m_listCapacities[MaxFields]{};
   const std::string_view *m_partNames[MaxFields]{};
   int m_partCounts[MaxFields]{};

@@ -120,6 +120,7 @@ private:
   void SuggestKeyChoices(int index, UISuggestionList &suggestions) const;
   bool HasKeyChoices(int index) const;
   void SuggestReferences(UISuggestionList &suggestions) const;
+  void SuggestCommands(UISuggestionList &suggestions) const;
   bool IsRowPending(int index) const;
   std::string FormatRowText(int index) const;
   std::string FormatValue(const std::string &name) const;
@@ -148,6 +149,7 @@ private:
   std::string m_inspectedNames[MaxRows];
   bool m_isInspectedBindable[MaxRows]{};
   bool m_isInspectedReference[MaxRows]{};
+  bool m_isInspectedCommand[MaxRows]{};
   std::string_view m_valueChoices[MaxRows][MaxValueChoices]{};
   int m_valueChoiceCounts[MaxRows]{};
   int m_inspectedFieldCount = 0;

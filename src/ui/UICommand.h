@@ -91,6 +91,7 @@ public:
   std::string_view GetName() const { return m_name; }
   int GetParamCount() const { return m_paramCount; }
   const UICommandParam &GetParam(int index) const;
+  std::string FormatTemplate() const;
 
   void Execute(const UICommandArgument *arguments, int argumentCount) const;
 
