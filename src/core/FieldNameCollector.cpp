@@ -1,5 +1,6 @@
 #include "core/FieldNameCollector.h"
 #include "core/Fatal.h"
+#include <format>
 
 namespace {
 constexpr int BoolValueCount = 2;
@@ -65,25 +66,67 @@ zorynth::FieldNameCollector::GetPartNames(int index) const {
   return m_partNames[index];
 }
 
-void zorynth::FieldNameCollector::Field(std::string_view name, sf::Vector2f &) {
-  SetParts(Add(name), VectorPartNames, VectorPartCount);
+const std::string &
+zorynth::FieldNameCollector::GetDefaultPart(int index, int part) const {
+  if (part < 0 || part >= GetPartCount(index)) {
+    Fatal("FieldNameCollector::GetDefaultPart: part out of range");
+  }
+  return m_defaultParts[index][part];
 }
 
-void zorynth::FieldNameCollector::Field(std::string_view name, sf::Vector2i &) {
-  SetParts(Add(name), VectorPartNames, VectorPartCount);
+void zorynth::FieldNameCollector::Field(std::string_view name,
+                                        sf::Vector2f &value) {
+  const int index = Add(name);
+  SetParts(index, VectorPartNames, VectorPartCount);
+  const float values[VectorPartCount] = {value.x, value.y};
+  SetDefaultParts(index, values);
 }
 
-void zorynth::FieldNameCollector::Field(std::string_view name, sf::Color &) {
-  SetParts(Add(name), ColorPartNames, ColorPartCount);
+void zorynth::FieldNameCollector::Field(std::string_view name,
+                                        sf::Vector2i &value) {
+  const int index = Add(name);
+  SetParts(index, VectorPartNames, VectorPartCount);
+  const int values[VectorPartCount] = {value.x, value.y};
+  SetDefaultParts(index, values);
 }
 
-void zorynth::FieldNameCollector::Field(std::string_view name, sf::IntRect &) {
-  SetParts(Add(name), RectPartNames, RectPartCount);
+void zorynth::FieldNameCollector::Field(std::string_view name,
+                                        sf::Color &value) {
+  const int index = Add(name);
+  SetParts(index, ColorPartNames, ColorPartCount);
+  const int values[ColorPartCount] = {value.r, value.g, value.b, value.a};
+  SetDefaultParts(index, values);
+}
+
+void zorynth::FieldNameCollector::Field(std::string_view name,
+                                        sf::IntRect &value) {
+  const int index = Add(name);
+  SetParts(index, RectPartNames, RectPartCount);
+  const int values[RectPartCount] = {value.position.x, value.position.y,
+                                     value.size.x, value.size.y};
+  SetDefaultParts(index, values);
+}
+
+void zorynth::FieldNameCollector::SetDefaultParts(int index,
+                                                  const int *values) {
+  for (int part = 0; part < m_partCounts[index]; part++) {
+    m_defaultParts[index][part] = std::to_string(values[part]);
+  }
+}
+
+void zorynth::FieldNameCollector::SetDefaultParts(int index,
+                                                  const float *values) {
+  for (int part = 0; part < m_partCounts[index]; part++) {
+    m_defaultParts[index][part] = std::format("{}", values[part]);
+  }
 }
 
 void zorynth::FieldNameCollector::SetParts(int index,
                                            const std::string_view *names,
                                            int count) {
+  if (count > MaxParts) {
+    Fatal("FieldNameCollector::SetParts: too many parts");
+  }
   m_partNames[index] = names;
   m_partCounts[index] = count;
 }
