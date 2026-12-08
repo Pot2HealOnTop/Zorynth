@@ -85,6 +85,7 @@ void zorynth::UIRoot::Update(const GameContext &context) {
   RefreshScreenUpdates();
   const bool wasKeyboardCaptured = IsKeyboardCaptured();
   m_root->Update(context);
+  m_root->MeasureLayout();
   m_root->UpdateLayout(
       sf::FloatRect({0.f, 0.f}, ComputeVirtualSize(m_targetSize)));
   RefreshFocus();
