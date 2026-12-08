@@ -92,6 +92,9 @@ std::string FormatNodeLabel(std::string_view id, zorynth::YamlNode element) {
 
 bool zorynth::UIAssetEditor::Open(std::string_view path) {
   ClearTree();
+  if (path != m_openedPath) {
+    m_tree.Get().ForgetCollapsed();
+  }
   ClearPreview();
   if (!m_document.TryLoad(path)) {
     m_openedPath.clear();

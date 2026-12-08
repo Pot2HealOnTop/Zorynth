@@ -90,6 +90,9 @@ zorynth::SceneAssetEditor::~SceneAssetEditor() = default;
 
 bool zorynth::SceneAssetEditor::Open(std::string_view path) {
   ClearTree();
+  if (path != m_openedPath) {
+    m_tree.Get().ForgetCollapsed();
+  }
   if (!m_document.TryLoad(path)) {
     m_openedPath.clear();
     m_title.Get().SetString(NoAssetTitle);
