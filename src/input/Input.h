@@ -47,6 +47,35 @@ private:
   sf::Keyboard::Scancode m_scancode;
 };
 
+class ShortcutInput final : public Input {
+public:
+  ShortcutInput(sf::Keyboard::Scancode scancode, bool isShiftHeld)
+      : m_scancode(scancode), m_isShiftHeld(isShiftHeld) {}
+
+  bool IsSameAs(const Input &other) const override {
+    const ShortcutInput *otherShortcut =
+        dynamic_cast<const ShortcutInput *>(&other);
+    return otherShortcut != nullptr &&
+           otherShortcut->m_scancode == m_scancode &&
+           otherShortcut->m_isShiftHeld == m_isShiftHeld;
+  }
+
+protected:
+  bool ReadState() const override {
+    using Scan = sf::Keyboard::Scan;
+    const bool isControlPressed = sf::Keyboard::isKeyPressed(Scan::LControl) ||
+                                  sf::Keyboard::isKeyPressed(Scan::RControl);
+    const bool isShiftPressed = sf::Keyboard::isKeyPressed(Scan::LShift) ||
+                                sf::Keyboard::isKeyPressed(Scan::RShift);
+    return isControlPressed && isShiftPressed == m_isShiftHeld &&
+           sf::Keyboard::isKeyPressed(m_scancode);
+  }
+
+private:
+  sf::Keyboard::Scancode m_scancode;
+  bool m_isShiftHeld = false;
+};
+
 class MouseInput final : public Input {
 public:
   explicit MouseInput(sf::Mouse::Button button) : m_button(button) {}
@@ -67,6 +96,14 @@ private:
 
 inline std::unique_ptr<Input> Key(sf::Keyboard::Scancode scancode) {
   return std::make_unique<KeyInput>(scancode);
+}
+
+inline std::unique_ptr<Input> Control(sf::Keyboard::Scancode scancode) {
+  return std::make_unique<ShortcutInput>(scancode, false);
+}
+
+inline std::unique_ptr<Input> ControlShift(sf::Keyboard::Scancode scancode) {
+  return std::make_unique<ShortcutInput>(scancode, true);
 }
 
 inline std::unique_ptr<Input> Mouse(sf::Mouse::Button button) {
