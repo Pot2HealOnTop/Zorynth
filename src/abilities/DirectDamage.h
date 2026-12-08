@@ -12,8 +12,8 @@ public:
   bool Apply(Handle<HealthComponent> health, sf::Vector2f direction) override;
   void Describe(FieldVisitor &visitor) override;
 
-  float GetAmount() const;
-  void SetAmount(float amount);
+  float GetAmount() const override;
+  void SetAmount(float amount) override;
 
   void SetKnockback(float knockback);
   float GetKnockback() const { return m_knockback; }
