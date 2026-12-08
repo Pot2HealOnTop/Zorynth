@@ -178,6 +178,25 @@ bool zorynth::YamlDocument::TryLoad(std::string_view path) {
   return true;
 }
 
+bool zorynth::YamlDocument::TryLoadText(std::string_view text) {
+  Clear();
+  m_error.clear();
+  yaml_parser_t parser;
+  if (yaml_parser_initialize(&parser) == 0) {
+    Fatal("YamlDocument::TryLoadText: cannot initialize the parser");
+  }
+  yaml_parser_set_input_string(
+      &parser, reinterpret_cast<const unsigned char *>(text.data()),
+      text.size());
+  const bool isParsed = Parse(parser);
+  yaml_parser_delete(&parser);
+  if (!isParsed || !CheckMappingKeys()) {
+    Clear();
+    return false;
+  }
+  return true;
+}
+
 zorynth::YamlNode zorynth::YamlDocument::GetRoot() const {
   if (!m_isLoaded || GetNodeCount() == 0) {
     return {};
@@ -436,6 +455,20 @@ int zorynth::YamlDocument::FindPair(YamlNode mapping,
     }
   }
   return -1;
+}
+
+std::string zorynth::YamlDocument::Format() const {
+  if (!m_isLoaded || GetNodeCount() == 0) {
+    return {};
+  }
+  yaml_document_t copy{};
+  InitializeCopy(copy);
+  CopyNode(m_document, 1, copy, false);
+  std::string text;
+  if (!Emit(copy, WriteToString, &text)) {
+    Fatal("YamlDocument::Format: cannot format the document");
+  }
+  return text;
 }
 
 std::string zorynth::YamlDocument::FormatInline(YamlNode node) const {
