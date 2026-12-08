@@ -5,6 +5,7 @@
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
 #include "ui/UIInspector.h"
+#include "ui/UISplitter.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 #include <cstdio>
@@ -216,9 +217,21 @@ void zorynth::DataAssetEditor::OnInitialize(const GameContext &context) {
   m_assets = &context.Assets;
   m_title.Get().SetString(NoAssetTitle);
   ListAssets();
+  SetupSplitLayout();
+}
+
+void zorynth::DataAssetEditor::SetupSplitLayout() {
+  m_splitLayout.SetSplitters(FindPart<UISplitter>("sidebar_splitter"), {}, {});
+  m_splitLayout.AddPart(FindPart<UIElement>("sidebar"),
+                        EditorSplitLayout::Role::Sidebar);
+  m_splitLayout.AddPart(m_title, EditorSplitLayout::Role::BesideSidebar);
+  m_splitLayout.AddPart(m_status, EditorSplitLayout::Role::BesideSidebar);
+  m_splitLayout.AddPart(m_inspector, EditorSplitLayout::Role::BesideSidebar);
 }
 
 void zorynth::DataAssetEditor::OnUpdate(const GameContext &) {
+  m_splitLayout.Apply(GetRect().size.x,
+                      EditorSplitLayout::DefaultMinCenterWidth);
   m_assetList.Get().Filter(m_search.Get().GetTypedString());
   RefreshModified();
 }

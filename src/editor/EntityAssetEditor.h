@@ -3,6 +3,7 @@
 
 #include "core/Fatal.h"
 #include "core/Handle.h"
+#include "editor/EditorSplitLayout.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
@@ -54,6 +55,7 @@ private:
   void ListAssets(AssetManager &assets);
   bool ListAsset(std::string_view path, AssetManager &assets);
   void ShowStatus(std::string_view message);
+  void SetupSplitLayout();
   void SuggestComponentTypes();
   void BuildTree();
   void AddComponentNodes(Handle<UITreeNode> rootNode, YamlNode root,
@@ -77,6 +79,7 @@ private:
   Handle<UIText> m_status;
   Handle<UITreeView> m_tree;
   Handle<UIInspector> m_inspector;
+  EditorSplitLayout m_splitLayout;
   Handle<UIButton> m_saveButton;
   Handle<UIWorldView> m_preview;
   Handle<UITextField> m_componentType;
