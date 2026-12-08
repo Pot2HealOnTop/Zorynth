@@ -6,6 +6,7 @@
 #include "core/Handle.h"
 #include "editor/EditorSplitLayout.h"
 #include "ui/IUIButtonListener.h"
+#include "ui/IUIContextMenuListener.h"
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
 #include <string>
@@ -17,6 +18,7 @@ class EditorAssetList;
 class UIButton;
 class UIAsset;
 class UIInspector;
+class UIContextMenu;
 class UITextField;
 class UIText;
 class UITreeNode;
@@ -24,6 +26,7 @@ class UITreeView;
 
 class UIAssetEditor : public UIElement,
                       public IUIButtonListener,
+                      public IUIContextMenuListener,
                       public FatalListener {
 public:
   static constexpr std::string_view EditorAssetFolder = "assets/editor/";
@@ -36,6 +39,10 @@ public:
   bool CreateElement(std::string_view name);
   bool AddChildElement(std::string_view id, std::string_view type);
   bool RemoveSelectedElement();
+  bool CopySelectedElement();
+  bool PasteAsChild();
+  bool DuplicateSelectedElement();
+  bool RenameSelectedElement(std::string_view id);
   bool AddSource(std::string_view name, std::string_view type);
   bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
@@ -45,13 +52,23 @@ public:
 
   void OnButtonPressed(UIButton &button) override;
   void OnFatal() override;
+  void OnContextAction(int action) override;
 
 protected:
   void OnInitialize(const GameContext &context) override;
   void OnUpdate(const GameContext &context) override;
+  bool OnContextClick(UIElement &target, sf::Vector2f point) override;
 
 private:
   enum class TreeNodeKind { Element, Sources, Pass };
+  enum class ContextAction { Copy, PasteAsChild, Duplicate, Rename, Remove };
+  static constexpr int MaxContextActions = 5;
+
+  int FindTreeNodeOf(const UIElement &element) const;
+  void AddContextAction(UIContextMenu &menu, std::string_view label,
+                        ContextAction action);
+  bool InsertElement(int parentIndex, std::string_view baseId,
+                     const std::string &text);
 
   template <typename T> Handle<T> FindPart(std::string_view name);
   void ListAssets(AssetManager &assets);
@@ -106,6 +123,10 @@ private:
   std::string m_treeIds[MaxTreeNodes];
   TreeNodeKind m_treeNodeKinds[MaxTreeNodes]{};
   Handle<UITextField> m_childId;
+  ContextAction m_contextActions[MaxContextActions]{};
+  int m_contextActionCount = 0;
+  std::string m_copiedId;
+  std::string m_copiedText;
   Handle<UITextField> m_childType;
   Handle<UIButton> m_addChildButton;
   Handle<UIButton> m_removeElementButton;

@@ -10,9 +10,11 @@
 #include "data/DataSourceDeclaration.h"
 #include "data/DataSourceValueType.h"
 #include "editor/EditorAssetList.h"
+#include "editor/EditorClipboard.h"
 #include "editor/EditorFiles.h"
 #include "generated/AssetCatalog.h"
 #include "ui/UIButton.h"
+#include "ui/UIContextMenu.h"
 #include "ui/UIElementType.h"
 #include "ui/UIInspector.h"
 #include "ui/UIScreen.h"
@@ -30,6 +32,7 @@
 #include <system_error>
 
 namespace {
+constexpr std::string_view DefaultPastedId = "element";
 REGISTER_UI_ELEMENT(UIAssetEditor);
 
 constexpr std::string_view NoAssetTitle = "Aucun asset ouvert";
@@ -704,6 +707,175 @@ bool zorynth::UIAssetEditor::RemoveSelectedElement() {
     return false;
   }
   ShowStatus("Supprimé et sauvegardé : " + id);
+  return true;
+}
+
+bool zorynth::UIAssetEditor::CopySelectedElement() {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || !IsElementNode(index)) {
+    ShowStatus("Sélectionnez un élément à copier");
+    return false;
+  }
+  m_copiedId = m_treeIds[index];
+  m_copiedText = m_document.FormatInline(m_treeMappings[index]);
+  CopyToClipboard(m_copiedText);
+  ShowStatus("Copié : " + m_copiedId);
+  return true;
+}
+
+bool zorynth::UIAssetEditor::PasteAsChild() {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || !IsElementNode(index)) {
+    ShowStatus("Sélectionnez l'élément parent dans l'arbre");
+    return false;
+  }
+  const std::string text = ReadClipboard();
+  const std::string baseId = text == m_copiedText && !m_copiedId.empty()
+                                 ? m_copiedId
+                                 : std::string(DefaultPastedId);
+  return InsertElement(index, baseId, text);
+}
+
+bool zorynth::UIAssetEditor::DuplicateSelectedElement() {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || !IsElementNode(index) ||
+      m_treeParentIndices[index] == NoParentIndex) {
+    ShowStatus("Sélectionnez un élément autre que la racine à dupliquer");
+    return false;
+  }
+  const std::string id = m_treeIds[index];
+  return InsertElement(m_treeParentIndices[index], id,
+                       m_document.FormatInline(m_treeMappings[index]));
+}
+
+bool zorynth::UIAssetEditor::RenameSelectedElement(std::string_view id) {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || !IsElementNode(index) ||
+      m_treeParentIndices[index] == NoParentIndex) {
+    ShowStatus("Sélectionnez un élément autre que la racine à renommer");
+    return false;
+  }
+  if (!IsValidAssetName(id)) {
+    ShowStatus("Id invalide : minuscules, chiffres et _ uniquement");
+    return false;
+  }
+  const YamlNode children =
+      m_treeMappings[m_treeParentIndices[index]].Find(ChildrenKey);
+  if (children.Find(id).IsValid()) {
+    ShowStatus("'" + std::string(id) + "' existe déjà dans ce parent");
+    return false;
+  }
+  const std::string oldId = m_treeIds[index];
+  m_document.RenameKey(children, oldId, id);
+  m_isModified = true;
+  if (!Save()) {
+    m_document.RenameKey(children, id, oldId);
+    return false;
+  }
+  ShowStatus("Renommé et sauvegardé : " + oldId + " -> " + std::string(id));
+  return true;
+}
+
+void zorynth::UIAssetEditor::OnContextAction(int action) {
+  if (action < 0 || action >= m_contextActionCount) {
+    return;
+  }
+  switch (m_contextActions[action]) {
+  case ContextAction::Copy:
+    CopySelectedElement();
+    break;
+  case ContextAction::PasteAsChild:
+    PasteAsChild();
+    break;
+  case ContextAction::Duplicate:
+    DuplicateSelectedElement();
+    break;
+  case ContextAction::Rename:
+    RenameSelectedElement(m_childId.Get().GetTypedString());
+    break;
+  case ContextAction::Remove:
+    RemoveSelectedElement();
+    break;
+  }
+}
+
+bool zorynth::UIAssetEditor::OnContextClick(UIElement &target,
+                                            sf::Vector2f point) {
+  const int index = FindTreeNodeOf(target);
+  if (index < 0 || !IsElementNode(index)) {
+    return false;
+  }
+  const Handle<UIContextMenu> menu = UIContextMenu::FindFrom(*this);
+  if (!menu.IsValid()) {
+    return false;
+  }
+  m_tree.Get().Select(m_treeNodes[index]);
+  m_contextActionCount = 0;
+  menu.Get().Open(point, HandleOf<ZObject>(*this));
+  AddContextAction(menu.Get(), "Copier", ContextAction::Copy);
+  AddContextAction(menu.Get(), "Coller comme enfant",
+                   ContextAction::PasteAsChild);
+  if (m_treeParentIndices[index] != NoParentIndex) {
+    AddContextAction(menu.Get(), "Dupliquer", ContextAction::Duplicate);
+    AddContextAction(menu.Get(), "Renommer avec l'id saisi",
+                     ContextAction::Rename);
+    AddContextAction(menu.Get(), "Supprimer", ContextAction::Remove);
+  }
+  return true;
+}
+
+int zorynth::UIAssetEditor::FindTreeNodeOf(const UIElement &element) const {
+  const UIElement *current = &element;
+  while (current != nullptr) {
+    for (int index = 0; index < m_treeNodeCount; index++) {
+      if (m_treeNodes[index].IsValid() &&
+          &m_treeNodes[index].Get() == current) {
+        return index;
+      }
+    }
+    const Handle<const UIElement> parent = current->GetParent();
+    current = parent.IsValid() ? &parent.Get() : nullptr;
+  }
+  return -1;
+}
+
+void zorynth::UIAssetEditor::AddContextAction(UIContextMenu &menu,
+                                              std::string_view label,
+                                              ContextAction action) {
+  m_contextActions[m_contextActionCount] = action;
+  m_contextActionCount++;
+  menu.AddAction(label);
+}
+
+bool zorynth::UIAssetEditor::InsertElement(int parentIndex,
+                                           std::string_view baseId,
+                                           const std::string &text) {
+  const YamlNode parent = m_treeMappings[parentIndex];
+  YamlNode children = parent.Find(ChildrenKey);
+  const bool hasCreatedChildren = !children.IsValid();
+  if (hasCreatedChildren) {
+    children = m_document.AddMapping(parent, ChildrenKey);
+  } else if (!children.IsMapping()) {
+    ShowStatus(children.FormatError("'children' n'est pas un mapping"));
+    return false;
+  }
+  const std::string id = FindFreeKey(children, baseId);
+  const bool isPasted = m_document.SetValueFromText(children, id, text) &&
+                        children.Find(id).IsMapping();
+  if (isPasted) {
+    m_isModified = true;
+  }
+  if (!isPasted || !Save()) {
+    m_document.RemoveKey(children, id);
+    if (hasCreatedChildren) {
+      m_document.RemoveKey(parent, ChildrenKey);
+    }
+    if (!isPasted) {
+      ShowStatus("Le presse-papiers ne contient pas un élément d'UI");
+    }
+    return false;
+  }
+  ShowStatus("Collé et sauvegardé : " + id);
   return true;
 }
 
