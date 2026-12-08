@@ -37,6 +37,13 @@ zorynth::EntityAsset::Spawn(World &world, AssetManager &assets) const {
   return layers.Spawn(world, assets);
 }
 
+void zorynth::EntityAsset::ApplyTo(Handle<Entity> entity,
+                                   AssetManager &assets) const {
+  ComponentLayers layers;
+  AddLayersTo(layers);
+  layers.Apply(entity, assets, nullptr);
+}
+
 void zorynth::EntityAsset::CheckLevel(YamlNode root) {
   if (!root.IsValid()) {
     return;
