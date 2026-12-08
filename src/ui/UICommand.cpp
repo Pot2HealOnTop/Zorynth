@@ -65,11 +65,15 @@ std::string zorynth::UICommand::FormatTemplate() const {
       if (index > 0) {
         text += ", ";
       }
-      text += FormatParamPlaceholder(m_params[index]);
+      text += FormatParamTemplate(index);
     }
     text += "]";
   }
   return text + "}";
+}
+
+std::string zorynth::UICommand::FormatParamTemplate(int index) const {
+  return FormatParamPlaceholder(GetParam(index));
 }
 
 const zorynth::UICommandParam &zorynth::UICommand::GetParam(int index) const {
