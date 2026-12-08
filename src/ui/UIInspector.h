@@ -16,6 +16,7 @@ namespace zorynth {
 class FieldNameCollector;
 class UISourceList;
 class UISuggestionList;
+class UICommand;
 class UIButton;
 class UIText;
 class UITextField;
@@ -36,6 +37,9 @@ public:
   static constexpr float ModeButtonWidth = 40.f;
   static constexpr std::string_view SourceKey = "source";
   static constexpr std::string_view FilterKey = "filter";
+  static constexpr std::string_view CommandKey = "command";
+  static constexpr std::string_view ParamsKey = "params";
+  static constexpr std::string_view ParamLabelPrefix = "param_";
   static constexpr std::string_view FilterSeparator = " | ";
   static constexpr std::string_view SourceModeLabel = "src";
   static constexpr std::string_view ValueModeLabel = "val";
@@ -78,7 +82,7 @@ protected:
   bool OnContextClick(UIElement &target, sf::Vector2f point) override;
 
 private:
-  enum class Structure { None, Binding };
+  enum class Structure { None, Binding, Command };
 
   void StartInspecting(YamlDocument &document, YamlNode mapping);
   void AddInspectedField(const std::string &name, bool isBindable);
@@ -97,7 +101,13 @@ private:
   std::string FormatPart(int field, int part) const;
   bool ApplyPart(int field, int part, const std::string &text);
   bool ApplyBindingPart(YamlNode value, int part, std::string_view text);
+  bool ApplyCommandPart(YamlNode value, int part, std::string_view text);
+  void ResizeCommandParams(YamlNode value, const UICommand &command);
+  static const UICommand *FindCommand(YamlNode value);
+  static YamlNode FindParams(YamlNode value);
   void SuggestPart(int field, int part, UISuggestionList &suggestions) const;
+  void SuggestCommandPart(YamlNode value, int part,
+                          UISuggestionList &suggestions) const;
   int CountShownEntries(int field) const;
   void ShowFoldMarker(int row);
   void ToggleFold(int row);
