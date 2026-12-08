@@ -1,7 +1,21 @@
 #include "ui/UICommand.h"
+#include "data/DataSourceValueType.h"
 #include "ui/UIElement.h"
 
 namespace {
+std::string FormatParamPlaceholder(const zorynth::UICommandParam &param) {
+  if (param.Kind == zorynth::UICommandParamKind::Element) {
+    return "self";
+  }
+  if (param.Kind == zorynth::UICommandParamKind::Sources) {
+    return "{}";
+  }
+  const zorynth::DataSourceValueType *type =
+      zorynth::DataSourceValueType::FindByValueType(param.ValueType);
+  const std::string_view typeName =
+      type == nullptr ? std::string_view("source") : type->GetName();
+  return "{source: " + std::string(typeName) + "}";
+}
 constexpr int MaxCommands = 64;
 
 struct CommandTable {
@@ -35,6 +49,21 @@ zorynth::UICommand::UICommand(std::string_view name,
   }
   table.Commands[table.Count] = this;
   table.Count++;
+}
+
+std::string zorynth::UICommand::FormatTemplate() const {
+  std::string text = "{command: " + std::string(m_name);
+  if (m_paramCount > 0) {
+    text += ", params: [";
+    for (int index = 0; index < m_paramCount; index++) {
+      if (index > 0) {
+        text += ", ";
+      }
+      text += FormatParamPlaceholder(m_params[index]);
+    }
+    text += "]";
+  }
+  return text + "}";
 }
 
 const zorynth::UICommandParam &zorynth::UICommand::GetParam(int index) const {
