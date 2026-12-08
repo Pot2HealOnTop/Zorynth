@@ -1,0 +1,3 @@
+groups:
+  - {entity: assets/entities/close_range_enemy.entity.yaml, count: 4}
+strategy: {type: BurstSpawnStrategy, radius: 120}

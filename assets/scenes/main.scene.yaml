@@ -26,3 +26,11 @@ entities:
       Transform: {}
       FollowTargetComponent: {transform: self, target: knight}
       VirtualPoseComponent: {transform: self}
+  wave_spawner:
+    entity: assets/entities/wave_spawner.entity.yaml
+    components:
+      Transform: {position: [1400, 600]}
+      WaveSpawnerComponent:
+        waves:
+          - {wave: assets/waves/wizard_burst.wave.yaml}
+          - {wave: assets/waves/wizard_stream.wave.yaml}
