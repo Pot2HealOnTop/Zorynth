@@ -343,6 +343,18 @@ bool zorynth::SceneAssetEditor::CopySelectedEntity() {
   return true;
 }
 
+bool zorynth::SceneAssetEditor::CutSelectedEntity() {
+  if (!CopySelectedEntity()) {
+    return false;
+  }
+  const int index = FindSelectedNodeIndex();
+  m_document.RemoveKey(m_entityGroups[index], m_copiedId);
+  RebuildTree();
+  MarkModified();
+  ShowStatus("Coupée, non sauvegardée : " + m_copiedId);
+  return true;
+}
+
 bool zorynth::SceneAssetEditor::PasteEntity() {
   if (!IsOpen()) {
     ShowStatus("Ouvrez une scène avant d'y coller une entity");
@@ -416,6 +428,9 @@ void zorynth::SceneAssetEditor::OnContextAction(int action) {
   case ContextAction::Copy:
     CopySelectedEntity();
     break;
+  case ContextAction::Cut:
+    CutSelectedEntity();
+    break;
   case ContextAction::Paste:
     PasteEntity();
     break;
@@ -465,6 +480,7 @@ bool zorynth::SceneAssetEditor::OnContextClick(UIElement &target,
   m_tree.Get().Select(node);
   menu.Get().Open(point, HandleOf<ZObject>(*this));
   AddContextAction(menu.Get(), "Copier", ContextAction::Copy);
+  AddContextAction(menu.Get(), "Couper", ContextAction::Cut);
   AddContextAction(menu.Get(), "Coller", ContextAction::Paste);
   AddContextAction(menu.Get(), "Coller comme enfant",
                    ContextAction::PasteAsChild);
@@ -495,7 +511,10 @@ void zorynth::SceneAssetEditor::AddContextAction(UIContextMenu &menu,
 bool zorynth::SceneAssetEditor::InsertEntity(YamlNode group,
                                              std::string_view baseId,
                                              const std::string &text) {
-  const std::string id = FindFreeEntityId(baseId);
+  const YamlNode entities = m_document.GetRoot().Find(SceneAsset::EntitiesKey);
+  const std::string id = HasEntityId(entities, baseId)
+                             ? FindFreeEntityId(baseId)
+                             : std::string(baseId);
   if (!m_document.SetValueFromText(group, id, text)) {
     ShowStatus("Le presse-papiers ne contient pas une entity");
     return false;
@@ -668,6 +687,9 @@ void zorynth::SceneAssetEditor::HandleShortcuts(const action::UI &actions) {
   }
   if (actions.Copy.IsPressedThisFrame()) {
     CopySelectedEntity();
+  }
+  if (actions.Cut.IsPressedThisFrame()) {
+    CutSelectedEntity();
   }
   if (actions.Paste.IsPressedThisFrame()) {
     PasteEntityIntoSelection();

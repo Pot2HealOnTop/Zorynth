@@ -23,6 +23,7 @@ public:
     ContextClick.Bind(Mouse(sf::Mouse::Button::Right));
     Save.Bind(Control(Scan::S));
     Copy.Bind(Control(Scan::C));
+    Cut.Bind(Control(Scan::X));
     Paste.Bind(Control(Scan::V));
     Undo.Bind(Control(Scan::Z));
     Redo.Bind(ControlShift(Scan::Z));
@@ -38,6 +39,7 @@ public:
     ContextClick.Update(focused, m_enabled, blockingMap);
     Save.Update(focused, m_enabled, blockingMap);
     Copy.Update(focused, m_enabled, blockingMap);
+    Cut.Update(focused, m_enabled, blockingMap);
     Paste.Update(focused, m_enabled, blockingMap);
     Undo.Update(focused, m_enabled, blockingMap);
     Redo.Update(focused, m_enabled, blockingMap);
@@ -55,8 +57,9 @@ public:
     return Navigate.IsBoundTo(input) || Submit.IsBoundTo(input) ||
            Cancel.IsBoundTo(input) || Click.IsBoundTo(input) ||
            ContextClick.IsBoundTo(input) || Save.IsBoundTo(input) ||
-           Copy.IsBoundTo(input) || Paste.IsBoundTo(input) ||
-           Undo.IsBoundTo(input) || Redo.IsBoundTo(input);
+           Copy.IsBoundTo(input) || Cut.IsBoundTo(input) ||
+           Paste.IsBoundTo(input) || Undo.IsBoundTo(input) ||
+           Redo.IsBoundTo(input);
   }
 
   Action<sf::Vector2f> Navigate;
@@ -66,6 +69,7 @@ public:
   Action<bool> ContextClick;
   Action<bool> Save;
   Action<bool> Copy;
+  Action<bool> Cut;
   Action<bool> Paste;
   Action<bool> Undo;
   Action<bool> Redo;
