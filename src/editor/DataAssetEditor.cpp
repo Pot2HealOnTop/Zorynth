@@ -1,6 +1,7 @@
 #include "editor/DataAssetEditor.h"
 #include "assets/AssetKey.h"
 #include "core/GameContext.h"
+#include "core/InputManager.h"
 #include "editor/EditorFiles.h"
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
@@ -231,7 +232,11 @@ void zorynth::DataAssetEditor::SetupSplitLayout() {
   m_splitLayout.AddPart(m_inspector, EditorSplitLayout::Role::BesideSidebar);
 }
 
-void zorynth::DataAssetEditor::OnUpdate(const GameContext &) {
+void zorynth::DataAssetEditor::OnUpdate(const GameContext &context) {
+  if (IsVisibleInHierarchy() &&
+      context.Input.GetUIActionMap().Save.IsPressedThisFrame()) {
+    Save();
+  }
   m_splitLayout.Apply(GetRect().size.x,
                       EditorSplitLayout::DefaultMinCenterWidth);
   m_assetList.Get().Filter(m_search.Get().GetTypedString());

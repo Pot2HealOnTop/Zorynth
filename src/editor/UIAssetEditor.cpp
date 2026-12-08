@@ -7,6 +7,7 @@
 #include "core/Fatal.h"
 #include "core/FieldNameCollector.h"
 #include "core/GameContext.h"
+#include "core/InputManager.h"
 #include "data/DataSourceDeclaration.h"
 #include "data/DataSourceValueType.h"
 #include "editor/EditorAssetList.h"
@@ -416,7 +417,11 @@ void zorynth::UIAssetEditor::RefreshModified() {
   }
 }
 
-void zorynth::UIAssetEditor::OnUpdate(const GameContext &) {
+void zorynth::UIAssetEditor::OnUpdate(const GameContext &context) {
+  if (IsVisibleInHierarchy() &&
+      context.Input.GetUIActionMap().Save.IsPressedThisFrame()) {
+    Save();
+  }
   m_splitLayout.Apply(GetRect().size.x, MinPreviewWidth);
   RefreshModified();
   m_assetList.Get().Filter(m_search.Get().GetTypedString());

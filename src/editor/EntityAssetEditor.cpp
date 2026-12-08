@@ -8,6 +8,7 @@
 #include "core/Fatal.h"
 #include "core/FieldNameCollector.h"
 #include "core/GameContext.h"
+#include "core/InputManager.h"
 #include "editor/EditorAssetList.h"
 #include "editor/EditorClipboard.h"
 #include "editor/EditorComponentDescriber.h"
@@ -239,7 +240,11 @@ void zorynth::EntityAssetEditor::SetupSplitLayout() {
   m_splitLayout.AddPart(m_tree, EditorSplitLayout::Role::BelowList);
 }
 
-void zorynth::EntityAssetEditor::OnUpdate(const GameContext &) {
+void zorynth::EntityAssetEditor::OnUpdate(const GameContext &context) {
+  if (IsVisibleInHierarchy() &&
+      context.Input.GetUIActionMap().Save.IsPressedThisFrame()) {
+    Save();
+  }
   m_splitLayout.Apply(GetRect().size.x,
                       EditorSplitLayout::DefaultMinCenterWidth);
   m_assetList.Get().Filter(m_search.Get().GetTypedString());
