@@ -1,9 +1,11 @@
 #include "assets/Animation.h"
+#include "assets/CameraShake.h"
 #include "generated/AssetCatalog.h"
 
 namespace {
 using zorynth::AnimationAsset;
 using zorynth::AssetDeclaration;
+using zorynth::CameraShakeAsset;
 using zorynth::EntityAsset;
 using zorynth::FontAsset;
 using zorynth::HasUniqueDeclarations;
@@ -25,6 +27,8 @@ static_assert(HasUniqueDeclarations<SceneAsset>(catalog::Scenes),
               "catalog: duplicate scene path, name or key");
 static_assert(HasUniqueDeclarations<AnimationAsset>(catalog::Animations),
               "catalog: duplicate animation path, name or key");
+static_assert(HasUniqueDeclarations<CameraShakeAsset>(catalog::CameraShakes),
+              "catalog: duplicate camera shake path, name or key");
 
 static_assert(IsValidAssetName("wizard_walk2"));
 static_assert(!IsValidAssetName(""));

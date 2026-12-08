@@ -32,6 +32,8 @@ struct DataAssetType {
 constexpr DataAssetType DataAssetTypes[] = {
     {"animation", ".animation.yaml",
      "frame_size: [16, 16]\nframe_count: 1\nframe_duration: 0.1\nmode: loop\n"},
+    {"camera_shake", ".camera_shake.yaml",
+     "zoom: 0\namplitude: 0\nfrequency: 60\nduration: 0.1\n"},
     {"sources", ".sources.yaml", "{}\n"},
 };
 

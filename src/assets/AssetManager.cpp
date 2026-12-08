@@ -1,5 +1,6 @@
 #include "assets/AssetManager.h"
 #include "assets/Animation.h"
+#include "assets/CameraShake.h"
 #include "assets/DataSourcesAsset.h"
 #include "assets/FontAsset.h"
 #include "assets/ShaderAsset.h"
@@ -58,6 +59,10 @@ void zorynth::AssetManager::RegisterCatalog() {
   }
   for (const AssetDeclaration<AnimationAsset> *declaration :
        catalog::Animations) {
+    Register(*declaration);
+  }
+  for (const AssetDeclaration<CameraShakeAsset> *declaration :
+       catalog::CameraShakes) {
     Register(*declaration);
   }
 }
