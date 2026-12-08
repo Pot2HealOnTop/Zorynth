@@ -37,6 +37,11 @@ bool zorynth::FieldNameCollector::IsCommand(int index) const {
   return m_isCommand[index];
 }
 
+bool zorynth::FieldNameCollector::IsColor(int index) const {
+  GetName(index);
+  return m_isColor[index];
+}
+
 int zorynth::FieldNameCollector::GetListCapacity(int index) const {
   GetName(index);
   return m_listCapacities[index];
@@ -94,6 +99,7 @@ void zorynth::FieldNameCollector::Field(std::string_view name,
                                         sf::Color &value) {
   const int index = Add(name);
   SetParts(index, ColorPartNames, ColorPartCount);
+  m_isColor[index] = true;
   const int values[ColorPartCount] = {value.r, value.g, value.b, value.a};
   SetDefaultParts(index, values);
 }
