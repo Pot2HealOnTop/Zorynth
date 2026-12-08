@@ -12,9 +12,15 @@ std::string FormatParamPlaceholder(const zorynth::UICommandParam &param) {
   }
   const zorynth::DataSourceValueType *type =
       zorynth::DataSourceValueType::FindByValueType(param.ValueType);
-  const std::string_view typeName =
-      type == nullptr ? std::string_view("source") : type->GetName();
-  return "{source: " + std::string(typeName) + "}";
+  const std::string placeholder =
+      "<" +
+      std::string(type == nullptr ? std::string_view("source")
+                                  : type->GetName()) +
+      ">";
+  if (param.Kind == zorynth::UICommandParamKind::Write) {
+    return "{source: " + placeholder + "}";
+  }
+  return placeholder;
 }
 constexpr int MaxCommands = 64;
 
