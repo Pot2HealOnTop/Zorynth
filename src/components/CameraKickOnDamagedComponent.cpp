@@ -17,6 +17,9 @@ void zorynth::CameraKickOnDamagedComponent::Initialize(
   if (!m_health.IsValid()) {
     Fatal("CameraKickOnDamagedComponent::Initialize: no health to listen to");
   }
+  if (!m_shake.IsValid()) {
+    Fatal("CameraKickOnDamagedComponent::Initialize: no camera shake");
+  }
   m_cameras = &context.Cameras;
   m_health.Get().Subscribe(HandleOf(*this));
 }
@@ -34,15 +37,7 @@ void zorynth::CameraKickOnDamagedComponent::Describe(FieldVisitor &visitor) {
   Handle<HealthComponent> health = m_health;
   visitor.Field("health", health);
   SetHealth(health);
-  float zoom = m_zoom;
-  visitor.Field("zoom", zoom);
-  SetZoom(zoom);
-  float shake = m_shake;
-  visitor.Field("shake", shake);
-  SetShake(shake);
-  sf::Time duration = m_duration;
-  visitor.Field("duration", duration);
-  SetDuration(duration);
+  visitor.Field("shake", m_shake);
 }
 
 void zorynth::CameraKickOnDamagedComponent::OnDamaged(Handle<HealthComponent>,
@@ -51,7 +46,7 @@ void zorynth::CameraKickOnDamagedComponent::OnDamaged(Handle<HealthComponent>,
     Fatal("CameraKickOnDamagedComponent::OnDamaged: the component is not "
           "initialized");
   }
-  m_cameras->Kick(m_zoom, m_shake, m_duration);
+  m_cameras->Shake(m_shake->GetValue());
 }
 
 void zorynth::CameraKickOnDamagedComponent::SetHealth(
@@ -61,26 +56,4 @@ void zorynth::CameraKickOnDamagedComponent::SetHealth(
           "entity");
   }
   m_health = health;
-}
-
-void zorynth::CameraKickOnDamagedComponent::SetZoom(float zoom) {
-  if (zoom < 0.f) {
-    Fatal("CameraKickOnDamagedComponent::SetZoom: negative zoom");
-  }
-  m_zoom = zoom;
-}
-
-void zorynth::CameraKickOnDamagedComponent::SetShake(float shake) {
-  if (shake < 0.f) {
-    Fatal("CameraKickOnDamagedComponent::SetShake: negative shake");
-  }
-  m_shake = shake;
-}
-
-void zorynth::CameraKickOnDamagedComponent::SetDuration(sf::Time duration) {
-  if (duration <= sf::Time::Zero) {
-    Fatal("CameraKickOnDamagedComponent::SetDuration: duration must be "
-          "positive");
-  }
-  m_duration = duration;
 }

@@ -4,7 +4,6 @@
 #include <cmath>
 
 namespace {
-constexpr float KickFrequency = 10.f;
 constexpr float ShakeFrequencyRatioY = 0.8f;
 } // namespace
 
@@ -52,10 +51,6 @@ void zorynth::CameraManager::Update(sf::Time elapsed) {
   CameraPose pose = ResolveBlendedPose(elapsed);
   ApplyShake(pose, elapsed);
   m_camera.SetPose(pose);
-}
-
-void zorynth::CameraManager::Kick(float zoom, float shake, sf::Time duration) {
-  Shake(CameraShake{zoom, shake, KickFrequency, duration});
 }
 
 void zorynth::CameraManager::Shake(const CameraShake &shake) {

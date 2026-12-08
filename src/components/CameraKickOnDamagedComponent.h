@@ -1,10 +1,12 @@
 #ifndef __CAMERA_KICK_ON_DAMAGED_COMPONENT
 #define __CAMERA_KICK_ON_DAMAGED_COMPONENT
 
+#include "assets/AssetHandle.h"
+#include "assets/CameraShake.h"
 #include "core/Component.h"
 #include "core/Handle.h"
 #include "core/IHealthListener.h"
-#include <SFML/System/Time.hpp>
+#include <utility>
 
 namespace zorynth {
 class CameraManager;
@@ -25,20 +27,14 @@ public:
   Handle<HealthComponent> GetHealth() { return m_health; }
   Handle<const HealthComponent> GetHealth() const { return m_health; }
 
-  void SetZoom(float zoom);
-  float GetZoom() const { return m_zoom; }
-
-  void SetShake(float shake);
-  float GetShake() const { return m_shake; }
-
-  void SetDuration(sf::Time duration);
-  sf::Time GetDuration() const { return m_duration; }
+  void SetShake(AssetHandle<CameraShakeAsset> shake) {
+    m_shake = std::move(shake);
+  }
+  const AssetHandle<CameraShakeAsset> &GetShake() const { return m_shake; }
 
 private:
   Handle<HealthComponent> m_health;
-  float m_zoom = 0.f;
-  float m_shake = 0.f;
-  sf::Time m_duration = sf::seconds(0.1f);
+  AssetHandle<CameraShakeAsset> m_shake;
   CameraManager *m_cameras = nullptr;
 };
 } // namespace zorynth
