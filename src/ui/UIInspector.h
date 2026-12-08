@@ -14,6 +14,7 @@
 namespace zorynth {
 class FieldNameCollector;
 class UISourceList;
+class UISuggestionList;
 class UIButton;
 class UIText;
 class UITextField;
@@ -23,6 +24,7 @@ class UIInspector : public UIScrollView, public IUIButtonListener {
 public:
   static constexpr int MaxRows = static_cast<int>(MaxChildren);
   static constexpr int MaxValueChoices = 32;
+  static constexpr int MaxSourceChoices = 256;
   static constexpr unsigned DefaultCharacterSize = 16;
   static constexpr float DefaultRowHeight = 28.f;
   static constexpr float DefaultLabelWidth = 140.f;
@@ -38,6 +40,7 @@ public:
   void Inspect(YamlDocument &document, YamlNode mapping,
                const FieldNameCollector &fields);
   void InspectKeys(YamlDocument &document, YamlNode mapping);
+  void SetSourceChoices(const UISourceList &sources);
   void InspectEntries(YamlDocument &document, YamlNode parent,
                       std::string_view key, const UISourceList &names);
   void Clear();
@@ -67,6 +70,8 @@ private:
   void RefreshRowText(int index);
   void SetValueChoices(int index, const FieldNameCollector &fields);
   void SuggestValueChoices();
+  bool HasSourceValue(int index) const;
+  void SuggestSources(UISuggestionList &suggestions) const;
   bool IsRowPending(int index) const;
   std::string FormatRowText(int index) const;
   std::string FormatValue(const std::string &name) const;
@@ -94,6 +99,8 @@ private:
   std::string m_appliedTexts[MaxRows];
   std::string_view m_valueChoices[MaxRows][MaxValueChoices]{};
   int m_valueChoiceCounts[MaxRows]{};
+  std::string m_sourceChoices[MaxSourceChoices];
+  int m_sourceChoiceCount = 0;
   int m_rowCount = 0;
   int m_shownRowCount = 0;
   bool m_hasChanged = false;

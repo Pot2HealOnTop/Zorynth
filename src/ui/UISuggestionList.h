@@ -26,6 +26,8 @@ public:
   UISuggestionList();
 
   static Handle<UISuggestionList> FindFrom(UIElement &element);
+  static Handle<UISuggestionList> OpenWhileEditing(UIElement &element,
+                                                   Handle<UITextField> field);
 
   void Describe(FieldVisitor &visitor) override;
 

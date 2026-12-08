@@ -436,15 +436,11 @@ void zorynth::DataSourceEditor::ShowStatus(std::string_view message) {
 }
 
 void zorynth::DataSourceEditor::SuggestValueTypes() {
-  if (!m_newType.Get().IsEditing()) {
-    return;
-  }
   const Handle<UISuggestionList> suggestions =
-      UISuggestionList::FindFrom(*this);
-  if (!suggestions.IsValid() || suggestions.Get().IsOpenFor(m_newType.Get())) {
+      UISuggestionList::OpenWhileEditing(*this, m_newType);
+  if (!suggestions.IsValid()) {
     return;
   }
-  suggestions.Get().Open(m_newType);
   for (int index = 0; index < DataSourceValueType::GetCount(); index++) {
     suggestions.Get().AddSuggestion(DataSourceValueType::Get(index).GetName());
   }
