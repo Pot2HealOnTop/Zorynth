@@ -2,6 +2,7 @@
 #define __SLASH_COMPONENT
 
 #include "abilities/Damage.h"
+#include "components/AttackComponent.h"
 #include "components/TargetSensorComponent.h"
 #include "core/Component.h"
 #include "core/Handle.h"
@@ -15,7 +16,7 @@ namespace zorynth {
 class OrbitComponent;
 class SpriteComponent;
 
-class SlashComponent : public Component {
+class SlashComponent : public AttackComponent {
 public:
   explicit SlashComponent(Handle<Entity> owner);
 
@@ -39,13 +40,13 @@ public:
   void SetDamage(std::unique_ptr<Damage> damage) {
     m_damage = std::move(damage);
   }
-  Damage *GetDamage() { return m_damage.get(); }
+  Damage *GetDamage() override { return m_damage.get(); }
 
   void SetCooldown(sf::Time cooldown);
   sf::Time GetCooldown() const { return m_cooldown; }
 
   void SetDuration(sf::Time duration);
-  sf::Time GetDuration() const { return m_duration; }
+  sf::Time GetDuration() const override { return m_duration; }
 
   void SetArcLimits(sf::Angle minArc, sf::Angle maxArc);
   sf::Angle GetMinArc() const { return m_minArc; }
@@ -54,10 +55,11 @@ public:
   void SetMargin(sf::Angle margin);
   sf::Angle GetMargin() const { return m_margin; }
 
-  bool IsSlashing() const { return m_isSlashing; }
-  sf::Angle GetStartAngle() const { return m_startAngle; }
+  bool Trigger() override;
+  bool IsAttacking() const override { return m_isSlashing; }
+  sf::Angle GetStartAngle() const override { return m_startAngle; }
   sf::Angle GetArc() const { return m_arc; }
-  sf::Angle GetSweptArc() const;
+  sf::Angle GetSweptArc() const override;
 
 private:
   void Start(sf::Angle startAngle, sf::Angle arc);

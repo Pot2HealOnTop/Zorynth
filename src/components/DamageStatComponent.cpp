@@ -1,6 +1,6 @@
 #include "components/DamageStatComponent.h"
 #include "abilities/Damage.h"
-#include "components/SlashComponent.h"
+#include "components/AttackComponent.h"
 #include "components/StatsComponent.h"
 #include "core/ComponentType.h"
 #include "core/Fatal.h"
@@ -35,12 +35,12 @@ void zorynth::DamageStatComponent::CleanUp(const GameContext &) {
 }
 
 void zorynth::DamageStatComponent::Describe(FieldVisitor &visitor) {
-  Handle<SlashComponent> slash = m_slash;
+  Handle<AttackComponent> slash = m_slash;
   visitor.Field("slash", slash);
   SetSlash(slash);
 }
 
-void zorynth::DamageStatComponent::SetSlash(Handle<SlashComponent> slash) {
+void zorynth::DamageStatComponent::SetSlash(Handle<AttackComponent> slash) {
   if (slash.IsValid() && slash.Get().GetOwner() != GetOwner()) {
     Fatal("DamageStatComponent::SetSlash: slash owned by another entity");
   }

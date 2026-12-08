@@ -22,7 +22,7 @@ REGISTER_COMPONENT(SlashComponent);
 } // namespace
 
 zorynth::SlashComponent::SlashComponent(Handle<Entity> owner)
-    : Component(owner) {}
+    : AttackComponent(owner) {}
 
 void zorynth::SlashComponent::SetSensor(Handle<TargetSensorComponent> sensor) {
   if (sensor.IsValid() && sensor.Get().GetOwner() != GetOwner()) {
@@ -65,17 +65,23 @@ void zorynth::SlashComponent::Update(const GameContext &context) {
     }
     return;
   }
+  if (IsAutoTrigger()) {
+    Trigger();
+  }
+}
 
-  if (m_cooldownElapsed < m_cooldown || !m_sensor.IsValid()) {
-    return;
+bool zorynth::SlashComponent::Trigger() {
+  if (m_isSlashing || m_cooldownElapsed < m_cooldown || !m_sensor.IsValid()) {
+    return false;
   }
   const TargetSensorComponent &sensor = m_sensor.Get();
   const int nearest = sensor.FindNearest();
   if (nearest < 0) {
-    return;
+    return false;
   }
   const sf::Vector2f center = sensor.GetCenter();
-  const sf::Angle reference = AngleOf(sensor.GetTargetPosition(nearest) - center);
+  const sf::Angle reference =
+      AngleOf(sensor.GetTargetPosition(nearest) - center);
   sf::Angle first = sf::Angle::Zero;
   sf::Angle last = sf::Angle::Zero;
   for (int index = 0; index < sensor.GetTargetCount(); index++) {
@@ -91,6 +97,7 @@ void zorynth::SlashComponent::Update(const GameContext &context) {
   arc = arc < m_minArc ? m_minArc : arc;
   arc = arc > m_maxArc ? m_maxArc : arc;
   Start(reference + (first + last) / 2.f - arc / 2.f, arc);
+  return true;
 }
 
 void zorynth::SlashComponent::CleanUp(const GameContext &) {
@@ -112,8 +119,7 @@ void zorynth::SlashComponent::SetDuration(sf::Time duration) {
   m_duration = duration;
 }
 
-void zorynth::SlashComponent::SetArcLimits(sf::Angle minArc,
-                                           sf::Angle maxArc) {
+void zorynth::SlashComponent::SetArcLimits(sf::Angle minArc, sf::Angle maxArc) {
   if (minArc < sf::Angle::Zero || minArc > maxArc ||
       maxArc > sf::degrees(360.f)) {
     Fatal("SlashComponent::SetArcLimits: invalid arc limits");
@@ -201,6 +207,7 @@ void zorynth::SlashComponent::SetVisualVisible(bool isVisible) {
 }
 
 void zorynth::SlashComponent::Describe(FieldVisitor &visitor) {
+  AttackComponent::Describe(visitor);
   Handle<TargetSensorComponent> sensor = m_sensor;
   visitor.Field("sensor", sensor);
   SetSensor(sensor);
