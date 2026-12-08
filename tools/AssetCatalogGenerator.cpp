@@ -49,6 +49,11 @@ const AssetType AssetTypes[] = {
      "CameraShake",
      "CameraShakes",
      {".camera_shake.yaml"}},
+    {"DataAsset<EntityWave>",
+     "assets/EntityWave.h",
+     "EntityWave",
+     "EntityWaves",
+     {".wave.yaml"}},
 };
 
 const AssetType &TextureType = AssetTypes[0];
