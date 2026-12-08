@@ -79,6 +79,20 @@ float zorynth::UIText::MeasureContentWidth() const {
   return textWidth > elementWidth ? textWidth : elementWidth;
 }
 
+sf::Vector2f zorynth::UIText::ComputeContentSize() const {
+  const sf::Vector2f childrenSize = UIElement::ComputeContentSize();
+  if (!m_font.IsValid() || m_string.empty()) {
+    return childrenSize;
+  }
+  const sf::Text text(m_font->GetFont(),
+                      sf::String::fromUtf8(m_string.begin(), m_string.end()),
+                      m_characterSize);
+  const sf::FloatRect bounds = text.getLocalBounds();
+  const sf::Vector2f textSize = bounds.position + bounds.size;
+  return {textSize.x > childrenSize.x ? textSize.x : childrenSize.x,
+          textSize.y > childrenSize.y ? textSize.y : childrenSize.y};
+}
+
 void zorynth::UIText::DrawSelf(sf::RenderTarget &target,
                                sf::RenderStates states) const {
   if (!m_font.IsValid() || m_string.empty()) {
