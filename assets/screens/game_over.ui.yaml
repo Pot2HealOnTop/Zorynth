@@ -8,33 +8,28 @@ children:
         anchor_min: [0.5, 0.5]
         anchor_max: [0.5, 0.5]
         pivot: [0.5, 0.5]
-        size: [320, 192]
+        min_size: [320, 0]
+        fit_content: true
         spacing: 24
         children:
-          title_slot:
-            type: UIElement
-            size: [0, 64]
-            children:
-              title:
-                type: UIText
-                string: "Game Over"
-                font: assets/fonts/alagard.ttf
-                character_size: 64
-                color: [200, 50, 50]
-                alignment: [0.5, 0.5]
-          reached_level_slot:
-            type: UIElement
-            size: [0, 32]
-            children:
-              reached_level:
-                type: UIText
-                string: {source: run.reached_level, filter: rounded}
-                font: assets/fonts/alagard.ttf
-                character_size: 32
-                alignment: [0.5, 0.5]
+          title:
+            type: UIText
+            fit_content: true
+            string: "Game Over"
+            font: assets/fonts/alagard.ttf
+            character_size: 64
+            color: [200, 50, 50]
+            alignment: [0.5, 0.5]
+          reached_level:
+            type: UIText
+            fit_content: true
+            string: {source: run.reached_level, filter: rounded}
+            font: assets/fonts/alagard.ttf
+            character_size: 32
+            alignment: [0.5, 0.5]
           restart:
             type: assets/ui/text_button.ui.yaml
-            size: [0, 48]
+            min_size: [0, 48]
             on_press:
               command: load_scene
               params: [self, assets/scenes/main.scene.yaml]
