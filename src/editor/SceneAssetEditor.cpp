@@ -10,10 +10,12 @@
 #include "core/FieldNameCollector.h"
 #include "core/GameContext.h"
 #include "editor/EditorAssetList.h"
+#include "editor/EditorClipboard.h"
 #include "editor/EditorComponentDescriber.h"
 #include "editor/EditorFiles.h"
 #include "generated/AssetCatalog.h"
 #include "ui/UIButton.h"
+#include "ui/UIContextMenu.h"
 #include "ui/UIElementType.h"
 #include "ui/UIInspector.h"
 #include "ui/UISplitter.h"
@@ -29,6 +31,8 @@
 #include <string>
 
 namespace {
+constexpr std::string_view DefaultPastedId = "entity";
+constexpr int MaxCopyNumber = 1000;
 REGISTER_UI_ELEMENT(SceneAssetEditor);
 
 constexpr std::string_view NoAssetTitle = "Aucune scène ouverte";
@@ -164,6 +168,146 @@ bool zorynth::SceneAssetEditor::RemoveSelectedEntity() {
   MarkModified();
   ShowStatus("Supprimée avec ses enfants, non sauvegardée : " + id);
   return true;
+}
+
+bool zorynth::SceneAssetEditor::CopySelectedEntity() {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0) {
+    ShowStatus("Sélectionnez l'entity à copier");
+    return false;
+  }
+  m_copiedId = m_entityIds[index];
+  m_copiedText = m_document.FormatInline(m_entityDescriptions[index]);
+  CopyToClipboard(m_copiedText);
+  ShowStatus("Copiée : " + m_copiedId);
+  return true;
+}
+
+bool zorynth::SceneAssetEditor::PasteEntity() {
+  if (!IsOpen()) {
+    ShowStatus("Ouvrez une scène avant d'y coller une entity");
+    return false;
+  }
+  const YamlNode group = FindTargetGroup();
+  if (!group.IsValid()) {
+    return false;
+  }
+  const std::string text = ReadClipboard();
+  const std::string baseId = text == m_copiedText && !m_copiedId.empty()
+                                 ? m_copiedId
+                                 : std::string(DefaultPastedId);
+  return InsertEntity(group, baseId, text);
+}
+
+bool zorynth::SceneAssetEditor::DuplicateSelectedEntity() {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0) {
+    ShowStatus("Sélectionnez l'entity à dupliquer");
+    return false;
+  }
+  const std::string id = m_entityIds[index];
+  return InsertEntity(m_entityGroups[index], id,
+                      m_document.FormatInline(m_entityDescriptions[index]));
+}
+
+bool zorynth::SceneAssetEditor::RenameSelectedEntity(std::string_view id) {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0) {
+    ShowStatus("Sélectionnez l'entity à renommer");
+    return false;
+  }
+  if (!CheckNewId(id)) {
+    return false;
+  }
+  const std::string oldId = m_entityIds[index];
+  m_document.RenameKey(m_entityGroups[index], oldId, id);
+  SelectAdded(id, "Renommée " + oldId + ", non sauvegardée : ");
+  return true;
+}
+
+void zorynth::SceneAssetEditor::OnContextAction(int action) {
+  if (action < 0 || action >= m_contextActionCount) {
+    return;
+  }
+  switch (m_contextActions[action]) {
+  case ContextAction::Copy:
+    CopySelectedEntity();
+    break;
+  case ContextAction::Paste:
+    PasteEntity();
+    break;
+  case ContextAction::Duplicate:
+    DuplicateSelectedEntity();
+    break;
+  case ContextAction::Rename:
+    RenameSelectedEntity(m_entityId.Get().GetTypedString());
+    break;
+  case ContextAction::Remove:
+    RemoveSelectedEntity();
+    break;
+  }
+}
+
+bool zorynth::SceneAssetEditor::OnContextClick(UIElement &target,
+                                               sf::Vector2f point) {
+  const Handle<UITreeNode> node = m_tree.Get().FindNodeOf(target);
+  const Handle<UIContextMenu> menu = UIContextMenu::FindFrom(*this);
+  if (!node.IsValid() || !menu.IsValid()) {
+    return false;
+  }
+  m_tree.Get().Select(node);
+  m_contextActionCount = 0;
+  menu.Get().Open(point, HandleOf<ZObject>(*this));
+  AddContextAction(menu.Get(), "Copier", ContextAction::Copy);
+  AddContextAction(menu.Get(), "Coller", ContextAction::Paste);
+  AddContextAction(menu.Get(), "Dupliquer", ContextAction::Duplicate);
+  AddContextAction(menu.Get(), "Renommer avec l'id saisi",
+                   ContextAction::Rename);
+  AddContextAction(menu.Get(), "Supprimer", ContextAction::Remove);
+  return true;
+}
+
+void zorynth::SceneAssetEditor::AddContextAction(UIContextMenu &menu,
+                                                 std::string_view label,
+                                                 ContextAction action) {
+  m_contextActions[m_contextActionCount] = action;
+  m_contextActionCount++;
+  menu.AddAction(label);
+}
+
+bool zorynth::SceneAssetEditor::InsertEntity(YamlNode group,
+                                             std::string_view baseId,
+                                             const std::string &text) {
+  const std::string id = FindFreeEntityId(baseId);
+  if (!m_document.SetValueFromText(group, id, text)) {
+    ShowStatus("Le presse-papiers ne contient pas une entity");
+    return false;
+  }
+  const YamlNode entity = group.Find(id);
+  if (!entity.IsMapping()) {
+    m_document.RemoveKey(group, id);
+    ShowStatus("Le presse-papiers ne contient pas une entity");
+    return false;
+  }
+  if (entity.Find(SceneAsset::ChildrenKey).IsValid()) {
+    m_document.RemoveKey(group, id);
+    ShowStatus("Seule une entity sans enfants peut être collée");
+    return false;
+  }
+  SelectAdded(id, "Collée, non sauvegardée : ");
+  return true;
+}
+
+std::string
+zorynth::SceneAssetEditor::FindFreeEntityId(std::string_view base) const {
+  const YamlNode entities = m_document.GetRoot().Find(SceneAsset::EntitiesKey);
+  for (int number = 1; number < MaxCopyNumber; number++) {
+    const std::string id = FormatCopyKey(base, number);
+    if (!HasEntityId(entities, id)) {
+      return id;
+    }
+  }
+  Fatal("SceneAssetEditor::FindFreeEntityId: no free id");
 }
 
 bool zorynth::SceneAssetEditor::Save() {
