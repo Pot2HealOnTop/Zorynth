@@ -4,6 +4,7 @@
 #include "assets/AssetHandle.h"
 #include "core/Fatal.h"
 #include "core/Handle.h"
+#include "editor/EditorHistory.h"
 #include "editor/EditorSplitLayout.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/IUIContextMenuListener.h"
@@ -70,6 +71,10 @@ protected:
 
 private:
   void HandleShortcuts(const action::UI &actions);
+  void RecordHistory(const action::UI &actions);
+  bool UndoChange();
+  bool RedoChange();
+  bool RestoreText(const std::string &text, std::string_view message);
   enum class TreeNodeKind { Element, Sources, Pass };
   enum class ContextAction {
     Copy,
@@ -161,6 +166,7 @@ private:
   std::string m_discardConfirmationPath;
   int m_treeNodeCount = 0;
   YamlDocument m_document;
+  EditorHistory m_history;
   std::string m_openedPath;
 };
 } // namespace zorynth

@@ -109,7 +109,8 @@ std::string FormatNodeLabel(std::string_view id, zorynth::YamlNode element) {
 
 bool zorynth::UIAssetEditor::Open(std::string_view path) {
   ClearTree();
-  if (path != m_openedPath) {
+  const bool isOtherAsset = path != m_openedPath;
+  if (isOtherAsset) {
     m_tree.Get().ForgetCollapsed();
   }
   ClearPreview();
@@ -126,6 +127,9 @@ bool zorynth::UIAssetEditor::Open(std::string_view path) {
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
   BuildTree(ShowPreview());
+  if (isOtherAsset) {
+    m_history.Reset(m_document.Format());
+  }
   return true;
 }
 
@@ -430,11 +434,63 @@ void zorynth::UIAssetEditor::HandleShortcuts(const action::UI &actions) {
   if (actions.Paste.IsPressedThisFrame()) {
     PasteAsChild();
   }
+  if (actions.Undo.IsPressedThisFrame()) {
+    UndoChange();
+  }
+  if (actions.Redo.IsPressedThisFrame()) {
+    RedoChange();
+  }
+}
+
+void zorynth::UIAssetEditor::RecordHistory(const action::UI &actions) {
+  const bool isEditing =
+      actions.Click.GetValue() || HasDescendantCapturingKeyboard();
+  if (IsOpen() && IsVisibleInHierarchy() && !isEditing) {
+    m_history.Record(m_document.Format());
+  }
+}
+
+bool zorynth::UIAssetEditor::UndoChange() {
+  std::string text;
+  if (!m_history.Undo(text)) {
+    ShowStatus("Rien à annuler");
+    return false;
+  }
+  return RestoreText(text, "Annulé et sauvegardé");
+}
+
+bool zorynth::UIAssetEditor::RedoChange() {
+  std::string text;
+  if (!m_history.Redo(text)) {
+    ShowStatus("Rien à rétablir");
+    return false;
+  }
+  return RestoreText(text, "Rétabli et sauvegardé");
+}
+
+bool zorynth::UIAssetEditor::RestoreText(const std::string &text,
+                                         std::string_view message) {
+  if (!m_document.TryLoadText(text)) {
+    const std::string error = m_document.GetError();
+    Reopen();
+    ShowStatus(error);
+    return false;
+  }
+  m_isModified = true;
+  if (!Save()) {
+    const std::string error = m_status.Get().GetString();
+    Reopen();
+    ShowStatus(error + " (document relu)");
+    return false;
+  }
+  ShowStatus(message);
+  return true;
 }
 
 void zorynth::UIAssetEditor::OnUpdate(const GameContext &context) {
+  const action::UI &actions = context.Input.GetUIActionMap();
   if (IsVisibleInHierarchy()) {
-    HandleShortcuts(context.Input.GetUIActionMap());
+    HandleShortcuts(actions);
   }
   m_splitLayout.Apply(GetRect().size.x, MinPreviewWidth);
   RefreshModified();
@@ -445,6 +501,7 @@ void zorynth::UIAssetEditor::OnUpdate(const GameContext &context) {
     InspectSelection();
   }
   SuggestChildTypes();
+  RecordHistory(actions);
 }
 
 void zorynth::UIAssetEditor::SuggestChildTypes() {
