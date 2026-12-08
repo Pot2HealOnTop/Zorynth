@@ -6,6 +6,7 @@
 #include "data/DataSourceDeclaration.h"
 #include "data/DataSourceFilter.h"
 #include "ui/UIButton.h"
+#include "ui/UICommand.h"
 #include "ui/UIContextMenu.h"
 #include "ui/UIElementType.h"
 #include "ui/UISourceList.h"
@@ -63,6 +64,7 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
     SetValueChoices(m_inspectedFieldCount - 1, fields, index);
     m_isInspectedReference[m_inspectedFieldCount - 1] =
         fields.IsReference(index);
+    m_isInspectedCommand[m_inspectedFieldCount - 1] = fields.IsCommand(index);
     SetListCapacity(m_inspectedFieldCount - 1, fields.GetListCapacity(index));
     SetParts(m_inspectedFieldCount - 1, fields.GetPartNames(index),
              fields.GetPartCount(index));
@@ -143,6 +145,7 @@ void zorynth::UIInspector::AddInspectedField(const std::string &name,
   m_inspectedNames[m_inspectedFieldCount] = name;
   m_isInspectedBindable[m_inspectedFieldCount] = isBindable;
   m_isInspectedReference[m_inspectedFieldCount] = false;
+  m_isInspectedCommand[m_inspectedFieldCount] = false;
   m_valueChoiceCounts[m_inspectedFieldCount] = 0;
   m_listCapacities[m_inspectedFieldCount] = 0;
   m_isCollapsed[m_inspectedFieldCount] = false;
@@ -482,9 +485,10 @@ void zorynth::UIInspector::SuggestValueChoices() {
     const int field = m_rowFields[index];
     const bool hasSourceValue = HasSourceValue(index);
     const bool isReference = m_isInspectedReference[field];
+    const bool isCommand = m_isInspectedCommand[field];
     if (IsListHeader(index) ||
         (m_valueChoiceCounts[field] == 0 && !hasSourceValue &&
-         !HasKeyChoices(index) && !isReference)) {
+         !HasKeyChoices(index) && !isReference && !isCommand)) {
       continue;
     }
     const Handle<UISuggestionList> suggestions =
@@ -494,6 +498,10 @@ void zorynth::UIInspector::SuggestValueChoices() {
     }
     if (isReference) {
       SuggestReferences(suggestions.Get());
+      continue;
+    }
+    if (isCommand) {
+      SuggestCommands(suggestions.Get());
       continue;
     }
     if (HasKeyChoices(index)) {
@@ -551,6 +559,13 @@ void zorynth::UIInspector::SuggestReferences(
   suggestions.AddSuggestion(SelfReference);
   for (int index = 0; index < m_referenceChoiceCount; index++) {
     suggestions.AddSuggestion(m_referenceChoices[index]);
+  }
+}
+
+void zorynth::UIInspector::SuggestCommands(
+    UISuggestionList &suggestions) const {
+  for (int index = 0; index < UICommand::GetCount(); index++) {
+    suggestions.AddSuggestion(UICommand::Get(index).FormatTemplate());
   }
 }
 
