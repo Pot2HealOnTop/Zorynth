@@ -78,12 +78,26 @@ protected:
   bool OnContextClick(UIElement &target, sf::Vector2f point) override;
 
 private:
+  enum class Structure { None, Binding };
+
   void StartInspecting(YamlDocument &document, YamlNode mapping);
   void AddInspectedField(const std::string &name, bool isBindable);
   void SetListCapacity(int field, int capacity);
   void SetParts(int field, const std::string_view *names, int count);
   bool IsFoldable(int field) const;
   bool IsComposite(int field) const { return m_partCounts[field] > 0; }
+  Structure FindStructure(int field) const;
+  bool IsStructured(int field) const {
+    return FindStructure(field) != Structure::None;
+  }
+  YamlNode FindStructureValue(int field) const;
+  int CountStructureParts(int field) const;
+  std::string FormatPartLabel(int field, int part) const;
+  YamlNode FindPartNode(int field, int part) const;
+  std::string FormatPart(int field, int part) const;
+  bool ApplyPart(int field, int part, const std::string &text);
+  bool ApplyBindingPart(YamlNode value, int part, std::string_view text);
+  void SuggestPart(int field, int part, UISuggestionList &suggestions) const;
   int CountShownEntries(int field) const;
   void ShowFoldMarker(int row);
   void ToggleFold(int row);
