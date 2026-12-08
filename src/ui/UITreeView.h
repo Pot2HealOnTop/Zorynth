@@ -7,6 +7,7 @@
 #include "ui/UICommandList.h"
 #include "ui/UIScrollView.h"
 #include <SFML/Graphics/Color.hpp>
+#include <string>
 #include <string_view>
 
 namespace zorynth {
@@ -18,11 +19,13 @@ public:
   static constexpr float DefaultRowHeight = 24.f;
   static constexpr float DefaultIndent = 16.f;
   static constexpr sf::Color DefaultSelectedColor{50, 80, 130};
+  static constexpr int MaxCollapsedPaths = 256;
 
   void Describe(FieldVisitor &visitor) override;
 
   Handle<UITreeNode> AddNode(std::string_view label);
   void Clear();
+  void ForgetCollapsed() { m_collapsedPathCount = 0; }
 
   void Select(Handle<UITreeNode> node);
   Handle<UITreeNode> GetSelected() const { return m_selected; }
@@ -50,6 +53,8 @@ private:
   friend class UITreeNode;
 
   Handle<UITreeNode> CreateNode(UIElement &parent, std::string_view label);
+  void RememberCollapsed(const UITreeNode &node);
+  bool WasCollapsed(const std::string &path) const;
 
   AssetHandle<FontAsset> m_font;
   unsigned m_characterSize = DefaultCharacterSize;
@@ -57,6 +62,8 @@ private:
   float m_indent = DefaultIndent;
   sf::Color m_selectedColor = DefaultSelectedColor;
   Handle<UITreeNode> m_selected;
+  std::string m_collapsedPaths[MaxCollapsedPaths];
+  int m_collapsedPathCount = 0;
   UICommandList m_onSelect;
 };
 } // namespace zorynth

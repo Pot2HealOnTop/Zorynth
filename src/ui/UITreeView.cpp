@@ -35,7 +35,12 @@ zorynth::UITreeView::AddNode(std::string_view label) {
 
 void zorynth::UITreeView::Clear() {
   m_selected.Reset();
+  m_collapsedPathCount = 0;
   for (std::size_t index = 0; index < GetChildCount(); index++) {
+    const UITreeNode *node = dynamic_cast<UITreeNode *>(&GetChild(index).Get());
+    if (node != nullptr) {
+      RememberCollapsed(*node);
+    }
     RemoveChild(GetChild(index));
   }
 }
@@ -101,5 +106,32 @@ zorynth::UITreeView::CreateNode(UIElement &parent, std::string_view label) {
   }
   const Handle<UITreeNode> node = parent.AddChild<UITreeNode>();
   node.Get().Setup(HandleOf<UITreeView>(*this), label);
+  if (WasCollapsed(node.Get().GetPath())) {
+    node.Get().SetExpanded(false);
+  }
   return node;
+}
+
+void zorynth::UITreeView::RememberCollapsed(const UITreeNode &node) {
+  if (!node.IsExpanded() && m_collapsedPathCount < MaxCollapsedPaths) {
+    m_collapsedPaths[m_collapsedPathCount] = node.GetPath();
+    m_collapsedPathCount++;
+  }
+  for (std::size_t index = UITreeNode::FirstChildNodeIndex;
+       index < node.GetChildCount(); index++) {
+    const UITreeNode *child =
+        dynamic_cast<const UITreeNode *>(&node.GetChild(index).Get());
+    if (child != nullptr) {
+      RememberCollapsed(*child);
+    }
+  }
+}
+
+bool zorynth::UITreeView::WasCollapsed(const std::string &path) const {
+  for (int index = 0; index < m_collapsedPathCount; index++) {
+    if (m_collapsedPaths[index] == path) {
+      return true;
+    }
+  }
+  return false;
 }

@@ -43,6 +43,18 @@ std::string_view zorynth::UITreeNode::GetLabel() const {
   return m_labelText.Get().GetString();
 }
 
+std::string zorynth::UITreeNode::GetPath() const {
+  const Handle<const UIElement> parent = GetParent();
+  const UITreeNode *parentNode =
+      parent.IsValid() ? dynamic_cast<const UITreeNode *>(&parent.Get())
+                       : nullptr;
+  if (parentNode == nullptr) {
+    return std::string(GetLabel());
+  }
+  return parentNode->GetPath() + std::string(PathSeparator) +
+         std::string(GetLabel());
+}
+
 void zorynth::UITreeNode::SetExpanded(bool isExpanded) {
   m_isExpanded = isExpanded;
   for (std::size_t index = FirstChildNodeIndex; index < GetChildCount();
