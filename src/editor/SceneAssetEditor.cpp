@@ -330,10 +330,29 @@ bool zorynth::SceneAssetEditor::PasteEntity() {
     return false;
   }
   const std::string text = ReadClipboard();
-  const std::string baseId = text == m_copiedText && !m_copiedId.empty()
-                                 ? m_copiedId
-                                 : std::string(DefaultPastedId);
-  return InsertEntity(group, baseId, text);
+  return InsertEntity(group, FindPastedBaseId(text), text);
+}
+
+bool zorynth::SceneAssetEditor::PasteEntityAsChild() {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0) {
+    ShowStatus("Sélectionnez l'entity parente");
+    return false;
+  }
+  const YamlNode group =
+      FindOrAddChildGroup(m_entityDescriptions[index], SceneAsset::ChildrenKey);
+  if (!group.IsValid()) {
+    return false;
+  }
+  const std::string text = ReadClipboard();
+  return InsertEntity(group, FindPastedBaseId(text), text);
+}
+
+std::string
+zorynth::SceneAssetEditor::FindPastedBaseId(const std::string &text) const {
+  return text == m_copiedText && !m_copiedId.empty()
+             ? m_copiedId
+             : std::string(DefaultPastedId);
 }
 
 bool zorynth::SceneAssetEditor::DuplicateSelectedEntity() {
@@ -372,6 +391,9 @@ void zorynth::SceneAssetEditor::OnContextAction(int action) {
     break;
   case ContextAction::Paste:
     PasteEntity();
+    break;
+  case ContextAction::PasteAsChild:
+    PasteEntityAsChild();
     break;
   case ContextAction::Duplicate:
     DuplicateSelectedEntity();
@@ -415,6 +437,8 @@ bool zorynth::SceneAssetEditor::OnContextClick(UIElement &target,
   menu.Get().Open(point, HandleOf<ZObject>(*this));
   AddContextAction(menu.Get(), "Copier", ContextAction::Copy);
   AddContextAction(menu.Get(), "Coller", ContextAction::Paste);
+  AddContextAction(menu.Get(), "Coller comme enfant",
+                   ContextAction::PasteAsChild);
   AddContextAction(menu.Get(), "Dupliquer", ContextAction::Duplicate);
   AddContextAction(menu.Get(), "Renommer avec l'id saisi",
                    ContextAction::Rename);
@@ -816,6 +840,16 @@ zorynth::YamlNode zorynth::SceneAssetEditor::FindTargetGroup() {
       isInFolder ? m_entityDescriptions[selected] : m_document.GetRoot();
   const std::string_view key =
       isInFolder ? SceneAsset::ChildrenKey : SceneAsset::EntitiesKey;
+  return FindOrAddChildGroup(owner, key);
+}
+
+zorynth::YamlNode
+zorynth::SceneAssetEditor::FindOrAddChildGroup(YamlNode owner,
+                                               std::string_view key) {
+  if (!owner.IsMapping()) {
+    ShowStatus(owner.FormatError("pas un mapping, rien ne peut y être ajouté"));
+    return {};
+  }
   const YamlNode group = owner.Find(key);
   if (!group.IsValid()) {
     return m_document.AddMapping(owner, key);

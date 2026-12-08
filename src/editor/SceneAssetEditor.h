@@ -50,6 +50,7 @@ public:
   bool ConvertSelectedToAsset(std::string_view name);
   bool CopySelectedEntity();
   bool PasteEntity();
+  bool PasteEntityAsChild();
   bool DuplicateSelectedEntity();
   bool RenameSelectedEntity(std::string_view id);
   bool Save();
@@ -70,13 +71,14 @@ private:
   enum class ContextAction {
     Copy,
     Paste,
+    PasteAsChild,
     Duplicate,
     Rename,
     Remove,
     RemoveComponent,
     ConvertToAsset
   };
-  static constexpr int MaxContextActions = 7;
+  static constexpr int MaxContextActions = 8;
 
   template <typename T> Handle<T> FindPart(std::string_view name);
   void AddContextAction(UIContextMenu &menu, std::string_view label,
@@ -96,6 +98,8 @@ private:
   int FindEntityNodeIndex(std::string_view id) const;
   bool CheckNewId(std::string_view id);
   YamlNode FindTargetGroup();
+  YamlNode FindOrAddChildGroup(YamlNode owner, std::string_view key);
+  std::string FindPastedBaseId(const std::string &text) const;
   void SelectAdded(std::string_view id, std::string_view message);
   void ListComponents();
   void ClearComponents();
