@@ -12,6 +12,8 @@
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 #include "yaml/YamlDocument.h"
+#include <charconv>
+#include <string>
 
 namespace {
 REGISTER_UI_ELEMENT(UIInspector);
@@ -51,22 +53,24 @@ void zorynth::UIInspector::Describe(FieldVisitor &visitor) {
 
 void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
                                    const FieldNameCollector &fields) {
-  StartInspecting(document, mapping, fields.GetCount());
+  StartInspecting(document, mapping);
   for (int index = 0; index < fields.GetCount(); index++) {
-    ShowRow(index, fields.GetName(index), fields.IsBindable(index));
-    SetValueChoices(index, fields);
-    m_isReferenceRow[index] = fields.IsReference(index);
+    AddInspectedField(fields.GetName(index), fields.IsBindable(index));
+    SetValueChoices(m_inspectedFieldCount - 1, fields, index);
+    m_isInspectedReference[m_inspectedFieldCount - 1] =
+        fields.IsReference(index);
+    SetListCapacity(m_inspectedFieldCount - 1, fields.GetListCapacity(index));
   }
-  FinishInspecting(fields.GetCount());
+  BuildRows();
 }
 
 void zorynth::UIInspector::InspectKeys(YamlDocument &document,
                                        YamlNode mapping) {
-  StartInspecting(document, mapping, mapping.GetCount());
+  StartInspecting(document, mapping);
   for (int index = 0; index < mapping.GetCount(); index++) {
-    ShowRow(index, std::string(mapping.GetKey(index).GetScalar()), false);
+    AddInspectedField(std::string(mapping.GetKey(index).GetScalar()), false);
   }
-  FinishInspecting(mapping.GetCount());
+  BuildRows();
 }
 
 void zorynth::UIInspector::SetSourceChoices(const UISourceList &sources) {
@@ -93,7 +97,7 @@ void zorynth::UIInspector::SetReferenceChoices(const std::string *entityIds,
 void zorynth::UIInspector::InspectEntries(YamlDocument &document,
                                           YamlNode parent, std::string_view key,
                                           const UISourceList &names) {
-  StartInspecting(document, parent, names.GetCount());
+  StartInspecting(document, parent);
   m_mapping = parent.Find(key);
   if (m_mapping.IsValid() && !m_mapping.IsMapping()) {
     Fatal("UIInspector::InspectEntries: '" + std::string(key) +
@@ -102,19 +106,16 @@ void zorynth::UIInspector::InspectEntries(YamlDocument &document,
   m_entriesParent = parent;
   m_entriesKey = key;
   for (int index = 0; index < names.GetCount(); index++) {
-    ShowRow(index, names.GetName(index), false);
+    AddInspectedField(names.GetName(index), false);
   }
-  FinishInspecting(names.GetCount());
+  BuildRows();
 }
 
 void zorynth::UIInspector::StartInspecting(YamlDocument &document,
-                                           YamlNode mapping, int rowCount) {
+                                           YamlNode mapping) {
   if (!mapping.IsValid() || !mapping.IsMapping() ||
       &mapping.GetDocument() != &document) {
     Fatal("UIInspector::Inspect: expected a mapping of the document");
-  }
-  if (rowCount > MaxRows) {
-    Fatal("UIInspector::Inspect: too many fields");
   }
   if (!m_font.IsValid()) {
     Fatal("UIInspector::Inspect: font is not set");
@@ -125,8 +126,131 @@ void zorynth::UIInspector::StartInspecting(YamlDocument &document,
   m_entriesKey.clear();
   m_sourceChoiceCount = 0;
   m_referenceChoiceCount = 0;
-  while (m_rowCount < rowCount) {
-    AddRow();
+  m_inspectedFieldCount = 0;
+}
+
+void zorynth::UIInspector::AddInspectedField(const std::string &name,
+                                             bool isBindable) {
+  if (m_inspectedFieldCount >= MaxRows) {
+    Fatal("UIInspector::Inspect: too many fields");
+  }
+  m_inspectedNames[m_inspectedFieldCount] = name;
+  m_isInspectedBindable[m_inspectedFieldCount] = isBindable;
+  m_isInspectedReference[m_inspectedFieldCount] = false;
+  m_valueChoiceCounts[m_inspectedFieldCount] = 0;
+  m_listCapacities[m_inspectedFieldCount] = 0;
+  m_isListCollapsed[m_inspectedFieldCount] = false;
+  m_inspectedFieldCount++;
+}
+
+void zorynth::UIInspector::SetListCapacity(int field, int capacity) {
+  if (capacity < 0) {
+    Fatal("UIInspector::SetListCapacity: negative capacity");
+  }
+  m_listCapacities[field] = capacity;
+}
+
+void zorynth::UIInspector::BuildRows() {
+  int row = 0;
+  for (int field = 0; field < m_inspectedFieldCount; field++) {
+    while (m_rowCount <= row) {
+      AddRow();
+    }
+    m_rowFields[row] = field;
+    m_rowEntries[row] = NoEntry;
+    ShowRow(row, m_inspectedNames[field], m_isInspectedBindable[field]);
+    row++;
+    if (m_listCapacities[field] > 0) {
+      m_modeButtons[row - 1].Get().SetVisible(true);
+      const int remainingFields = m_inspectedFieldCount - field - 1;
+      row += ShowListEntries(field, row, MaxRows - row - remainingFields);
+    }
+  }
+  FinishInspecting(row);
+}
+
+int zorynth::UIInspector::ShowListEntries(int field, int firstRow,
+                                          int maxRows) {
+  if (m_isListCollapsed[field]) {
+    return 0;
+  }
+  const int count = CountListEntries(field);
+  int shown = 0;
+  while (shown < count && shown < maxRows) {
+    while (m_rowCount <= firstRow + shown) {
+      AddRow();
+    }
+    ShowListEntry(firstRow + shown, field, shown);
+    shown++;
+  }
+  return shown;
+}
+
+void zorynth::UIInspector::ShowListEntry(int row, int field, int entry) {
+  m_rowFields[row] = field;
+  m_rowEntries[row] = entry;
+  ShowRow(row, m_inspectedNames[field], false);
+  m_labels[row].Get().SetString("    [" + std::to_string(entry) + "]");
+  m_modeButtons[row].Get().SetVisible(true);
+}
+
+bool zorynth::UIInspector::IsListHeader(int row) const {
+  return !IsListEntry(row) && m_listCapacities[m_rowFields[row]] > 0;
+}
+
+zorynth::YamlNode zorynth::UIInspector::FindList(int field) const {
+  if (!m_mapping.IsValid()) {
+    return {};
+  }
+  const YamlNode list = m_mapping.Find(m_inspectedNames[field]);
+  return list.IsValid() && list.IsSequence() ? list : YamlNode{};
+}
+
+int zorynth::UIInspector::CountListEntries(int field) const {
+  const YamlNode list = FindList(field);
+  return list.IsValid() ? list.GetCount() : 0;
+}
+
+bool zorynth::UIInspector::ResizeList(int field, const std::string &text) {
+  int size = 0;
+  const char *end = text.data() + text.size();
+  const std::from_chars_result result = std::from_chars(text.data(), end, size);
+  if (result.ec != std::errc() || result.ptr != end || size < 0 ||
+      size > m_listCapacities[field]) {
+    return false;
+  }
+  YamlNode list = FindList(field);
+  if (!list.IsValid()) {
+    if (m_mapping.Find(m_inspectedNames[field]).IsValid()) {
+      return false;
+    }
+    list = m_document->AddSequence(m_mapping, m_inspectedNames[field]);
+  }
+  while (list.GetCount() < size) {
+    m_document->AppendScalar(list, FindDefaultEntry(field));
+  }
+  while (list.GetCount() > size) {
+    m_document->RemoveItem(list, list.GetCount() - 1);
+  }
+  return true;
+}
+
+std::string zorynth::UIInspector::FindDefaultEntry(int field) const {
+  const YamlNode list = FindList(field);
+  if (list.IsValid() && list.GetCount() > 0) {
+    return m_document->FormatInline(list.GetItem(list.GetCount() - 1));
+  }
+  if (m_valueChoiceCounts[field] > 0) {
+    return std::string(m_valueChoices[field][0]);
+  }
+  return std::string(DefaultListEntry);
+}
+
+void zorynth::UIInspector::OnListChanged() {
+  m_hasChanged = true;
+  BuildRows();
+  if (m_onChange.IsBound()) {
+    m_onChange.Execute();
   }
 }
 
@@ -144,6 +268,7 @@ void zorynth::UIInspector::Clear() {
   m_entriesParent = {};
   m_entriesKey.clear();
   m_sourceChoiceCount = 0;
+  m_inspectedFieldCount = 0;
   m_shownRowCount = 0;
   for (int index = 0; index < m_rowCount; index++) {
     m_rows[index].Get().SetVisible(false);
@@ -174,10 +299,20 @@ void zorynth::UIInspector::SetSourceMode(int row, bool isSourceMode) {
 
 void zorynth::UIInspector::OnButtonPressed(UIButton &button) {
   for (int index = 0; index < m_shownRowCount; index++) {
-    if (&m_modeButtons[index].Get() == &button) {
-      SetSourceMode(index, !m_isSourceMode[index]);
-      return;
+    if (&m_modeButtons[index].Get() != &button) {
+      continue;
     }
+    const int field = m_rowFields[index];
+    if (IsListEntry(index)) {
+      m_document->RemoveItem(FindList(field), m_rowEntries[index]);
+      OnListChanged();
+    } else if (IsListHeader(index)) {
+      m_isListCollapsed[field] = !m_isListCollapsed[field];
+      BuildRows();
+    } else {
+      SetSourceMode(index, !m_isSourceMode[index]);
+    }
+    return;
   }
 }
 
@@ -202,23 +337,27 @@ void zorynth::UIInspector::OnUpdate(const GameContext &context) {
   SuggestValueChoices();
 }
 
-void zorynth::UIInspector::SetValueChoices(int index,
-                                           const FieldNameCollector &fields) {
-  const int count = fields.GetEnumValueCount(index);
+void zorynth::UIInspector::SetValueChoices(int field,
+                                           const FieldNameCollector &fields,
+                                           int collectedIndex) {
+  const int count = fields.GetEnumValueCount(collectedIndex);
   if (count > MaxValueChoices) {
     Fatal("UIInspector::SetValueChoices: too many value choices");
   }
   for (int choice = 0; choice < count; choice++) {
-    m_valueChoices[index][choice] = fields.GetEnumValue(index, choice);
+    m_valueChoices[field][choice] = fields.GetEnumValue(collectedIndex, choice);
   }
-  m_valueChoiceCounts[index] = count;
+  m_valueChoiceCounts[field] = count;
 }
 
 void zorynth::UIInspector::SuggestValueChoices() {
   for (int index = 0; index < m_shownRowCount; index++) {
+    const int field = m_rowFields[index];
     const bool hasSourceValue = HasSourceValue(index);
-    if (m_valueChoiceCounts[index] == 0 && !hasSourceValue &&
-        !HasKeyChoices(index) && !m_isReferenceRow[index]) {
+    const bool isReference = m_isInspectedReference[field];
+    if (IsListHeader(index) ||
+        (m_valueChoiceCounts[field] == 0 && !hasSourceValue &&
+         !HasKeyChoices(index) && !isReference)) {
       continue;
     }
     const Handle<UISuggestionList> suggestions =
@@ -226,7 +365,7 @@ void zorynth::UIInspector::SuggestValueChoices() {
     if (!suggestions.IsValid()) {
       continue;
     }
-    if (m_isReferenceRow[index]) {
+    if (isReference) {
       SuggestReferences(suggestions.Get());
       continue;
     }
@@ -244,8 +383,8 @@ void zorynth::UIInspector::SuggestValueChoices() {
       }
       continue;
     }
-    for (int choice = 0; choice < m_valueChoiceCounts[index]; choice++) {
-      suggestions.Get().AddSuggestion(m_valueChoices[index][choice]);
+    for (int choice = 0; choice < m_valueChoiceCounts[field]; choice++) {
+      suggestions.Get().AddSuggestion(m_valueChoices[field][choice]);
     }
   }
 }
@@ -333,8 +472,6 @@ void zorynth::UIInspector::AddRow() {
 void zorynth::UIInspector::ShowRow(int index, const std::string &name,
                                    bool isBindable) {
   m_fieldNames[index] = name;
-  m_valueChoiceCounts[index] = 0;
-  m_isReferenceRow[index] = false;
   m_rows[index].Get().SetVisible(true);
   m_labels[index].Get().SetString(name);
   m_modeButtons[index].Get().SetVisible(isBindable);
@@ -346,8 +483,18 @@ void zorynth::UIInspector::ShowRow(int index, const std::string &name,
 void zorynth::UIInspector::RefreshRowText(int index) {
   m_appliedTexts[index] = FormatRowText(index);
   m_fields[index].Get().SetString(m_appliedTexts[index]);
-  m_modeLabels[index].Get().SetString(m_isSourceMode[index] ? SourceModeLabel
-                                                            : ValueModeLabel);
+  m_modeLabels[index].Get().SetString(FindModeLabel(index));
+}
+
+std::string_view zorynth::UIInspector::FindModeLabel(int row) const {
+  if (IsListEntry(row)) {
+    return RemoveEntryLabel;
+  }
+  if (IsListHeader(row)) {
+    return m_isListCollapsed[m_rowFields[row]] ? CollapsedListLabel
+                                               : ExpandedListLabel;
+  }
+  return m_isSourceMode[row] ? SourceModeLabel : ValueModeLabel;
 }
 
 bool zorynth::UIInspector::IsRowPending(int index) const {
@@ -362,7 +509,15 @@ void zorynth::UIInspector::ApplyRow(int index) {
   if (!m_mapping.IsValid()) {
     CreateEntriesMapping();
   }
-  if (text.empty()) {
+  if (IsListHeader(index)) {
+    if (!ResizeList(m_rowFields[index], text)) {
+      field.SetString(m_appliedTexts[index]);
+      return;
+    }
+    OnListChanged();
+    return;
+  }
+  if (text.empty() && !IsListEntry(index)) {
     m_document->RemoveKey(m_mapping, name);
   } else if (!ApplyText(index, text)) {
     field.SetString(m_appliedTexts[index]);
@@ -383,6 +538,14 @@ void zorynth::UIInspector::CreateEntriesMapping() {
 }
 
 bool zorynth::UIInspector::ApplyText(int index, const std::string &text) {
+  if (IsListEntry(index)) {
+    const YamlNode list = FindList(m_rowFields[index]);
+    if (!list.IsValid() || m_rowEntries[index] >= list.GetCount()) {
+      return false;
+    }
+    m_document->SetScalar(list.GetItem(m_rowEntries[index]), text);
+    return true;
+  }
   if (m_isSourceMode[index]) {
     return ApplySource(index, text);
   }
@@ -422,6 +585,15 @@ bool zorynth::UIInspector::ApplySource(int index, const std::string &text) {
 }
 
 std::string zorynth::UIInspector::FormatRowText(int index) const {
+  if (IsListEntry(index)) {
+    const YamlNode list = FindList(m_rowFields[index]);
+    return list.IsValid() && m_rowEntries[index] < list.GetCount()
+               ? m_document->FormatInline(list.GetItem(m_rowEntries[index]))
+               : std::string();
+  }
+  if (IsListHeader(index)) {
+    return std::to_string(CountListEntries(m_rowFields[index]));
+  }
   return m_isSourceMode[index] ? FormatSource(m_fieldNames[index])
                                : FormatValue(m_fieldNames[index]);
 }

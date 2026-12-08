@@ -36,6 +36,11 @@ public:
   static constexpr std::string_view FilterSeparator = " | ";
   static constexpr std::string_view SourceModeLabel = "src";
   static constexpr std::string_view ValueModeLabel = "val";
+  static constexpr std::string_view ExpandedListLabel = "v";
+  static constexpr std::string_view CollapsedListLabel = ">";
+  static constexpr std::string_view RemoveEntryLabel = "x";
+  static constexpr std::string_view DefaultListEntry = "0";
+  static constexpr int NoEntry = -1;
 
   void Describe(FieldVisitor &visitor) override;
 
@@ -62,7 +67,20 @@ protected:
   void OnCleanUp(const GameContext &context) override;
 
 private:
-  void StartInspecting(YamlDocument &document, YamlNode mapping, int rowCount);
+  void StartInspecting(YamlDocument &document, YamlNode mapping);
+  void AddInspectedField(const std::string &name, bool isBindable);
+  void SetListCapacity(int field, int capacity);
+  void BuildRows();
+  int ShowListEntries(int field, int firstRow, int maxRows);
+  std::string_view FindModeLabel(int row) const;
+  void ShowListEntry(int row, int field, int entry);
+  bool IsListHeader(int row) const;
+  bool IsListEntry(int row) const { return m_rowEntries[row] != NoEntry; }
+  YamlNode FindList(int field) const;
+  int CountListEntries(int field) const;
+  bool ResizeList(int field, const std::string &text);
+  std::string FindDefaultEntry(int field) const;
+  void OnListChanged();
   void FinishInspecting(int rowCount);
   void CreateEntriesMapping();
   void AddRow();
@@ -71,7 +89,8 @@ private:
   bool ApplyText(int index, const std::string &text);
   bool ApplySource(int index, const std::string &text);
   void RefreshRowText(int index);
-  void SetValueChoices(int index, const FieldNameCollector &fields);
+  void SetValueChoices(int field, const FieldNameCollector &fields,
+                       int collectedIndex);
   void SuggestValueChoices();
   bool HasSourceValue(int index) const;
   void SuggestSources(UISuggestionList &suggestions) const;
@@ -105,11 +124,18 @@ private:
   bool m_isSourceMode[MaxRows]{};
   std::string m_fieldNames[MaxRows];
   std::string m_appliedTexts[MaxRows];
+  std::string m_inspectedNames[MaxRows];
+  bool m_isInspectedBindable[MaxRows]{};
+  bool m_isInspectedReference[MaxRows]{};
   std::string_view m_valueChoices[MaxRows][MaxValueChoices]{};
   int m_valueChoiceCounts[MaxRows]{};
+  int m_inspectedFieldCount = 0;
+  int m_rowFields[MaxRows]{};
+  int m_rowEntries[MaxRows]{};
+  int m_listCapacities[MaxRows]{};
+  bool m_isListCollapsed[MaxRows]{};
   std::string m_sourceChoices[MaxSourceChoices];
   int m_sourceChoiceCount = 0;
-  bool m_isReferenceRow[MaxRows]{};
   std::string m_referenceChoices[MaxReferenceChoices];
   int m_referenceChoiceCount = 0;
   int m_rowCount = 0;

@@ -34,6 +34,7 @@ public:
   const std::string &GetName(int index) const;
   bool IsBindable(int index) const;
   bool IsReference(int index) const;
+  int GetListCapacity(int index) const;
   int GetEnumValueCount(int index) const;
   std::string_view GetEnumValue(int index, int value) const;
 
@@ -44,13 +45,9 @@ protected:
   FieldVisitor *BeginObject(std::string_view name, int &,
                             const std::string_view *, int) override;
   void EndObject() override {}
-  void EnumListField(std::string_view name, bool *, const std::string_view *,
-                     int) override {
-    Add(name);
-  }
-  void TimeListField(std::string_view name, sf::Time *, int) override {
-    Add(name);
-  }
+  void EnumListField(std::string_view name, bool *,
+                     const std::string_view *names, int count) override;
+  void TimeListField(std::string_view name, sf::Time *, int capacity) override;
   bool ComponentField(std::string_view name, bool (*)(const Component &),
                       Handle<Component> &) override;
   void AssetField(std::string_view name, std::uint64_t &,
@@ -69,6 +66,7 @@ private:
   std::string m_names[MaxFields];
   bool m_isBindable[MaxFields]{};
   bool m_isReference[MaxFields]{};
+  int m_listCapacities[MaxFields]{};
   std::string_view m_enumValues[MaxFields][MaxEnumValues]{};
   int m_enumValueCounts[MaxFields]{};
   int m_count = 0;
