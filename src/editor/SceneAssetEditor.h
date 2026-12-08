@@ -47,6 +47,7 @@ public:
   bool RemoveSelectedEntity();
   bool AddComponentToSelected(std::string_view type);
   bool RemoveSelectedComponent();
+  bool ConvertSelectedToAsset(std::string_view name);
   bool CopySelectedEntity();
   bool PasteEntity();
   bool DuplicateSelectedEntity();
@@ -72,9 +73,10 @@ private:
     Duplicate,
     Rename,
     Remove,
-    RemoveComponent
+    RemoveComponent,
+    ConvertToAsset
   };
-  static constexpr int MaxContextActions = 6;
+  static constexpr int MaxContextActions = 7;
 
   template <typename T> Handle<T> FindPart(std::string_view name);
   void AddContextAction(UIContextMenu &menu, std::string_view label,
