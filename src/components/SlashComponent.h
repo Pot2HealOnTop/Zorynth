@@ -39,6 +39,7 @@ public:
   void SetDamage(std::unique_ptr<Damage> damage) {
     m_damage = std::move(damage);
   }
+  Damage *GetDamage() { return m_damage.get(); }
 
   void SetCooldown(sf::Time cooldown);
   sf::Time GetCooldown() const { return m_cooldown; }
