@@ -108,10 +108,19 @@ bool zorynth::UISuggestionList::IsOpenFor(const UITextField &field) const {
   return m_field.IsValid() && &m_field.Get() == &field;
 }
 
+bool zorynth::UISuggestionList::ConsumePick(const UITextField &field) {
+  if (!m_pickedField.IsValid() || &m_pickedField.Get() != &field) {
+    return false;
+  }
+  m_pickedField.Reset();
+  return true;
+}
+
 void zorynth::UISuggestionList::OnButtonPressed(UIButton &button) {
   for (int index = 0; index < m_count; index++) {
     if (&m_buttons[index].Get() == &button && m_field.IsValid()) {
       m_field.Get().SetString(m_suggestions[index]);
+      m_pickedField = m_field;
       Close();
       return;
     }

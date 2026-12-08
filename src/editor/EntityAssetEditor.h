@@ -54,6 +54,7 @@ private:
   void ListAssets(AssetManager &assets);
   bool ListAsset(std::string_view path, AssetManager &assets);
   void ShowStatus(std::string_view message);
+  void SuggestComponentTypes();
   void BuildTree();
   void AddComponentNodes(Handle<UITreeNode> rootNode, YamlNode root,
                          std::string_view key, std::string_view labelSuffix);

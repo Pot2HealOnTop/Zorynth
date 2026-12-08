@@ -35,6 +35,7 @@ public:
   void AddSuggestion(std::string_view text);
   void Close();
   bool IsOpenFor(const UITextField &field) const;
+  bool ConsumePick(const UITextField &field);
   int GetSuggestionCount() const { return m_count; }
   int GetShownCount() const { return m_shownCount; }
 
@@ -51,6 +52,7 @@ private:
 
   Handle<UIScrollView> m_list;
   Handle<UITextField> m_field;
+  Handle<UITextField> m_pickedField;
   Handle<UIButton> m_buttons[MaxSuggestions]{};
   std::string m_suggestions[MaxSuggestions];
   int m_count = 0;
