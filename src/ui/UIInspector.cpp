@@ -812,6 +812,9 @@ zorynth::UIInspector::FindStructure(int field) const {
   if (!value.IsValid()) {
     return Structure::None;
   }
+  if (m_isInspectedCommand[field] && value.Find(CommandKey).IsValid()) {
+    return Structure::Command;
+  }
   if (m_isInspectedBindable[field] && value.Find(SourceKey).IsValid()) {
     return Structure::Binding;
   }
@@ -830,6 +833,15 @@ int zorynth::UIInspector::CountStructureParts(int field) const {
   switch (FindStructure(field)) {
   case Structure::Binding:
     return BindingPartCount;
+  case Structure::Command: {
+    const YamlNode value = FindStructureValue(field);
+    const UICommand *command = FindCommand(value);
+    const YamlNode params = FindParams(value);
+    if (command != nullptr) {
+      return 1 + command->GetParamCount();
+    }
+    return 1 + (params.IsValid() ? params.GetCount() : 0);
+  }
   case Structure::None:
     break;
   }
@@ -837,8 +849,14 @@ int zorynth::UIInspector::CountStructureParts(int field) const {
 }
 
 std::string zorynth::UIInspector::FormatPartLabel(int field, int part) const {
-  if (FindStructure(field) == Structure::Binding) {
+  switch (FindStructure(field)) {
+  case Structure::Binding:
     return std::string(part == SourcePart ? SourceKey : FilterKey);
+  case Structure::Command:
+    return part == 0 ? std::string(CommandKey)
+                     : std::string(ParamLabelPrefix) + std::to_string(part);
+  case Structure::None:
+    break;
   }
   return {};
 }
@@ -846,8 +864,20 @@ std::string zorynth::UIInspector::FormatPartLabel(int field, int part) const {
 zorynth::YamlNode zorynth::UIInspector::FindPartNode(int field,
                                                      int part) const {
   const YamlNode value = FindStructureValue(field);
-  if (FindStructure(field) == Structure::Binding) {
+  switch (FindStructure(field)) {
+  case Structure::Binding:
     return value.Find(part == SourcePart ? SourceKey : FilterKey);
+  case Structure::Command: {
+    if (part == 0) {
+      return value.Find(CommandKey);
+    }
+    const YamlNode params = FindParams(value);
+    return params.IsValid() && part - 1 < params.GetCount()
+               ? params.GetItem(part - 1)
+               : YamlNode{};
+  }
+  case Structure::None:
+    break;
   }
   return {};
 }
@@ -868,6 +898,8 @@ bool zorynth::UIInspector::ApplyPart(int field, int part,
   switch (FindStructure(field)) {
   case Structure::Binding:
     return ApplyBindingPart(value, part, trimmed);
+  case Structure::Command:
+    return ApplyCommandPart(value, part, trimmed);
   case Structure::None:
     break;
   }
@@ -896,7 +928,12 @@ bool zorynth::UIInspector::ApplyBindingPart(YamlNode value, int part,
 
 void zorynth::UIInspector::SuggestPart(int field, int part,
                                        UISuggestionList &suggestions) const {
-  if (FindStructure(field) != Structure::Binding) {
+  const Structure structure = FindStructure(field);
+  if (structure == Structure::Command) {
+    SuggestCommandPart(FindStructureValue(field), part, suggestions);
+    return;
+  }
+  if (structure != Structure::Binding) {
     return;
   }
   if (part == SourcePart) {
@@ -904,4 +941,92 @@ void zorynth::UIInspector::SuggestPart(int field, int part,
     return;
   }
   SuggestFilters(suggestions, {});
+}
+
+bool zorynth::UIInspector::ApplyCommandPart(YamlNode value, int part,
+                                            std::string_view text) {
+  if (part == 0) {
+    const UICommand *command = UICommand::Find(text);
+    if (command == nullptr) {
+      return false;
+    }
+    if (FindCommand(value) != command && value.Find(ParamsKey).IsValid()) {
+      m_document->RemoveKey(value, ParamsKey);
+    }
+    m_document->SetScalarValue(value, CommandKey, text);
+    ResizeCommandParams(value, *command);
+    return true;
+  }
+  YamlNode params = FindParams(value);
+  if (!params.IsValid()) {
+    if (value.Find(ParamsKey).IsValid()) {
+      return false;
+    }
+    params = m_document->AddSequence(value, ParamsKey);
+  }
+  while (params.GetCount() < part) {
+    m_document->AppendScalar(params, "");
+  }
+  return m_document->SetItemFromText(params, part - 1, text);
+}
+
+void zorynth::UIInspector::ResizeCommandParams(YamlNode value,
+                                               const UICommand &command) {
+  const int count = command.GetParamCount();
+  if (value.Find(ParamsKey).IsValid() && !FindParams(value).IsValid()) {
+    m_document->RemoveKey(value, ParamsKey);
+  }
+  if (count == 0) {
+    if (value.Find(ParamsKey).IsValid()) {
+      m_document->RemoveKey(value, ParamsKey);
+    }
+    return;
+  }
+  YamlNode params = FindParams(value);
+  if (!params.IsValid()) {
+    params = m_document->AddSequence(value, ParamsKey);
+  }
+  while (params.GetCount() > count) {
+    m_document->RemoveItem(params, params.GetCount() - 1);
+  }
+  while (params.GetCount() < count) {
+    const int index = params.GetCount();
+    m_document->AppendScalar(params, "");
+    m_document->SetItemFromText(params, index,
+                                command.FormatParamTemplate(index));
+  }
+}
+
+const zorynth::UICommand *zorynth::UIInspector::FindCommand(YamlNode value) {
+  const YamlNode name = value.Find(CommandKey);
+  return name.IsValid() && name.IsScalar() ? UICommand::Find(name.GetScalar())
+                                           : nullptr;
+}
+
+zorynth::YamlNode zorynth::UIInspector::FindParams(YamlNode value) {
+  const YamlNode params = value.Find(ParamsKey);
+  return params.IsValid() && params.IsSequence() ? params : YamlNode{};
+}
+
+void zorynth::UIInspector::SuggestCommandPart(
+    YamlNode value, int part, UISuggestionList &suggestions) const {
+  if (part == 0) {
+    for (int index = 0; index < UICommand::GetCount(); index++) {
+      suggestions.AddSuggestion(UICommand::Get(index).GetName());
+    }
+    return;
+  }
+  const UICommand *command = FindCommand(value);
+  if (command == nullptr || part > command->GetParamCount()) {
+    return;
+  }
+  suggestions.AddSuggestion(command->FormatParamTemplate(part - 1));
+  const UICommandParamKind kind = command->GetParam(part - 1).Kind;
+  if (kind != UICommandParamKind::Read && kind != UICommandParamKind::Write) {
+    return;
+  }
+  for (int index = 0; index < m_sourceChoiceCount; index++) {
+    suggestions.AddSuggestion("{" + std::string(SourceKey) + ": " +
+                              m_sourceChoices[index] + "}");
+  }
 }
