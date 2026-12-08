@@ -5,6 +5,7 @@
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
 #include <cstddef>
+#include <string>
 #include <string_view>
 
 namespace zorynth {
@@ -15,11 +16,13 @@ class UITreeView;
 class UITreeNode : public UIElement, public IUIButtonListener {
 public:
   static constexpr std::size_t FirstChildNodeIndex = 2;
+  static constexpr std::string_view PathSeparator = "/";
 
   Handle<UITreeNode> AddNode(std::string_view label);
 
   void SetLabel(std::string_view label);
   std::string_view GetLabel() const;
+  std::string GetPath() const;
 
   void SetExpanded(bool isExpanded);
   bool IsExpanded() const { return m_isExpanded; }
