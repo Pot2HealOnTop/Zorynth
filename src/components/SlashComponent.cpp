@@ -56,7 +56,7 @@ void zorynth::SlashComponent::Update(const GameContext &context) {
   }
   if (m_isSlashing) {
     m_slashElapsed += context.ElapsedTime;
-    if (m_slashElapsed >= m_duration) {
+    if (m_slashElapsed >= GetCurrentDuration()) {
       Finish();
       return;
     }
@@ -102,6 +102,8 @@ bool zorynth::SlashComponent::Trigger() {
 
 void zorynth::SlashComponent::CleanUp(const GameContext &) {
   m_isSlashing = false;
+  m_isFinisher = false;
+  m_comboCount = 0;
   m_hitTargetCount = 0;
 }
 
@@ -136,7 +138,35 @@ void zorynth::SlashComponent::SetMargin(sf::Angle margin) {
 }
 
 sf::Angle zorynth::SlashComponent::GetSweptArc() const {
-  return m_isSlashing ? m_arc * (m_slashElapsed / m_duration) : m_arc;
+  if (!m_isSlashing) {
+    return m_isFinisher ? sf::Angle::Zero : m_arc;
+  }
+  const sf::Time duration = GetCurrentDuration();
+  const float progress =
+      m_slashElapsed < duration ? m_slashElapsed / duration : 1.f;
+  if (!m_isFinisher) {
+    return m_arc * progress;
+  }
+  return progress < 0.5f ? m_arc * (progress * 2.f)
+                         : m_arc * (2.f - progress * 2.f);
+}
+
+void zorynth::SlashComponent::SetComboLength(int comboLength) {
+  if (comboLength < 0) {
+    Fatal("SlashComponent::SetComboLength: negative combo length");
+  }
+  m_comboLength = comboLength;
+}
+
+sf::Time zorynth::SlashComponent::GetCurrentDuration() const {
+  return m_isFinisher ? m_duration * 2.f : m_duration;
+}
+
+zorynth::Damage *zorynth::SlashComponent::GetCurrentDamage() {
+  if (m_isFinisher && m_finisherDamage) {
+    return m_finisherDamage.get();
+  }
+  return m_damage.get();
 }
 
 void zorynth::SlashComponent::Start(sf::Angle startAngle, sf::Angle arc) {
@@ -145,6 +175,8 @@ void zorynth::SlashComponent::Start(sf::Angle startAngle, sf::Angle arc) {
   m_cooldownElapsed = sf::Time::Zero;
   m_startAngle = startAngle;
   m_arc = arc;
+  m_comboCount++;
+  m_isFinisher = m_comboLength > 0 && m_comboCount % m_comboLength == 0;
   if (m_orbit.IsValid()) {
     m_orbit.Get().SetPaused(true);
     m_orbit.Get().SetAngle(m_startAngle);
@@ -157,7 +189,7 @@ void zorynth::SlashComponent::Finish() {
   m_isSlashing = false;
   DamageCollectedTargets();
   if (m_orbit.IsValid()) {
-    m_orbit.Get().SetAngle(m_startAngle + m_arc);
+    m_orbit.Get().SetAngle(m_startAngle + GetSweptArc());
     m_orbit.Get().SetPaused(false);
   }
   SetVisualVisible(false);
@@ -188,14 +220,15 @@ void zorynth::SlashComponent::CollectTargetsInArc() {
 void zorynth::SlashComponent::DamageCollectedTargets() {
   const int hitTargetCount = m_hitTargetCount;
   m_hitTargetCount = 0;
-  if (!m_damage) {
+  Damage *damage = GetCurrentDamage();
+  if (damage == nullptr) {
     return;
   }
   for (int index = 0; index < hitTargetCount; index++) {
     const Handle<Entity> entity = m_hitTargets[index];
     if (entity.IsValid()) {
-      m_damage->Apply(entity.Get().GetComponent<HealthComponent>(),
-                      m_hitDirections[index]);
+      damage->Apply(entity.Get().GetComponent<HealthComponent>(),
+                    m_hitDirections[index]);
     }
   }
 }
@@ -218,6 +251,10 @@ void zorynth::SlashComponent::Describe(FieldVisitor &visitor) {
   visitor.Field("visual", visual);
   SetVisual(visual);
   visitor.Field("damage", m_damage);
+  visitor.Field("finisher_damage", m_finisherDamage);
+  int comboLength = m_comboLength;
+  visitor.Field("combo_length", comboLength);
+  SetComboLength(comboLength);
   sf::Time cooldown = m_cooldown;
   visitor.Field("cooldown", cooldown);
   SetCooldown(cooldown);

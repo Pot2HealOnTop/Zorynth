@@ -61,7 +61,13 @@ public:
   sf::Angle GetArc() const { return m_arc; }
   sf::Angle GetSweptArc() const override;
 
+  void SetComboLength(int comboLength);
+  int GetComboLength() const { return m_comboLength; }
+  bool IsFinisher() const { return m_isFinisher; }
+
 private:
+  sf::Time GetCurrentDuration() const;
+  Damage *GetCurrentDamage();
   void Start(sf::Angle startAngle, sf::Angle arc);
   void Finish();
   void CollectTargetsInArc();
@@ -72,6 +78,10 @@ private:
   Handle<OrbitComponent> m_orbit;
   Handle<SpriteComponent> m_visual;
   std::unique_ptr<Damage> m_damage;
+  std::unique_ptr<Damage> m_finisherDamage;
+  int m_comboLength = 0;
+  int m_comboCount = 0;
+  bool m_isFinisher = false;
   sf::Time m_cooldown = sf::seconds(1.f);
   sf::Time m_duration = sf::seconds(0.2f);
   sf::Angle m_minArc = sf::degrees(90.f);
