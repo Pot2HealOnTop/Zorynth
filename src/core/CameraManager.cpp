@@ -4,8 +4,8 @@
 #include <cmath>
 
 namespace {
-constexpr float ShakeFrequencyX = 63.f;
-constexpr float ShakeFrequencyY = 51.f;
+constexpr float KickFrequency = 10.f;
+constexpr float ShakeFrequencyRatioY = 0.8f;
 } // namespace
 
 void zorynth::CameraManager::Register(Handle<VirtualPoseComponent> virtualPose) {
@@ -50,36 +50,42 @@ void zorynth::CameraManager::Update(sf::Time elapsed) {
   }
 
   CameraPose pose = ResolveBlendedPose(elapsed);
-  ApplyKick(pose, elapsed);
+  ApplyShake(pose, elapsed);
   m_camera.SetPose(pose);
 }
 
 void zorynth::CameraManager::Kick(float zoom, float shake, sf::Time duration) {
-  if (zoom < 0.f || shake < 0.f || duration <= sf::Time::Zero) {
-    Fatal("CameraManager::Kick: zoom, shake and duration must be positive");
+  Shake(CameraShake{zoom, shake, KickFrequency, duration});
+}
+
+void zorynth::CameraManager::Shake(const CameraShake &shake) {
+  if (shake.Zoom < 0.f || shake.Amplitude < 0.f || shake.Frequency < 0.f ||
+      shake.Duration <= sf::Time::Zero) {
+    Fatal("CameraManager::Shake: zoom, amplitude, frequency and duration must "
+          "be positive");
   }
-  const bool isStronger =
-      !IsKicking() || zoom + shake >= m_kickZoom + m_kickShake;
+  const bool isStronger = !IsShaking() || shake.Zoom + shake.Amplitude >=
+                                              m_shake.Zoom + m_shake.Amplitude;
   if (!isStronger) {
     return;
   }
-  m_kickZoom = zoom;
-  m_kickShake = shake;
-  m_kickElapsed = sf::Time::Zero;
-  m_kickDuration = duration;
+  m_shake = shake;
+  m_shakeElapsed = sf::Time::Zero;
 }
 
-void zorynth::CameraManager::ApplyKick(CameraPose &pose, sf::Time elapsed) {
-  if (!IsKicking()) {
+void zorynth::CameraManager::ApplyShake(CameraPose &pose, sf::Time elapsed) {
+  if (!IsShaking()) {
     return;
   }
-  m_kickElapsed += elapsed;
-  const float fade = 1.f - std::fmin(1.f, m_kickElapsed / m_kickDuration);
-  const float seconds = m_kickElapsed.asSeconds();
-  pose.Zoom *= 1.f + m_kickZoom * fade;
-  pose.Position += sf::Vector2f(std::sin(seconds * ShakeFrequencyX),
-                                std::cos(seconds * ShakeFrequencyY)) *
-                   (m_kickShake * fade);
+  m_shakeElapsed += elapsed;
+  const float fade = 1.f - std::fmin(1.f, m_shakeElapsed / m_shake.Duration);
+  const sf::Angle phase =
+      sf::degrees(360.f) * m_shake.Frequency * m_shakeElapsed.asSeconds();
+  const sf::Angle phaseY = phase * ShakeFrequencyRatioY;
+  pose.Zoom *= 1.f + m_shake.Zoom * fade;
+  pose.Position +=
+      sf::Vector2f(std::sin(phase.asRadians()), std::cos(phaseY.asRadians())) *
+      (m_shake.Amplitude * fade);
 }
 
 zorynth::CameraPose
