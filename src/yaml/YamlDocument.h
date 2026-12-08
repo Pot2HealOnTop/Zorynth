@@ -18,6 +18,7 @@ public:
 
   void Load(std::string_view path);
   bool TryLoad(std::string_view path);
+  bool TryLoadText(std::string_view text);
   const std::string &GetError() const { return m_error; }
 
   bool IsLoaded() const { return m_isLoaded; }
@@ -37,6 +38,7 @@ public:
   void Save(std::string_view path);
   bool TrySave(std::string_view path);
 
+  std::string Format() const;
   std::string FormatInline(YamlNode node) const;
   bool SetValueFromText(YamlNode mapping, std::string_view key,
                         std::string_view text);
