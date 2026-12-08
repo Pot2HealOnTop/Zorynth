@@ -801,15 +801,16 @@ void zorynth::UIAssetEditor::OnContextAction(int action) {
 
 bool zorynth::UIAssetEditor::OnContextClick(UIElement &target,
                                             sf::Vector2f point) {
-  const int index = FindTreeNodeOf(target);
+  const Handle<UITreeNode> node = m_tree.Get().FindNodeOf(target);
+  const Handle<UIContextMenu> menu = UIContextMenu::FindFrom(*this);
+  if (!node.IsValid() || !menu.IsValid()) {
+    return false;
+  }
+  m_tree.Get().Select(node);
+  const int index = FindSelectedNodeIndex();
   if (index < 0 || !IsElementNode(index)) {
     return false;
   }
-  const Handle<UIContextMenu> menu = UIContextMenu::FindFrom(*this);
-  if (!menu.IsValid()) {
-    return false;
-  }
-  m_tree.Get().Select(m_treeNodes[index]);
   m_contextActionCount = 0;
   menu.Get().Open(point, HandleOf<ZObject>(*this));
   AddContextAction(menu.Get(), "Copier", ContextAction::Copy);
@@ -822,21 +823,6 @@ bool zorynth::UIAssetEditor::OnContextClick(UIElement &target,
     AddContextAction(menu.Get(), "Supprimer", ContextAction::Remove);
   }
   return true;
-}
-
-int zorynth::UIAssetEditor::FindTreeNodeOf(const UIElement &element) const {
-  const UIElement *current = &element;
-  while (current != nullptr) {
-    for (int index = 0; index < m_treeNodeCount; index++) {
-      if (m_treeNodes[index].IsValid() &&
-          &m_treeNodes[index].Get() == current) {
-        return index;
-      }
-    }
-    const Handle<const UIElement> parent = current->GetParent();
-    current = parent.IsValid() ? &parent.Get() : nullptr;
-  }
-  return -1;
 }
 
 void zorynth::UIAssetEditor::AddContextAction(UIContextMenu &menu,

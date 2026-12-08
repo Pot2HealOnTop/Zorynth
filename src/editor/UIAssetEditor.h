@@ -64,7 +64,6 @@ private:
   enum class ContextAction { Copy, PasteAsChild, Duplicate, Rename, Remove };
   static constexpr int MaxContextActions = 5;
 
-  int FindTreeNodeOf(const UIElement &element) const;
   void AddContextAction(UIContextMenu &menu, std::string_view label,
                         ContextAction action);
   bool InsertElement(int parentIndex, std::string_view baseId,

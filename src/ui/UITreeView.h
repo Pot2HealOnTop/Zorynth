@@ -29,6 +29,7 @@ public:
 
   void Select(Handle<UITreeNode> node);
   Handle<UITreeNode> GetSelected() const { return m_selected; }
+  Handle<UITreeNode> FindNodeOf(UIElement &element) const;
 
   void SetFont(const AssetHandle<FontAsset> &font) { m_font = font; }
   const AssetHandle<FontAsset> &GetFont() const { return m_font; }

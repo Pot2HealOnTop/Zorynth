@@ -17,15 +17,16 @@ std::string zorynth::ReadClipboard() {
   return std::string(text.begin(), text.end());
 }
 
-std::string zorynth::FindFreeKey(YamlNode mapping, std::string_view base) {
+std::string zorynth::FormatCopyKey(std::string_view base, int number) {
   const std::string copy = std::string(base) + std::string(CopySuffix);
-  if (!mapping.IsValid() || !mapping.Find(copy).IsValid()) {
-    return copy;
-  }
-  for (int number = 2; number < MaxCopyNumber; number++) {
-    const std::string numbered = copy + "_" + std::to_string(number);
-    if (!mapping.Find(numbered).IsValid()) {
-      return numbered;
+  return number <= 1 ? copy : copy + "_" + std::to_string(number);
+}
+
+std::string zorynth::FindFreeKey(YamlNode mapping, std::string_view base) {
+  for (int number = 1; number < MaxCopyNumber; number++) {
+    const std::string key = FormatCopyKey(base, number);
+    if (!mapping.IsValid() || !mapping.Find(key).IsValid()) {
+      return key;
     }
   }
   Fatal("FindFreeKey: no free key for '" + std::string(base) + "'");
