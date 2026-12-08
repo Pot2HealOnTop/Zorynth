@@ -9,6 +9,7 @@
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
 #include "ui/UIInspector.h"
+#include "ui/UISplitter.h"
 #include "ui/UISuggestionList.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
@@ -213,9 +214,21 @@ void zorynth::DataSourceEditor::OnInitialize(const GameContext &context) {
   m_assets = &context.Assets;
   m_title.Get().SetString(NoSourceTitle);
   ListSources();
+  SetupSplitLayout();
+}
+
+void zorynth::DataSourceEditor::SetupSplitLayout() {
+  m_splitLayout.SetSplitters(FindPart<UISplitter>("sidebar_splitter"), {}, {});
+  m_splitLayout.AddPart(FindPart<UIElement>("sidebar"),
+                        EditorSplitLayout::Role::Sidebar);
+  m_splitLayout.AddPart(m_title, EditorSplitLayout::Role::BesideSidebar);
+  m_splitLayout.AddPart(m_status, EditorSplitLayout::Role::BesideSidebar);
+  m_splitLayout.AddPart(m_inspector, EditorSplitLayout::Role::BesideSidebar);
 }
 
 void zorynth::DataSourceEditor::OnUpdate(const GameContext &) {
+  m_splitLayout.Apply(GetRect().size.x,
+                      EditorSplitLayout::DefaultMinCenterWidth);
   m_sourceList.Get().Filter(m_search.Get().GetTypedString());
   RefreshModified();
   SuggestValueTypes();

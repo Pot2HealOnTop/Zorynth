@@ -4,6 +4,7 @@
 #include "core/Fatal.h"
 #include "core/Handle.h"
 #include "editor/EditorAssetList.h"
+#include "editor/EditorSplitLayout.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
@@ -57,6 +58,7 @@ private:
   void RefreshTypeNames();
   void RefreshModified();
   void ShowStatus(std::string_view message);
+  void SetupSplitLayout();
   void SuggestValueTypes();
 
   Handle<EditorAssetList> m_sourceList;
@@ -64,6 +66,7 @@ private:
   Handle<UIText> m_title;
   Handle<UIText> m_status;
   Handle<UIInspector> m_inspector;
+  EditorSplitLayout m_splitLayout;
   Handle<UIButton> m_saveButton;
   Handle<UITextField> m_newName;
   Handle<UITextField> m_newType;
