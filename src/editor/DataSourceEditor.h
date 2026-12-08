@@ -4,6 +4,7 @@
 #include "core/Fatal.h"
 #include "core/Handle.h"
 #include "editor/EditorAssetList.h"
+#include "editor/EditorHistory.h"
 #include "editor/EditorSplitLayout.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
@@ -12,6 +13,9 @@
 #include <string_view>
 
 namespace zorynth {
+namespace action {
+class UI;
+}
 class UIInspector;
 class UIText;
 class UITextField;
@@ -40,6 +44,11 @@ protected:
   void OnUpdate(const GameContext &context) override;
 
 private:
+  void HandleShortcuts(const action::UI &actions);
+  void RecordHistory(const action::UI &actions);
+  bool UndoChange();
+  bool RedoChange();
+  void RestoreText(const std::string &text);
   template <typename T> Handle<T> FindPart(std::string_view name);
   void ListSources();
   void ListFileSources(const std::string &path);
@@ -82,6 +91,7 @@ private:
   int m_sourceCount = 0;
   int m_selected = -1;
   YamlDocument m_document;
+  EditorHistory m_history;
   std::string m_openedFile;
   bool m_isModified = false;
   int m_discardConfirmation = -1;

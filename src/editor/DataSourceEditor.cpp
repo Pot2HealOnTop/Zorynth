@@ -227,16 +227,74 @@ void zorynth::DataSourceEditor::SetupSplitLayout() {
   m_splitLayout.AddPart(m_inspector, EditorSplitLayout::Role::BesideSidebar);
 }
 
-void zorynth::DataSourceEditor::OnUpdate(const GameContext &context) {
-  if (IsVisibleInHierarchy() &&
-      context.Input.GetUIActionMap().Save.IsPressedThisFrame()) {
+void zorynth::DataSourceEditor::HandleShortcuts(const action::UI &actions) {
+  if (actions.Save.IsPressedThisFrame()) {
     Save();
+  }
+  if (HasDescendantCapturingKeyboard()) {
+    return;
+  }
+  if (actions.Undo.IsPressedThisFrame()) {
+    UndoChange();
+  }
+  if (actions.Redo.IsPressedThisFrame()) {
+    RedoChange();
+  }
+}
+
+void zorynth::DataSourceEditor::RecordHistory(const action::UI &actions) {
+  const bool isEditing =
+      actions.Click.GetValue() || HasDescendantCapturingKeyboard();
+  if (!m_openedFile.empty() && IsVisibleInHierarchy() && !isEditing) {
+    m_history.Record(m_document.Format());
+  }
+}
+
+bool zorynth::DataSourceEditor::UndoChange() {
+  std::string text;
+  if (!m_history.Undo(text)) {
+    ShowStatus("Rien à annuler");
+    return false;
+  }
+  RestoreText(text);
+  ShowStatus("Annulé, non sauvegardé");
+  return true;
+}
+
+bool zorynth::DataSourceEditor::RedoChange() {
+  std::string text;
+  if (!m_history.Redo(text)) {
+    ShowStatus("Rien à rétablir");
+    return false;
+  }
+  RestoreText(text);
+  ShowStatus("Rétabli, non sauvegardé");
+  return true;
+}
+
+void zorynth::DataSourceEditor::RestoreText(const std::string &text) {
+  m_inspector.Get().Clear();
+  if (!m_document.TryLoadText(text)) {
+    ShowStatus(m_document.GetError());
+    return;
+  }
+  if (m_selected >= 0) {
+    InspectSelected();
+  }
+  m_isModified = true;
+}
+
+void zorynth::DataSourceEditor::OnUpdate(const GameContext &context) {
+  const action::UI &actions = context.Input.GetUIActionMap();
+  if (IsVisibleInHierarchy()) {
+    HandleShortcuts(actions);
   }
   m_splitLayout.Apply(GetRect().size.x,
                       EditorSplitLayout::DefaultMinCenterWidth);
   m_sourceList.Get().Filter(m_search.Get().GetTypedString());
   RefreshModified();
   SuggestValueTypes();
+  RecordHistory(actions);
 }
 
 template <typename T>
@@ -395,6 +453,9 @@ bool zorynth::DataSourceEditor::OpenFile(const std::string &path) {
     m_openedFile.clear();
     ShowStatus(m_document.GetError());
     return false;
+  }
+  if (path != m_openedFile) {
+    m_history.Reset(m_document.Format());
   }
   m_openedFile = path;
   m_inspector.Get().ConsumeChange();
