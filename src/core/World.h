@@ -60,6 +60,7 @@ public:
 private:
   void FlushDestroy(GameContext &context);
   void FlushSpawn(GameContext &context);
+  bool ReturnToPool(Handle<Entity> entity, GameContext &context);
 
   AssetManager &m_assets;
   ZObjectRegistry m_registry{};

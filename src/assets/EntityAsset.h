@@ -28,6 +28,7 @@ public:
 
   void AddLayersTo(ComponentLayers &layers) const;
   Handle<Entity> Spawn(World &world, AssetManager &assets) const;
+  void ApplyTo(Handle<Entity> entity, AssetManager &assets) const;
 
 private:
   static void CheckLevel(YamlNode root);
