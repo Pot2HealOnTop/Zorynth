@@ -6,6 +6,7 @@
 #include "core/Handle.h"
 #include "editor/EditorSplitLayout.h"
 #include "ui/IUIButtonListener.h"
+#include "ui/IUIContextMenuListener.h"
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
 #include "yaml/YamlNode.h"
@@ -21,6 +22,7 @@ class AssetManager;
 class EditorAssetList;
 class EditorComponentDescriber;
 class EntityAsset;
+class UIContextMenu;
 class UIInspector;
 class UIText;
 class UITextField;
@@ -30,6 +32,7 @@ class UIWorldView;
 
 class SceneAssetEditor : public UIElement,
                          public IUIButtonListener,
+                         public IUIContextMenuListener,
                          public FatalListener {
 public:
   static constexpr int MaxTreeNodes = SceneAsset::MaxEntities;
@@ -42,6 +45,10 @@ public:
   bool AddEntity(std::string_view id, std::string_view assetPath);
   bool AddFolder(std::string_view id);
   bool RemoveSelectedEntity();
+  bool CopySelectedEntity();
+  bool PasteEntity();
+  bool DuplicateSelectedEntity();
+  bool RenameSelectedEntity(std::string_view id);
   bool Save();
   bool IsOpen() const { return !m_openedPath.empty(); }
   bool IsModified() const { return m_isModified; }
@@ -49,13 +56,23 @@ public:
 
   void OnButtonPressed(UIButton &button) override;
   void OnFatal() override;
+  void OnContextAction(int action) override;
 
 protected:
   void OnInitialize(const GameContext &context) override;
   void OnUpdate(const GameContext &context) override;
+  bool OnContextClick(UIElement &target, sf::Vector2f point) override;
 
 private:
+  enum class ContextAction { Copy, Paste, Duplicate, Rename, Remove };
+  static constexpr int MaxContextActions = 5;
+
   template <typename T> Handle<T> FindPart(std::string_view name);
+  void AddContextAction(UIContextMenu &menu, std::string_view label,
+                        ContextAction action);
+  bool InsertEntity(YamlNode group, std::string_view baseId,
+                    const std::string &text);
+  std::string FindFreeEntityId(std::string_view base) const;
   void ListAssets(AssetManager &assets);
   bool ListAsset(std::string_view path, AssetManager &assets);
   void ShowStatus(std::string_view message);
@@ -114,6 +131,10 @@ private:
   YamlNode m_listedDescription;
   std::unique_ptr<EditorComponentDescriber> m_describer;
   Handle<UITextField> m_entityId;
+  ContextAction m_contextActions[MaxContextActions]{};
+  int m_contextActionCount = 0;
+  std::string m_copiedId;
+  std::string m_copiedText;
   Handle<UITextField> m_entityAsset;
   Handle<UIButton> m_addEntityButton;
   Handle<UIButton> m_addFolderButton;

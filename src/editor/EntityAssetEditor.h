@@ -5,6 +5,7 @@
 #include "core/Handle.h"
 #include "editor/EditorSplitLayout.h"
 #include "ui/IUIButtonListener.h"
+#include "ui/IUIContextMenuListener.h"
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
 #include "yaml/YamlNode.h"
@@ -16,6 +17,7 @@ namespace zorynth {
 class AssetManager;
 class EditorAssetList;
 class EditorComponentDescriber;
+class UIContextMenu;
 class UIInspector;
 class UIText;
 class UITextField;
@@ -26,6 +28,7 @@ struct ComponentType;
 
 class EntityAssetEditor : public UIElement,
                           public IUIButtonListener,
+                          public IUIContextMenuListener,
                           public FatalListener {
 public:
   static constexpr int MaxTreeNodes = static_cast<int>(MaxChildren);
@@ -38,6 +41,8 @@ public:
   bool CreateEntity(std::string_view name);
   bool AddComponent(std::string_view type);
   bool RemoveSelectedComponent();
+  bool CopySelectedComponent();
+  bool PasteComponentValues();
   bool IsModified() const { return m_isModified; }
   bool IsOpen() const { return !m_openedPath.empty(); }
   std::string_view GetOpenedPath() const { return m_openedPath; }
@@ -45,10 +50,12 @@ public:
 
   void OnButtonPressed(UIButton &button) override;
   void OnFatal() override;
+  void OnContextAction(int action) override;
 
 protected:
   void OnInitialize(const GameContext &context) override;
   void OnUpdate(const GameContext &context) override;
+  bool OnContextClick(UIElement &target, sf::Vector2f point) override;
 
 private:
   template <typename T> Handle<T> FindPart(std::string_view name);

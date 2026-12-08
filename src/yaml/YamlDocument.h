@@ -31,6 +31,8 @@ public:
   YamlNode AddSequence(YamlNode mapping, std::string_view key);
   YamlNode AppendScalar(YamlNode sequence, std::string_view value);
   void RemoveKey(YamlNode mapping, std::string_view key);
+  void RenameKey(YamlNode mapping, std::string_view key,
+                 std::string_view newKey);
   void RemoveItem(YamlNode sequence, int index);
   void Save(std::string_view path);
   bool TrySave(std::string_view path);

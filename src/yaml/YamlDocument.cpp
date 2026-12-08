@@ -313,6 +313,20 @@ zorynth::YamlNode zorynth::YamlDocument::AppendScalar(YamlNode sequence,
   return {*this, scalar};
 }
 
+void zorynth::YamlDocument::RenameKey(YamlNode mapping, std::string_view key,
+                                      std::string_view newKey) {
+  GetEditableNode(mapping, YAML_MAPPING_NODE);
+  const int index = FindPair(mapping, key);
+  if (index < 0) {
+    Fatal("YamlDocument::RenameKey: unknown key '" + std::string(key) + "'");
+  }
+  if (FindPair(mapping, newKey) >= 0) {
+    Fatal("YamlDocument::RenameKey: key '" + std::string(newKey) +
+          "' already exists");
+  }
+  SetScalar(mapping.GetKey(index), newKey);
+}
+
 void zorynth::YamlDocument::RemoveKey(YamlNode mapping, std::string_view key) {
   yaml_node_t &node = GetEditableNode(mapping, YAML_MAPPING_NODE);
   const int index = FindPair(mapping, key);

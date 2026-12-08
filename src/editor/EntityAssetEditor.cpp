@@ -9,10 +9,12 @@
 #include "core/FieldNameCollector.h"
 #include "core/GameContext.h"
 #include "editor/EditorAssetList.h"
+#include "editor/EditorClipboard.h"
 #include "editor/EditorComponentDescriber.h"
 #include "editor/EditorFiles.h"
 #include "generated/AssetCatalog.h"
 #include "ui/UIButton.h"
+#include "ui/UIContextMenu.h"
 #include "ui/UIElementType.h"
 #include "ui/UIInspector.h"
 #include "ui/UISplitter.h"
@@ -29,6 +31,7 @@
 #include <system_error>
 
 namespace {
+enum ContextAction { CopyAction, PasteAction, RemoveAction };
 REGISTER_UI_ELEMENT(EntityAssetEditor);
 
 constexpr std::string_view NoAssetTitle = "Aucune entity ouverte";
@@ -476,6 +479,69 @@ bool zorynth::EntityAssetEditor::AddComponent(std::string_view type) {
     m_tree.Get().Select(m_treeNodes[index]);
   }
   ShowStatus("Ajouté, non sauvegardé : " + std::string(type));
+  return true;
+}
+
+bool zorynth::EntityAssetEditor::CopySelectedComponent() {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || !m_componentGroups[index].IsValid()) {
+    ShowStatus("Sélectionnez le component à copier dans l'arbre");
+    return false;
+  }
+  CopyToClipboard(m_document.FormatInline(m_componentFields[index]));
+  ShowStatus("Valeurs copiées : " + m_componentNames[index]);
+  return true;
+}
+
+bool zorynth::EntityAssetEditor::PasteComponentValues() {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || !m_componentGroups[index].IsValid()) {
+    ShowStatus("Sélectionnez le component qui reçoit les valeurs");
+    return false;
+  }
+  const std::string name = m_componentNames[index];
+  const std::string previous =
+      m_document.FormatInline(m_componentFields[index]);
+  const YamlNode group = m_componentGroups[index];
+  if (!m_document.SetValueFromText(group, name, ReadClipboard()) ||
+      !group.Find(name).IsMapping()) {
+    m_document.SetValueFromText(group, name, previous);
+    RebuildTree();
+    ShowStatus("Le presse-papiers ne contient pas des valeurs de component");
+    return false;
+  }
+  m_isModified = true;
+  RebuildTree();
+  ShowStatus("Valeurs collées, non sauvegardées : " + name);
+  return true;
+}
+
+void zorynth::EntityAssetEditor::OnContextAction(int action) {
+  if (action == CopyAction) {
+    CopySelectedComponent();
+  } else if (action == PasteAction) {
+    PasteComponentValues();
+  } else if (action == RemoveAction) {
+    RemoveSelectedComponent();
+  }
+}
+
+bool zorynth::EntityAssetEditor::OnContextClick(UIElement &target,
+                                                sf::Vector2f point) {
+  const Handle<UITreeNode> node = m_tree.Get().FindNodeOf(target);
+  const Handle<UIContextMenu> menu = UIContextMenu::FindFrom(*this);
+  if (!node.IsValid() || !menu.IsValid()) {
+    return false;
+  }
+  m_tree.Get().Select(node);
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || !m_componentGroups[index].IsValid()) {
+    return false;
+  }
+  menu.Get().Open(point, HandleOf<ZObject>(*this));
+  menu.Get().AddAction("Copier les valeurs");
+  menu.Get().AddAction("Coller les valeurs");
+  menu.Get().AddAction("Supprimer");
   return true;
 }
 
