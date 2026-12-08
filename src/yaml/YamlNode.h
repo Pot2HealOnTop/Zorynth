@@ -15,6 +15,7 @@ public:
   YamlNode() = default;
 
   bool IsValid() const { return m_document != nullptr; }
+  bool operator==(const YamlNode &) const = default;
   YamlNodeKind GetKind() const;
   bool IsScalar() const { return GetKind() == YamlNodeKind::Scalar; }
   bool IsSequence() const { return GetKind() == YamlNodeKind::Sequence; }

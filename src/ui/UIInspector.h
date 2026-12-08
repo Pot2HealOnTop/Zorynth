@@ -17,6 +17,7 @@ class FieldNameCollector;
 class UISourceList;
 class UISuggestionList;
 class UICommand;
+class DataSourceFilter;
 class UIButton;
 class UIText;
 class UITextField;
@@ -40,6 +41,7 @@ public:
   static constexpr std::string_view CommandKey = "command";
   static constexpr std::string_view ParamsKey = "params";
   static constexpr std::string_view ParamLabelPrefix = "param_";
+  static constexpr std::string_view SourcePlaceholder = "<source>";
   static constexpr std::string_view FilterSeparator = " | ";
   static constexpr std::string_view SourceModeLabel = "src";
   static constexpr std::string_view ValueModeLabel = "val";
@@ -82,7 +84,7 @@ protected:
   bool OnContextClick(UIElement &target, sf::Vector2f point) override;
 
 private:
-  enum class Structure { None, Binding, Command };
+  enum class Structure { None, Binding, Command, FilteredSource };
 
   void StartInspecting(YamlDocument &document, YamlNode mapping);
   void AddInspectedField(const std::string &name, bool isBindable);
@@ -103,7 +105,10 @@ private:
   bool ApplyBindingPart(YamlNode value, int part, std::string_view text);
   bool ApplyCommandPart(YamlNode value, int part, std::string_view text);
   void ResizeCommandParams(YamlNode value, const UICommand &command);
+  bool ApplyFilteredSourcePart(YamlNode value, int part, std::string_view text);
+  void ResizeFilterParams(YamlNode value, const DataSourceFilter &filter);
   static const UICommand *FindCommand(YamlNode value);
+  static const DataSourceFilter *FindFilter(YamlNode value);
   static YamlNode FindParams(YamlNode value);
   void SuggestPart(int field, int part, UISuggestionList &suggestions) const;
   void SuggestCommandPart(YamlNode value, int part,
@@ -160,6 +165,8 @@ private:
   UICommandList m_onChange;
   YamlDocument *m_document = nullptr;
   YamlNode m_mapping;
+  YamlNode m_lastInspectedMapping;
+  bool m_isReinspecting = false;
   YamlNode m_entriesParent;
   std::string m_entriesKey;
   Handle<UIElement> m_rows[MaxRows]{};
@@ -181,6 +188,7 @@ private:
   int m_rowEntries[MaxRows]{};
   int m_listCapacities[MaxRows]{};
   bool m_isCollapsed[MaxRows]{};
+  bool m_hasKeptFold[MaxRows]{};
   const std::string_view *m_partNames[MaxRows]{};
   int m_partCounts[MaxRows]{};
   Handle<UIButton> m_labelButtons[MaxRows]{};
