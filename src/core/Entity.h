@@ -72,6 +72,9 @@ public:
 
   bool IsValid() const;
   void Destroy();
+  void Sleep(const GameContext &context);
+  void Wake() { m_isSleeping = false; }
+  bool IsSleeping() const { return m_isSleeping; }
 
 private:
   friend class World;
@@ -115,6 +118,7 @@ private:
   Handle<Component> m_pendingRemove[MaxComponents]{};
   std::size_t m_pendingRemoveCount = 0;
   bool m_isPendingDestroy = false;
+  bool m_isSleeping = false;
 };
 } // namespace zorynth
 
