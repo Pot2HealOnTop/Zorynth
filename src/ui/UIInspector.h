@@ -62,7 +62,9 @@ protected:
   void OnCleanUp(const GameContext &context) override;
 
 private:
-  void StartInspecting(YamlDocument &document, YamlNode mapping, int rowCount);
+  void StartInspecting(YamlDocument &document, YamlNode mapping);
+  void AddInspectedField(const std::string &name, bool isBindable);
+  void BuildRows();
   void FinishInspecting(int rowCount);
   void CreateEntriesMapping();
   void AddRow();
@@ -71,7 +73,8 @@ private:
   bool ApplyText(int index, const std::string &text);
   bool ApplySource(int index, const std::string &text);
   void RefreshRowText(int index);
-  void SetValueChoices(int index, const FieldNameCollector &fields);
+  void SetValueChoices(int field, const FieldNameCollector &fields,
+                       int collectedIndex);
   void SuggestValueChoices();
   bool HasSourceValue(int index) const;
   void SuggestSources(UISuggestionList &suggestions) const;
@@ -105,11 +108,15 @@ private:
   bool m_isSourceMode[MaxRows]{};
   std::string m_fieldNames[MaxRows];
   std::string m_appliedTexts[MaxRows];
+  std::string m_inspectedNames[MaxRows];
+  bool m_isInspectedBindable[MaxRows]{};
+  bool m_isInspectedReference[MaxRows]{};
   std::string_view m_valueChoices[MaxRows][MaxValueChoices]{};
   int m_valueChoiceCounts[MaxRows]{};
+  int m_inspectedFieldCount = 0;
+  int m_rowFields[MaxRows]{};
   std::string m_sourceChoices[MaxSourceChoices];
   int m_sourceChoiceCount = 0;
-  bool m_isReferenceRow[MaxRows]{};
   std::string m_referenceChoices[MaxReferenceChoices];
   int m_referenceChoiceCount = 0;
   int m_rowCount = 0;
