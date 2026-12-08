@@ -26,6 +26,7 @@ components:
     min_arc: 90
     max_arc: 180
     margin: 20
+  SlowMotionWhileSlashingComponent: {slash: self, scale: 0.3}
   SlashTrailComponent:
     transform: self
     z_order: 1
