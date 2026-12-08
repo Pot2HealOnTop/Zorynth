@@ -170,6 +170,41 @@ bool zorynth::SceneAssetEditor::RemoveSelectedEntity() {
   return true;
 }
 
+bool zorynth::SceneAssetEditor::AddComponentToSelected(std::string_view type) {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || m_isFolder[index]) {
+    ShowStatus("Sélectionnez l'entity qui reçoit le component");
+    return false;
+  }
+  if (ComponentRegistry::Find(type) == nullptr) {
+    ShowStatus("Component inconnu : '" + std::string(type) + "'");
+    return false;
+  }
+  if (FindComponentNodeIndex(type, SceneAsset::ComponentsKey) >= 0 ||
+      FindComponentNodeIndex(type, ComponentLayers::DebugComponentsKey) >= 0) {
+    ShowStatus("L'entity a déjà un " + std::string(type));
+    return false;
+  }
+  const YamlNode description = m_entityDescriptions[index];
+  YamlNode components = description.Find(SceneAsset::ComponentsKey);
+  if (!components.IsValid()) {
+    components = m_document.AddMapping(description, SceneAsset::ComponentsKey);
+  } else if (!components.IsMapping()) {
+    ShowStatus(components.FormatError("'components' n'est pas un mapping"));
+    return false;
+  }
+  m_document.AddMapping(components, type);
+  MarkModified();
+  ListComponents();
+  const int componentIndex =
+      FindComponentNodeIndex(type, SceneAsset::ComponentsKey);
+  if (componentIndex >= 0) {
+    m_componentTree.Get().Select(m_componentNodes[componentIndex]);
+  }
+  ShowStatus("Ajouté, non sauvegardé : " + std::string(type));
+  return true;
+}
+
 bool zorynth::SceneAssetEditor::CopySelectedEntity() {
   const int index = FindSelectedNodeIndex();
   if (index < 0) {
@@ -394,6 +429,7 @@ void zorynth::SceneAssetEditor::OnInitialize(const GameContext &context) {
   m_describer = std::make_unique<EditorComponentDescriber>(context.Assets);
   m_entityId = FindPart<UITextField>("entity_id");
   m_entityAsset = FindPart<UITextField>("entity_asset");
+  m_componentType = FindPart<UITextField>("component_type");
   m_addEntityButton = FindPart<UIButton>("add_entity");
   m_addEntityButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_addFolderButton = FindPart<UIButton>("add_folder");
@@ -420,6 +456,7 @@ void zorynth::SceneAssetEditor::SetupSplitLayout() {
                         EditorSplitLayout::Role::Center);
   m_splitLayout.AddPart(m_inspector, EditorSplitLayout::Role::Right);
   m_splitLayout.AddPart(m_componentTree, EditorSplitLayout::Role::Right);
+  m_splitLayout.AddPart(m_componentType, EditorSplitLayout::Role::Right);
   m_splitLayout.AddPart(FindPart<UIElement>("entity_tools"),
                         EditorSplitLayout::Role::Right);
   m_splitLayout.AddPart(m_assetList, EditorSplitLayout::Role::List);
@@ -452,6 +489,7 @@ void zorynth::SceneAssetEditor::OnUpdate(const GameContext &) {
     }
   }
   SuggestEntityAssets();
+  SuggestComponentTypes();
 }
 
 void zorynth::SceneAssetEditor::SuggestEntityAssets() {
@@ -462,6 +500,23 @@ void zorynth::SceneAssetEditor::SuggestEntityAssets() {
   }
   for (std::size_t index = 0; index < catalog::Entities.size(); index++) {
     suggestions.Get().AddSuggestion(catalog::Entities[index]->GetPath());
+  }
+}
+
+void zorynth::SceneAssetEditor::SuggestComponentTypes() {
+  const Handle<UISuggestionList> opened =
+      UISuggestionList::OpenWhileEditing(*this, m_componentType);
+  if (opened.IsValid()) {
+    for (int index = 0; index < ComponentRegistry::GetCount(); index++) {
+      opened.Get().AddSuggestion(ComponentRegistry::Get(index).Name);
+    }
+    return;
+  }
+  const Handle<UISuggestionList> suggestions =
+      UISuggestionList::FindFrom(*this);
+  if (suggestions.IsValid() &&
+      suggestions.Get().ConsumePick(m_componentType.Get())) {
+    AddComponentToSelected(m_componentType.Get().GetString());
   }
 }
 

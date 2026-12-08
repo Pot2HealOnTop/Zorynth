@@ -100,14 +100,23 @@ children:
         size: [0, 28]
         children:
           label: {string: "Supprimer"}
+  component_type:
+    type: UITextField
+    anchor_min: [1, 0]
+    anchor_max: [1, 0]
+    pivot: [1, 0]
+    position: [-8, 116]
+    size: [392, 28]
+    font: assets/fonts/roboto_regular.ttf
+    character_size: 14
   components:
     type: UITreeView
     horizontal_scroll: true
     anchor_min: [1, 0]
     anchor_max: [1, 0]
     pivot: [1, 0]
-    position: [-8, 116]
-    size: [392, 180]
+    position: [-8, 148]
+    size: [392, 148]
     padding: 8
     font: assets/fonts/roboto_regular.ttf
   inspector:

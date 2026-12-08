@@ -45,6 +45,7 @@ public:
   bool AddEntity(std::string_view id, std::string_view assetPath);
   bool AddFolder(std::string_view id);
   bool RemoveSelectedEntity();
+  bool AddComponentToSelected(std::string_view type);
   bool CopySelectedEntity();
   bool PasteEntity();
   bool DuplicateSelectedEntity();
@@ -78,6 +79,7 @@ private:
   void ShowStatus(std::string_view message);
   void SetupSplitLayout();
   void SuggestEntityAssets();
+  void SuggestComponentTypes();
   void BuildTree();
   void ClearTree();
   void RebuildTree();
@@ -136,6 +138,7 @@ private:
   std::string m_copiedId;
   std::string m_copiedText;
   Handle<UITextField> m_entityAsset;
+  Handle<UITextField> m_componentType;
   Handle<UIButton> m_addEntityButton;
   Handle<UIButton> m_addFolderButton;
   Handle<UIButton> m_removeEntityButton;
