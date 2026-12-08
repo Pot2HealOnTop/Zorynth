@@ -11,6 +11,7 @@ class UISplitter;
 class EditorSplitLayout {
 public:
   static constexpr int MaxParts = 16;
+  static constexpr float DefaultMinCenterWidth = 160.f;
 
   enum class Role { Sidebar, BesideSidebar, Center, Right, List, BelowList };
 
@@ -27,7 +28,8 @@ private:
     sf::Vector2f BaseSize;
   };
 
-  void KeepCenterWidth(float width, float minCenterWidth);
+  void KeepCenterWidth(float width, float minCenterWidth, float &sidebar,
+                       float &right) const;
   void ResizePart(const Part &part, float sidebar, float right,
                   float list) const;
   int FindCenterPart() const;

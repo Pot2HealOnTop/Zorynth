@@ -33,9 +33,9 @@ void zorynth::EditorSplitLayout::AddPart(Handle<UIElement> element, Role role) {
 }
 
 void zorynth::EditorSplitLayout::Apply(float width, float minCenterWidth) {
-  KeepCenterWidth(width, minCenterWidth);
-  const float sidebar = GetOffset(m_sidebar);
-  const float right = GetOffset(m_right);
+  float sidebar = GetOffset(m_sidebar);
+  float right = GetOffset(m_right);
+  KeepCenterWidth(width, minCenterWidth, sidebar, right);
   const float list = GetOffset(m_list);
   for (int index = 0; index < m_partCount; index++) {
     ResizePart(m_parts[index], sidebar, right, list);
@@ -43,23 +43,24 @@ void zorynth::EditorSplitLayout::Apply(float width, float minCenterWidth) {
 }
 
 void zorynth::EditorSplitLayout::KeepCenterWidth(float width,
-                                                 float minCenterWidth) {
+                                                 float minCenterWidth,
+                                                 float &sidebar,
+                                                 float &right) const {
   const int center = FindCenterPart();
-  if (center < 0 || !m_sidebar.IsValid() || !m_right.IsValid()) {
+  if (width <= 0.f || center < 0 || !m_sidebar.IsValid() ||
+      !m_right.IsValid()) {
     return;
   }
   const float baseWidth = width + m_parts[center].BaseSize.x;
-  UISplitter &sidebar = m_sidebar.Get();
-  UISplitter &right = m_right.Get();
-  const float missing =
-      minCenterWidth - (baseWidth + right.GetOffset() - sidebar.GetOffset());
+  const float missing = minCenterWidth - (baseWidth + right - sidebar);
   if (missing <= 0.f) {
     return;
   }
-  const float sidebarBefore = sidebar.GetOffset();
-  sidebar.SetOffset(sidebarBefore - missing);
-  const float remaining = missing - (sidebarBefore - sidebar.GetOffset());
-  right.SetOffset(right.GetOffset() + remaining);
+  const float minSidebar = m_sidebar.Get().GetMinOffset();
+  const float sidebarShrink =
+      sidebar - missing < minSidebar ? sidebar - minSidebar : missing;
+  sidebar -= sidebarShrink;
+  right += missing - sidebarShrink;
 }
 
 void zorynth::EditorSplitLayout::ResizePart(const Part &part, float sidebar,
