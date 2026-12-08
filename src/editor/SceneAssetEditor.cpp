@@ -25,9 +25,11 @@
 #include "ui/UITreeNode.h"
 #include "ui/UITreeView.h"
 #include "ui/UIWorldView.h"
+#include "yaml/YamlHierarchy.h"
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
+#include <filesystem>
 #include <string>
 
 namespace {
@@ -38,6 +40,8 @@ REGISTER_UI_ELEMENT(SceneAssetEditor);
 constexpr std::string_view NoAssetTitle = "Aucune scène ouverte";
 constexpr std::string_view AssetFolder = "assets";
 constexpr std::string_view SceneExtension = ".scene.yaml";
+constexpr std::string_view EntityAssetFolder = "assets/entities/";
+constexpr std::string_view EntityAssetExtension = ".entity.yaml";
 constexpr std::string_view EditorFolder = "assets/editor/";
 constexpr std::string_view DefaultComponent = "Transform";
 constexpr std::string_view PositionField = "position";
@@ -51,6 +55,29 @@ constexpr std::string_view FolderLabelSuffix = "/";
 constexpr std::string_view DebugLabelSuffix = " (debug)";
 constexpr std::string_view AssetLabelSuffix = " (asset)";
 constexpr std::string_view BackupExtension = ".backup";
+
+std::string FormatEntityAssetContent(const zorynth::YamlDocument &document,
+                                     zorynth::YamlNode description) {
+  constexpr int CopiedKeyCount = 2;
+  constexpr std::string_view CopiedKeys[CopiedKeyCount] = {
+      zorynth::SceneAsset::ComponentsKey,
+      zorynth::ComponentLayers::DebugComponentsKey};
+  std::string content;
+  const zorynth::YamlNode base =
+      description.Find(zorynth::SceneAsset::EntityKey);
+  if (base.IsValid()) {
+    content += std::string(zorynth::YamlHierarchy::ParentKey) + ": " +
+               document.FormatInline(base) + "\n";
+  }
+  for (int index = 0; index < CopiedKeyCount; index++) {
+    const zorynth::YamlNode value = description.Find(CopiedKeys[index]);
+    if (value.IsValid()) {
+      content += std::string(CopiedKeys[index]) + ": " +
+                 document.FormatInline(value) + "\n";
+    }
+  }
+  return content;
+}
 
 bool IsEmptyMapping(zorynth::YamlNode node) {
   return node.IsValid() && node.IsMapping() && node.GetCount() == 0;
@@ -200,6 +227,45 @@ bool zorynth::SceneAssetEditor::AddComponentToSelected(std::string_view type) {
   return true;
 }
 
+bool zorynth::SceneAssetEditor::ConvertSelectedToAsset(std::string_view name) {
+  const int index = FindSelectedNodeIndex();
+  if (index < 0 || m_isFolder[index]) {
+    ShowStatus("Sélectionnez l'entity à convertir (pas un dossier)");
+    return false;
+  }
+  if (!IsValidAssetName(name)) {
+    ShowStatus("Nom invalide : minuscules, chiffres et _ uniquement");
+    return false;
+  }
+  const std::string path = std::string(EntityAssetFolder) + std::string(name) +
+                           std::string(EntityAssetExtension);
+  std::error_code existsError;
+  if (std::filesystem::exists(path, existsError) ||
+      !m_assets->FindByPath<EntityAsset>(path).GetKey().IsNull()) {
+    ShowStatus("'" + path + "' existe déjà");
+    return false;
+  }
+  const YamlNode description = m_entityDescriptions[index];
+  if (!WriteFile(path, FormatEntityAssetContent(m_document, description))) {
+    ShowStatus("Création impossible : '" + path + "' non inscriptible");
+    return false;
+  }
+  std::string error;
+  if (!ValidateAssets(error)) {
+    std::filesystem::remove(path, existsError);
+    ShowStatus("Conversion annulée, entity asset invalide : " + error);
+    return false;
+  }
+  m_assets->RegisterFile<EntityAsset>(path);
+  m_document.RemoveKey(description, SceneAsset::ComponentsKey);
+  m_document.RemoveKey(description, ComponentLayers::DebugComponentsKey);
+  m_document.SetScalarValue(description, SceneAsset::EntityKey, path);
+  MarkModified();
+  RelistComponents({});
+  ShowStatus("Converti en " + path + ", scène non sauvegardée");
+  return true;
+}
+
 bool zorynth::SceneAssetEditor::RemoveSelectedComponent() {
   const int index = FindSelectedComponentIndex();
   if (index < 0) {
@@ -316,6 +382,9 @@ void zorynth::SceneAssetEditor::OnContextAction(int action) {
   case ContextAction::Remove:
     RemoveSelectedEntity();
     break;
+  case ContextAction::ConvertToAsset:
+    ConvertSelectedToAsset(m_entityId.Get().GetTypedString());
+    break;
   case ContextAction::RemoveComponent:
     RemoveSelectedComponent();
     break;
@@ -349,6 +418,9 @@ bool zorynth::SceneAssetEditor::OnContextClick(UIElement &target,
   AddContextAction(menu.Get(), "Dupliquer", ContextAction::Duplicate);
   AddContextAction(menu.Get(), "Renommer avec l'id saisi",
                    ContextAction::Rename);
+  AddContextAction(menu.Get(),
+                   "Convertir en entity asset (nommé par l'id saisi)",
+                   ContextAction::ConvertToAsset);
   AddContextAction(menu.Get(), "Supprimer", ContextAction::Remove);
   return true;
 }
