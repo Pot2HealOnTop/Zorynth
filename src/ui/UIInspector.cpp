@@ -9,6 +9,7 @@
 #include "ui/UICommand.h"
 #include "ui/UIContextMenu.h"
 #include "ui/UIElementType.h"
+#include "ui/UIPanel.h"
 #include "ui/UISourceList.h"
 #include "ui/UISuggestionList.h"
 #include "ui/UIText.h"
@@ -676,6 +677,16 @@ void zorynth::UIInspector::AddRow() {
   m_fields[m_rowCount] = field;
   m_modeButtons[m_rowCount] = modeButton;
   m_modeLabels[m_rowCount] = modeLabel;
+  const Handle<UIPanel> colorPreview = row.Get().AddChild<UIPanel>();
+  colorPreview.Get().SetAnchors({1.f, 0.f}, {1.f, 1.f});
+  colorPreview.Get().SetPivot({1.f, 0.f});
+  colorPreview.Get().SetPosition({-ColorPreviewMargin, ColorPreviewMargin});
+  colorPreview.Get().SetSize(
+      {ModeButtonWidth - 2.f * ColorPreviewMargin, -2.f * ColorPreviewMargin});
+  colorPreview.Get().SetOutlineColor(sf::Color::White);
+  colorPreview.Get().SetOutlineThickness(1.f);
+  colorPreview.Get().SetVisible(false);
+  m_colorPreviews[m_rowCount] = colorPreview;
   m_rowCount++;
 }
 
@@ -694,6 +705,7 @@ void zorynth::UIInspector::RefreshRowText(int index) {
   m_appliedTexts[index] = FormatRowText(index);
   m_fields[index].Get().SetString(m_appliedTexts[index]);
   m_modeLabels[index].Get().SetString(FindModeLabel(index));
+  RefreshColorPreview(index);
 }
 
 std::string_view zorynth::UIInspector::FindModeLabel(int row) const {
@@ -806,21 +818,49 @@ std::string zorynth::UIInspector::FindCompositePart(int field, int part) const {
   return m_defaultParts[field][part];
 }
 
-std::string zorynth::UIInspector::FormatHexColor(int field) const {
-  std::string hex(1, HexPrefix);
-  for (int part = 0; part < m_partCounts[field]; part++) {
+bool zorynth::UIInspector::FindColorComponents(int field,
+                                               int *components) const {
+  if (!m_isInspectedColor[field] ||
+      m_partCounts[field] != ColorComponentCount) {
+    return false;
+  }
+  for (int part = 0; part < ColorComponentCount; part++) {
     const std::string text = FindCompositePart(field, part);
-    int component = 0;
     const char *end = text.data() + text.size();
     const std::from_chars_result result =
-        std::from_chars(text.data(), end, component);
-    if (result.ec != std::errc() || result.ptr != end || component < 0 ||
-        component > OpaqueAlpha) {
-      return {};
+        std::from_chars(text.data(), end, components[part]);
+    if (result.ec != std::errc() || result.ptr != end || components[part] < 0 ||
+        components[part] > OpaqueAlpha) {
+      return false;
     }
-    hex += FormatHexComponent(component);
+  }
+  return true;
+}
+
+std::string zorynth::UIInspector::FormatHexColor(int field) const {
+  int components[ColorComponentCount]{};
+  if (!FindColorComponents(field, components)) {
+    return {};
+  }
+  std::string hex(1, HexPrefix);
+  for (int part = 0; part < ColorComponentCount; part++) {
+    hex += FormatHexComponent(components[part]);
   }
   return hex;
+}
+
+void zorynth::UIInspector::RefreshColorPreview(int row) {
+  UIPanel &preview = m_colorPreviews[row].Get();
+  int components[ColorComponentCount]{};
+  const bool isShown =
+      !IsListEntry(row) && FindColorComponents(m_rowFields[row], components);
+  preview.SetVisible(isShown);
+  if (isShown) {
+    preview.SetBackgroundColor({static_cast<std::uint8_t>(components[0]),
+                                static_cast<std::uint8_t>(components[1]),
+                                static_cast<std::uint8_t>(components[2]),
+                                static_cast<std::uint8_t>(components[3])});
+  }
 }
 
 bool zorynth::UIInspector::ApplyHexColor(int field, std::string_view text) {

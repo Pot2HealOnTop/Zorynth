@@ -19,6 +19,7 @@ class UISuggestionList;
 class UICommand;
 class DataSourceFilter;
 class UIButton;
+class UIPanel;
 class UIText;
 class UITextField;
 class YamlDocument;
@@ -37,6 +38,7 @@ public:
   static constexpr float DefaultRowHeight = 28.f;
   static constexpr float DefaultLabelWidth = 140.f;
   static constexpr float ModeButtonWidth = 40.f;
+  static constexpr float ColorPreviewMargin = 4.f;
   static constexpr std::string_view SourceKey = "source";
   static constexpr std::string_view FilterKey = "filter";
   static constexpr std::string_view CommandKey = "command";
@@ -95,7 +97,9 @@ private:
   bool ApplyCompositePart(int field, int part, const std::string &text);
   bool IsHexEntry(int field, int entry) const;
   std::string FindCompositePart(int field, int part) const;
+  bool FindColorComponents(int field, int *components) const;
   std::string FormatHexColor(int field) const;
+  void RefreshColorPreview(int row);
   bool ApplyHexColor(int field, std::string_view text);
   bool IsFoldable(int field) const;
   bool IsComposite(int field) const { return m_partCounts[field] > 0; }
@@ -181,6 +185,7 @@ private:
   Handle<UITextField> m_fields[MaxRows]{};
   Handle<UIButton> m_modeButtons[MaxRows]{};
   Handle<UIText> m_modeLabels[MaxRows]{};
+  Handle<UIPanel> m_colorPreviews[MaxRows]{};
   bool m_isSourceMode[MaxRows]{};
   std::string m_fieldNames[MaxRows];
   std::string m_appliedTexts[MaxRows];
