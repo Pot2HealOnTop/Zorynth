@@ -799,6 +799,10 @@ void zorynth::UIAssetEditor::OnContextAction(int action) {
   case ContextAction::Remove:
     RemoveSelectedElement();
     break;
+  case ContextAction::AddSource:
+    AddSource(m_childId.Get().GetTypedString(),
+              m_childType.Get().GetTypedString());
+    break;
   }
 }
 
@@ -811,11 +815,16 @@ bool zorynth::UIAssetEditor::OnContextClick(UIElement &target,
   }
   m_tree.Get().Select(node);
   const int index = FindSelectedNodeIndex();
-  if (index < 0 || !IsElementNode(index)) {
+  if (index < 0 || IsPassNode(index)) {
     return false;
   }
   m_contextActionCount = 0;
   menu.Get().Open(point, HandleOf<ZObject>(*this));
+  AddContextAction(menu.Get(), "Ajouter une source (id et type saisis)",
+                   ContextAction::AddSource);
+  if (IsSourcesNode(index)) {
+    return true;
+  }
   AddContextAction(menu.Get(), "Copier", ContextAction::Copy);
   AddContextAction(menu.Get(), "Coller comme enfant",
                    ContextAction::PasteAsChild);
