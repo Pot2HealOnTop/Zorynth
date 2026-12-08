@@ -36,6 +36,11 @@ public:
   static constexpr std::string_view FilterSeparator = " | ";
   static constexpr std::string_view SourceModeLabel = "src";
   static constexpr std::string_view ValueModeLabel = "val";
+  static constexpr std::string_view ExpandedListLabel = "v";
+  static constexpr std::string_view CollapsedListLabel = ">";
+  static constexpr std::string_view RemoveEntryLabel = "x";
+  static constexpr std::string_view DefaultListEntry = "0";
+  static constexpr int NoEntry = -1;
 
   void Describe(FieldVisitor &visitor) override;
 
@@ -64,7 +69,18 @@ protected:
 private:
   void StartInspecting(YamlDocument &document, YamlNode mapping);
   void AddInspectedField(const std::string &name, bool isBindable);
+  void SetListCapacity(int field, int capacity);
   void BuildRows();
+  int ShowListEntries(int field, int firstRow, int maxRows);
+  std::string_view FindModeLabel(int row) const;
+  void ShowListEntry(int row, int field, int entry);
+  bool IsListHeader(int row) const;
+  bool IsListEntry(int row) const { return m_rowEntries[row] != NoEntry; }
+  YamlNode FindList(int field) const;
+  int CountListEntries(int field) const;
+  bool ResizeList(int field, const std::string &text);
+  std::string FindDefaultEntry(int field) const;
+  void OnListChanged();
   void FinishInspecting(int rowCount);
   void CreateEntriesMapping();
   void AddRow();
@@ -115,6 +131,9 @@ private:
   int m_valueChoiceCounts[MaxRows]{};
   int m_inspectedFieldCount = 0;
   int m_rowFields[MaxRows]{};
+  int m_rowEntries[MaxRows]{};
+  int m_listCapacities[MaxRows]{};
+  bool m_isListCollapsed[MaxRows]{};
   std::string m_sourceChoices[MaxSourceChoices];
   int m_sourceChoiceCount = 0;
   std::string m_referenceChoices[MaxReferenceChoices];

@@ -12,6 +12,8 @@
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 #include "yaml/YamlDocument.h"
+#include <charconv>
+#include <string>
 
 namespace {
 REGISTER_UI_ELEMENT(UIInspector);
@@ -57,6 +59,7 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
     SetValueChoices(m_inspectedFieldCount - 1, fields, index);
     m_isInspectedReference[m_inspectedFieldCount - 1] =
         fields.IsReference(index);
+    SetListCapacity(m_inspectedFieldCount - 1, fields.GetListCapacity(index));
   }
   BuildRows();
 }
@@ -135,18 +138,120 @@ void zorynth::UIInspector::AddInspectedField(const std::string &name,
   m_isInspectedBindable[m_inspectedFieldCount] = isBindable;
   m_isInspectedReference[m_inspectedFieldCount] = false;
   m_valueChoiceCounts[m_inspectedFieldCount] = 0;
+  m_listCapacities[m_inspectedFieldCount] = 0;
+  m_isListCollapsed[m_inspectedFieldCount] = false;
   m_inspectedFieldCount++;
 }
 
+void zorynth::UIInspector::SetListCapacity(int field, int capacity) {
+  if (capacity < 0) {
+    Fatal("UIInspector::SetListCapacity: negative capacity");
+  }
+  m_listCapacities[field] = capacity;
+}
+
 void zorynth::UIInspector::BuildRows() {
-  while (m_rowCount < m_inspectedFieldCount) {
-    AddRow();
-  }
+  int row = 0;
   for (int field = 0; field < m_inspectedFieldCount; field++) {
-    m_rowFields[field] = field;
-    ShowRow(field, m_inspectedNames[field], m_isInspectedBindable[field]);
+    while (m_rowCount <= row) {
+      AddRow();
+    }
+    m_rowFields[row] = field;
+    m_rowEntries[row] = NoEntry;
+    ShowRow(row, m_inspectedNames[field], m_isInspectedBindable[field]);
+    row++;
+    if (m_listCapacities[field] > 0) {
+      m_modeButtons[row - 1].Get().SetVisible(true);
+      const int remainingFields = m_inspectedFieldCount - field - 1;
+      row += ShowListEntries(field, row, MaxRows - row - remainingFields);
+    }
   }
-  FinishInspecting(m_inspectedFieldCount);
+  FinishInspecting(row);
+}
+
+int zorynth::UIInspector::ShowListEntries(int field, int firstRow,
+                                          int maxRows) {
+  if (m_isListCollapsed[field]) {
+    return 0;
+  }
+  const int count = CountListEntries(field);
+  int shown = 0;
+  while (shown < count && shown < maxRows) {
+    while (m_rowCount <= firstRow + shown) {
+      AddRow();
+    }
+    ShowListEntry(firstRow + shown, field, shown);
+    shown++;
+  }
+  return shown;
+}
+
+void zorynth::UIInspector::ShowListEntry(int row, int field, int entry) {
+  m_rowFields[row] = field;
+  m_rowEntries[row] = entry;
+  ShowRow(row, m_inspectedNames[field], false);
+  m_labels[row].Get().SetString("    [" + std::to_string(entry) + "]");
+  m_modeButtons[row].Get().SetVisible(true);
+}
+
+bool zorynth::UIInspector::IsListHeader(int row) const {
+  return !IsListEntry(row) && m_listCapacities[m_rowFields[row]] > 0;
+}
+
+zorynth::YamlNode zorynth::UIInspector::FindList(int field) const {
+  if (!m_mapping.IsValid()) {
+    return {};
+  }
+  const YamlNode list = m_mapping.Find(m_inspectedNames[field]);
+  return list.IsValid() && list.IsSequence() ? list : YamlNode{};
+}
+
+int zorynth::UIInspector::CountListEntries(int field) const {
+  const YamlNode list = FindList(field);
+  return list.IsValid() ? list.GetCount() : 0;
+}
+
+bool zorynth::UIInspector::ResizeList(int field, const std::string &text) {
+  int size = 0;
+  const char *end = text.data() + text.size();
+  const std::from_chars_result result = std::from_chars(text.data(), end, size);
+  if (result.ec != std::errc() || result.ptr != end || size < 0 ||
+      size > m_listCapacities[field]) {
+    return false;
+  }
+  YamlNode list = FindList(field);
+  if (!list.IsValid()) {
+    if (m_mapping.Find(m_inspectedNames[field]).IsValid()) {
+      return false;
+    }
+    list = m_document->AddSequence(m_mapping, m_inspectedNames[field]);
+  }
+  while (list.GetCount() < size) {
+    m_document->AppendScalar(list, FindDefaultEntry(field));
+  }
+  while (list.GetCount() > size) {
+    m_document->RemoveItem(list, list.GetCount() - 1);
+  }
+  return true;
+}
+
+std::string zorynth::UIInspector::FindDefaultEntry(int field) const {
+  const YamlNode list = FindList(field);
+  if (list.IsValid() && list.GetCount() > 0) {
+    return m_document->FormatInline(list.GetItem(list.GetCount() - 1));
+  }
+  if (m_valueChoiceCounts[field] > 0) {
+    return std::string(m_valueChoices[field][0]);
+  }
+  return std::string(DefaultListEntry);
+}
+
+void zorynth::UIInspector::OnListChanged() {
+  m_hasChanged = true;
+  BuildRows();
+  if (m_onChange.IsBound()) {
+    m_onChange.Execute();
+  }
 }
 
 void zorynth::UIInspector::FinishInspecting(int rowCount) {
@@ -194,10 +299,20 @@ void zorynth::UIInspector::SetSourceMode(int row, bool isSourceMode) {
 
 void zorynth::UIInspector::OnButtonPressed(UIButton &button) {
   for (int index = 0; index < m_shownRowCount; index++) {
-    if (&m_modeButtons[index].Get() == &button) {
-      SetSourceMode(index, !m_isSourceMode[index]);
-      return;
+    if (&m_modeButtons[index].Get() != &button) {
+      continue;
     }
+    const int field = m_rowFields[index];
+    if (IsListEntry(index)) {
+      m_document->RemoveItem(FindList(field), m_rowEntries[index]);
+      OnListChanged();
+    } else if (IsListHeader(index)) {
+      m_isListCollapsed[field] = !m_isListCollapsed[field];
+      BuildRows();
+    } else {
+      SetSourceMode(index, !m_isSourceMode[index]);
+    }
+    return;
   }
 }
 
@@ -240,8 +355,9 @@ void zorynth::UIInspector::SuggestValueChoices() {
     const int field = m_rowFields[index];
     const bool hasSourceValue = HasSourceValue(index);
     const bool isReference = m_isInspectedReference[field];
-    if (m_valueChoiceCounts[field] == 0 && !hasSourceValue &&
-        !HasKeyChoices(index) && !isReference) {
+    if (IsListHeader(index) ||
+        (m_valueChoiceCounts[field] == 0 && !hasSourceValue &&
+         !HasKeyChoices(index) && !isReference)) {
       continue;
     }
     const Handle<UISuggestionList> suggestions =
@@ -367,8 +483,18 @@ void zorynth::UIInspector::ShowRow(int index, const std::string &name,
 void zorynth::UIInspector::RefreshRowText(int index) {
   m_appliedTexts[index] = FormatRowText(index);
   m_fields[index].Get().SetString(m_appliedTexts[index]);
-  m_modeLabels[index].Get().SetString(m_isSourceMode[index] ? SourceModeLabel
-                                                            : ValueModeLabel);
+  m_modeLabels[index].Get().SetString(FindModeLabel(index));
+}
+
+std::string_view zorynth::UIInspector::FindModeLabel(int row) const {
+  if (IsListEntry(row)) {
+    return RemoveEntryLabel;
+  }
+  if (IsListHeader(row)) {
+    return m_isListCollapsed[m_rowFields[row]] ? CollapsedListLabel
+                                               : ExpandedListLabel;
+  }
+  return m_isSourceMode[row] ? SourceModeLabel : ValueModeLabel;
 }
 
 bool zorynth::UIInspector::IsRowPending(int index) const {
@@ -383,7 +509,15 @@ void zorynth::UIInspector::ApplyRow(int index) {
   if (!m_mapping.IsValid()) {
     CreateEntriesMapping();
   }
-  if (text.empty()) {
+  if (IsListHeader(index)) {
+    if (!ResizeList(m_rowFields[index], text)) {
+      field.SetString(m_appliedTexts[index]);
+      return;
+    }
+    OnListChanged();
+    return;
+  }
+  if (text.empty() && !IsListEntry(index)) {
     m_document->RemoveKey(m_mapping, name);
   } else if (!ApplyText(index, text)) {
     field.SetString(m_appliedTexts[index]);
@@ -404,6 +538,14 @@ void zorynth::UIInspector::CreateEntriesMapping() {
 }
 
 bool zorynth::UIInspector::ApplyText(int index, const std::string &text) {
+  if (IsListEntry(index)) {
+    const YamlNode list = FindList(m_rowFields[index]);
+    if (!list.IsValid() || m_rowEntries[index] >= list.GetCount()) {
+      return false;
+    }
+    m_document->SetScalar(list.GetItem(m_rowEntries[index]), text);
+    return true;
+  }
   if (m_isSourceMode[index]) {
     return ApplySource(index, text);
   }
@@ -443,6 +585,15 @@ bool zorynth::UIInspector::ApplySource(int index, const std::string &text) {
 }
 
 std::string zorynth::UIInspector::FormatRowText(int index) const {
+  if (IsListEntry(index)) {
+    const YamlNode list = FindList(m_rowFields[index]);
+    return list.IsValid() && m_rowEntries[index] < list.GetCount()
+               ? m_document->FormatInline(list.GetItem(m_rowEntries[index]))
+               : std::string();
+  }
+  if (IsListHeader(index)) {
+    return std::to_string(CountListEntries(m_rowFields[index]));
+  }
   return m_isSourceMode[index] ? FormatSource(m_fieldNames[index])
                                : FormatValue(m_fieldNames[index]);
 }
