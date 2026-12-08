@@ -204,7 +204,8 @@ void zorynth::UIInspector::SetValueChoices(int index,
 void zorynth::UIInspector::SuggestValueChoices() {
   for (int index = 0; index < m_shownRowCount; index++) {
     const bool hasSourceValue = HasSourceValue(index);
-    if (m_valueChoiceCounts[index] == 0 && !hasSourceValue) {
+    if (m_valueChoiceCounts[index] == 0 && !hasSourceValue &&
+        !HasKeyChoices(index)) {
       continue;
     }
     const Handle<UISuggestionList> suggestions =
@@ -212,8 +213,18 @@ void zorynth::UIInspector::SuggestValueChoices() {
     if (!suggestions.IsValid()) {
       continue;
     }
+    if (HasKeyChoices(index)) {
+      SuggestKeyChoices(index, suggestions.Get());
+      continue;
+    }
     if (hasSourceValue) {
       SuggestSources(suggestions.Get());
+      if (m_isSourceMode[index]) {
+        const std::string text = m_fields[index].Get().GetTypedString();
+        SuggestFilters(suggestions.Get(),
+                       TrimSpaces(std::string_view(text).substr(
+                           0, text.find(FilterSeparatorCharacter))));
+      }
       continue;
     }
     for (int choice = 0; choice < m_valueChoiceCounts[index]; choice++) {
@@ -225,6 +236,31 @@ void zorynth::UIInspector::SuggestValueChoices() {
 bool zorynth::UIInspector::HasSourceValue(int index) const {
   return m_sourceChoiceCount > 0 &&
          (m_isSourceMode[index] || m_entriesParent.IsValid());
+}
+
+void zorynth::UIInspector::SuggestFilters(UISuggestionList &suggestions,
+                                          std::string_view prefix) const {
+  const std::string start =
+      prefix.empty() ? std::string()
+                     : std::string(prefix) + std::string(FilterSeparator);
+  for (int index = 0; index < DataSourceFilter::GetCount(); index++) {
+    suggestions.AddSuggestion(
+        start + std::string(DataSourceFilter::Get(index).GetName()));
+  }
+}
+
+bool zorynth::UIInspector::HasKeyChoices(int index) const {
+  return m_fieldNames[index] == FilterKey ||
+         (m_fieldNames[index] == SourceKey && m_sourceChoiceCount > 0);
+}
+
+void zorynth::UIInspector::SuggestKeyChoices(
+    int index, UISuggestionList &suggestions) const {
+  if (m_fieldNames[index] == FilterKey) {
+    SuggestFilters(suggestions, {});
+    return;
+  }
+  SuggestSources(suggestions);
 }
 
 void zorynth::UIInspector::SuggestSources(UISuggestionList &suggestions) const {
