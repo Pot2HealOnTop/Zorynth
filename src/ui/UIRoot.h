@@ -116,6 +116,9 @@ private:
   bool IsKeyboardCaptured() const;
   void HandleKeyboard(const action::UI &actions);
   Handle<UIElement> FindFocusableAt(sf::Vector2f point) const;
+  Handle<UIElement> FindDeepestAt(sf::Vector2f point);
+  static Handle<UIElement> FindDeepestWithin(UIElement &element,
+                                             sf::Vector2f point);
   void HandleMouse(const action::UI &actions);
   bool ScrollWithin(UIElement &element, sf::Vector2f point, float delta,
                     bool isHorizontal);

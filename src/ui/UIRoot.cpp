@@ -221,11 +221,15 @@ void zorynth::UIRoot::ClickAt(sf::Vector2f point) {
 
 void zorynth::UIRoot::ContextClickAt(sf::Vector2f point) {
   RefreshFocus();
-  const Handle<UIElement> clicked = FindFocusableAt(point);
+  Handle<UIElement> clicked = FindFocusableAt(point);
+  if (clicked.IsValid()) {
+    SetFocus(clicked);
+  } else {
+    clicked = FindDeepestAt(point);
+  }
   if (!clicked.IsValid()) {
     return;
   }
-  SetFocus(clicked);
   UIElement *receiver = &clicked.Get();
   while (receiver != nullptr &&
          !receiver->OnContextClick(clicked.Get(), point)) {
@@ -415,6 +419,30 @@ void zorynth::UIRoot::ReleasePointer() {
     m_pointerCapture.Get().OnPointerReleased();
   }
   m_pointerCapture.Reset();
+}
+
+zorynth::Handle<zorynth::UIElement>
+zorynth::UIRoot::FindDeepestAt(sf::Vector2f point) {
+  const Handle<UIScreen> topScreen = GetTopScreen();
+  return topScreen.IsValid() ? FindDeepestWithin(topScreen.Get(), point)
+                             : Handle<UIElement>{};
+}
+
+zorynth::Handle<zorynth::UIElement>
+zorynth::UIRoot::FindDeepestWithin(UIElement &element, sf::Vector2f point) {
+  const bool isInside = element.GetRect().contains(point);
+  if (!element.IsVisible() || !element.IsInteractive() ||
+      (element.IsClippingChildren() && !isInside)) {
+    return {};
+  }
+  for (std::size_t index = element.GetChildCount(); index > 0; index--) {
+    const Handle<UIElement> found =
+        FindDeepestWithin(element.GetChild(index - 1).Get(), point);
+    if (found.IsValid()) {
+      return found;
+    }
+  }
+  return isInside ? HandleOf<UIElement>(element) : Handle<UIElement>{};
 }
 
 zorynth::Handle<zorynth::UIElement>
