@@ -3,6 +3,7 @@
 
 #include "assets/AssetHandle.h"
 #include "assets/EntityAsset.h"
+#include "components/StatsWatcher.h"
 #include "core/Component.h"
 #include "core/Handle.h"
 #include <SFML/System/Time.hpp>
@@ -25,11 +26,14 @@ public:
 
 private:
   void SpawnAtTransform();
+  void ApplyIntervalStat();
 
   Handle<Transform> m_transform;
   AssetHandle<EntityAsset> m_entity;
   sf::Time m_interval = sf::seconds(30.f);
+  sf::Time m_baseInterval = sf::seconds(30.f);
   sf::Time m_elapsed = sf::Time::Zero;
+  StatsWatcher m_watcher;
 };
 } // namespace zorynth
 

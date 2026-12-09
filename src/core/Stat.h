@@ -5,7 +5,14 @@
 #include <cstdint>
 
 namespace zorynth {
-enum class Stat : std::uint8_t { Damage, Speed, MaxHealth, Range, AuraRange };
+enum class Stat : std::uint8_t {
+  Damage,
+  Speed,
+  MaxHealth,
+  Range,
+  AuraRange,
+  SpawnInterval
+};
 
 inline constexpr EnumName<Stat> StatNames[] = {
     {"damage", Stat::Damage},
@@ -13,6 +20,7 @@ inline constexpr EnumName<Stat> StatNames[] = {
     {"max_health", Stat::MaxHealth},
     {"range", Stat::Range},
     {"aura_range", Stat::AuraRange},
+    {"spawn_interval", Stat::SpawnInterval},
 };
 } // namespace zorynth
 
