@@ -1,0 +1,4 @@
+direction: [1, 0]
+speed: 30
+start_pause: 1
+end_pause: 1

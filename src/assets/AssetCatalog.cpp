@@ -4,6 +4,7 @@
 #include "assets/Skill.h"
 #include "assets/ParticleEffect.h"
 #include "assets/SkillPool.h"
+#include "assets/TextScroll.h"
 #include "generated/AssetCatalog.h"
 
 namespace {
@@ -20,6 +21,7 @@ using zorynth::ShaderAsset;
 using zorynth::SkillAsset;
 using zorynth::ParticleEffectAsset;
 using zorynth::SkillPoolAsset;
+using zorynth::TextScrollAsset;
 using zorynth::TextureAsset;
 namespace catalog = zorynth::catalog;
 
@@ -46,6 +48,8 @@ static_assert(
     "catalog: duplicate particle effect path, name or key");
 static_assert(HasUniqueDeclarations<SkillPoolAsset>(catalog::SkillPools),
               "catalog: duplicate skill pool path, name or key");
+static_assert(HasUniqueDeclarations<TextScrollAsset>(catalog::TextScrolls),
+              "catalog: duplicate text scroll path, name or key");
 
 static_assert(IsValidAssetName("wizard_walk2"));
 static_assert(!IsValidAssetName(""));

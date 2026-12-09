@@ -8,6 +8,7 @@
 #include "assets/ShaderAsset.h"
 #include "assets/Skill.h"
 #include "assets/SkillPool.h"
+#include "assets/TextScroll.h"
 #include "assets/UIAsset.h"
 #include "core/Fatal.h"
 #include "generated/AssetCatalog.h"
@@ -82,6 +83,10 @@ void zorynth::AssetManager::RegisterCatalog() {
   }
   for (const AssetDeclaration<SkillPoolAsset> *declaration :
        catalog::SkillPools) {
+    Register(*declaration);
+  }
+  for (const AssetDeclaration<TextScrollAsset> *declaration :
+       catalog::TextScrolls) {
     Register(*declaration);
   }
 }
