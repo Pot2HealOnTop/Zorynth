@@ -14,7 +14,6 @@
 
 namespace zorynth {
 class OrbitComponent;
-class SpriteComponent;
 
 class SlashComponent : public AttackComponent {
 public:
@@ -33,9 +32,6 @@ public:
   Handle<OrbitComponent> GetOrbit() { return m_orbit; }
   Handle<const OrbitComponent> GetOrbit() const { return m_orbit; }
 
-  void SetVisual(Handle<SpriteComponent> visual);
-  Handle<SpriteComponent> GetVisual() { return m_visual; }
-  Handle<const SpriteComponent> GetVisual() const { return m_visual; }
 
   void SetDamage(std::unique_ptr<Damage> damage) {
     m_damage = std::move(damage);
@@ -72,11 +68,9 @@ private:
   void Finish();
   void CollectTargetsInArc();
   void DamageCollectedTargets();
-  void SetVisualVisible(bool isVisible);
 
   Handle<TargetSensorComponent> m_sensor;
   Handle<OrbitComponent> m_orbit;
-  Handle<SpriteComponent> m_visual;
   std::unique_ptr<Damage> m_damage;
   std::unique_ptr<Damage> m_finisherDamage;
   int m_comboLength = 0;

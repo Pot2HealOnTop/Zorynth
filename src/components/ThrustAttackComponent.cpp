@@ -38,6 +38,7 @@ void zorynth::ThrustAttackComponent::Initialize(const GameContext &context) {
   m_time = &context.Time;
   m_physics = &context.Physics;
   m_cooldownElapsed = m_cooldown;
+  SetVisualVisible(false);
 }
 
 void zorynth::ThrustAttackComponent::Update(const GameContext &context) {
@@ -108,6 +109,7 @@ bool zorynth::ThrustAttackComponent::Trigger() {
   m_direction =
       NormalizedOr(sensor.GetTargetPosition(nearest) - m_from, m_direction);
   m_isThrusting = true;
+  SetVisualVisible(true);
   m_thrustElapsed = sf::Time::Zero;
   m_cooldownElapsed = sf::Time::Zero;
   m_time->RequestSlowMotion(FrozenTimeScale, m_duration);
@@ -176,6 +178,7 @@ zorynth::Transform &zorynth::ThrustAttackComponent::GetWielder() {
 
 void zorynth::ThrustAttackComponent::Finish() {
   m_isThrusting = false;
+  SetVisualVisible(false);
   HitTargets();
   SpawnTrail();
 }

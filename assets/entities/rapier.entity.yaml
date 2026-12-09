@@ -18,6 +18,7 @@ components:
     target_channels: [enemy]
   ThrustAttackComponent:
     transform: self
+    visual: self
     sensor: self
     damage: {type: DirectDamage, amount: 30, knockback: 1100}
     trail: assets/entities/hit_sparks.entity.yaml
