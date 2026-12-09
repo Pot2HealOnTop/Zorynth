@@ -1,0 +1,7 @@
+name: "Sabre"
+description: "Chaque coup projette une vague tranchante vers l'avant."
+icon: assets/textures/sword_base.png
+icon_area: [16, 32, 16, 32]
+kind: weapon
+entity: assets/entities/saber.entity.yaml
+requires: []
