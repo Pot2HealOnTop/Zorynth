@@ -2,6 +2,7 @@
 #include "assets/AssetManager.h"
 #include "assets/SceneAsset.h"
 #include "core/GameContext.h"
+#include "core/GlobalCommand.h"
 
 void zorynth::Scene::Initialize(GameContext &context,
                                 AssetKey<SceneAsset> sceneKey) {
@@ -19,6 +20,9 @@ void zorynth::Scene::Initialize(GameContext &context,
 void zorynth::Scene::Update(GameContext &context) {
   m_ui.Update(context);
   m_world.Update(context);
+  const CommandContext commandContext{m_world, m_ui, context.Scenes,
+                                      context.Assets, context.DataSources};
+  m_world.GetCommands().Execute(commandContext);
 }
 
 void zorynth::Scene::Render(sf::RenderTarget &target) {
