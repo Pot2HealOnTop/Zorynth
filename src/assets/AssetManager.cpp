@@ -4,6 +4,7 @@
 #include "assets/DataSourcesAsset.h"
 #include "assets/EntityWave.h"
 #include "assets/FontAsset.h"
+#include "assets/ParticleEffect.h"
 #include "assets/ShaderAsset.h"
 #include "assets/Skill.h"
 #include "assets/SkillPool.h"
@@ -73,6 +74,10 @@ void zorynth::AssetManager::RegisterCatalog() {
     Register(*declaration);
   }
   for (const AssetDeclaration<SkillAsset> *declaration : catalog::Skills) {
+    Register(*declaration);
+  }
+  for (const AssetDeclaration<ParticleEffectAsset> *declaration :
+       catalog::ParticleEffects) {
     Register(*declaration);
   }
   for (const AssetDeclaration<SkillPoolAsset> *declaration :

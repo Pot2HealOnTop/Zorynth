@@ -2,6 +2,7 @@
 #include "assets/CameraShake.h"
 #include "assets/EntityWave.h"
 #include "assets/Skill.h"
+#include "assets/ParticleEffect.h"
 #include "assets/SkillPool.h"
 #include "generated/AssetCatalog.h"
 
@@ -17,6 +18,7 @@ using zorynth::IsValidAssetName;
 using zorynth::SceneAsset;
 using zorynth::ShaderAsset;
 using zorynth::SkillAsset;
+using zorynth::ParticleEffectAsset;
 using zorynth::SkillPoolAsset;
 using zorynth::TextureAsset;
 namespace catalog = zorynth::catalog;
@@ -39,6 +41,9 @@ static_assert(HasUniqueDeclarations<EntityWaveAsset>(catalog::EntityWaves),
               "catalog: duplicate entity wave path, name or key");
 static_assert(HasUniqueDeclarations<SkillAsset>(catalog::Skills),
               "catalog: duplicate skill path, name or key");
+static_assert(
+    HasUniqueDeclarations<ParticleEffectAsset>(catalog::ParticleEffects),
+    "catalog: duplicate particle effect path, name or key");
 static_assert(HasUniqueDeclarations<SkillPoolAsset>(catalog::SkillPools),
               "catalog: duplicate skill pool path, name or key");
 
