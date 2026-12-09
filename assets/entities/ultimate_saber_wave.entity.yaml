@@ -1,7 +1,7 @@
 parent: assets/entities/saber_wave.entity.yaml
 components:
-  CircleShapeComponent:
-    color: [170, 220, 255, 170]
+  SlashWaveTrailComponent:
+    color: [170, 220, 255]
   SlashWaveComponent:
     damage:
       type: FrostDamage
