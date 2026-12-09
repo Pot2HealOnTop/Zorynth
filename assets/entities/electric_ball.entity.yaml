@@ -1,0 +1,22 @@
+components:
+  Transform: {}
+  CircleShapeComponent:
+    transform: self
+    z_order: 2
+    radius: 8
+    color: [200, 230, 255]
+  ProjectileComponent:
+    transform: self
+    damage:
+      type: LightningDamage
+      amount: 12
+      knockback: 150
+      particles: assets/entities/lightning_particles.entity.yaml
+      arc: assets/entities/lightning_arc.entity.yaml
+      target_channels: [enemy]
+      bounces: 2
+      bounce_radius: 130
+    target_channels: [enemy]
+    speed: 460
+    distance: 420
+    radius: 16
