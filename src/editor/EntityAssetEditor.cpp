@@ -452,7 +452,8 @@ void zorynth::EntityAssetEditor::AddComponentNodes(
         IsInParents(key, name) ? OverriddenLabelSuffix : "";
     const std::string label =
         std::string(name) + std::string(overridden) + std::string(labelSuffix);
-    if (!AddComponentNode(rootNode, components, index, label, OwnDocument)) {
+    if (!AddComponentNode(rootNode, components, index, label, OwnDocument,
+                          key)) {
       return;
     }
   }
@@ -478,18 +479,16 @@ void zorynth::EntityAssetEditor::AddInheritedComponentNodes(
       const std::string label = std::string(name) +
                                 std::string(InheritedLabelSuffix) +
                                 std::string(labelSuffix);
-      if (!AddComponentNode(rootNode, components, index, label, source)) {
+      if (!AddComponentNode(rootNode, components, index, label, source, key)) {
         return;
       }
     }
   }
 }
 
-bool zorynth::EntityAssetEditor::AddComponentNode(Handle<UITreeNode> rootNode,
-                                                  YamlNode components,
-                                                  int index,
-                                                  std::string_view label,
-                                                  int source) {
+bool zorynth::EntityAssetEditor::AddComponentNode(
+    Handle<UITreeNode> rootNode, YamlNode components, int index,
+    std::string_view label, int source, std::string_view key) {
   if (rootNode.Get().GetChildCount() >= MaxChildren ||
       m_treeNodeCount >= MaxTreeNodes) {
     ShowStatus("Arbre tronqué : trop de components à afficher");
@@ -502,6 +501,7 @@ bool zorynth::EntityAssetEditor::AddComponentNode(Handle<UITreeNode> rootNode,
   m_componentGroups[m_treeNodeCount] = components;
   m_componentTypes[m_treeNodeCount] = ComponentRegistry::Find(name);
   m_componentSources[m_treeNodeCount] = source;
+  m_componentKeys[m_treeNodeCount] = key;
   m_treeNodeCount++;
   return true;
 }
@@ -526,6 +526,7 @@ void zorynth::EntityAssetEditor::ClearTree() {
     m_componentGroups[index] = {};
     m_componentTypes[index] = nullptr;
     m_componentSources[index] = OwnDocument;
+    m_componentKeys[index] = {};
   }
   m_treeNodeCount = 0;
 }
@@ -556,12 +557,6 @@ void zorynth::EntityAssetEditor::InspectSelection() {
 }
 
 void zorynth::EntityAssetEditor::InspectComponent(int index) {
-  if (IsInherited(index)) {
-    m_inspector.Get().Clear();
-    ShowStatus("Hérité de '" + std::string(GetSourceDocument(index).GetPath()) +
-               "' : ajoutez-le pour le surcharger");
-    return;
-  }
   const ComponentType *type = m_componentTypes[index];
   if (type == nullptr) {
     m_inspector.Get().Clear();
@@ -576,14 +571,71 @@ void zorynth::EntityAssetEditor::InspectComponent(int index) {
   }
   FieldNameCollector fields(*m_assets);
   m_describer->Describe(*type, fields);
+  if (IsInherited(index) ||
+      IsInParents(m_componentKeys[index], m_componentNames[index])) {
+    InspectOverride(index, fields);
+    return;
+  }
   m_inspector.Get().Inspect(m_document, m_componentFields[index], fields);
 }
 
-void zorynth::EntityAssetEditor::RefreshModified() {
-  if (m_inspector.Get().ConsumeChange()) {
-    m_isModified = true;
-    ShowStatus("Modifié, non sauvegardé");
+int zorynth::EntityAssetEditor::CollectInheritedFields(
+    std::string_view key, std::string_view type,
+    YamlNode (&fields)[YamlHierarchy::MaxDepth]) const {
+  int count = 0;
+  for (int index = 0; index < m_parentCount; index++) {
+    const YamlNode root = m_parents[index].GetRoot();
+    const YamlNode components =
+        root.IsValid() && root.IsMapping() ? root.Find(key) : YamlNode{};
+    const YamlNode component = components.IsValid() && components.IsMapping()
+                                   ? components.Find(type)
+                                   : YamlNode{};
+    if (component.IsValid() && component.IsMapping()) {
+      fields[count] = component;
+      count++;
+    }
   }
+  return count;
+}
+
+void zorynth::EntityAssetEditor::InspectOverride(
+    int index, const FieldNameCollector &fields) {
+  const std::string_view key = m_componentKeys[index];
+  const YamlNode ownGroup = m_document.GetRoot().Find(key);
+  if (!ownGroup.IsValid() || !ownGroup.IsMapping()) {
+    m_inspector.Get().Clear();
+    ShowStatus("Ajoutez un component à l'entity pour surcharger l'héritage");
+    return;
+  }
+  YamlNode inherited[YamlHierarchy::MaxDepth]{};
+  const int count =
+      CollectInheritedFields(key, m_componentNames[index], inherited);
+  m_inspector.Get().InspectOverride(
+      m_document, ownGroup, m_componentNames[index], fields, inherited, count);
+  if (IsInherited(index)) {
+    ShowStatus("Hérité de '" + std::string(GetSourceDocument(index).GetPath()) +
+               "' : modifier un champ le surcharge");
+  }
+}
+
+void zorynth::EntityAssetEditor::RebuildTreeSelecting(const std::string &type) {
+  RebuildTree();
+  const int index = FindComponentNodeIndex(type);
+  if (index >= 0) {
+    m_tree.Get().Select(m_treeNodes[index]);
+  }
+}
+
+void zorynth::EntityAssetEditor::RefreshModified() {
+  if (!m_inspector.Get().ConsumeChange()) {
+    return;
+  }
+  m_isModified = true;
+  const int selected = FindSelectedNodeIndex();
+  if (selected >= 0 && IsInherited(selected)) {
+    RebuildTreeSelecting(m_componentNames[selected]);
+  }
+  ShowStatus("Modifié, non sauvegardé");
 }
 
 void zorynth::EntityAssetEditor::RequestOpen(std::string_view path) {
