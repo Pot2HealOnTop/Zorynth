@@ -28,7 +28,7 @@ components:
     margin: 20
   DamageStatComponent: {slash: self}
   RangeStatComponent: {sensor: self, trail: self}
-  SlowMotionWhileSlashingComponent: {slash: self, scale: 0.4}
+  SlowMotionWhileSlashingComponent: {slash: self, scale: 0.5}
   CameraShakeOnSlashComponent:
     slash: self
     shake: assets/camera_shakes/slash_zoom.camera_shake.yaml
