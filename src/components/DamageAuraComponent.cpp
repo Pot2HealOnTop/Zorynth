@@ -1,6 +1,7 @@
 #include "components/DamageAuraComponent.h"
 #include "components/CircleShapeComponent.h"
 #include "components/HealthComponent.h"
+#include "components/StatsComponent.h"
 #include "components/Transform.h"
 #include "core/ComponentType.h"
 #include "core/Entity.h"
@@ -29,10 +30,13 @@ void zorynth::DamageAuraComponent::Initialize(const GameContext &context) {
   }
   m_physics = &context.Physics;
   m_elapsed = sf::Time::Zero;
+  m_baseRadius = m_radius;
+  m_watcher.Reset();
   RefreshShape();
 }
 
 void zorynth::DamageAuraComponent::Update(const GameContext &context) {
+  ApplyRangeStat();
   m_elapsed += context.ElapsedTime;
   if (m_elapsed < m_interval) {
     return;
@@ -43,6 +47,7 @@ void zorynth::DamageAuraComponent::Update(const GameContext &context) {
 
 void zorynth::DamageAuraComponent::CleanUp(const GameContext &) {
   m_physics = nullptr;
+  m_watcher.Reset();
 }
 
 void zorynth::DamageAuraComponent::Describe(FieldVisitor &visitor) {
@@ -115,6 +120,13 @@ void zorynth::DamageAuraComponent::DamageTargetsAround() {
         target.IsValid() ? DirectionFrom(center, target.Get().GetPosition())
                          : sf::Vector2f{};
     m_damage->Apply(entity.Get().GetComponent<HealthComponent>(), direction);
+  }
+}
+
+void zorynth::DamageAuraComponent::ApplyRangeStat() {
+  const StatsComponent *stats = m_watcher.FindChange(GetOwner().Get());
+  if (stats != nullptr) {
+    SetRadius(stats->Apply(Stat::AuraRange, m_baseRadius));
   }
 }
 

@@ -1,0 +1,9 @@
+name: "Aura étendue"
+description: "+25 % de portée pour l'aura."
+icon: assets/textures/wizard.png
+icon_area: [32, 0, 32, 32]
+kind: passive
+entity: assets/entities/aura_range_buff.entity.yaml
+requires:
+  - {skill: assets/skills/damage_aura.skill.yaml}
+max_stacks: 3
