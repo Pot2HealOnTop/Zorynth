@@ -92,6 +92,7 @@ bool zorynth::SpinAttackComponent::Trigger() {
   m_spinElapsed = sf::Time::Zero;
   m_cooldownElapsed = sf::Time::Zero;
   m_hitTargetCount = 0;
+  m_damagedCount = 0;
   m_startAngle =
       AngleOf(sensor.GetTargetPosition(nearest) - sensor.GetCenter());
   if (m_orbit.IsValid()) {
@@ -146,6 +147,7 @@ void zorynth::SpinAttackComponent::SetTurnCount(int turnCount) {
 
 void zorynth::SpinAttackComponent::Finish() {
   m_isSpinning = false;
+  SetLastHitCount(m_damagedCount);
   SetVisualVisible(false);
   m_hitTargetCount = 0;
   if (m_orbit.IsValid()) {
@@ -174,8 +176,10 @@ void zorynth::SpinAttackComponent::HitSweptTargets() {
     }
     m_hitTargets[m_hitTargetCount] = entity;
     m_hitTargetCount++;
-    m_damage->Apply(entity.Get().GetComponent<HealthComponent>(),
-                    NormalizedOrZero(toTarget));
+    if (m_damage->Apply(entity.Get().GetComponent<HealthComponent>(),
+                        NormalizedOrZero(toTarget))) {
+      m_damagedCount++;
+    }
   }
 }
 

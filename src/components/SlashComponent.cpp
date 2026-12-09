@@ -213,16 +213,20 @@ void zorynth::SlashComponent::DamageCollectedTargets() {
   const int hitTargetCount = m_hitTargetCount;
   m_hitTargetCount = 0;
   Damage *damage = GetCurrentDamage();
+  SetLastHitCount(0);
   if (damage == nullptr) {
     return;
   }
+  int damagedCount = 0;
   for (int index = 0; index < hitTargetCount; index++) {
     const Handle<Entity> entity = m_hitTargets[index];
-    if (entity.IsValid()) {
-      damage->Apply(entity.Get().GetComponent<HealthComponent>(),
-                    m_hitDirections[index]);
+    if (entity.IsValid() &&
+        damage->Apply(entity.Get().GetComponent<HealthComponent>(),
+                      m_hitDirections[index])) {
+      damagedCount++;
     }
   }
+  SetLastHitCount(damagedCount);
 }
 
 void zorynth::SlashComponent::Describe(FieldVisitor &visitor) {

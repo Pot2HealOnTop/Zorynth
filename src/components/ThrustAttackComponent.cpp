@@ -254,12 +254,14 @@ int zorynth::ThrustAttackComponent::CollectHits(
 }
 
 void zorynth::ThrustAttackComponent::HitTargets() {
+  SetLastHitCount(0);
   if (!m_damage || m_physics == nullptr) {
     return;
   }
   OverlapResult hits[MaxHits]{};
   const int count = CollectHits(hits);
   const sf::Vector2f to = m_from + m_direction * m_distance;
+  int damagedCount = 0;
   for (int index = 0; index < count; index++) {
     const Handle<Entity> entity = hits[index].OwnerEntity;
     if (!entity.IsValid()) {
@@ -268,9 +270,12 @@ void zorynth::ThrustAttackComponent::HitTargets() {
     const Handle<Transform> target = entity.Get().GetComponent<Transform>();
     const sf::Vector2f away =
         target.IsValid() ? target.Get().GetPosition() - to : sf::Vector2f{};
-    m_damage->Apply(entity.Get().GetComponent<HealthComponent>(),
-                    PushDirection(away, m_direction));
+    if (m_damage->Apply(entity.Get().GetComponent<HealthComponent>(),
+                        PushDirection(away, m_direction))) {
+      damagedCount++;
+    }
   }
+  SetLastHitCount(damagedCount);
 }
 
 void zorynth::ThrustAttackComponent::SpawnTrail() {
