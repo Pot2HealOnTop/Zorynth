@@ -1,5 +1,5 @@
 #include "components/CameraKickOnDamagedComponent.h"
-#include "abilities/BleedDamage.h"
+#include "abilities/DamageOverTime.h"
 #include "components/HealthComponent.h"
 #include "core/CameraManager.h"
 #include "core/ComponentType.h"
@@ -12,7 +12,7 @@ REGISTER_COMPONENT(CameraKickOnDamagedComponent);
 
 namespace {
 bool IsBleed(const zorynth::DamageEvent &event) {
-  return dynamic_cast<const zorynth::BleedDamage *>(event.Source) != nullptr;
+  return dynamic_cast<const zorynth::DamageOverTime *>(event.Source) != nullptr;
 }
 } // namespace
 
