@@ -1,12 +1,12 @@
 #include "components/ExplodeAfterDelayComponent.h"
 #include "components/HealthComponent.h"
-#include "components/ParticleBurstComponent.h"
 #include "components/Transform.h"
 #include "core/ComponentType.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+#include "core/ParticleManager.h"
 #include "core/PhysicsManager.h"
 #include "core/PhysicsQuery.h"
 #include "core/World.h"
@@ -119,14 +119,6 @@ void zorynth::ExplodeAfterDelayComponent::SpawnParticles(sf::Vector2f center) {
   if (!m_particles.IsValid()) {
     return;
   }
-  const Handle<Entity> spawned = GetOwner().Get().GetWorld().Spawn(m_particles);
-  const Handle<Transform> transform = spawned.Get().GetComponent<Transform>();
-  const Handle<ParticleBurstComponent> burst =
-      spawned.Get().GetComponent<ParticleBurstComponent>();
-  if (!transform.IsValid() || !burst.IsValid()) {
-    Fatal("ExplodeAfterDelayComponent::SpawnParticles: the particles entity "
-          "needs a transform and a particle burst");
-  }
-  transform.Get().SetPosition(center);
-  burst.Get().Emit({0.f, -1.f});
+  GetOwner().Get().GetWorld().GetParticles().Emit(m_particles, center,
+                                                  {0.f, -1.f});
 }

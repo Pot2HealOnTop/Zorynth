@@ -2,7 +2,7 @@
 #define __PARTICLE_EMITTER_COMPONENT
 
 #include "assets/AssetHandle.h"
-#include "assets/EntityAsset.h"
+#include "assets/ParticleEffect.h"
 #include "core/Component.h"
 #include "core/Handle.h"
 #include <SFML/System/Time.hpp>
@@ -24,8 +24,10 @@ public:
   Handle<Transform> GetTransform() { return m_transform; }
   Handle<const Transform> GetTransform() const { return m_transform; }
 
-  void SetEntity(const AssetHandle<EntityAsset> &entity) { m_entity = entity; }
-  const AssetHandle<EntityAsset> &GetEntity() const { return m_entity; }
+  void SetEffect(const AssetHandle<ParticleEffectAsset> &effect) {
+    m_effect = effect;
+  }
+  const AssetHandle<ParticleEffectAsset> &GetEffect() const { return m_effect; }
 
   void SetInterval(sf::Time interval);
   sf::Time GetInterval() const { return m_interval; }
@@ -37,7 +39,7 @@ private:
   void Emit();
 
   Handle<Transform> m_transform;
-  AssetHandle<EntityAsset> m_entity;
+  AssetHandle<ParticleEffectAsset> m_effect;
   sf::Time m_interval = sf::seconds(0.2f);
   sf::Vector2f m_direction{0.f, -1.f};
   sf::Time m_sinceEmit = sf::Time::Zero;

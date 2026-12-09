@@ -3,7 +3,7 @@
 
 #include "abilities/DirectDamage.h"
 #include "assets/AssetHandle.h"
-#include "assets/EntityAsset.h"
+#include "assets/ParticleEffect.h"
 #include <SFML/System/Vector2.hpp>
 #include <cstdint>
 
@@ -38,12 +38,12 @@ private:
   void BounceAround(Entity &struck);
   void SpawnParticles(Entity &target);
   void SpawnArc(World &world, sf::Vector2f from, sf::Vector2f to);
-  void SpawnBurst(World &world, const AssetHandle<EntityAsset> &burst,
+  void SpawnBurst(World &world, const AssetHandle<ParticleEffectAsset> &effect,
                   sf::Vector2f position);
 
   DirectDamage m_hit;
-  AssetHandle<EntityAsset> m_particles;
-  AssetHandle<EntityAsset> m_arc;
+  AssetHandle<ParticleEffectAsset> m_particles;
+  AssetHandle<ParticleEffectAsset> m_arc;
   std::uint32_t m_channelMask = 0;
   int m_bounceCount = 3;
   float m_bounceRadius = 120.f;

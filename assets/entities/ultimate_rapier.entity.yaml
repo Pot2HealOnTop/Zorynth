@@ -8,8 +8,8 @@ components:
       type: LightningDamage
       amount: 30
       knockback: 1100
-      particles: assets/entities/lightning_particles.entity.yaml
-      arc: assets/entities/lightning_arc.entity.yaml
+      particles: assets/particles/lightning.particle.yaml
+      arc: assets/particles/lightning_arc.particle.yaml
       target_channels: [enemy]
       bounces: 3
       bounce_radius: 140

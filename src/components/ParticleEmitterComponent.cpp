@@ -1,11 +1,11 @@
 #include "components/ParticleEmitterComponent.h"
-#include "components/ParticleBurstComponent.h"
 #include "components/Transform.h"
 #include "core/ComponentType.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+#include "core/ParticleManager.h"
 #include "core/World.h"
 
 REGISTER_COMPONENT(ParticleEmitterComponent);
@@ -15,7 +15,7 @@ zorynth::ParticleEmitterComponent::ParticleEmitterComponent(
     : Component(owner) {}
 
 void zorynth::ParticleEmitterComponent::Initialize(const GameContext &) {
-  if (!m_transform.IsValid() || !m_entity.IsValid()) {
+  if (!m_transform.IsValid() || !m_effect.IsValid()) {
     Fatal("ParticleEmitterComponent::Initialize: needs a transform and an "
           "entity to emit");
   }
@@ -38,7 +38,7 @@ void zorynth::ParticleEmitterComponent::Describe(FieldVisitor &visitor) {
   Handle<Transform> transform = m_transform;
   visitor.Field("transform", transform);
   SetTransform(transform);
-  visitor.Field("entity", m_entity);
+  visitor.Field("effect", m_effect);
   sf::Time interval = m_interval;
   visitor.Field("interval", interval);
   SetInterval(interval);
@@ -62,14 +62,6 @@ void zorynth::ParticleEmitterComponent::SetInterval(sf::Time interval) {
 }
 
 void zorynth::ParticleEmitterComponent::Emit() {
-  const Handle<Entity> spawned = GetOwner().Get().GetWorld().Spawn(m_entity);
-  const Handle<Transform> transform = spawned.Get().GetComponent<Transform>();
-  const Handle<ParticleBurstComponent> burst =
-      spawned.Get().GetComponent<ParticleBurstComponent>();
-  if (!transform.IsValid() || !burst.IsValid()) {
-    Fatal("ParticleEmitterComponent::Emit: the emitted entity needs a "
-          "transform and a particle burst");
-  }
-  transform.Get().SetPosition(m_transform.Get().GetPosition());
-  burst.Get().Emit(m_direction);
+  GetOwner().Get().GetWorld().GetParticles().Emit(
+      m_effect, m_transform.Get().GetPosition(), m_direction);
 }

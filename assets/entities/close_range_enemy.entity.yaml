@@ -30,7 +30,7 @@ components:
   SpawnParticlesOnDamagedComponent:
     health: self
     transform: self
-    entity: assets/entities/hit_sparks.entity.yaml
+    effect: assets/particles/hit_sparks.particle.yaml
   HitFlashComponent:
     health: self
     sprite: self

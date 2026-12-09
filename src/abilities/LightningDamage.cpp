@@ -1,9 +1,9 @@
 #include "abilities/LightningDamage.h"
-#include "components/ParticleBurstComponent.h"
 #include "components/Transform.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
+#include "core/ParticleManager.h"
 #include "core/PhysicsManager.h"
 #include "core/PhysicsQuery.h"
 #include "core/PolymorphicType.h"
@@ -131,17 +131,8 @@ void zorynth::LightningDamage::SpawnArc(World &world, sf::Vector2f from,
   }
 }
 
-void zorynth::LightningDamage::SpawnBurst(World &world,
-                                          const AssetHandle<EntityAsset> &burst,
-                                          sf::Vector2f position) {
-  const Handle<Entity> spawned = world.Spawn(burst);
-  const Handle<Transform> transform = spawned.Get().GetComponent<Transform>();
-  const Handle<ParticleBurstComponent> particles =
-      spawned.Get().GetComponent<ParticleBurstComponent>();
-  if (!transform.IsValid() || !particles.IsValid()) {
-    Fatal("LightningDamage::SpawnBurst: the particles entity needs a "
-          "transform and a particle burst");
-  }
-  transform.Get().SetPosition(position);
-  particles.Get().Emit({0.f, 1.f});
+void zorynth::LightningDamage::SpawnBurst(
+    World &world, const AssetHandle<ParticleEffectAsset> &effect,
+    sf::Vector2f position) {
+  world.GetParticles().Emit(effect, position, {0.f, 1.f});
 }
