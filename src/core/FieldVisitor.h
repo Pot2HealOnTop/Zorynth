@@ -52,6 +52,14 @@ public:
 
   template <typename T, std::size_t Capacity>
   void Field(std::string_view name, T (&items)[Capacity], int &count) {
+    FieldVisitor *itemFields =
+        BeginItemFields(name, static_cast<int>(Capacity));
+    if (itemFields != nullptr) {
+      T item{};
+      item.Describe(*itemFields);
+      EndObject();
+      return;
+    }
     if (!BeginObjectList(name, count, static_cast<int>(Capacity))) {
       return;
     }
@@ -187,6 +195,9 @@ protected:
   virtual bool BeginObjectList(std::string_view name, int &count,
                                int capacity) = 0;
   virtual FieldVisitor &BeginListItem(int index) = 0;
+  virtual FieldVisitor *BeginItemFields(std::string_view, int) {
+    return nullptr;
+  }
   virtual void EnumListField(std::string_view name, bool *isSet,
                              const std::string_view *names, int count) = 0;
   virtual void TimeListField(std::string_view name, sf::Time *values,

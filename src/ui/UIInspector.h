@@ -55,6 +55,7 @@ public:
   static constexpr std::string_view EntryIndent = "    ";
   static constexpr std::string_view RemoveEntryLabel = "x";
   static constexpr std::string_view DefaultListEntry = "0";
+  static constexpr std::string_view DefaultObjectEntry = "{}";
   static constexpr std::string_view HexPartLabel = "hex";
   static constexpr int NoEntry = -1;
   static constexpr std::string_view CopyValueLabel = "Copier la valeur";
@@ -92,6 +93,9 @@ private:
 
   void StartInspecting(YamlDocument &document, YamlNode mapping);
   void AddInspectedField(const std::string &name, bool isBindable);
+  int InstantiateField(int fieldTemplate, YamlNode mapping);
+  void CopyField(int from, int to);
+  std::string FindIndent(int field) const;
   void SetListCapacity(int field, int capacity);
   void SetParts(int field, const std::string_view *names, int count);
   bool ApplyCompositePart(int field, int part, const std::string &text);
@@ -128,6 +132,9 @@ private:
   void ShowFoldMarker(int row);
   void ToggleFold(int row);
   void BuildRows();
+  int ShowFieldRows(int field, int row, int lastRow);
+  int ShowObjectEntries(int field, int row, int lastRow);
+  int ShowItemFields(int field, YamlNode item, int row, int lastRow);
   int ShowListEntries(int field, int firstRow, int maxRows);
   std::string_view FindModeLabel(int row) const;
   void ShowListEntry(int row, int field, int entry);
@@ -136,6 +143,7 @@ private:
   YamlNode FindList(int field) const;
   int CountListEntries(int field) const;
   bool ResizeList(int field, const std::string &text);
+  bool AppendListEntry(int field, YamlNode list);
   std::string FindDefaultEntry(int field) const;
   void OnListChanged();
   int FindRowOf(const UIElement &element) const;
@@ -197,6 +205,11 @@ private:
   std::string_view m_valueChoices[MaxRows][MaxValueChoices]{};
   int m_valueChoiceCounts[MaxRows]{};
   int m_inspectedFieldCount = 0;
+  int m_templateCount = 0;
+  int m_fieldDepths[MaxRows]{};
+  bool m_isInspectedObjectList[MaxRows]{};
+  int m_fieldTemplates[MaxRows]{};
+  YamlNode m_fieldMappings[MaxRows];
   int m_rowFields[MaxRows]{};
   int m_rowEntries[MaxRows]{};
   int m_listCapacities[MaxRows]{};

@@ -99,6 +99,9 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
   StartInspecting(document, mapping);
   for (int index = 0; index < fields.GetCount(); index++) {
     AddInspectedField(fields.GetName(index), fields.IsBindable(index));
+    m_fieldDepths[m_inspectedFieldCount - 1] = fields.GetDepth(index);
+    m_isInspectedObjectList[m_inspectedFieldCount - 1] =
+        fields.IsObjectList(index);
     SetValueChoices(m_inspectedFieldCount - 1, fields, index);
     m_isInspectedReference[m_inspectedFieldCount - 1] =
         fields.IsReference(index);
@@ -180,6 +183,7 @@ void zorynth::UIInspector::StartInspecting(YamlDocument &document,
   m_sourceChoiceCount = 0;
   m_referenceChoiceCount = 0;
   m_inspectedFieldCount = 0;
+  m_templateCount = 0;
 }
 
 void zorynth::UIInspector::AddInspectedField(const std::string &name,
@@ -202,7 +206,61 @@ void zorynth::UIInspector::AddInspectedField(const std::string &name,
   }
   m_partNames[m_inspectedFieldCount] = nullptr;
   m_partCounts[m_inspectedFieldCount] = 0;
+  m_fieldDepths[m_inspectedFieldCount] = 0;
+  m_isInspectedObjectList[m_inspectedFieldCount] = false;
+  m_fieldTemplates[m_inspectedFieldCount] = m_inspectedFieldCount;
+  m_fieldMappings[m_inspectedFieldCount] = {};
   m_inspectedFieldCount++;
+  m_templateCount = m_inspectedFieldCount;
+}
+
+int zorynth::UIInspector::InstantiateField(int fieldTemplate,
+                                           YamlNode mapping) {
+  if (m_inspectedFieldCount >= MaxRows) {
+    return NoEntry;
+  }
+  const int field = m_inspectedFieldCount;
+  const bool hasKeptFold = m_fieldTemplates[field] == fieldTemplate &&
+                           m_fieldMappings[field] == mapping;
+  const bool isCollapsed = m_isCollapsed[field];
+  CopyField(fieldTemplate, field);
+  m_fieldTemplates[field] = fieldTemplate;
+  m_fieldMappings[field] = mapping;
+  if (hasKeptFold) {
+    m_isCollapsed[field] = isCollapsed;
+  }
+  m_inspectedFieldCount++;
+  return field;
+}
+
+void zorynth::UIInspector::CopyField(int from, int to) {
+  m_inspectedNames[to] = m_inspectedNames[from];
+  m_isInspectedBindable[to] = m_isInspectedBindable[from];
+  m_isInspectedReference[to] = m_isInspectedReference[from];
+  m_isInspectedCommand[to] = m_isInspectedCommand[from];
+  m_isInspectedColor[to] = m_isInspectedColor[from];
+  m_valueChoiceCounts[to] = m_valueChoiceCounts[from];
+  for (int choice = 0; choice < m_valueChoiceCounts[from]; choice++) {
+    m_valueChoices[to][choice] = m_valueChoices[from][choice];
+  }
+  m_listCapacities[to] = m_listCapacities[from];
+  m_isCollapsed[to] = m_isCollapsed[from];
+  m_hasKeptFold[to] = m_hasKeptFold[from];
+  m_partNames[to] = m_partNames[from];
+  m_partCounts[to] = m_partCounts[from];
+  for (int part = 0; part < MaxParts; part++) {
+    m_defaultParts[to][part] = m_defaultParts[from][part];
+  }
+  m_fieldDepths[to] = m_fieldDepths[from];
+  m_isInspectedObjectList[to] = m_isInspectedObjectList[from];
+}
+
+std::string zorynth::UIInspector::FindIndent(int field) const {
+  std::string indent;
+  for (int depth = 0; depth < m_fieldDepths[field]; depth++) {
+    indent += EntryIndent;
+  }
+  return indent;
 }
 
 void zorynth::UIInspector::SetParts(int field, const std::string_view *names,
@@ -232,6 +290,7 @@ int zorynth::UIInspector::CountShownEntries(int field) const {
 void zorynth::UIInspector::ShowFoldMarker(int row) {
   const int field = m_rowFields[row];
   m_labels[row].Get().SetString(
+      FindIndent(field) +
       std::string(m_isCollapsed[field] ? CollapsedPrefix : ExpandedPrefix) +
       m_inspectedNames[field]);
 }
@@ -256,25 +315,81 @@ void zorynth::UIInspector::SetListCapacity(int field, int capacity) {
 }
 
 void zorynth::UIInspector::BuildRows() {
+  m_inspectedFieldCount = m_templateCount;
+  int remainingFields = 0;
+  for (int field = 0; field < m_templateCount; field++) {
+    remainingFields += m_fieldDepths[field] == 0 ? 1 : 0;
+  }
   int row = 0;
-  for (int field = 0; field < m_inspectedFieldCount; field++) {
+  for (int field = 0; field < m_templateCount; field++) {
+    if (m_fieldDepths[field] > 0) {
+      continue;
+    }
+    remainingFields--;
+    row = ShowFieldRows(field, row, MaxRows - remainingFields);
+  }
+  FinishInspecting(row);
+}
+
+int zorynth::UIInspector::ShowFieldRows(int field, int row, int lastRow) {
+  if (row >= lastRow) {
+    return row;
+  }
+  while (m_rowCount <= row) {
+    AddRow();
+  }
+  m_rowFields[row] = field;
+  m_rowEntries[row] = NoEntry;
+  ShowRow(row, m_inspectedNames[field], m_isInspectedBindable[field]);
+  if (!IsFoldable(field)) {
+    return row + 1;
+  }
+  ShowFoldMarker(row);
+  if (m_listCapacities[field] > 0) {
+    m_modeButtons[row].Get().SetVisible(true);
+  }
+  if (m_isInspectedObjectList[field]) {
+    return ShowObjectEntries(field, row + 1, lastRow);
+  }
+  return row + 1 + ShowListEntries(field, row + 1, lastRow - row - 1);
+}
+
+int zorynth::UIInspector::ShowObjectEntries(int field, int row, int lastRow) {
+  const YamlNode list = FindList(field);
+  if (m_isCollapsed[field] || !list.IsValid()) {
+    return row;
+  }
+  for (int entry = 0; entry < list.GetCount() && row < lastRow; entry++) {
     while (m_rowCount <= row) {
       AddRow();
     }
-    m_rowFields[row] = field;
-    m_rowEntries[row] = NoEntry;
-    ShowRow(row, m_inspectedNames[field], m_isInspectedBindable[field]);
+    ShowListEntry(row, field, entry);
+    m_fields[row].Get().SetVisible(false);
     row++;
-    if (IsFoldable(field)) {
-      ShowFoldMarker(row - 1);
-      if (m_listCapacities[field] > 0) {
-        m_modeButtons[row - 1].Get().SetVisible(true);
-      }
-      const int remainingFields = m_inspectedFieldCount - field - 1;
-      row += ShowListEntries(field, row, MaxRows - row - remainingFields);
+    const YamlNode item = list.GetItem(entry);
+    if (item.IsMapping()) {
+      row = ShowItemFields(field, item, row, lastRow);
     }
   }
-  FinishInspecting(row);
+  return row;
+}
+
+int zorynth::UIInspector::ShowItemFields(int field, YamlNode item, int row,
+                                         int lastRow) {
+  const int listTemplate = m_fieldTemplates[field];
+  const int itemDepth = m_fieldDepths[listTemplate] + 1;
+  for (int child = listTemplate + 1;
+       child < m_templateCount && m_fieldDepths[child] >= itemDepth; child++) {
+    if (m_fieldDepths[child] != itemDepth) {
+      continue;
+    }
+    const int instance = InstantiateField(child, item);
+    if (instance == NoEntry) {
+      return row;
+    }
+    row = ShowFieldRows(instance, row, lastRow);
+  }
+  return row;
 }
 
 int zorynth::UIInspector::ShowListEntries(int field, int firstRow,
@@ -299,19 +414,19 @@ void zorynth::UIInspector::ShowListEntry(int row, int field, int entry) {
   m_rowEntries[row] = entry;
   ShowRow(row, m_inspectedNames[field], false);
   if (IsStructured(field)) {
-    m_labels[row].Get().SetString(std::string(EntryIndent) +
+    m_labels[row].Get().SetString(FindIndent(field) + std::string(EntryIndent) +
                                   FormatPartLabel(field, entry));
     return;
   }
   if (IsComposite(field)) {
     const std::string_view label =
         IsHexEntry(field, entry) ? HexPartLabel : m_partNames[field][entry];
-    m_labels[row].Get().SetString(std::string(EntryIndent) +
+    m_labels[row].Get().SetString(FindIndent(field) + std::string(EntryIndent) +
                                   std::string(label));
     return;
   }
-  m_labels[row].Get().SetString(std::string(EntryIndent) + "[" +
-                                std::to_string(entry) + "]");
+  m_labels[row].Get().SetString(FindIndent(field) + std::string(EntryIndent) +
+                                "[" + std::to_string(entry) + "]");
   m_modeButtons[row].Get().SetVisible(true);
 }
 
@@ -319,8 +434,8 @@ bool zorynth::UIInspector::IsListHeader(int row) const {
   return !IsListEntry(row) && m_listCapacities[m_rowFields[row]] > 0;
 }
 
-zorynth::YamlNode zorynth::UIInspector::FindFieldMapping(int) const {
-  return m_mapping;
+zorynth::YamlNode zorynth::UIInspector::FindFieldMapping(int field) const {
+  return m_fieldDepths[field] > 0 ? m_fieldMappings[field] : m_mapping;
 }
 
 zorynth::YamlNode zorynth::UIInspector::FindList(int field) const {
@@ -354,12 +469,23 @@ bool zorynth::UIInspector::ResizeList(int field, const std::string &text) {
     list = m_document->AddSequence(mapping, m_inspectedNames[field]);
   }
   while (list.GetCount() < size) {
-    m_document->AppendScalar(list, FindDefaultEntry(field));
+    if (!AppendListEntry(field, list)) {
+      return false;
+    }
   }
   while (list.GetCount() > size) {
     m_document->RemoveItem(list, list.GetCount() - 1);
   }
   return true;
+}
+
+bool zorynth::UIInspector::AppendListEntry(int field, YamlNode list) {
+  const std::string entry = FindDefaultEntry(field);
+  m_document->AppendScalar(list, entry);
+  if (!m_isInspectedObjectList[field]) {
+    return true;
+  }
+  return m_document->SetItemFromText(list, list.GetCount() - 1, entry);
 }
 
 std::string zorynth::UIInspector::FindDefaultEntry(int field) const {
@@ -369,6 +495,9 @@ std::string zorynth::UIInspector::FindDefaultEntry(int field) const {
   }
   if (m_valueChoiceCounts[field] > 0) {
     return std::string(m_valueChoices[field][0]);
+  }
+  if (m_isInspectedObjectList[field]) {
+    return std::string(DefaultObjectEntry);
   }
   return std::string(DefaultListEntry);
 }
@@ -462,6 +591,7 @@ void zorynth::UIInspector::Clear() {
   m_entriesKey.clear();
   m_sourceChoiceCount = 0;
   m_inspectedFieldCount = 0;
+  m_templateCount = 0;
   m_shownRowCount = 0;
   for (int index = 0; index < m_rowCount; index++) {
     m_rows[index].Get().SetVisible(false);
@@ -701,7 +831,8 @@ void zorynth::UIInspector::ShowRow(int index, const std::string &name,
                                    bool isBindable) {
   m_fieldNames[index] = name;
   m_rows[index].Get().SetVisible(true);
-  m_labels[index].Get().SetString(name);
+  m_labels[index].Get().SetString(FindIndent(m_rowFields[index]) + name);
+  m_fields[index].Get().SetVisible(true);
   m_modeButtons[index].Get().SetVisible(isBindable);
   m_isSourceMode[index] =
       isBindable && !FindSourceName(m_rowFields[index]).empty();

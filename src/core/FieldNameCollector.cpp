@@ -60,6 +60,39 @@ void zorynth::FieldNameCollector::TimeListField(std::string_view name,
   m_listCapacities[Add(name)] = capacity;
 }
 
+int zorynth::FieldNameCollector::GetDepth(int index) const {
+  GetName(index);
+  return m_depths[index];
+}
+
+bool zorynth::FieldNameCollector::IsObjectList(int index) const {
+  GetName(index);
+  return m_isObjectList[index];
+}
+
+zorynth::FieldVisitor *
+zorynth::FieldNameCollector::BeginItemFields(std::string_view name,
+                                             int capacity) {
+  if (m_depth >= MaxDepth) {
+    Fatal("FieldNameCollector::BeginItemFields: lists nested too deeply");
+  }
+  const int index = Add(name);
+  m_listCapacities[index] = capacity;
+  m_isObjectList[index] = true;
+  m_scopeStarts[m_depth] = m_scopeStart;
+  m_depth++;
+  m_scopeStart = m_count;
+  return this;
+}
+
+void zorynth::FieldNameCollector::EndObject() {
+  if (m_depth <= 0) {
+    Fatal("FieldNameCollector::EndObject: no object to end");
+  }
+  m_depth--;
+  m_scopeStart = m_scopeStarts[m_depth];
+}
+
 int zorynth::FieldNameCollector::GetPartCount(int index) const {
   GetName(index);
   return m_partCounts[index];
@@ -195,8 +228,8 @@ bool zorynth::FieldNameCollector::ComponentField(std::string_view name,
 }
 
 int zorynth::FieldNameCollector::Add(std::string_view name, bool isBindable) {
-  for (int index = 0; index < m_count; index++) {
-    if (m_names[index] == name) {
+  for (int index = m_scopeStart; index < m_count; index++) {
+    if (m_names[index] == name && m_depths[index] == m_depth) {
       m_isBindable[index] = m_isBindable[index] || isBindable;
       return index;
     }
@@ -206,6 +239,7 @@ int zorynth::FieldNameCollector::Add(std::string_view name, bool isBindable) {
   }
   m_names[m_count] = name;
   m_isBindable[m_count] = isBindable;
+  m_depths[m_count] = m_depth;
   m_count++;
   return m_count - 1;
 }
