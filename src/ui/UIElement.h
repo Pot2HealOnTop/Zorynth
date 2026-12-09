@@ -158,6 +158,9 @@ public:
   void SetInteractive(bool isInteractive) { m_isInteractive = isInteractive; }
   bool IsInteractive() const { return m_isInteractive; }
 
+  void SetEditTime(bool isEditTime) { m_isEditTime = isEditTime; }
+  bool IsEditTime() const;
+
 protected:
   static void DrawClipped(sf::RenderTarget &target, sf::RenderStates states,
                           sf::FloatRect clipRect, const sf::Drawable &drawable);
@@ -223,6 +226,7 @@ private:
   BindableValue<bool> m_visibleValue;
   bool m_isClippingChildren = false;
   bool m_isInteractive = true;
+  bool m_isEditTime = false;
   bool m_isUpdateEnabled = true;
   bool m_isInitialized = false;
   bool m_isFocusable = false;
