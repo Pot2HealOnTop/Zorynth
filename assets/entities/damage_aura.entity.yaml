@@ -1,0 +1,13 @@
+components:
+  Transform: {}
+  CircleShapeComponent:
+    transform: self
+    z_order: -1
+    color: [120, 200, 255, 45]
+  DamageAuraComponent:
+    transform: self
+    shape: self
+    damage: {type: DirectDamage, amount: 6, knockback: 80}
+    target_channels: [enemy]
+    radius: 110
+    interval: 0.5
