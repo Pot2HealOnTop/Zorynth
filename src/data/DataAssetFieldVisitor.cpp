@@ -55,6 +55,9 @@ void zorynth::DataAssetFieldVisitor::Field(std::string_view, UICommandList &) {}
 void zorynth::DataAssetFieldVisitor::Field(std::string_view,
                                            std::unique_ptr<UICommandList> &) {}
 
+void zorynth::DataAssetFieldVisitor::Field(std::string_view,
+                                           GlobalCommandList &) {}
+
 zorynth::FieldVisitor::BindingFieldKind
 zorynth::DataAssetFieldVisitor::BindingField(std::string_view, std::string &,
                                              std::string &, std::string &,

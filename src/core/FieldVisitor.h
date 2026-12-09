@@ -23,6 +23,7 @@
 
 namespace zorynth {
 template <typename T> class BindableValue;
+class GlobalCommandList;
 class UICommandList;
 
 class FieldVisitor {
@@ -42,6 +43,7 @@ public:
   virtual void Field(std::string_view name, UICommandList &value) = 0;
   virtual void Field(std::string_view name,
                      std::unique_ptr<UICommandList> &value) = 0;
+  virtual void Field(std::string_view name, GlobalCommandList &value) = 0;
 
   template <std::size_t Count>
   void Field(std::string_view name, sf::Time (&values)[Count]) {

@@ -32,6 +32,7 @@ public:
   void Field(std::string_view name, std::unique_ptr<UICommandList> &) override {
     m_isCommand[Add(name)] = true;
   }
+  void Field(std::string_view name, GlobalCommandList &) override { Add(name); }
 
   int GetCount() const { return m_count; }
   const std::string &GetName(int index) const;

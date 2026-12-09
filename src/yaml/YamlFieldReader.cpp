@@ -2,6 +2,7 @@
 #include "assets/UILayout.h"
 #include "core/Entity.h"
 #include "core/EntityDirectory.h"
+#include "core/GlobalCommandList.h"
 #include "data/BindableValue.h"
 #include "data/DataSourceDeclaration.h"
 #include "data/DataSourceValueType.h"
@@ -92,6 +93,35 @@ std::string_view ReadSourceReference(zorynth::YamlNode param) {
     name.Fail("expected a data source name");
   }
   return name.GetScalar();
+}
+
+zorynth::YamlNode FindCommandName(zorynth::YamlNode call) {
+  if (!call.IsMapping()) {
+    call.Fail("expected {" + std::string(CommandKey) + ": name, " +
+              std::string(ParamsKey) + ": [...]}");
+  }
+  const int keyCount = call.GetCount();
+  for (int index = 0; index < keyCount; index++) {
+    const zorynth::YamlNode key = call.GetKey(index);
+    if (key.GetScalar() != CommandKey && key.GetScalar() != ParamsKey) {
+      key.Fail("unknown key '" + std::string(key.GetScalar()) +
+               "', expected '" + std::string(CommandKey) + "' or '" +
+               std::string(ParamsKey) + "'");
+    }
+  }
+  const zorynth::YamlNode commandName = call.Find(CommandKey);
+  if (!commandName.IsValid() || !commandName.IsScalar()) {
+    call.Fail("missing '" + std::string(CommandKey) + "' key");
+  }
+  return commandName;
+}
+
+zorynth::YamlNode FindCommandParams(zorynth::YamlNode call) {
+  const zorynth::YamlNode params = call.Find(ParamsKey);
+  if (params.IsValid() && !params.IsSequence()) {
+    params.Fail("expected a sequence of params");
+  }
+  return params;
 }
 
 std::uint8_t ParseColorComponent(zorynth::YamlNode node) {
@@ -234,6 +264,27 @@ void zorynth::YamlFieldReader::Field(std::string_view name,
     value = std::make_unique<UICommandList>();
   }
   Field(name, *value);
+}
+
+void zorynth::YamlFieldReader::Field(std::string_view name,
+                                     GlobalCommandList &value) {
+  const YamlNode node = Take(name);
+  if (!node.IsValid()) {
+    return;
+  }
+  value.Clear();
+  if (!node.IsSequence()) {
+    ReadGlobalCommandCall(node, value);
+    return;
+  }
+  const int count = node.GetCount();
+  if (count > GlobalCommandList::MaxCalls) {
+    node.Fail("too many command calls (max " +
+              std::to_string(GlobalCommandList::MaxCalls) + ")");
+  }
+  for (int index = 0; index < count; index++) {
+    ReadGlobalCommandCall(node.GetItem(index), value);
+  }
 }
 
 zorynth::FieldVisitor::BindingFieldKind zorynth::YamlFieldReader::BindingField(
@@ -387,33 +438,14 @@ zorynth::YamlFieldReader::FindReferencedEntity(YamlNode reference) const {
 
 void zorynth::YamlFieldReader::ReadCommandCall(YamlNode call,
                                                UICommandList &list) {
-  if (!call.IsMapping()) {
-    call.Fail("expected {" + std::string(CommandKey) + ": name, " +
-              std::string(ParamsKey) + ": [...]}");
-  }
-  const int keyCount = call.GetCount();
-  for (int index = 0; index < keyCount; index++) {
-    const YamlNode key = call.GetKey(index);
-    if (key.GetScalar() != CommandKey && key.GetScalar() != ParamsKey) {
-      key.Fail("unknown key '" + std::string(key.GetScalar()) +
-               "', expected '" + std::string(CommandKey) + "' or '" +
-               std::string(ParamsKey) + "'");
-    }
-  }
-  const YamlNode commandName = call.Find(CommandKey);
-  if (!commandName.IsValid() || !commandName.IsScalar()) {
-    call.Fail("missing '" + std::string(CommandKey) + "' key");
-  }
+  const YamlNode commandName = FindCommandName(call);
   const UICommand *command = UICommand::Find(commandName.GetScalar());
   if (command == nullptr) {
     commandName.Fail("unknown command '" +
                      std::string(commandName.GetScalar()) + "'");
   }
-  const YamlNode params = call.Find(ParamsKey);
+  const YamlNode params = FindCommandParams(call);
   const int paramCount = params.IsValid() ? params.GetCount() : 0;
-  if (params.IsValid() && !params.IsSequence()) {
-    params.Fail("expected a sequence of params");
-  }
   if (paramCount != command->GetParamCount()) {
     call.Fail("command '" + std::string(command->GetName()) + "' takes " +
               std::to_string(command->GetParamCount()) + " params, got " +
@@ -452,6 +484,71 @@ void zorynth::YamlFieldReader::ReadCommandParam(YamlNode param,
     return;
   }
   if (expected.Kind == UICommandParamKind::Write) {
+    param.Fail("this param is written, expected {" + std::string(SourceKey) +
+               ": name}");
+  }
+  const DataSourceValueType *type =
+      DataSourceValueType::FindByValueType(expected.ValueType);
+  if (type == nullptr) {
+    param.Fail("this param has no value type with a name, expected {" +
+               std::string(SourceKey) + ": name}");
+  }
+  YamlFieldReader valueReader(SingleValue{}, param, m_assets);
+  list.AddValueParam(type->CreateValue(valueReader, CommandKey));
+}
+
+void zorynth::YamlFieldReader::ReadGlobalCommandCall(YamlNode call,
+                                                     GlobalCommandList &list) {
+  const YamlNode commandName = FindCommandName(call);
+  const GlobalCommand *command = GlobalCommand::Find(commandName.GetScalar());
+  if (command == nullptr) {
+    commandName.Fail("unknown global command '" +
+                     std::string(commandName.GetScalar()) + "'");
+  }
+  int writtenParamCount = 0;
+  for (int index = 0; index < command->GetParamCount(); index++) {
+    if (command->GetParam(index).Kind != GlobalCommandParamKind::Context) {
+      writtenParamCount++;
+    }
+  }
+  const YamlNode params = FindCommandParams(call);
+  const int paramCount = params.IsValid() ? params.GetCount() : 0;
+  if (paramCount != writtenParamCount) {
+    call.Fail("command '" + std::string(command->GetName()) + "' takes " +
+              std::to_string(writtenParamCount) + " params, got " +
+              std::to_string(paramCount));
+  }
+  list.AddCall(*command);
+  int paramIndex = 0;
+  for (int index = 0; index < command->GetParamCount(); index++) {
+    const GlobalCommandParam &expected = command->GetParam(index);
+    if (expected.Kind == GlobalCommandParamKind::Context) {
+      list.AddContextParam();
+      continue;
+    }
+    ReadGlobalCommandParam(params.GetItem(paramIndex), expected, list);
+    paramIndex++;
+  }
+}
+
+void zorynth::YamlFieldReader::ReadGlobalCommandParam(
+    YamlNode param, const GlobalCommandParam &expected,
+    GlobalCommandList &list) {
+  if (param.IsMapping()) {
+    const std::string_view sourceName = ReadSourceReference(param);
+    const std::string error =
+        expected.Kind == GlobalCommandParamKind::Write
+            ? FindWritableSourceError(sourceName, expected.ValueType,
+                                      m_dataSourceScope)
+            : FindBindingError(sourceName, {}, {}, expected.ValueType,
+                               m_dataSourceScope);
+    if (!error.empty()) {
+      param.Fail(error);
+    }
+    list.AddSourceParam(sourceName);
+    return;
+  }
+  if (expected.Kind == GlobalCommandParamKind::Write) {
     param.Fail("this param is written, expected {" + std::string(SourceKey) +
                ": name}");
   }

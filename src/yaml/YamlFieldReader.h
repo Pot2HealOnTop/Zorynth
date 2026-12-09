@@ -10,6 +10,7 @@ namespace zorynth {
 class EntityDirectory;
 class IDataSourceScope;
 class UILayout;
+struct GlobalCommandParam;
 struct UICommandParam;
 
 class YamlFieldReader final : public FieldVisitor, private FatalContext {
@@ -40,6 +41,7 @@ public:
   void Field(std::string_view name, UICommandList &value) override;
   void Field(std::string_view name,
              std::unique_ptr<UICommandList> &value) override;
+  void Field(std::string_view name, GlobalCommandList &value) override;
 
   void SetDataSourceScope(const IDataSourceScope *scope) {
     m_dataSourceScope = scope;
@@ -79,6 +81,10 @@ private:
   void ReadCommandCall(YamlNode call, UICommandList &list);
   void ReadCommandParam(YamlNode param, const UICommandParam &expected,
                         UICommandList &list);
+  void ReadGlobalCommandCall(YamlNode call, GlobalCommandList &list);
+  void ReadGlobalCommandParam(YamlNode param,
+                              const GlobalCommandParam &expected,
+                              GlobalCommandList &list);
   void CheckElementName(YamlNode name) const;
   void ReadPassedSources(YamlNode sources, UICommandList &list) const;
   void PrintContext() const override;
