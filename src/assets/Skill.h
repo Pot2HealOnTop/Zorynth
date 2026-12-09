@@ -41,6 +41,7 @@ struct Skill {
   AssetHandle<SkillAsset> UpgradeOf;
   SkillRequirement Requirements[MaxRequirements]{};
   int RequirementCount = 0;
+  int MaxStacks = 1;
 
   void Describe(FieldVisitor &visitor);
 

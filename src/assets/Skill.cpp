@@ -15,6 +15,10 @@ void zorynth::Skill::Describe(FieldVisitor &visitor) {
   visitor.Field("entity", Entity);
   visitor.Field("upgrade_of", UpgradeOf);
   visitor.Field("requires", Requirements, RequirementCount);
+  visitor.Field("max_stacks", MaxStacks);
+  if (MaxStacks <= 0) {
+    Fatal("Skill::Describe: max_stacks must be positive");
+  }
   if (IsUpgrade() && Kind != SkillKind::Weapon) {
     Fatal("Skill::Describe: only a weapon can be an upgrade");
   }
