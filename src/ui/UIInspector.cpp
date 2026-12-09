@@ -319,11 +319,16 @@ bool zorynth::UIInspector::IsListHeader(int row) const {
   return !IsListEntry(row) && m_listCapacities[m_rowFields[row]] > 0;
 }
 
+zorynth::YamlNode zorynth::UIInspector::FindFieldMapping(int) const {
+  return m_mapping;
+}
+
 zorynth::YamlNode zorynth::UIInspector::FindList(int field) const {
-  if (!m_mapping.IsValid()) {
+  const YamlNode mapping = FindFieldMapping(field);
+  if (!mapping.IsValid()) {
     return {};
   }
-  const YamlNode list = m_mapping.Find(m_inspectedNames[field]);
+  const YamlNode list = mapping.Find(m_inspectedNames[field]);
   return list.IsValid() && list.IsSequence() ? list : YamlNode{};
 }
 
@@ -342,10 +347,11 @@ bool zorynth::UIInspector::ResizeList(int field, const std::string &text) {
   }
   YamlNode list = FindList(field);
   if (!list.IsValid()) {
-    if (m_mapping.Find(m_inspectedNames[field]).IsValid()) {
+    const YamlNode mapping = FindFieldMapping(field);
+    if (mapping.Find(m_inspectedNames[field]).IsValid()) {
       return false;
     }
-    list = m_document->AddSequence(m_mapping, m_inspectedNames[field]);
+    list = m_document->AddSequence(mapping, m_inspectedNames[field]);
   }
   while (list.GetCount() < size) {
     m_document->AppendScalar(list, FindDefaultEntry(field));
@@ -425,10 +431,11 @@ void zorynth::UIInspector::PasteRowValue(int row) {
 }
 
 void zorynth::UIInspector::ResetRow(int row) {
-  if (!m_mapping.IsValid() || IsListEntry(row)) {
+  const int field = m_rowFields[row];
+  if (!FindFieldMapping(field).IsValid() || IsListEntry(row)) {
     return;
   }
-  m_document->RemoveKey(m_mapping, m_inspectedNames[m_rowFields[row]]);
+  m_document->RemoveKey(FindFieldMapping(field), m_inspectedNames[field]);
   OnListChanged();
 }
 
@@ -696,7 +703,8 @@ void zorynth::UIInspector::ShowRow(int index, const std::string &name,
   m_rows[index].Get().SetVisible(true);
   m_labels[index].Get().SetString(name);
   m_modeButtons[index].Get().SetVisible(isBindable);
-  m_isSourceMode[index] = isBindable && !FindSourceName(name).empty();
+  m_isSourceMode[index] =
+      isBindable && !FindSourceName(m_rowFields[index]).empty();
   m_fields[index].Get().CancelEditing();
   RefreshRowText(index);
 }
@@ -740,7 +748,7 @@ void zorynth::UIInspector::ApplyRow(int index) {
     return;
   }
   if (text.empty() && !IsListEntry(index)) {
-    m_document->RemoveKey(m_mapping, name);
+    m_document->RemoveKey(FindFieldMapping(m_rowFields[index]), name);
   } else if (!ApplyText(index, text)) {
     field.SetString(m_appliedTexts[index]);
     return;
@@ -784,7 +792,8 @@ bool zorynth::UIInspector::ApplyText(int index, const std::string &text) {
   if (m_isSourceMode[index]) {
     return ApplySource(index, text);
   }
-  return m_document->SetValueFromText(m_mapping, m_fieldNames[index], text);
+  return m_document->SetValueFromText(FindFieldMapping(m_rowFields[index]),
+                                      m_fieldNames[index], text);
 }
 
 bool zorynth::UIInspector::ApplyCompositePart(int field, int part,
@@ -794,10 +803,11 @@ bool zorynth::UIInspector::ApplyCompositePart(int field, int part,
   }
   YamlNode list = FindList(field);
   if (!list.IsValid()) {
-    if (m_mapping.Find(m_inspectedNames[field]).IsValid()) {
+    const YamlNode mapping = FindFieldMapping(field);
+    if (mapping.Find(m_inspectedNames[field]).IsValid()) {
       return false;
     }
-    list = m_document->AddSequence(m_mapping, m_inspectedNames[field]);
+    list = m_document->AddSequence(mapping, m_inspectedNames[field]);
   }
   while (list.GetCount() <= part) {
     m_document->AppendScalar(list, m_defaultParts[field][list.GetCount()]);
@@ -890,14 +900,16 @@ bool zorynth::UIInspector::ApplySource(int index, const std::string &text) {
     return false;
   }
   const std::string &name = m_fieldNames[index];
-  if (FindSourceName(name).empty()) {
+  const int field = m_rowFields[index];
+  const YamlNode mapping = FindFieldMapping(field);
+  if (FindSourceName(field).empty()) {
     std::string binding = "{" + std::string(SourceKey) + ": " + sourceName;
     if (!filterName.empty()) {
       binding += ", " + std::string(FilterKey) + ": " + filterName;
     }
-    return m_document->SetValueFromText(m_mapping, name, binding + "}");
+    return m_document->SetValueFromText(mapping, name, binding + "}");
   }
-  const YamlNode value = m_mapping.Find(name);
+  const YamlNode value = mapping.Find(name);
   m_document->SetScalarValue(value, SourceKey, sourceName);
   if (filterName.empty()) {
     m_document->RemoveKey(value, FilterKey);
@@ -924,21 +936,21 @@ std::string zorynth::UIInspector::FormatRowText(int index) const {
   if (IsListHeader(index)) {
     return std::to_string(CountListEntries(m_rowFields[index]));
   }
-  return m_isSourceMode[index] ? FormatSource(m_fieldNames[index])
-                               : FormatValue(m_fieldNames[index]);
+  return m_isSourceMode[index] ? FormatSource(m_rowFields[index])
+                               : FormatValue(m_rowFields[index]);
 }
 
-std::string
-zorynth::UIInspector::FindSourceName(const std::string &name) const {
-  return FindBindingValue(name, SourceKey);
+std::string zorynth::UIInspector::FindSourceName(int field) const {
+  return FindBindingValue(field, SourceKey);
 }
 
-std::string zorynth::UIInspector::FindBindingValue(const std::string &name,
+std::string zorynth::UIInspector::FindBindingValue(int field,
                                                    std::string_view key) const {
-  if (!m_mapping.IsValid()) {
+  const YamlNode mapping = FindFieldMapping(field);
+  if (!mapping.IsValid()) {
     return {};
   }
-  const YamlNode value = m_mapping.Find(name);
+  const YamlNode value = mapping.Find(m_inspectedNames[field]);
   if (!value.IsValid() || !value.IsMapping()) {
     return {};
   }
@@ -949,19 +961,20 @@ std::string zorynth::UIInspector::FindBindingValue(const std::string &name,
   return std::string(binding.GetScalar());
 }
 
-std::string zorynth::UIInspector::FormatSource(const std::string &name) const {
-  const std::string filterName = FindBindingValue(name, FilterKey);
+std::string zorynth::UIInspector::FormatSource(int field) const {
+  const std::string filterName = FindBindingValue(field, FilterKey);
   if (filterName.empty()) {
-    return FindSourceName(name);
+    return FindSourceName(field);
   }
-  return FindSourceName(name) + std::string(FilterSeparator) + filterName;
+  return FindSourceName(field) + std::string(FilterSeparator) + filterName;
 }
 
-std::string zorynth::UIInspector::FormatValue(const std::string &name) const {
-  if (!m_mapping.IsValid()) {
+std::string zorynth::UIInspector::FormatValue(int field) const {
+  const YamlNode mapping = FindFieldMapping(field);
+  if (!mapping.IsValid()) {
     return {};
   }
-  const YamlNode value = m_mapping.Find(name);
+  const YamlNode value = mapping.Find(m_inspectedNames[field]);
   return value.IsValid() ? m_document->FormatInline(value) : std::string();
 }
 
@@ -984,10 +997,11 @@ zorynth::UIInspector::FindStructure(int field) const {
 }
 
 zorynth::YamlNode zorynth::UIInspector::FindStructureValue(int field) const {
-  if (!m_mapping.IsValid()) {
+  const YamlNode mapping = FindFieldMapping(field);
+  if (!mapping.IsValid()) {
     return {};
   }
-  const YamlNode value = m_mapping.Find(m_inspectedNames[field]);
+  const YamlNode value = mapping.Find(m_inspectedNames[field]);
   return value.IsValid() && value.IsMapping() ? value : YamlNode{};
 }
 

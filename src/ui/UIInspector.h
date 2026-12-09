@@ -163,11 +163,11 @@ private:
   void SuggestCommands(UISuggestionList &suggestions) const;
   bool IsRowPending(int index) const;
   std::string FormatRowText(int index) const;
-  std::string FormatValue(const std::string &name) const;
-  std::string FindSourceName(const std::string &name) const;
-  std::string FindBindingValue(const std::string &name,
-                               std::string_view key) const;
-  std::string FormatSource(const std::string &name) const;
+  std::string FormatValue(int field) const;
+  std::string FindSourceName(int field) const;
+  std::string FindBindingValue(int field, std::string_view key) const;
+  std::string FormatSource(int field) const;
+  YamlNode FindFieldMapping(int field) const;
 
   AssetHandle<FontAsset> m_font;
   unsigned m_characterSize = DefaultCharacterSize;
