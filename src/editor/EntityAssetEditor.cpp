@@ -389,6 +389,7 @@ void zorynth::EntityAssetEditor::BuildTree() {
   }
   LoadParents();
   const Handle<UITreeNode> rootNode = m_tree.Get().AddNode(RootLabel);
+  m_rootNode = rootNode;
   AddComponentNodes(rootNode, root, EntityAsset::ComponentsKey, "");
   AddComponentNodes(rootNode, root, ComponentLayers::DebugComponentsKey,
                     DebugLabelSuffix);
@@ -519,6 +520,7 @@ void zorynth::EntityAssetEditor::ClearTree() {
   m_tree.Get().Clear();
   m_inspector.Get().Clear();
   m_inspectedNode.Reset();
+  m_rootNode.Reset();
   for (int index = 0; index < m_treeNodeCount; index++) {
     m_treeNodes[index].Reset();
     m_componentFields[index] = {};
@@ -547,6 +549,10 @@ int zorynth::EntityAssetEditor::FindComponentNodeIndex(
 }
 
 void zorynth::EntityAssetEditor::InspectSelection() {
+  if (m_inspectedNode.IsValid() && m_inspectedNode == m_rootNode) {
+    InspectRoot();
+    return;
+  }
   for (int index = 0; index < m_treeNodeCount; index++) {
     if (m_treeNodes[index] == m_inspectedNode) {
       InspectComponent(index);
@@ -577,6 +583,25 @@ void zorynth::EntityAssetEditor::InspectComponent(int index) {
     return;
   }
   m_inspector.Get().Inspect(m_document, m_componentFields[index], fields);
+}
+
+void zorynth::EntityAssetEditor::InspectRoot() {
+  const YamlNode root = m_document.GetRoot();
+  if (!root.IsValid() || !root.IsMapping()) {
+    m_inspector.Get().Clear();
+    return;
+  }
+  FieldNameCollector fields(*m_assets);
+  std::string parentPath;
+  fields.Field(YamlHierarchy::ParentKey, parentPath);
+  m_inspector.Get().Inspect(m_document, root, fields);
+}
+
+void zorynth::EntityAssetEditor::RebuildTreeSelectingRoot() {
+  RebuildTree();
+  if (m_rootNode.IsValid()) {
+    m_tree.Get().Select(m_rootNode);
+  }
 }
 
 int zorynth::EntityAssetEditor::CollectInheritedFields(
@@ -632,10 +657,12 @@ void zorynth::EntityAssetEditor::RefreshModified() {
   }
   m_isModified = true;
   const int selected = FindSelectedNodeIndex();
-  if (selected >= 0 && IsInherited(selected)) {
+  ShowStatus("Modifié, non sauvegardé");
+  if (m_tree.Get().GetSelected() == m_rootNode) {
+    RebuildTreeSelectingRoot();
+  } else if (selected >= 0 && IsInherited(selected)) {
     RebuildTreeSelecting(m_componentNames[selected]);
   }
-  ShowStatus("Modifié, non sauvegardé");
 }
 
 void zorynth::EntityAssetEditor::RequestOpen(std::string_view path) {
