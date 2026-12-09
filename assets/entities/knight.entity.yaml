@@ -51,15 +51,7 @@ components:
     experience: self
     parent: self
     weapon: assets/skills/sword.skill.yaml
-    skills:
-      - {skill: assets/skills/sword.skill.yaml}
-      - {skill: assets/skills/greatsword.skill.yaml}
-      - {skill: assets/skills/rapier.skill.yaml}
-      - {skill: assets/skills/katana.skill.yaml}
-      - {skill: assets/skills/ultimate_greatsword.skill.yaml}
-      - {skill: assets/skills/ultimate_rapier.skill.yaml}
-      - {skill: assets/skills/ultimate_saber.skill.yaml}
-      - {skill: assets/skills/saber.skill.yaml}
+    pool: assets/skill_pools/knight.skill_pool.yaml
     on_offer:
       - {command: pause_world}
       - {command: open_screen, params: [assets/screens/skill_choice.ui.yaml]}

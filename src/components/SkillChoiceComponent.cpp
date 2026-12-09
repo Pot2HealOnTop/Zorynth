@@ -42,16 +42,15 @@ constexpr zorynth::DataSourceKey<bool> OfferVisibleKeys[OfferSlotCount] = {
     zorynth::SkillOffer2Visible};
 } // namespace
 
-void zorynth::SkillPoolEntry::Describe(FieldVisitor &visitor) {
-  visitor.Field("skill", Offered);
-}
-
 zorynth::SkillChoiceComponent::SkillChoiceComponent(Handle<Entity> owner)
     : Component(owner) {}
 
 void zorynth::SkillChoiceComponent::Initialize(const GameContext &context) {
   if (!m_experience.IsValid()) {
     Fatal("SkillChoiceComponent::Initialize: no experience to listen to");
+  }
+  if (!m_pool.IsValid()) {
+    Fatal("SkillChoiceComponent::Initialize: no skill pool to draw from");
   }
   if (m_weapon.IsValid()) {
     ReplaceWeaponEntity();
@@ -114,7 +113,7 @@ void zorynth::SkillChoiceComponent::Describe(FieldVisitor &visitor) {
   AssetHandle<SkillAsset> weapon = m_weapon;
   visitor.Field("weapon", weapon);
   SetWeapon(weapon);
-  visitor.Field("skills", m_pool, m_poolCount);
+  visitor.Field("pool", m_pool);
   visitor.Field("on_offer", m_onOffer);
 }
 
@@ -325,10 +324,11 @@ void zorynth::SkillChoiceComponent::Choose(int index) {
 }
 
 int zorynth::SkillChoiceComponent::CollectEligiblePoolIndices(
-    int (&indices)[MaxPoolSkills]) const {
+    int (&indices)[SkillPool::MaxSkills]) const {
+  const SkillPool &pool = m_pool->GetValue();
   int count = 0;
-  for (int index = 0; index < m_poolCount; index++) {
-    if (IsEligible(m_pool[index].Offered)) {
+  for (int index = 0; index < pool.SkillCount; index++) {
+    if (IsEligible(pool.Skills[index].Offered)) {
       indices[count] = index;
       count++;
     }
@@ -336,17 +336,34 @@ int zorynth::SkillChoiceComponent::CollectEligiblePoolIndices(
   return count;
 }
 
+int zorynth::SkillChoiceComponent::PickWeighted(
+    const int (&indices)[SkillPool::MaxSkills], int count,
+    RandomGenerator &random) const {
+  const SkillPool &pool = m_pool->GetValue();
+  int totalWeight = 0;
+  for (int index = 0; index < count; index++) {
+    totalWeight += pool.Skills[indices[index]].Weight;
+  }
+  int roll = random.NextInt(0, totalWeight - 1);
+  for (int index = 0; index < count; index++) {
+    roll -= pool.Skills[indices[index]].Weight;
+    if (roll < 0) {
+      return index;
+    }
+  }
+  return count - 1;
+}
+
 void zorynth::SkillChoiceComponent::DrawOffer(RandomGenerator &random) {
-  int eligible[MaxPoolSkills]{};
-  const int eligibleCount = CollectEligiblePoolIndices(eligible);
+  int eligible[SkillPool::MaxSkills]{};
+  int eligibleCount = CollectEligiblePoolIndices(eligible);
   ClearOffer();
-  for (int slot = 0; slot < MaxOfferedSkills && slot < eligibleCount; slot++) {
-    const int picked = random.NextInt(slot, eligibleCount - 1);
-    const int poolIndex = eligible[picked];
-    eligible[picked] = eligible[slot];
-    eligible[slot] = poolIndex;
-    m_offered[slot] = m_pool[poolIndex].Offered;
+  for (int slot = 0; slot < MaxOfferedSkills && eligibleCount > 0; slot++) {
+    const int picked = PickWeighted(eligible, eligibleCount, random);
+    m_offered[slot] = m_pool->GetValue().Skills[eligible[picked]].Offered;
     m_offeredCount++;
+    eligibleCount--;
+    eligible[picked] = eligible[eligibleCount];
   }
   PublishOffer();
 }
