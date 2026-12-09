@@ -1,0 +1,19 @@
+components:
+  Transform: {}
+  CircleShapeComponent:
+    transform: self
+    z_order: 2
+    radius: 8
+    color: [80, 160, 255]
+  ProjectileComponent:
+    transform: self
+    damage:
+      type: FrostDamage
+      amount: 12
+      knockback: 300
+      duration: 1.5
+      speed_multiplier: 0.5
+    target_channels: [enemy]
+    speed: 460
+    distance: 420
+    radius: 16

@@ -1,0 +1,11 @@
+components:
+  Transform: {}
+  TargetSensorComponent:
+    transform: self
+    centered_on_parent: true
+    radius: 320
+    target_channels: [enemy]
+  ProjectileAttackComponent:
+    sensor: self
+    projectile: assets/entities/water_ball.entity.yaml
+    cooldown: 2
