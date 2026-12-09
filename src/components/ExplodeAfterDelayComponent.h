@@ -3,7 +3,7 @@
 
 #include "abilities/Damage.h"
 #include "assets/AssetHandle.h"
-#include "assets/EntityAsset.h"
+#include "assets/ParticleEffect.h"
 #include "core/Component.h"
 #include "core/Handle.h"
 #include <SFML/System/Time.hpp>
@@ -39,7 +39,7 @@ private:
 
   Handle<Transform> m_transform;
   std::unique_ptr<Damage> m_damage;
-  AssetHandle<EntityAsset> m_particles;
+  AssetHandle<ParticleEffectAsset> m_particles;
   std::uint32_t m_channelMask = 0;
   sf::Time m_delay = sf::seconds(1.5f);
   float m_radius = 150.f;

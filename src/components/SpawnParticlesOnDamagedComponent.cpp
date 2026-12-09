@@ -1,12 +1,12 @@
 #include "components/SpawnParticlesOnDamagedComponent.h"
 #include "components/HealthComponent.h"
-#include "components/ParticleBurstComponent.h"
 #include "components/Transform.h"
 #include "core/ComponentType.h"
 #include "core/DamageEvent.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
+#include "core/ParticleManager.h"
 #include "core/World.h"
 
 REGISTER_COMPONENT(SpawnParticlesOnDamagedComponent);
@@ -21,7 +21,7 @@ void zorynth::SpawnParticlesOnDamagedComponent::Initialize(
     Fatal("SpawnParticlesOnDamagedComponent::Initialize: no health to listen "
           "to");
   }
-  if (!m_transform.IsValid() || !m_entity.IsValid()) {
+  if (!m_transform.IsValid() || !m_effect.IsValid()) {
     Fatal("SpawnParticlesOnDamagedComponent::Initialize: no transform or "
           "entity to spawn");
   }
@@ -44,25 +44,16 @@ void zorynth::SpawnParticlesOnDamagedComponent::Describe(
   Handle<Transform> transform = m_transform;
   visitor.Field("transform", transform);
   SetTransform(transform);
-  visitor.Field("entity", m_entity);
+  visitor.Field("effect", m_effect);
 }
 
 void zorynth::SpawnParticlesOnDamagedComponent::OnDamaged(
     Handle<HealthComponent>, const DamageEvent &event) {
-  if (!m_transform.IsValid() || !m_entity.IsValid()) {
+  if (!m_transform.IsValid() || !m_effect.IsValid()) {
     return;
   }
-  const Handle<Entity> spawned = GetOwner().Get().GetWorld().Spawn(m_entity);
-  const Handle<Transform> spawnedTransform =
-      spawned.Get().GetComponent<Transform>();
-  const Handle<ParticleBurstComponent> burst =
-      spawned.Get().GetComponent<ParticleBurstComponent>();
-  if (!spawnedTransform.IsValid() || !burst.IsValid()) {
-    Fatal("SpawnParticlesOnDamagedComponent::OnDamaged: the spawned entity "
-          "needs a transform and a particle burst");
-  }
-  spawnedTransform.Get().SetPosition(m_transform.Get().GetPosition());
-  burst.Get().Emit(event.Direction);
+  GetOwner().Get().GetWorld().GetParticles().Emit(
+      m_effect, m_transform.Get().GetPosition(), event.Direction);
 }
 
 void zorynth::SpawnParticlesOnDamagedComponent::SetHealth(

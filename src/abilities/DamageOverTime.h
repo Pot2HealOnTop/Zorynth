@@ -3,7 +3,7 @@
 
 #include "abilities/DirectDamage.h"
 #include "assets/AssetHandle.h"
-#include "assets/EntityAsset.h"
+#include "assets/ParticleEffect.h"
 #include <SFML/System/Time.hpp>
 
 namespace zorynth {
@@ -35,7 +35,7 @@ private:
 
   DirectDamage m_hit;
   float m_tickRatio = 0.25f;
-  AssetHandle<EntityAsset> m_particles;
+  AssetHandle<ParticleEffectAsset> m_particles;
   sf::Time m_duration = sf::seconds(2.f);
   sf::Time m_tickInterval = sf::seconds(0.25f);
 };

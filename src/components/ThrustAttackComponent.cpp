@@ -1,7 +1,6 @@
 #include "components/ThrustAttackComponent.h"
 #include "components/HealthComponent.h"
 #include "components/OrbitComponent.h"
-#include "components/ParticleBurstComponent.h"
 #include "components/TargetSensorComponent.h"
 #include "components/Transform.h"
 #include "core/ComponentType.h"
@@ -9,6 +8,7 @@
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+#include "core/ParticleManager.h"
 #include "core/PhysicsManager.h"
 #include "core/TimeScaler.h"
 #include "core/World.h"
@@ -308,15 +308,7 @@ void zorynth::ThrustAttackComponent::SpawnTrail() {
   const int trailCount = static_cast<int>(m_distance / m_trailSpacing) + 1;
   for (int index = 0; index < trailCount; index++) {
     const float offset = static_cast<float>(index) * m_trailSpacing;
-    const Handle<Entity> spawned = world.Spawn(m_trail);
-    const Handle<Transform> transform = spawned.Get().GetComponent<Transform>();
-    const Handle<ParticleBurstComponent> burst =
-        spawned.Get().GetComponent<ParticleBurstComponent>();
-    if (!transform.IsValid() || !burst.IsValid()) {
-      Fatal("ThrustAttackComponent::SpawnTrail: the trail entity needs a "
-            "transform and a particle burst");
-    }
-    transform.Get().SetPosition(m_from + m_direction * offset);
-    burst.Get().Emit(-m_direction);
+    world.GetParticles().Emit(m_trail, m_from + m_direction * offset,
+                              -m_direction);
   }
 }

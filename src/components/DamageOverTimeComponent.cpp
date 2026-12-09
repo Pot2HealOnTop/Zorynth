@@ -1,12 +1,12 @@
 #include "components/DamageOverTimeComponent.h"
 #include "components/HealthComponent.h"
-#include "components/ParticleBurstComponent.h"
 #include "components/Transform.h"
 #include "core/DamageEvent.h"
 #include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+#include "core/ParticleManager.h"
 #include "core/World.h"
 
 zorynth::DamageOverTimeComponent::DamageOverTimeComponent(Handle<Entity> owner)
@@ -109,15 +109,6 @@ void zorynth::DamageOverTimeComponent::SpawnParticles() {
   if (!m_particles.IsValid() || !m_transform.IsValid()) {
     return;
   }
-  const Handle<Entity> spawned = GetOwner().Get().GetWorld().Spawn(m_particles);
-  const Handle<Transform> transform = spawned.Get().GetComponent<Transform>();
-  const Handle<ParticleBurstComponent> burst =
-      spawned.Get().GetComponent<ParticleBurstComponent>();
-  if (!transform.IsValid() || !burst.IsValid()) {
-    Fatal("DamageOverTimeComponent::SpawnParticles: the particles entity needs "
-          "a transform and "
-          "a particle burst");
-  }
-  transform.Get().SetPosition(m_transform.Get().GetPosition());
-  burst.Get().Emit({0.f, 1.f});
+  GetOwner().Get().GetWorld().GetParticles().Emit(
+      m_particles, m_transform.Get().GetPosition(), {0.f, 1.f});
 }

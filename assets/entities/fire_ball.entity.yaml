@@ -11,7 +11,7 @@ components:
       type: BurnDamage
       amount: 14
       knockback: 200
-      particles: assets/entities/fire_particles.entity.yaml
+      particles: assets/particles/fire.particle.yaml
     target_channels: [enemy]
     speed: 460
     distance: 420

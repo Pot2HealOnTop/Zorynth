@@ -10,6 +10,6 @@ components:
       type: BurnDamage
       amount: 40
       knockback: 1600
-      particles: assets/entities/fire_particles.entity.yaml
+      particles: assets/particles/fire.particle.yaml
   SlashTrailComponent:
     color: [255, 150, 90]

@@ -4,10 +4,10 @@ components:
     palette_row: 1
   ParticleEmitterComponent:
     transform: self
-    entity: assets/entities/fire_particles.entity.yaml
+    effect: assets/particles/fire.particle.yaml
     interval: 0.15
   ContactDamageComponent:
     damage:
       type: BurnDamage
       amount: 10
-      particles: assets/entities/fire_particles.entity.yaml
+      particles: assets/particles/fire.particle.yaml

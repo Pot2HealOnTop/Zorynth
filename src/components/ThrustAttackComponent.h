@@ -3,7 +3,7 @@
 
 #include "abilities/Damage.h"
 #include "assets/AssetHandle.h"
-#include "assets/EntityAsset.h"
+#include "assets/ParticleEffect.h"
 #include "components/AttackComponent.h"
 #include "core/Handle.h"
 #include "core/PhysicsQuery.h"
@@ -68,7 +68,7 @@ private:
   Handle<TargetSensorComponent> m_sensor;
   Handle<OrbitComponent> m_orbit;
   std::unique_ptr<Damage> m_damage;
-  AssetHandle<EntityAsset> m_trail;
+  AssetHandle<ParticleEffectAsset> m_trail;
   sf::Time m_cooldown = sf::seconds(1.f);
   sf::Time m_duration = sf::seconds(0.15f);
   float m_distance = 200.f;
