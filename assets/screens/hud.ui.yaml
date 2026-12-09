@@ -8,7 +8,7 @@ children:
     size: [200, 16]
     background_color: [40, 20, 20, 200]
     fill_color: [200, 50, 50]
-    progress: {source: player.health_ratio}
+    progress: {source: player.health_ratio, editor: 0.75}
   experience_bar:
     type: UIProgressBar
     anchor_min: [0, 0]
@@ -18,4 +18,4 @@ children:
     size: [-32, 12]
     background_color: [20, 35, 45, 200]
     fill_color: [90, 220, 255]
-    progress: {source: player.experience_ratio}
+    progress: {source: player.experience_ratio, editor: 0.4}
