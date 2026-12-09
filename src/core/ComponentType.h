@@ -18,7 +18,7 @@ struct ComponentType {
 
 class ComponentRegistry {
 public:
-  static constexpr int MaxTypes = 64;
+  static constexpr int MaxTypes = 128;
 
   static void Register(const ComponentType &type) {
     ComponentRegistry &registry = Instance();
