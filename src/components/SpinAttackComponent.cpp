@@ -29,6 +29,7 @@ void zorynth::SpinAttackComponent::Initialize(const GameContext &) {
     Fatal("SpinAttackComponent::Initialize: no sensor to read");
   }
   m_cooldownElapsed = m_cooldown;
+  SetVisualVisible(false);
 }
 
 void zorynth::SpinAttackComponent::Update(const GameContext &context) {
@@ -87,6 +88,7 @@ bool zorynth::SpinAttackComponent::Trigger() {
     return false;
   }
   m_isSpinning = true;
+  SetVisualVisible(true);
   m_spinElapsed = sf::Time::Zero;
   m_cooldownElapsed = sf::Time::Zero;
   m_hitTargetCount = 0;
@@ -144,6 +146,7 @@ void zorynth::SpinAttackComponent::SetTurnCount(int turnCount) {
 
 void zorynth::SpinAttackComponent::Finish() {
   m_isSpinning = false;
+  SetVisualVisible(false);
   m_hitTargetCount = 0;
   if (m_orbit.IsValid()) {
     m_orbit.Get().SetAngle(m_startAngle);

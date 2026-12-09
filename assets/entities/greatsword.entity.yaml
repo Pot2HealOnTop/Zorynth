@@ -18,6 +18,7 @@ components:
     target_channels: [enemy]
   SpinAttackComponent:
     sensor: self
+    visual: self
     orbit: self
     damage: {type: DirectDamage, amount: 35, knockback: 1600}
     cooldown: 2.5
