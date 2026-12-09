@@ -676,7 +676,7 @@ bool zorynth::UIInspector::ConsumeChange() {
 
 void zorynth::UIInspector::OnInitialize(const GameContext &context) {
   UIScrollView::OnInitialize(context);
-  m_onChange.Bind(context.DataSources, *this);
+  m_onChange.Bind(context, *this);
 }
 
 void zorynth::UIInspector::OnUpdate(const GameContext &context) {

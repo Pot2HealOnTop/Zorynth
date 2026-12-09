@@ -235,7 +235,7 @@ void zorynth::UIElement::BindCommands(
     const std::unique_ptr<UICommandList> &commands, const GameContext &context,
     UIElement &self) {
   if (commands != nullptr) {
-    commands->Bind(context.DataSources, self);
+    commands->Bind(context, self);
   }
 }
 

@@ -1,6 +1,7 @@
 #ifndef __UI_COMMAND_LIST
 #define __UI_COMMAND_LIST
 
+#include "core/GlobalCommandList.h"
 #include "core/Handle.h"
 #include "data/DataSourceBase.h"
 #include "data/DataSourceHandle.h"
@@ -10,8 +11,11 @@
 #include <string_view>
 
 namespace zorynth {
+class CommandQueue;
 class DataSourceRegistry;
+struct GameContext;
 class UIElement;
+class ZObject;
 
 class UICommandList {
 public:
@@ -33,10 +37,13 @@ public:
   void AddSourcesParam();
   void AddPassedSource(std::string_view name, std::string_view sourceName);
 
-  int GetCallCount() const { return m_callCount; }
-  bool IsEmpty() const { return m_callCount == 0; }
+  int GetCallCount() const {
+    return m_callCount + m_globalCalls.GetCallCount();
+  }
+  bool IsEmpty() const { return GetCallCount() == 0; }
+  GlobalCommandList &GetGlobalCalls() { return m_globalCalls; }
 
-  void Bind(DataSourceRegistry &registry, UIElement &self);
+  void Bind(const GameContext &context, UIElement &self);
   void Unbind();
   bool IsBound() const { return m_isBound; }
   void Execute() const;
@@ -69,6 +76,7 @@ private:
 
   Param &AddParam();
   void BindParam(Param &param, DataSourceRegistry &registry, UIElement &self);
+  static Handle<ZObject> FindGlobalCallOwner(UIElement &self);
   static Handle<UIElement> FindElement(UIElement &self,
                                        std::string_view elementName);
   void FillPassedSources(const Param &param, UIPassedSources &sources) const;
@@ -77,6 +85,9 @@ private:
   int m_callCount = 0;
   PassedSource m_passed[UIPassedSources::MaxSources];
   int m_passedCount = 0;
+  GlobalCommandList m_globalCalls;
+  CommandQueue *m_commands = nullptr;
+  Handle<ZObject> m_globalCallOwner;
   bool m_isBound = false;
 };
 } // namespace zorynth

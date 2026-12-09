@@ -1,5 +1,6 @@
 #include "ui/UICommandList.h"
 #include "core/Fatal.h"
+#include "core/GameContext.h"
 #include "data/BindableValue.h"
 #include "data/DataSourceRegistry.h"
 #include "ui/UIElement.h"
@@ -15,6 +16,7 @@ void zorynth::UICommandList::Clear() {
     m_passed[index] = PassedSource{};
   }
   m_passedCount = 0;
+  m_globalCalls.Clear();
 }
 
 void zorynth::UICommandList::AddCall(const UICommand &command) {
@@ -70,9 +72,9 @@ void zorynth::UICommandList::AddPassedSource(std::string_view name,
   call.Params[call.ParamCount - 1].PassedCount++;
 }
 
-void zorynth::UICommandList::Bind(DataSourceRegistry &registry,
-                                  UIElement &self) {
+void zorynth::UICommandList::Bind(const GameContext &context, UIElement &self) {
   Unbind();
+  DataSourceRegistry &registry = context.DataSources;
   for (int callIndex = 0; callIndex < m_callCount; callIndex++) {
     Call &call = m_calls[callIndex];
     if (call.ParamCount != call.Command->GetParamCount()) {
@@ -85,6 +87,9 @@ void zorynth::UICommandList::Bind(DataSourceRegistry &registry,
       BindParam(call.Params[index], registry, self);
     }
   }
+  m_globalCalls.Bind(registry);
+  m_commands = &context.Commands;
+  m_globalCallOwner = FindGlobalCallOwner(self);
   m_isBound = true;
 }
 
@@ -102,6 +107,9 @@ void zorynth::UICommandList::Unbind() {
     m_passed[index].Source = nullptr;
     m_passed[index].Access.Reset();
   }
+  m_globalCalls.Unbind();
+  m_commands = nullptr;
+  m_globalCallOwner.Reset();
   m_isBound = false;
 }
 
@@ -125,6 +133,9 @@ void zorynth::UICommandList::Execute() const {
       }
     }
     call.Command->Execute(arguments, call.ParamCount);
+  }
+  if (!m_globalCalls.IsEmpty()) {
+    m_globalCalls.Enqueue(*m_commands, m_globalCallOwner);
   }
 }
 
@@ -170,6 +181,15 @@ void zorynth::UICommandList::BindParam(Param &param,
     source = &param.SourceAccess.GetSource();
   }
   param.Argument.Source = source;
+}
+
+zorynth::Handle<zorynth::ZObject>
+zorynth::UICommandList::FindGlobalCallOwner(UIElement &self) {
+  UIElement *root = &self;
+  while (root->GetParent().IsValid()) {
+    root = &root->GetParent().Get();
+  }
+  return HandleOf<ZObject>(*root);
 }
 
 zorynth::Handle<zorynth::UIElement>
