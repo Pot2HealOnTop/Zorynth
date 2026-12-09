@@ -40,7 +40,8 @@ public:
   void SetTransform(Handle<Transform> transform);
   void SetSensor(Handle<TargetSensorComponent> sensor);
   void SetOrbit(Handle<OrbitComponent> orbit);
-  void SetCooldown(sf::Time cooldown);
+  void SetCooldown(sf::Time cooldown) override;
+  sf::Time GetCooldown() const override { return m_cooldown; }
   void SetMaxCharges(int maxCharges);
   int GetMaxCharges() const { return m_maxCharges; }
   int GetCharges() const { return m_charges; }

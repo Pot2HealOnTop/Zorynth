@@ -18,3 +18,4 @@ components:
     sensor: self
     projectile: assets/entities/magic_bolt.entity.yaml
     cooldown: 0.7
+  CooldownStatComponent: {attack: self}

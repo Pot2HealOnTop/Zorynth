@@ -25,6 +25,7 @@ components:
     duration: 0.5
     turns: 2
   DamageStatComponent: {slash: self}
+  CooldownStatComponent: {attack: self}
   RangeStatComponent: {sensor: self, trail: self}
   SlowMotionOnComboComponent:
     attack: self

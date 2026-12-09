@@ -11,7 +11,8 @@ enum class Stat : std::uint8_t {
   MaxHealth,
   Range,
   AuraRange,
-  SpawnInterval
+  SpawnInterval,
+  Cooldown
 };
 
 inline constexpr EnumName<Stat> StatNames[] = {
@@ -21,6 +22,7 @@ inline constexpr EnumName<Stat> StatNames[] = {
     {"range", Stat::Range},
     {"aura_range", Stat::AuraRange},
     {"spawn_interval", Stat::SpawnInterval},
+    {"cooldown", Stat::Cooldown},
 };
 } // namespace zorynth
 

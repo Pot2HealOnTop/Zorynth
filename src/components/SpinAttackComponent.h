@@ -31,8 +31,8 @@ public:
   void SetSensor(Handle<TargetSensorComponent> sensor);
   void SetOrbit(Handle<OrbitComponent> orbit);
 
-  void SetCooldown(sf::Time cooldown);
-  sf::Time GetCooldown() const { return m_cooldown; }
+  void SetCooldown(sf::Time cooldown) override;
+  sf::Time GetCooldown() const override { return m_cooldown; }
 
   void SetDuration(sf::Time duration);
 

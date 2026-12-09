@@ -28,8 +28,8 @@ public:
   Damage *GetDamage() override { return nullptr; }
 
   void SetSensor(Handle<TargetSensorComponent> sensor);
-  void SetCooldown(sf::Time cooldown);
-  sf::Time GetCooldown() const { return m_cooldown; }
+  void SetCooldown(sf::Time cooldown) override;
+  sf::Time GetCooldown() const override { return m_cooldown; }
 
 private:
   void Launch(sf::Vector2f from, sf::Angle aim);

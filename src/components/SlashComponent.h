@@ -38,8 +38,8 @@ public:
   Damage *GetDamage() override { return m_damage.get(); }
   Damage *GetFinisherDamage() override { return m_finisherDamage.get(); }
 
-  void SetCooldown(sf::Time cooldown);
-  sf::Time GetCooldown() const { return m_cooldown; }
+  void SetCooldown(sf::Time cooldown) override;
+  sf::Time GetCooldown() const override { return m_cooldown; }
 
   void SetDuration(sf::Time duration);
   sf::Time GetDuration() const override { return m_duration; }
