@@ -58,6 +58,15 @@ void zorynth::HealthComponent::SetInvincibilityDuration(sf::Time duration) {
   m_invincibilityDuration = duration;
 }
 
+void zorynth::HealthComponent::GrantInvincibility(sf::Time duration) {
+  if (duration < sf::Time::Zero) {
+    Fatal("HealthComponent::GrantInvincibility: negative duration");
+  }
+  if (duration > m_invincibilityRemaining) {
+    m_invincibilityRemaining = duration;
+  }
+}
+
 bool zorynth::HealthComponent::ChangeHealth(float health) {
   if (m_isDead) {
     return false;

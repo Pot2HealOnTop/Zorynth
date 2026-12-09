@@ -47,6 +47,7 @@ public:
 
 private:
   Transform &GetWielder();
+  void ProtectWielder();
   void Finish();
   int CollectHits(OverlapResult (&hits)[MaxHits]);
   void HitTargets();

@@ -30,6 +30,7 @@ public:
   bool TakeDamage(const DamageEvent &event);
 
   void SetInvincibilityDuration(sf::Time duration);
+  void GrantInvincibility(sf::Time duration);
   sf::Time GetInvincibilityDuration() const { return m_invincibilityDuration; }
   bool IsInvincible() const {
     return m_invincibilityRemaining > sf::Time::Zero;
