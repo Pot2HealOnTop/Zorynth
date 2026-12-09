@@ -31,10 +31,17 @@ public:
   float GetRadius() const { return m_radius; }
   void SetInterval(sf::Time interval);
   sf::Time GetInterval() const { return m_interval; }
+  void SetCycle(sf::Time activeDuration, sf::Time inactiveDuration);
+  sf::Time GetActiveDuration() const { return m_activeDuration; }
+  sf::Time GetInactiveDuration() const { return m_inactiveDuration; }
+  bool IsActive() const { return m_isActive; }
   Damage *GetDamage() { return m_damage.get(); }
 
 private:
   void DamageTargetsAround();
+  void UpdateCycle(sf::Time elapsed);
+  void SetActive(bool isActive);
+  bool IsCyclic() const { return m_activeDuration > sf::Time::Zero; }
   void RefreshShape();
   void ApplyRangeStat();
 
@@ -47,6 +54,10 @@ private:
   StatsWatcher m_watcher;
   sf::Time m_interval = sf::seconds(1.f);
   sf::Time m_elapsed = sf::Time::Zero;
+  sf::Time m_activeDuration = sf::Time::Zero;
+  sf::Time m_inactiveDuration = sf::Time::Zero;
+  sf::Time m_cycleElapsed = sf::Time::Zero;
+  bool m_isActive = true;
   PhysicsManager *m_physics = nullptr;
 };
 } // namespace zorynth

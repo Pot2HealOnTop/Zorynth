@@ -30,6 +30,8 @@ void zorynth::DamageAuraComponent::Initialize(const GameContext &context) {
   }
   m_physics = &context.Physics;
   m_elapsed = sf::Time::Zero;
+  m_cycleElapsed = sf::Time::Zero;
+  SetActive(true);
   m_baseRadius = m_radius;
   m_watcher.Reset();
   RefreshShape();
@@ -37,6 +39,10 @@ void zorynth::DamageAuraComponent::Initialize(const GameContext &context) {
 
 void zorynth::DamageAuraComponent::Update(const GameContext &context) {
   ApplyRangeStat();
+  UpdateCycle(context.ElapsedTime);
+  if (!m_isActive) {
+    return;
+  }
   m_elapsed += context.ElapsedTime;
   if (m_elapsed < m_interval) {
     return;
@@ -66,6 +72,11 @@ void zorynth::DamageAuraComponent::Describe(FieldVisitor &visitor) {
   sf::Time interval = m_interval;
   visitor.Field("interval", interval);
   SetInterval(interval);
+  sf::Time activeDuration = m_activeDuration;
+  visitor.Field("active_duration", activeDuration);
+  sf::Time inactiveDuration = m_inactiveDuration;
+  visitor.Field("inactive_duration", inactiveDuration);
+  SetCycle(activeDuration, inactiveDuration);
 }
 
 void zorynth::DamageAuraComponent::SetTransform(Handle<Transform> transform) {
@@ -98,6 +109,41 @@ void zorynth::DamageAuraComponent::SetInterval(sf::Time interval) {
     Fatal("DamageAuraComponent::SetInterval: interval must be positive");
   }
   m_interval = interval;
+}
+
+void zorynth::DamageAuraComponent::SetCycle(sf::Time activeDuration,
+                                            sf::Time inactiveDuration) {
+  if (activeDuration < sf::Time::Zero || inactiveDuration < sf::Time::Zero) {
+    Fatal("DamageAuraComponent::SetCycle: negative duration");
+  }
+  if (activeDuration == sf::Time::Zero && inactiveDuration > sf::Time::Zero) {
+    Fatal("DamageAuraComponent::SetCycle: an inactive duration needs an "
+          "active duration");
+  }
+  m_activeDuration = activeDuration;
+  m_inactiveDuration = inactiveDuration;
+}
+
+void zorynth::DamageAuraComponent::UpdateCycle(sf::Time elapsed) {
+  if (!IsCyclic()) {
+    return;
+  }
+  m_cycleElapsed += elapsed;
+  const sf::Time phaseDuration =
+      m_isActive ? m_activeDuration : m_inactiveDuration;
+  if (m_cycleElapsed < phaseDuration) {
+    return;
+  }
+  m_cycleElapsed -= phaseDuration;
+  SetActive(!m_isActive);
+}
+
+void zorynth::DamageAuraComponent::SetActive(bool isActive) {
+  m_isActive = isActive;
+  m_elapsed = isActive ? m_interval : sf::Time::Zero;
+  if (m_shape.IsValid()) {
+    m_shape.Get().SetVisible(isActive);
+  }
 }
 
 void zorynth::DamageAuraComponent::DamageTargetsAround() {
