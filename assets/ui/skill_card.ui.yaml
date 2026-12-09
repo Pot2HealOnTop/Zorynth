@@ -25,21 +25,21 @@ children:
             anchor_min: [0.5, 0.5]
             anchor_max: [0.5, 0.5]
             pivot: [0.5, 0.5]
-            size: [128, 128]
+            size: [64, 128]
             texture: {source: card.icon}
             area: {source: card.icon_area}
       name:
         type: UIText
         size: [0, 32]
         string: {source: card.name}
-        font: assets/fonts/alagard.ttf
-        character_size: 28
+        font: assets/fonts/roboto_bold.ttf
+        character_size: 26
         color: [240, 210, 140]
         alignment: [0.5, 0.5]
       description:
         type: UIText
         size: [0, 24]
         string: {source: card.description}
-        font: assets/fonts/alagard.ttf
+        font: assets/fonts/roboto_regular.ttf
         character_size: 16
         alignment: [0.5, 0]
