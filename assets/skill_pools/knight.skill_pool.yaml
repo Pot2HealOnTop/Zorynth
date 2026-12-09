@@ -14,3 +14,4 @@ skills:
   - {skill: assets/skills/mage_staff.skill.yaml, weight: 10}
   - {skill: assets/skills/aura_range_buff.skill.yaml, weight: 6}
   - {skill: assets/skills/electric_ball.skill.yaml, weight: 6}
+  - {skill: assets/skills/fire_ball.skill.yaml, weight: 6}

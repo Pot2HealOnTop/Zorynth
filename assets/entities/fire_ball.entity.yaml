@@ -1,0 +1,18 @@
+components:
+  Transform: {}
+  CircleShapeComponent:
+    transform: self
+    z_order: 2
+    radius: 8
+    color: [255, 120, 40]
+  ProjectileComponent:
+    transform: self
+    damage:
+      type: BurnDamage
+      amount: 14
+      knockback: 200
+      particles: assets/entities/fire_particles.entity.yaml
+    target_channels: [enemy]
+    speed: 460
+    distance: 420
+    radius: 16
