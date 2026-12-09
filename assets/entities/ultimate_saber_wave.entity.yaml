@@ -1,0 +1,11 @@
+parent: assets/entities/saber_wave.entity.yaml
+components:
+  CircleShapeComponent:
+    color: [170, 220, 255, 170]
+  SlashWaveComponent:
+    damage:
+      type: FrostDamage
+      amount: 25
+      knockback: 300
+      duration: 1.5
+      speed_multiplier: 0.5
