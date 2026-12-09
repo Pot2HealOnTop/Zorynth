@@ -102,6 +102,8 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
     m_fieldDepths[m_inspectedFieldCount - 1] = fields.GetDepth(index);
     m_isInspectedObjectList[m_inspectedFieldCount - 1] =
         fields.IsObjectList(index);
+    m_isInspectedObject[m_inspectedFieldCount - 1] = fields.IsObject(index);
+    m_objectTypes[m_inspectedFieldCount - 1] = fields.GetObjectType(index);
     SetValueChoices(m_inspectedFieldCount - 1, fields, index);
     m_isInspectedReference[m_inspectedFieldCount - 1] =
         fields.IsReference(index);
@@ -208,6 +210,8 @@ void zorynth::UIInspector::AddInspectedField(const std::string &name,
   m_partCounts[m_inspectedFieldCount] = 0;
   m_fieldDepths[m_inspectedFieldCount] = 0;
   m_isInspectedObjectList[m_inspectedFieldCount] = false;
+  m_isInspectedObject[m_inspectedFieldCount] = false;
+  m_objectTypes[m_inspectedFieldCount] = {};
   m_fieldTemplates[m_inspectedFieldCount] = m_inspectedFieldCount;
   m_fieldMappings[m_inspectedFieldCount] = {};
   m_inspectedFieldCount++;
@@ -253,6 +257,17 @@ void zorynth::UIInspector::CopyField(int from, int to) {
   }
   m_fieldDepths[to] = m_fieldDepths[from];
   m_isInspectedObjectList[to] = m_isInspectedObjectList[from];
+  m_isInspectedObject[to] = m_isInspectedObject[from];
+  m_objectTypes[to] = m_objectTypes[from];
+}
+
+bool zorynth::UIInspector::IsShownForType(int field, YamlNode object) const {
+  if (m_objectTypes[field].empty()) {
+    return true;
+  }
+  const YamlNode type = object.Find(FieldNameCollector::ObjectTypeKey);
+  return type.IsValid() && type.IsScalar() &&
+         type.GetScalar() == m_objectTypes[field];
 }
 
 std::string zorynth::UIInspector::FindIndent(int field) const {
@@ -274,7 +289,7 @@ void zorynth::UIInspector::SetParts(int field, const std::string_view *names,
 
 bool zorynth::UIInspector::IsFoldable(int field) const {
   return m_listCapacities[field] > 0 || IsComposite(field) ||
-         IsStructured(field);
+         IsStructured(field) || m_isInspectedObject[field];
 }
 
 int zorynth::UIInspector::CountShownEntries(int field) const {
@@ -351,6 +366,13 @@ int zorynth::UIInspector::ShowFieldRows(int field, int row, int lastRow) {
   if (m_isInspectedObjectList[field]) {
     return ShowObjectEntries(field, row + 1, lastRow);
   }
+  if (m_isInspectedObject[field]) {
+    const YamlNode object = FindStructureValue(field);
+    if (m_isCollapsed[field] || !object.IsValid()) {
+      return row + 1;
+    }
+    return ShowItemFields(field, object, row + 1, lastRow);
+  }
   return row + 1 + ShowListEntries(field, row + 1, lastRow - row - 1);
 }
 
@@ -380,7 +402,7 @@ int zorynth::UIInspector::ShowItemFields(int field, YamlNode item, int row,
   const int itemDepth = m_fieldDepths[listTemplate] + 1;
   for (int child = listTemplate + 1;
        child < m_templateCount && m_fieldDepths[child] >= itemDepth; child++) {
-    if (m_fieldDepths[child] != itemDepth) {
+    if (m_fieldDepths[child] != itemDepth || !IsShownForType(child, item)) {
       continue;
     }
     const int instance = InstantiateField(child, item);
@@ -885,7 +907,7 @@ void zorynth::UIInspector::ApplyRow(int index) {
     return;
   }
   RefreshRowText(index);
-  if (IsFoldable(m_rowFields[index])) {
+  if (IsFoldable(m_rowFields[index]) || m_fieldDepths[m_rowFields[index]] > 0) {
     BuildRows();
   }
   m_hasChanged = true;
