@@ -1,5 +1,5 @@
 name: "Rapière ultime"
-description: "Chaque ennemi transpercé libère un éclair qui ricoche sur ses voisins."
+description: "Deux estocades d'affilée, chaque ennemi transpercé libère un éclair qui ricoche sur ses voisins."
 icon: assets/textures/sword_base.png
 icon_area: [32, 32, 16, 32]
 kind: weapon

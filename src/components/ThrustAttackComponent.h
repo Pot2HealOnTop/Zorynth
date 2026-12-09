@@ -41,6 +41,9 @@ public:
   void SetSensor(Handle<TargetSensorComponent> sensor);
   void SetOrbit(Handle<OrbitComponent> orbit);
   void SetCooldown(sf::Time cooldown);
+  void SetMaxCharges(int maxCharges);
+  int GetMaxCharges() const { return m_maxCharges; }
+  int GetCharges() const { return m_charges; }
   void SetDuration(sf::Time duration);
   void SetDistance(float distance);
   float GetDistance() const { return m_distance; }
@@ -55,6 +58,7 @@ private:
   void PointOrbitAlongThrust();
   void ReleaseOrbit();
   void Finish();
+  void Recharge(sf::Time elapsed);
   int CollectHits(OverlapResult (&hits)[MaxHits]);
   void HitTargets();
   void SpawnTrail();
@@ -73,6 +77,8 @@ private:
   bool m_isThrusting = false;
   sf::Time m_thrustElapsed = sf::Time::Zero;
   sf::Time m_cooldownElapsed = sf::Time::Zero;
+  int m_maxCharges = 1;
+  int m_charges = 1;
   sf::Vector2f m_from{};
   sf::Vector2f m_direction{1.f, 0.f};
   TimeScaler *m_time = nullptr;
