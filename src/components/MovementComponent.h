@@ -36,6 +36,8 @@ public:
   void AddMoveInput(sf::Vector2f input);
   void AddImpulse(sf::Vector2f impulse);
   bool IsStaggered() const { return m_isStaggered; }
+  void SetRooted(bool isRooted) { m_isRooted = isRooted; }
+  bool IsRooted() const { return m_isRooted; }
   sf::Vector2f GetMoveInput() const { return m_moveInput; }
   sf::Vector2f GetVelocity() const { return m_velocity; }
 
@@ -71,6 +73,7 @@ private:
   float m_friction = DefaultFriction;
   float m_stopThreshold = DefaultStopThreshold;
   bool m_isStaggered = false;
+  bool m_isRooted = false;
 };
 } // namespace zorynth
 
