@@ -6,6 +6,7 @@
 #include "assets/EntityAsset.h"
 #include "assets/TextureAsset.h"
 #include "core/EnumName.h"
+#include <SFML/Graphics/Rect.hpp>
 #include <cstdint>
 #include <string>
 
@@ -34,6 +35,7 @@ struct Skill {
   std::string Name;
   std::string Description;
   AssetHandle<TextureAsset> Icon;
+  sf::IntRect IconArea{};
   SkillKind Kind = SkillKind::Passive;
   AssetHandle<EntityAsset> Entity;
   AssetHandle<SkillAsset> UpgradeOf;

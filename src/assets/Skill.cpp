@@ -10,6 +10,7 @@ void zorynth::Skill::Describe(FieldVisitor &visitor) {
   visitor.Field("name", Name);
   visitor.Field("description", Description);
   visitor.Field("icon", Icon);
+  visitor.Field("icon_area", IconArea);
   visitor.Field("kind", Kind, SkillKindNames);
   visitor.Field("entity", Entity);
   visitor.Field("upgrade_of", UpgradeOf);

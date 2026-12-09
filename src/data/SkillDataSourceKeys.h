@@ -4,6 +4,7 @@
 #include "assets/AssetHandle.h"
 #include "assets/TextureAsset.h"
 #include "data/DataSourceKey.h"
+#include <SFML/Graphics/Rect.hpp>
 #include <string>
 
 namespace zorynth {
@@ -25,6 +26,12 @@ inline constexpr DataSourceKey<std::string> SkillOffer2Description{
     "skill_offer.2.description"};
 inline constexpr DataSourceKey<AssetHandle<TextureAsset>> SkillOffer2Icon{
     "skill_offer.2.icon"};
+inline constexpr DataSourceKey<sf::IntRect> SkillOffer0IconArea{
+    "skill_offer.0.icon_area"};
+inline constexpr DataSourceKey<sf::IntRect> SkillOffer1IconArea{
+    "skill_offer.1.icon_area"};
+inline constexpr DataSourceKey<sf::IntRect> SkillOffer2IconArea{
+    "skill_offer.2.icon_area"};
 inline constexpr DataSourceKey<int> SkillOfferChosen{"skill_offer.chosen"};
 } // namespace zorynth
 

@@ -33,6 +33,7 @@ children:
                   card.name: skill_offer.0.name
                   card.description: skill_offer.0.description
                   card.icon: skill_offer.0.icon
+                  card.icon_area: skill_offer.0.icon_area
                 on_press:
                   - {command: set_int, params: [{source: skill_offer.chosen}, 0]}
                   - {command: close_screen, params: [self]}
@@ -44,6 +45,7 @@ children:
                   card.name: skill_offer.1.name
                   card.description: skill_offer.1.description
                   card.icon: skill_offer.1.icon
+                  card.icon_area: skill_offer.1.icon_area
                 on_press:
                   - {command: set_int, params: [{source: skill_offer.chosen}, 1]}
                   - {command: close_screen, params: [self]}
@@ -55,6 +57,7 @@ children:
                   card.name: skill_offer.2.name
                   card.description: skill_offer.2.description
                   card.icon: skill_offer.2.icon
+                  card.icon_area: skill_offer.2.icon_area
                 on_press:
                   - {command: set_int, params: [{source: skill_offer.chosen}, 2]}
                   - {command: close_screen, params: [self]}

@@ -7,6 +7,7 @@ sources:
   card.name: string
   card.description: string
   card.icon: texture
+  card.icon_area: rect
 children:
   content:
     type: VerticalContainer
@@ -24,6 +25,7 @@ children:
             pivot: [0.5, 0.5]
             size: [128, 128]
             texture: {source: card.icon}
+            area: {source: card.icon_area}
       name:
         type: UIText
         size: [0, 32]
