@@ -1,4 +1,7 @@
 #include "components/WaveSpawnerComponent.h"
+#include "components/BleedComponent.h"
+#include "components/BurnComponent.h"
+#include "components/FrostComponent.h"
 #include "components/Transform.h"
 #include "core/ComponentType.h"
 #include "core/Entity.h"
@@ -13,6 +16,12 @@ REGISTER_COMPONENT(WaveSpawnerComponent);
 namespace {
 zorynth::IWaveListener *AsListener(zorynth::ZObject &object) {
   return dynamic_cast<zorynth::IWaveListener *>(&object);
+}
+
+void RemoveStatusEffects(zorynth::Entity &entity) {
+  entity.RemoveComponent<zorynth::BurnComponent>();
+  entity.RemoveComponent<zorynth::BleedComponent>();
+  entity.RemoveComponent<zorynth::FrostComponent>();
 }
 } // namespace
 
@@ -62,6 +71,7 @@ void zorynth::WaveSpawnerComponent::Describe(FieldVisitor &visitor) {
 }
 
 void zorynth::WaveSpawnerComponent::OnEntityReturned(Handle<Entity> entity) {
+  RemoveStatusEffects(entity.Get());
   m_pool.Return(entity);
 }
 
