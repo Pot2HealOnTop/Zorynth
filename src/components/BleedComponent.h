@@ -28,6 +28,7 @@ public:
   void SetTransform(Handle<Transform> transform);
   void SetDuration(sf::Time duration);
   void SetTickInterval(sf::Time tickInterval);
+  void SetDrip(const AssetHandle<EntityAsset> &drip) { m_drip = drip; }
 
 private:
   void Tick();

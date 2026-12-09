@@ -21,7 +21,11 @@ components:
     orbit: self
     visual: self
     damage: {type: DirectDamage, amount: 15, knockback: 400}
-    finisher_damage: {type: BleedDamage, amount: 30, knockback: 600}
+    finisher_damage:
+      type: BleedDamage
+      amount: 30
+      knockback: 600
+      drip: assets/entities/blood_drip.entity.yaml
     combo_length: 2
     cooldown: 0.45
     duration: 0.07
