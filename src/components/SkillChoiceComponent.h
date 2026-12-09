@@ -54,6 +54,7 @@ public:
 
   void SetWeapon(AssetHandle<SkillAsset> weapon);
   const AssetHandle<SkillAsset> &GetWeapon() const { return m_weapon; }
+  Handle<Entity> GetWeaponEntity() { return m_weaponEntity; }
 
   int GetOwnedPassiveCount() const { return m_ownedPassiveCount; }
   const AssetHandle<SkillAsset> &GetOwnedPassive(int index) const;
@@ -77,6 +78,8 @@ private:
   void AddOwnedPassive(AssetHandle<SkillAsset> skill, Handle<Entity> spawned);
   Handle<Entity> SpawnLinked(const AssetHandle<EntityAsset> &entity);
   void DestroyPassiveEntities();
+  void ReplaceWeaponEntity();
+  void DestroyWeaponEntity();
   void ApplyPendingChoice();
   int CollectEligiblePoolIndices(int (&indices)[MaxPoolSkills]) const;
   void DrawOffer(RandomGenerator &random);
@@ -87,6 +90,7 @@ private:
   Handle<ExperienceComponent> m_experience;
   Handle<Transform> m_parent;
   AssetHandle<SkillAsset> m_weapon;
+  Handle<Entity> m_weaponEntity;
   SkillPoolEntry m_pool[MaxPoolSkills]{};
   int m_poolCount = 0;
   OwnedPassive m_ownedPassives[MaxOwnedPassives]{};

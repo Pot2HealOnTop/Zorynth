@@ -44,6 +44,9 @@ void zorynth::SkillChoiceComponent::Initialize(const GameContext &context) {
   if (!m_experience.IsValid()) {
     Fatal("SkillChoiceComponent::Initialize: no experience to listen to");
   }
+  if (m_weapon.IsValid()) {
+    ReplaceWeaponEntity();
+  }
   m_onOffer.Bind(context.DataSources);
   for (int slot = 0; slot < MaxOfferedSkills; slot++) {
     m_offerNameSources[slot] =
@@ -83,6 +86,7 @@ void zorynth::SkillChoiceComponent::CleanUp(const GameContext &) {
   }
   m_chosenSource.Reset();
   DestroyPassiveEntities();
+  DestroyWeaponEntity();
 }
 
 void zorynth::SkillChoiceComponent::Describe(FieldVisitor &visitor) {
@@ -155,6 +159,7 @@ void zorynth::SkillChoiceComponent::Acquire(AssetHandle<SkillAsset> skill) {
   }
   if (value.Kind == SkillKind::Weapon) {
     SetWeapon(skill);
+    ReplaceWeaponEntity();
     return;
   }
   const int owned = FindOwnedPassive(skill);
@@ -260,6 +265,23 @@ void zorynth::SkillChoiceComponent::DestroyPassiveEntities() {
     }
     spawned.Reset();
   }
+}
+
+void zorynth::SkillChoiceComponent::ReplaceWeaponEntity() {
+  const Skill &weapon = m_weapon->GetValue();
+  if (!weapon.Entity.IsValid()) {
+    Fatal("SkillChoiceComponent::ReplaceWeaponEntity: weapon '" + weapon.Name +
+          "' has no entity");
+  }
+  DestroyWeaponEntity();
+  m_weaponEntity = SpawnLinked(weapon.Entity);
+}
+
+void zorynth::SkillChoiceComponent::DestroyWeaponEntity() {
+  if (m_weaponEntity.IsValid()) {
+    m_weaponEntity.Get().Destroy();
+  }
+  m_weaponEntity.Reset();
 }
 
 void zorynth::SkillChoiceComponent::ApplyPendingChoice() {
