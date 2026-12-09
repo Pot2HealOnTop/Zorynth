@@ -99,6 +99,8 @@ private:
   int FindComponentNodeIndex(std::string_view type) const;
   void InspectSelection();
   void InspectComponent(int index);
+  void InspectRoot();
+  void RebuildTreeSelectingRoot();
   void RefreshModified();
   void Reopen();
   void RequestOpen(std::string_view path);
@@ -119,6 +121,7 @@ private:
   Handle<UIButton> m_addComponentButton;
   Handle<UIButton> m_removeComponentButton;
   Handle<UITreeNode> m_inspectedNode;
+  Handle<UITreeNode> m_rootNode;
   Handle<UITreeNode> m_treeNodes[MaxTreeNodes]{};
   YamlNode m_componentFields[MaxTreeNodes]{};
   std::string m_componentNames[MaxTreeNodes];
