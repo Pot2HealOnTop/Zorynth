@@ -1,0 +1,3 @@
+components:
+  Transform: {}
+  StatModifierComponent: {stat: aura_range, multiply: 1.25}

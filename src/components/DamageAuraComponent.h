@@ -2,6 +2,7 @@
 #define __DAMAGE_AURA_COMPONENT
 
 #include "abilities/Damage.h"
+#include "components/StatsWatcher.h"
 #include "core/Component.h"
 #include "core/Handle.h"
 #include <SFML/System/Time.hpp>
@@ -35,12 +36,15 @@ public:
 private:
   void DamageTargetsAround();
   void RefreshShape();
+  void ApplyRangeStat();
 
   Handle<Transform> m_transform;
   Handle<CircleShapeComponent> m_shape;
   std::unique_ptr<Damage> m_damage;
   std::uint32_t m_channelMask = 0;
   float m_radius = 100.f;
+  float m_baseRadius = 100.f;
+  StatsWatcher m_watcher;
   sf::Time m_interval = sf::seconds(1.f);
   sf::Time m_elapsed = sf::Time::Zero;
   PhysicsManager *m_physics = nullptr;
