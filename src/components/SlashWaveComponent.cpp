@@ -71,7 +71,6 @@ void zorynth::SlashWaveComponent::Launch(sf::Vector2f from,
   m_travelled = 0.f;
   m_hitCount = 0;
   m_transform.Get().SetPosition(from);
-  m_transform.Get().SetRotation(direction);
 }
 
 void zorynth::SlashWaveComponent::SetTransform(Handle<Transform> transform) {

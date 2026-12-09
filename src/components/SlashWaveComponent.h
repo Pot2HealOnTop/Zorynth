@@ -31,6 +31,7 @@ public:
   void SetDistance(float distance);
   void SetRadius(float radius);
   Damage *GetDamage() { return m_damage.get(); }
+  sf::Vector2f GetDirection() const { return m_direction; }
 
 private:
   void HitOverlappingTargets();
