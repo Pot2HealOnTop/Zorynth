@@ -23,6 +23,14 @@ void zorynth::UIPanel::Describe(FieldVisitor &visitor) {
     m_texture = m_textureValue.GetValue();
     m_textureValue.SetValue({});
   }
+  if (!m_textureAreaValue.HasSource()) {
+    m_textureAreaValue.SetValue(m_textureArea);
+  }
+  visitor.Field("area", m_textureAreaValue);
+  if (!m_textureAreaValue.HasSource()) {
+    m_textureArea = m_textureAreaValue.GetValue();
+    m_textureAreaValue.SetValue({});
+  }
 }
 
 void zorynth::UIPanel::BindTexture(
@@ -39,16 +47,23 @@ void zorynth::UIPanel::OnInitialize(const GameContext &context) {
   if (m_textureValue.HasSource()) {
     m_textureValue.Bind(context.DataSources, context.Assets, this);
   }
+  if (m_textureAreaValue.HasSource()) {
+    m_textureAreaValue.Bind(context.DataSources, context.Assets, this);
+  }
 }
 
 void zorynth::UIPanel::OnUpdate(const GameContext &) {
   if (m_textureValue.ConsumeChange()) {
     m_texture = m_textureValue.GetValue();
   }
+  if (m_textureAreaValue.ConsumeChange()) {
+    m_textureArea = m_textureAreaValue.GetValue();
+  }
 }
 
 void zorynth::UIPanel::OnCleanUp(const GameContext &) {
   m_textureValue.Unbind();
+  m_textureAreaValue.Unbind();
 }
 
 void zorynth::UIPanel::SetOutlineThickness(float thickness) {
@@ -67,6 +82,9 @@ void zorynth::UIPanel::DrawSelf(sf::RenderTarget &target,
   m_shape.setOutlineColor(m_outlineColor);
   m_shape.setOutlineThickness(-m_outlineThickness);
   m_shape.setTexture(FindTexture(), true);
+  if (HasTextureArea()) {
+    m_shape.setTextureRect(m_textureArea);
+  }
   target.draw(m_shape, states);
 }
 
