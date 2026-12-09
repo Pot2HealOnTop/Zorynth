@@ -8,3 +8,5 @@ skills:
   - {skill: assets/skills/ultimate_rapier.skill.yaml, weight: 4}
   - {skill: assets/skills/ultimate_saber.skill.yaml, weight: 4}
   - {skill: assets/skills/damage_aura.skill.yaml, weight: 6}
+  - {skill: assets/skills/range_buff.skill.yaml, weight: 8}
+  - {skill: assets/skills/damage_buff.skill.yaml, weight: 8}

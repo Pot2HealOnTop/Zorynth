@@ -1,0 +1,8 @@
+name: "Allonge"
+description: "+15 % de portée pour votre arme."
+icon: assets/textures/sword_base.png
+icon_area: [16, 0, 16, 32]
+kind: passive
+entity: assets/entities/range_buff.entity.yaml
+requires: []
+max_stacks: 5
