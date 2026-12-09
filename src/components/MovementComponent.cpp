@@ -23,7 +23,7 @@ void zorynth::MovementComponent::Initialize(const GameContext &) {}
 
 void zorynth::MovementComponent::Update(const GameContext &context) {
   const float deltaSeconds = context.ElapsedTime.asSeconds();
-  const sf::Vector2f input = m_moveInput;
+  const sf::Vector2f input = m_isRooted ? Zero : m_moveInput;
   m_moveInput = Zero;
   const bool isDrivenByCollider = IsDrivenByCollider();
 
