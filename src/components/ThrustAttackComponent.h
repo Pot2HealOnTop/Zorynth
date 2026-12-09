@@ -13,6 +13,7 @@
 #include <memory>
 
 namespace zorynth {
+class OrbitComponent;
 class PhysicsManager;
 class TargetSensorComponent;
 class TimeScaler;
@@ -38,6 +39,7 @@ public:
 
   void SetTransform(Handle<Transform> transform);
   void SetSensor(Handle<TargetSensorComponent> sensor);
+  void SetOrbit(Handle<OrbitComponent> orbit);
   void SetCooldown(sf::Time cooldown);
   void SetDuration(sf::Time duration);
   void SetDistance(float distance);
@@ -50,6 +52,8 @@ public:
 private:
   Transform &GetWielder();
   void ProtectWielder();
+  void PointOrbitAlongThrust();
+  void ReleaseOrbit();
   void Finish();
   int CollectHits(OverlapResult (&hits)[MaxHits]);
   void HitTargets();
@@ -57,6 +61,7 @@ private:
 
   Handle<Transform> m_transform;
   Handle<TargetSensorComponent> m_sensor;
+  Handle<OrbitComponent> m_orbit;
   std::unique_ptr<Damage> m_damage;
   AssetHandle<EntityAsset> m_trail;
   sf::Time m_cooldown = sf::seconds(1.f);

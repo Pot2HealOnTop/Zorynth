@@ -20,6 +20,7 @@ components:
     transform: self
     visual: self
     sensor: self
+    orbit: self
     damage: {type: DirectDamage, amount: 30, knockback: 1100}
     trail: assets/entities/hit_sparks.entity.yaml
     cooldown: 1.5

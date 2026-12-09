@@ -1,5 +1,6 @@
 #include "components/ThrustAttackComponent.h"
 #include "components/HealthComponent.h"
+#include "components/OrbitComponent.h"
 #include "components/ParticleBurstComponent.h"
 #include "components/TargetSensorComponent.h"
 #include "components/Transform.h"
@@ -69,6 +70,9 @@ void zorynth::ThrustAttackComponent::Update(const GameContext &context) {
 }
 
 void zorynth::ThrustAttackComponent::CleanUp(const GameContext &) {
+  if (m_isThrusting) {
+    ReleaseOrbit();
+  }
   m_isThrusting = false;
   m_time = nullptr;
   m_physics = nullptr;
@@ -82,6 +86,9 @@ void zorynth::ThrustAttackComponent::Describe(FieldVisitor &visitor) {
   Handle<TargetSensorComponent> sensor = m_sensor;
   visitor.Field("sensor", sensor);
   SetSensor(sensor);
+  Handle<OrbitComponent> orbit = m_orbit;
+  visitor.Field("orbit", orbit);
+  SetOrbit(orbit);
   visitor.Field("damage", m_damage);
   visitor.Field("trail", m_trail);
   sf::Time cooldown = m_cooldown;
@@ -122,6 +129,7 @@ bool zorynth::ThrustAttackComponent::Trigger() {
   m_cooldownElapsed = sf::Time::Zero;
   m_time->RequestSlowMotion(FrozenTimeScale, m_duration);
   ProtectWielder();
+  PointOrbitAlongThrust();
   return true;
 }
 
@@ -139,6 +147,13 @@ void zorynth::ThrustAttackComponent::SetSensor(
     Fatal("ThrustAttackComponent::SetSensor: sensor owned by another entity");
   }
   m_sensor = sensor;
+}
+
+void zorynth::ThrustAttackComponent::SetOrbit(Handle<OrbitComponent> orbit) {
+  if (orbit.IsValid() && orbit.Get().GetOwner() != GetOwner()) {
+    Fatal("ThrustAttackComponent::SetOrbit: orbit owned by another entity");
+  }
+  m_orbit = orbit;
 }
 
 void zorynth::ThrustAttackComponent::SetCooldown(sf::Time cooldown) {
@@ -193,8 +208,22 @@ void zorynth::ThrustAttackComponent::ProtectWielder() {
   }
 }
 
+void zorynth::ThrustAttackComponent::PointOrbitAlongThrust() {
+  if (m_orbit.IsValid()) {
+    m_orbit.Get().SetPaused(true);
+    m_orbit.Get().SetAngle(m_direction.angle());
+  }
+}
+
+void zorynth::ThrustAttackComponent::ReleaseOrbit() {
+  if (m_orbit.IsValid()) {
+    m_orbit.Get().SetPaused(false);
+  }
+}
+
 void zorynth::ThrustAttackComponent::Finish() {
   m_isThrusting = false;
+  ReleaseOrbit();
   SetVisualVisible(false);
   HitTargets();
   SpawnTrail();
