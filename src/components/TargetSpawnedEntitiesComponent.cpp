@@ -1,4 +1,5 @@
 #include "components/TargetSpawnedEntitiesComponent.h"
+#include "components/KeepDistanceFromTargetComponent.h"
 #include "components/MoveTowardTargetComponent.h"
 #include "components/TargetSensorComponent.h"
 #include "components/Transform.h"
@@ -52,6 +53,11 @@ void zorynth::TargetSpawnedEntitiesComponent::OnEntitySpawned(
       entity.Get().GetComponent<MoveTowardTargetComponent>();
   if (mover.IsValid() && m_target.IsValid()) {
     mover.Get().SetTarget(m_target);
+  }
+  const Handle<KeepDistanceFromTargetComponent> keeper =
+      entity.Get().GetComponent<KeepDistanceFromTargetComponent>();
+  if (keeper.IsValid() && m_target.IsValid()) {
+    keeper.Get().SetTarget(m_target);
   }
 }
 
