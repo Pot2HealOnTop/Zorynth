@@ -7,6 +7,8 @@
 #include "core/GlobalCommandList.h"
 #include "core/Handle.h"
 #include "core/IExperienceListener.h"
+#include "data/DataSourceHandle.h"
+#include <string>
 
 namespace zorynth {
 class ExperienceComponent;
@@ -70,6 +72,8 @@ private:
   int CollectEligiblePoolIndices(int (&indices)[MaxPoolSkills]) const;
   void DrawOffer(RandomGenerator &random);
   void ClearOffer();
+  void PublishOffer();
+  void PublishOfferSlot(int slot);
 
   Handle<ExperienceComponent> m_experience;
   AssetHandle<SkillAsset> m_weapon;
@@ -81,6 +85,11 @@ private:
   AssetHandle<SkillAsset> m_offered[MaxOfferedSkills]{};
   int m_offeredCount = 0;
   int m_pendingOfferCount = 0;
+  ValueDataSourceHandle<std::string> m_offerNameSources[MaxOfferedSkills]{};
+  ValueDataSourceHandle<std::string>
+      m_offerDescriptionSources[MaxOfferedSkills]{};
+  ValueDataSourceHandle<AssetHandle<TextureAsset>>
+      m_offerIconSources[MaxOfferedSkills]{};
 };
 } // namespace zorynth
 

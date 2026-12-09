@@ -5,8 +5,28 @@
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/RandomGenerator.h"
+#include "data/DataSourceRegistry.h"
+#include "data/SkillDataSourceKeys.h"
 
 REGISTER_COMPONENT(SkillChoiceComponent);
+
+namespace {
+constexpr int OfferSlotCount = zorynth::SkillChoiceComponent::MaxOfferedSkills;
+
+constexpr zorynth::DataSourceKey<std::string> OfferNameKeys[OfferSlotCount] = {
+    zorynth::SkillOffer0Name, zorynth::SkillOffer1Name,
+    zorynth::SkillOffer2Name};
+
+constexpr zorynth::DataSourceKey<std::string>
+    OfferDescriptionKeys[OfferSlotCount] = {zorynth::SkillOffer0Description,
+                                            zorynth::SkillOffer1Description,
+                                            zorynth::SkillOffer2Description};
+
+constexpr zorynth::DataSourceKey<zorynth::AssetHandle<zorynth::TextureAsset>>
+    OfferIconKeys[OfferSlotCount] = {zorynth::SkillOffer0Icon,
+                                     zorynth::SkillOffer1Icon,
+                                     zorynth::SkillOffer2Icon};
+} // namespace
 
 void zorynth::SkillPoolEntry::Describe(FieldVisitor &visitor) {
   visitor.Field("skill", Offered);
@@ -20,6 +40,15 @@ void zorynth::SkillChoiceComponent::Initialize(const GameContext &context) {
     Fatal("SkillChoiceComponent::Initialize: no experience to listen to");
   }
   m_onOffer.Bind(context.DataSources);
+  for (int slot = 0; slot < MaxOfferedSkills; slot++) {
+    m_offerNameSources[slot] =
+        context.DataSources.AcquireValue(OfferNameKeys[slot]);
+    m_offerDescriptionSources[slot] =
+        context.DataSources.AcquireValue(OfferDescriptionKeys[slot]);
+    m_offerIconSources[slot] =
+        context.DataSources.AcquireValue(OfferIconKeys[slot]);
+  }
+  PublishOffer();
   m_experience.Get().Subscribe(HandleOf(*this));
 }
 
@@ -39,6 +68,11 @@ void zorynth::SkillChoiceComponent::CleanUp(const GameContext &) {
     m_experience.Get().Unsubscribe(HandleOf(*this));
   }
   m_onOffer.Unbind();
+  for (int slot = 0; slot < MaxOfferedSkills; slot++) {
+    m_offerNameSources[slot].Reset();
+    m_offerDescriptionSources[slot].Reset();
+    m_offerIconSources[slot].Reset();
+  }
 }
 
 void zorynth::SkillChoiceComponent::Describe(FieldVisitor &visitor) {
@@ -189,6 +223,7 @@ zorynth::SkillChoiceComponent::GetOffered(int index) const {
 void zorynth::SkillChoiceComponent::Choose(int index) {
   const AssetHandle<SkillAsset> chosen = GetOffered(index);
   ClearOffer();
+  PublishOffer();
   Acquire(chosen);
 }
 
@@ -216,6 +251,7 @@ void zorynth::SkillChoiceComponent::DrawOffer(RandomGenerator &random) {
     m_offered[slot] = m_pool[poolIndex].Offered;
     m_offeredCount++;
   }
+  PublishOffer();
 }
 
 void zorynth::SkillChoiceComponent::ClearOffer() {
@@ -223,4 +259,26 @@ void zorynth::SkillChoiceComponent::ClearOffer() {
     m_offered[index].Reset();
   }
   m_offeredCount = 0;
+}
+
+void zorynth::SkillChoiceComponent::PublishOffer() {
+  for (int slot = 0; slot < MaxOfferedSkills; slot++) {
+    PublishOfferSlot(slot);
+  }
+}
+
+void zorynth::SkillChoiceComponent::PublishOfferSlot(int slot) {
+  if (!m_offerNameSources[slot].IsValid()) {
+    return;
+  }
+  if (slot >= m_offeredCount) {
+    m_offerNameSources[slot]->Set({});
+    m_offerDescriptionSources[slot]->Set({});
+    m_offerIconSources[slot]->Set({});
+    return;
+  }
+  const Skill &skill = m_offered[slot]->GetValue();
+  m_offerNameSources[slot]->Set(skill.Name);
+  m_offerDescriptionSources[slot]->Set(skill.Description);
+  m_offerIconSources[slot]->Set(skill.Icon);
 }
