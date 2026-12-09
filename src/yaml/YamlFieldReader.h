@@ -59,6 +59,7 @@ protected:
                             const std::string_view *typeNames,
                             int typeCount) override;
   void EndObject() override;
+  FieldVisitor *BeginBindingEditorValue() override;
   void EnumListField(std::string_view name, bool *isSet,
                      const std::string_view *names, int count) override;
   bool BeginObjectList(std::string_view name, int &count,
@@ -98,6 +99,8 @@ private:
   const IDataSourceScope *m_dataSourceScope = nullptr;
   const UILayout *m_uiLayout = nullptr;
   std::unique_ptr<YamlFieldReader> m_object;
+  YamlNode m_bindingEditorValue;
+  std::unique_ptr<YamlFieldReader> m_bindingEditorValueReader;
   YamlNode m_list;
   bool m_isSingleValue = false;
   bool m_isRead[MaxFields]{};

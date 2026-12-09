@@ -10,14 +10,13 @@
 #include "data/DataSourceHandle.h"
 #include "data/DataSourceRegistry.h"
 #include "data/DataSourceValueType.h"
+#include "data/IDataSourceScope.h"
 #include <memory>
 #include <string>
 #include <string_view>
 #include <utility>
 
 namespace zorynth {
-class IDataSourceScope;
-
 std::string FindBindingError(std::string_view sourceName,
                              std::string_view fieldName,
                              std::string_view filterName,
@@ -44,6 +43,7 @@ public:
     m_sourceName.clear();
     m_fieldName.clear();
     m_filterName.clear();
+    m_hasEditorValue = false;
   }
 
   void SetSource(std::string_view sourceName, std::string_view fieldName,
@@ -51,7 +51,14 @@ public:
     m_sourceName = sourceName;
     m_fieldName = fieldName;
     m_filterName = filterName;
+    m_hasEditorValue = false;
   }
+
+  void SetEditorValue(const T &value) {
+    m_editorValue = value;
+    m_hasEditorValue = true;
+  }
+  bool HasEditorValue() const { return m_hasEditorValue; }
 
   bool HasSource() const { return !m_sourceName.empty(); }
   const std::string &GetSourceName() const { return m_sourceName; }
@@ -63,6 +70,10 @@ public:
     Unbind();
     if (!HasSource()) {
       BindOwned(std::make_unique<ConstantDataSource<T>>(m_value));
+      return;
+    }
+    if (m_hasEditorValue && scope != nullptr && scope->IsEditTime()) {
+      BindOwned(std::make_unique<ConstantDataSource<T>>(m_editorValue));
       return;
     }
     CheckBinding(scope);
@@ -124,6 +135,8 @@ private:
   }
 
   T m_value{};
+  T m_editorValue{};
+  bool m_hasEditorValue = false;
   std::string m_sourceName;
   std::string m_fieldName;
   std::string m_filterName;

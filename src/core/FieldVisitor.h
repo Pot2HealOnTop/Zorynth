@@ -182,6 +182,12 @@ public:
         name, sourceName, fieldName, filterName, GetDataSourceTypeId<T>());
     if (kind == BindingFieldKind::Source) {
       value.SetSource(sourceName, fieldName, filterName);
+      FieldVisitor *editorValue = BeginBindingEditorValue();
+      if (editorValue != nullptr) {
+        T rawEditorValue{};
+        editorValue->Field(name, rawEditorValue);
+        value.SetEditorValue(rawEditorValue);
+      }
     } else if (kind == BindingFieldKind::Value) {
       T rawValue = value.GetValue();
       Field(name, rawValue);
@@ -212,6 +218,7 @@ protected:
     return nullptr;
   }
   virtual void BeginObjectType(std::string_view) {}
+  virtual FieldVisitor *BeginBindingEditorValue() { return nullptr; }
   virtual void EnumListField(std::string_view name, bool *isSet,
                              const std::string_view *names, int count) = 0;
   virtual void TimeListField(std::string_view name, sf::Time *values,

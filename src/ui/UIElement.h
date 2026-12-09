@@ -159,7 +159,7 @@ public:
   bool IsInteractive() const { return m_isInteractive; }
 
   void SetEditTime(bool isEditTime) { m_isEditTime = isEditTime; }
-  bool IsEditTime() const;
+  bool IsEditTime() const override;
 
 protected:
   static void DrawClipped(sf::RenderTarget &target, sf::RenderStates states,

@@ -21,6 +21,7 @@ constexpr std::string_view TypeKey = "type";
 constexpr std::string_view SourceKey = "source";
 constexpr std::string_view FieldKey = "field";
 constexpr std::string_view FilterKey = "filter";
+constexpr std::string_view EditorValueKey = "editor";
 constexpr std::string_view CommandKey = "command";
 constexpr std::string_view ParamsKey = "params";
 
@@ -290,6 +291,7 @@ void zorynth::YamlFieldReader::Field(std::string_view name,
 zorynth::FieldVisitor::BindingFieldKind zorynth::YamlFieldReader::BindingField(
     std::string_view name, std::string &sourceName, std::string &fieldName,
     std::string &filterName, DataSourceTypeId valueType) {
+  m_bindingEditorValue = {};
   const YamlNode node = Take(name);
   if (!node.IsValid()) {
     return BindingFieldKind::Absent;
@@ -301,6 +303,7 @@ zorynth::FieldVisitor::BindingFieldKind zorynth::YamlFieldReader::BindingField(
   binding.Field(SourceKey, sourceName);
   binding.Field(FieldKey, fieldName);
   binding.Field(FilterKey, filterName);
+  m_bindingEditorValue = binding.Take(EditorValueKey);
   binding.CheckAllFieldsRead();
   if (sourceName.empty()) {
     node.Fail("missing '" + std::string(SourceKey) + "' key");
@@ -311,6 +314,15 @@ zorynth::FieldVisitor::BindingFieldKind zorynth::YamlFieldReader::BindingField(
     node.Fail(error);
   }
   return BindingFieldKind::Source;
+}
+
+zorynth::FieldVisitor *zorynth::YamlFieldReader::BeginBindingEditorValue() {
+  if (!m_bindingEditorValue.IsValid()) {
+    return nullptr;
+  }
+  m_bindingEditorValueReader = std::make_unique<YamlFieldReader>(
+      SingleValue{}, m_bindingEditorValue, m_assets);
+  return m_bindingEditorValueReader.get();
 }
 
 zorynth::FieldVisitor *

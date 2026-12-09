@@ -23,7 +23,7 @@ children:
           reached_level:
             type: UIText
             fit_content: true
-            string: {source: run.reached_level, filter: rounded}
+            string: {source: run.reached_level, filter: rounded, editor: "12"}
             font: assets/fonts/alagard.ttf
             character_size: 32
             alignment: [0.5, 0.5]
