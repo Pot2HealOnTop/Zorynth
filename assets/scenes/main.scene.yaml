@@ -16,8 +16,8 @@ entities:
       LoadSceneOnDeathComponent:
         health: self
         scene: assets/scenes/game_over.scene.yaml
-  close_range_enemy:
-    entity: assets/entities/close_range_enemy.entity.yaml
+  skeleton:
+    entity: assets/entities/skeleton.entity.yaml
     components:
       Transform: {position: [600, 400]}
       MoveTowardTargetComponent: {target: knight}
