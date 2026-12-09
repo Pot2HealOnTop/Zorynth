@@ -24,6 +24,7 @@ public:
 private:
   Handle<AttackComponent> m_slash;
   float m_base = 0.f;
+  float m_finisherBase = 0.f;
   StatsWatcher m_watcher;
 };
 } // namespace zorynth

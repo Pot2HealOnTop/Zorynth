@@ -32,11 +32,11 @@ public:
   Handle<OrbitComponent> GetOrbit() { return m_orbit; }
   Handle<const OrbitComponent> GetOrbit() const { return m_orbit; }
 
-
   void SetDamage(std::unique_ptr<Damage> damage) {
     m_damage = std::move(damage);
   }
   Damage *GetDamage() override { return m_damage.get(); }
+  Damage *GetFinisherDamage() override { return m_finisherDamage.get(); }
 
   void SetCooldown(sf::Time cooldown);
   sf::Time GetCooldown() const { return m_cooldown; }
