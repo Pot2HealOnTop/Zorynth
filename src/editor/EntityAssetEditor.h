@@ -22,6 +22,7 @@ class UI;
 class AssetManager;
 class EditorAssetList;
 class EditorComponentDescriber;
+class FieldNameCollector;
 class UIContextMenu;
 class UIInspector;
 class UIText;
@@ -84,7 +85,12 @@ private:
                                   std::string_view key,
                                   std::string_view labelSuffix);
   bool AddComponentNode(Handle<UITreeNode> rootNode, YamlNode components,
-                        int index, std::string_view label, int source);
+                        int index, std::string_view label, int source,
+                        std::string_view key);
+  int CollectInheritedFields(std::string_view key, std::string_view type,
+                             YamlNode (&fields)[YamlHierarchy::MaxDepth]) const;
+  void InspectOverride(int index, const FieldNameCollector &fields);
+  void RebuildTreeSelecting(const std::string &type);
   bool IsInherited(int index) const;
   const YamlDocument &GetSourceDocument(int index) const;
   void ClearTree();
@@ -119,6 +125,7 @@ private:
   YamlNode m_componentGroups[MaxTreeNodes]{};
   const ComponentType *m_componentTypes[MaxTreeNodes]{};
   int m_componentSources[MaxTreeNodes]{};
+  std::string_view m_componentKeys[MaxTreeNodes]{};
   int m_treeNodeCount = 0;
   AssetManager *m_assets = nullptr;
   std::unique_ptr<EditorComponentDescriber> m_describer;

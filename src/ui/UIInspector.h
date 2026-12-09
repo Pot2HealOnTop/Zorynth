@@ -33,6 +33,7 @@ public:
   static constexpr int MaxParts = 4;
   static constexpr int MaxSourceChoices = 256;
   static constexpr int MaxReferenceChoices = 256;
+  static constexpr int MaxInheritedMappings = 8;
   static constexpr std::string_view SelfReference = "self";
   static constexpr unsigned DefaultCharacterSize = 16;
   static constexpr float DefaultRowHeight = 28.f;
@@ -66,6 +67,9 @@ public:
 
   void Inspect(YamlDocument &document, YamlNode mapping,
                const FieldNameCollector &fields);
+  void InspectOverride(YamlDocument &document, YamlNode parent,
+                       std::string_view key, const FieldNameCollector &fields,
+                       const YamlNode *inherited, int inheritedCount);
   void InspectKeys(YamlDocument &document, YamlNode mapping);
   void SetSourceChoices(const UISourceList &sources);
   void SetReferenceChoices(const std::string *entityIds, int count);
@@ -92,6 +96,8 @@ private:
   enum class Structure { None, Binding, Command, FilteredSource };
 
   void StartInspecting(YamlDocument &document, YamlNode mapping);
+  void AddCollectedFields(const FieldNameCollector &fields);
+  YamlNode FindInheritedValue(int field) const;
   void AddInspectedField(const std::string &name, bool isBindable);
   int InstantiateField(int fieldTemplate, YamlNode mapping);
   void CopyField(int from, int to);
@@ -189,6 +195,8 @@ private:
   bool m_isReinspecting = false;
   YamlNode m_entriesParent;
   std::string m_entriesKey;
+  YamlNode m_inheritedMappings[MaxInheritedMappings]{};
+  int m_inheritedCount = 0;
   Handle<UIElement> m_rows[MaxRows]{};
   Handle<UIText> m_labels[MaxRows]{};
   Handle<UITextField> m_fields[MaxRows]{};

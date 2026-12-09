@@ -97,6 +97,40 @@ void zorynth::UIInspector::Describe(FieldVisitor &visitor) {
 void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
                                    const FieldNameCollector &fields) {
   StartInspecting(document, mapping);
+  AddCollectedFields(fields);
+  BuildRows();
+}
+
+void zorynth::UIInspector::InspectOverride(YamlDocument &document,
+                                           YamlNode parent,
+                                           std::string_view key,
+                                           const FieldNameCollector &fields,
+                                           const YamlNode *inherited,
+                                           int inheritedCount) {
+  if (inheritedCount < 0 || inheritedCount > MaxInheritedMappings) {
+    Fatal("UIInspector::InspectOverride: invalid inherited mapping count");
+  }
+  const YamlNode previous = m_lastInspectedMapping;
+  StartInspecting(document, parent);
+  m_mapping = parent.Find(key);
+  if (m_mapping.IsValid() && !m_mapping.IsMapping()) {
+    Fatal("UIInspector::InspectOverride: '" + std::string(key) +
+          "' is not a mapping");
+  }
+  m_isReinspecting = m_mapping.IsValid() && m_mapping == previous;
+  m_lastInspectedMapping = m_mapping;
+  m_entriesParent = parent;
+  m_entriesKey = key;
+  for (int index = 0; index < inheritedCount; index++) {
+    m_inheritedMappings[index] = inherited[index];
+  }
+  m_inheritedCount = inheritedCount;
+  AddCollectedFields(fields);
+  BuildRows();
+}
+
+void zorynth::UIInspector::AddCollectedFields(
+    const FieldNameCollector &fields) {
   for (int index = 0; index < fields.GetCount(); index++) {
     AddInspectedField(fields.GetName(index), fields.IsBindable(index));
     m_fieldDepths[m_inspectedFieldCount - 1] = fields.GetDepth(index);
@@ -117,7 +151,6 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
           fields.GetDefaultPart(index, part);
     }
   }
-  BuildRows();
 }
 
 void zorynth::UIInspector::InspectKeys(YamlDocument &document,
@@ -182,6 +215,7 @@ void zorynth::UIInspector::StartInspecting(YamlDocument &document,
   m_mapping = mapping;
   m_entriesParent = {};
   m_entriesKey.clear();
+  m_inheritedCount = 0;
   m_sourceChoiceCount = 0;
   m_referenceChoiceCount = 0;
   m_inspectedFieldCount = 0;
@@ -611,6 +645,7 @@ void zorynth::UIInspector::Clear() {
   m_mapping = {};
   m_entriesParent = {};
   m_entriesKey.clear();
+  m_inheritedCount = 0;
   m_sourceChoiceCount = 0;
   m_inspectedFieldCount = 0;
   m_templateCount = 0;
@@ -1124,11 +1159,28 @@ std::string zorynth::UIInspector::FormatSource(int field) const {
 
 std::string zorynth::UIInspector::FormatValue(int field) const {
   const YamlNode mapping = FindFieldMapping(field);
-  if (!mapping.IsValid()) {
+  const YamlNode value =
+      mapping.IsValid() ? mapping.Find(m_inspectedNames[field]) : YamlNode{};
+  if (value.IsValid()) {
+    return m_document->FormatInline(value);
+  }
+  const YamlNode inherited = FindInheritedValue(field);
+  return inherited.IsValid() ? inherited.GetDocument().FormatInline(inherited)
+                             : std::string();
+}
+
+zorynth::YamlNode zorynth::UIInspector::FindInheritedValue(int field) const {
+  if (m_fieldDepths[field] > 0) {
     return {};
   }
-  const YamlNode value = mapping.Find(m_inspectedNames[field]);
-  return value.IsValid() ? m_document->FormatInline(value) : std::string();
+  for (int index = 0; index < m_inheritedCount; index++) {
+    const YamlNode value =
+        m_inheritedMappings[index].Find(m_inspectedNames[field]);
+    if (value.IsValid()) {
+      return value;
+    }
+  }
+  return {};
 }
 
 zorynth::UIInspector::Structure
