@@ -12,6 +12,7 @@
 
 namespace zorynth {
 class ExperienceComponent;
+class Transform;
 class RandomGenerator;
 
 struct SkillPoolEntry {
@@ -22,6 +23,7 @@ struct SkillPoolEntry {
 
 struct OwnedPassive {
   AssetHandle<SkillAsset> Passive;
+  Handle<Entity> Spawned;
   int StackCount = 0;
 };
 
@@ -46,6 +48,10 @@ public:
     return m_experience;
   }
 
+  void SetParent(Handle<Transform> parent);
+  Handle<Transform> GetParent() { return m_parent; }
+  Handle<const Transform> GetParent() const { return m_parent; }
+
   void SetWeapon(AssetHandle<SkillAsset> weapon);
   const AssetHandle<SkillAsset> &GetWeapon() const { return m_weapon; }
 
@@ -68,7 +74,10 @@ private:
   int FindOwnedPassive(const AssetHandle<SkillAsset> &skill) const;
   bool OwnsRequirements(const Skill &skill) const;
   bool IsWeaponEligible(const AssetHandle<SkillAsset> &skill) const;
-  void AddOwnedPassive(AssetHandle<SkillAsset> skill);
+  void AddOwnedPassive(AssetHandle<SkillAsset> skill, Handle<Entity> spawned);
+  Handle<Entity> SpawnLinked(const AssetHandle<EntityAsset> &entity);
+  void DestroyPassiveEntities();
+  void ApplyPendingChoice();
   int CollectEligiblePoolIndices(int (&indices)[MaxPoolSkills]) const;
   void DrawOffer(RandomGenerator &random);
   void ClearOffer();
@@ -76,6 +85,7 @@ private:
   void PublishOfferSlot(int slot);
 
   Handle<ExperienceComponent> m_experience;
+  Handle<Transform> m_parent;
   AssetHandle<SkillAsset> m_weapon;
   SkillPoolEntry m_pool[MaxPoolSkills]{};
   int m_poolCount = 0;
@@ -90,6 +100,7 @@ private:
       m_offerDescriptionSources[MaxOfferedSkills]{};
   ValueDataSourceHandle<AssetHandle<TextureAsset>>
       m_offerIconSources[MaxOfferedSkills]{};
+  ValueDataSourceHandle<int> m_chosenSource;
 };
 } // namespace zorynth
 
