@@ -1,0 +1,49 @@
+modal: true
+children:
+  backdrop:
+    type: UIPanel
+    background_color: [0, 0, 0, 170]
+    children:
+      content:
+        type: VerticalContainer
+        anchor_min: [0.5, 0.5]
+        anchor_max: [0.5, 0.5]
+        pivot: [0.5, 0.5]
+        min_size: [768, 0]
+        fit_content: true
+        spacing: 32
+        children:
+          title:
+            type: UIText
+            fit_content: true
+            string: "Nouveau niveau !"
+            font: assets/fonts/alagard.ttf
+            character_size: 48
+            color: [240, 210, 140]
+            alignment: [0.5, 0.5]
+          cards:
+            type: HorizontalContainer
+            size: [768, 320]
+            spacing: 24
+            children:
+              card_0:
+                type: assets/ui/skill_card.ui.yaml
+                size: [240, 0]
+                pass:
+                  card.name: skill_offer.0.name
+                  card.description: skill_offer.0.description
+                  card.icon: skill_offer.0.icon
+              card_1:
+                type: assets/ui/skill_card.ui.yaml
+                size: [240, 0]
+                pass:
+                  card.name: skill_offer.1.name
+                  card.description: skill_offer.1.description
+                  card.icon: skill_offer.1.icon
+              card_2:
+                type: assets/ui/skill_card.ui.yaml
+                size: [240, 0]
+                pass:
+                  card.name: skill_offer.2.name
+                  card.description: skill_offer.2.description
+                  card.icon: skill_offer.2.icon

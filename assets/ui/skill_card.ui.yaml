@@ -1,0 +1,41 @@
+type: UIButton
+normal_color: [45, 38, 60]
+focused_color: [90, 75, 125]
+outline_color: [200, 180, 120]
+outline_thickness: 2
+sources:
+  card.name: string
+  card.description: string
+  card.icon: texture
+children:
+  content:
+    type: VerticalContainer
+    padding: 16
+    spacing: 16
+    children:
+      icon_slot:
+        type: UIElement
+        size: [0, 128]
+        children:
+          icon:
+            type: UIPanel
+            anchor_min: [0.5, 0.5]
+            anchor_max: [0.5, 0.5]
+            pivot: [0.5, 0.5]
+            size: [128, 128]
+            texture: {source: card.icon}
+      name:
+        type: UIText
+        size: [0, 32]
+        string: {source: card.name}
+        font: assets/fonts/alagard.ttf
+        character_size: 28
+        color: [240, 210, 140]
+        alignment: [0.5, 0.5]
+      description:
+        type: UIText
+        size: [0, 24]
+        string: {source: card.description}
+        font: assets/fonts/alagard.ttf
+        character_size: 16
+        alignment: [0.5, 0]
