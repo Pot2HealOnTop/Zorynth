@@ -5,11 +5,13 @@ focused_color: [90, 75, 125]
 outline_color: [200, 180, 120]
 outline_thickness: 2
 sources:
-  card.name: string
-  card.description: string
-  card.icon: texture
-  card.icon_area: rect
-  card.visible: bool
+  card.name: {type: string, editor: "Nom de la carte"}
+  card.description:
+    type: string
+    editor: "Une description assez longue pour voir le texte de la carte."
+  card.icon: {type: texture, editor: assets/textures/wizard.png}
+  card.icon_area: {type: rect, editor: [0, 0, 32, 32]}
+  card.visible: {type: bool, editor: true}
 children:
   content:
     type: VerticalContainer

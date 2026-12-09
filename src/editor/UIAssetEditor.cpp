@@ -337,6 +337,7 @@ void zorynth::UIAssetEditor::OnInitialize(const GameContext &context) {
   m_newScreenButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_newElementButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_preview.Get().SetInteractive(false);
+  m_preview.Get().SetEditTime(true);
   m_assets = &context.Assets;
   m_title.Get().SetString(NoAssetTitle);
   ListAssets(context.Assets);

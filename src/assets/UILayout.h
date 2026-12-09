@@ -22,6 +22,7 @@ public:
   static constexpr std::string_view ChildrenKey = "children";
   static constexpr std::string_view SourcesKey = "sources";
   static constexpr std::string_view SourceValueKey = "value";
+  static constexpr std::string_view EditorValueKey = "editor";
   static constexpr std::string_view SourceFilterKey = "filter";
   static constexpr std::string_view SourceParamsKey = "params";
   static constexpr std::string_view PassKey = "pass";

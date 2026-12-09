@@ -472,6 +472,19 @@ float zorynth::UIElement::MeasureContentWidth() const {
   return width;
 }
 
+bool zorynth::UIElement::IsEditTime() const {
+  if (m_isEditTime) {
+    return true;
+  }
+  for (Handle<const UIElement> ancestor = m_parent; ancestor.IsValid();
+       ancestor = ancestor.Get().GetParent()) {
+    if (ancestor.Get().m_isEditTime) {
+      return true;
+    }
+  }
+  return false;
+}
+
 bool zorynth::UIElement::IsPointUnclipped(sf::Vector2f point) const {
   for (Handle<const UIElement> ancestor = m_parent; ancestor.IsValid();
        ancestor = ancestor.Get().GetParent()) {

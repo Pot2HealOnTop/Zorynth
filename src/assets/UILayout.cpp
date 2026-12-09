@@ -329,8 +329,13 @@ void zorynth::UILayout::AddValueSource(UIElement &element, YamlNode name,
   reader.Skip(TypeKey);
   std::unique_ptr<DataSourceBase> source =
       type->CreateValue(reader, SourceValueKey);
+  std::unique_ptr<DataSourceBase> editorSource =
+      type->CreateValue(reader, EditorValueKey);
   reader.CheckAllFieldsRead();
-  element.GetLocalSources().AddValue(name.GetScalar(), std::move(source));
+  const bool usesEditorValue =
+      element.IsEditTime() && description.Find(EditorValueKey).IsValid();
+  element.GetLocalSources().AddValue(
+      name.GetScalar(), std::move(usesEditorValue ? editorSource : source));
 }
 
 void zorynth::UILayout::AddFilteredSource(UIElement &element, YamlNode name,
