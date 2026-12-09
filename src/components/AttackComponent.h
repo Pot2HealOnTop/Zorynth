@@ -22,6 +22,7 @@ public:
   virtual sf::Angle GetStartAngle() const = 0;
   virtual sf::Angle GetSweptArc() const = 0;
   virtual Damage *GetDamage() = 0;
+  virtual Damage *GetFinisherDamage() { return nullptr; }
 
   void SetAutoTrigger(bool isAutoTrigger) { m_isAutoTrigger = isAutoTrigger; }
   bool IsAutoTrigger() const { return m_isAutoTrigger; }

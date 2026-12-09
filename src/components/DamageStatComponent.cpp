@@ -16,6 +16,8 @@ void zorynth::DamageStatComponent::Initialize(const GameContext &) {
     Fatal("DamageStatComponent::Initialize: no slash damage to drive");
   }
   m_base = m_slash.Get().GetDamage()->GetAmount();
+  const Damage *finisher = m_slash.Get().GetFinisherDamage();
+  m_finisherBase = finisher != nullptr ? finisher->GetAmount() : 0.f;
   m_watcher.Reset();
 }
 
@@ -27,6 +29,10 @@ void zorynth::DamageStatComponent::Update(const GameContext &) {
   Damage *damage = m_slash.Get().GetDamage();
   if (damage != nullptr) {
     damage->SetAmount(stats->Apply(Stat::Damage, m_base));
+  }
+  Damage *finisher = m_slash.Get().GetFinisherDamage();
+  if (finisher != nullptr) {
+    finisher->SetAmount(stats->Apply(Stat::Damage, m_finisherBase));
   }
 }
 
