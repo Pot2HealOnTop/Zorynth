@@ -98,13 +98,18 @@ void zorynth::UIInspector::Inspect(YamlDocument &document, YamlNode mapping,
                                    const FieldNameCollector &fields) {
   StartInspecting(document, mapping);
   for (int index = 0; index < fields.GetCount(); index++) {
+    if (fields.GetDepth(index) > 0) {
+      continue;
+    }
     AddInspectedField(fields.GetName(index), fields.IsBindable(index));
     SetValueChoices(m_inspectedFieldCount - 1, fields, index);
     m_isInspectedReference[m_inspectedFieldCount - 1] =
         fields.IsReference(index);
     m_isInspectedCommand[m_inspectedFieldCount - 1] = fields.IsCommand(index);
     m_isInspectedColor[m_inspectedFieldCount - 1] = fields.IsColor(index);
-    SetListCapacity(m_inspectedFieldCount - 1, fields.GetListCapacity(index));
+    if (!fields.IsObjectList(index)) {
+      SetListCapacity(m_inspectedFieldCount - 1, fields.GetListCapacity(index));
+    }
     SetParts(m_inspectedFieldCount - 1, fields.GetPartNames(index),
              fields.GetPartCount(index));
     for (int part = 0; part < fields.GetPartCount(index); part++) {

@@ -11,6 +11,7 @@ public:
   static constexpr int MaxFields = 64;
   static constexpr int MaxEnumValues = 32;
   static constexpr int MaxParts = 4;
+  static constexpr int MaxDepth = 4;
 
   explicit FieldNameCollector(AssetManager &assets) : m_assets(assets) {}
 
@@ -46,6 +47,8 @@ public:
   const std::string &GetDefaultPart(int index, int part) const;
   int GetEnumValueCount(int index) const;
   std::string_view GetEnumValue(int index, int value) const;
+  int GetDepth(int index) const;
+  bool IsObjectList(int index) const;
 
 protected:
   BindingFieldKind BindingField(std::string_view name, std::string &,
@@ -53,12 +56,13 @@ protected:
                                 DataSourceTypeId) override;
   FieldVisitor *BeginObject(std::string_view name, int &,
                             const std::string_view *, int) override;
-  void EndObject() override {}
+  void EndObject() override;
   bool BeginObjectList(std::string_view name, int &, int) override {
     Add(name);
     return false;
   }
   FieldVisitor &BeginListItem(int) override { return *this; }
+  FieldVisitor *BeginItemFields(std::string_view name, int capacity) override;
   void EnumListField(std::string_view name, bool *,
                      const std::string_view *names, int count) override;
   void TimeListField(std::string_view name, sf::Time *, int capacity) override;
@@ -91,6 +95,11 @@ private:
   std::string m_defaultParts[MaxFields][MaxParts];
   std::string_view m_enumValues[MaxFields][MaxEnumValues]{};
   int m_enumValueCounts[MaxFields]{};
+  int m_depths[MaxFields]{};
+  bool m_isObjectList[MaxFields]{};
+  int m_scopeStarts[MaxDepth]{};
+  int m_scopeStart = 0;
+  int m_depth = 0;
   int m_count = 0;
 };
 } // namespace zorynth
