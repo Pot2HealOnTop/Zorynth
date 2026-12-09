@@ -41,8 +41,10 @@ public:
   void SetCooldown(sf::Time cooldown);
   void SetDuration(sf::Time duration);
   void SetDistance(float distance);
+  float GetDistance() const { return m_distance; }
   void SetWidth(float width);
   void SetPushRadius(float pushRadius);
+  float GetPushRadius() const { return m_pushRadius; }
   void SetTrailSpacing(float trailSpacing);
 
 private:
