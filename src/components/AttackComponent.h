@@ -21,6 +21,7 @@ public:
   virtual sf::Time GetDuration() const = 0;
   virtual sf::Angle GetStartAngle() const = 0;
   virtual sf::Angle GetSweptArc() const = 0;
+  virtual sf::Angle GetAimAngle() const { return GetStartAngle(); }
   virtual Damage *GetDamage() = 0;
   virtual Damage *GetFinisherDamage() { return nullptr; }
 
