@@ -25,7 +25,7 @@ components:
       type: BleedDamage
       amount: 30
       knockback: 600
-      drip: assets/entities/blood_drip.entity.yaml
+      particles: assets/entities/blood_drip.entity.yaml
     combo_length: 2
     cooldown: 0.45
     duration: 0.07

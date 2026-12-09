@@ -11,7 +11,7 @@
 REGISTER_COMPONENT(CameraKickOnDamagedComponent);
 
 namespace {
-bool IsBleed(const zorynth::DamageEvent &event) {
+bool IsDamageOverTime(const zorynth::DamageEvent &event) {
   return dynamic_cast<const zorynth::DamageOverTime *>(event.Source) != nullptr;
 }
 } // namespace
@@ -46,7 +46,7 @@ void zorynth::CameraKickOnDamagedComponent::Describe(FieldVisitor &visitor) {
   visitor.Field("health", health);
   SetHealth(health);
   visitor.Field("shake", m_shake);
-  visitor.Field("ignore_bleed", m_isIgnoringBleed);
+  visitor.Field("ignore_damage_over_time", m_isIgnoringDamageOverTime);
 }
 
 void zorynth::CameraKickOnDamagedComponent::OnDamaged(
@@ -55,7 +55,7 @@ void zorynth::CameraKickOnDamagedComponent::OnDamaged(
     Fatal("CameraKickOnDamagedComponent::OnDamaged: the component is not "
           "initialized");
   }
-  if (m_isIgnoringBleed && IsBleed(event)) {
+  if (m_isIgnoringDamageOverTime && IsDamageOverTime(event)) {
     return;
   }
   m_cameras->Shake(m_shake->GetValue());

@@ -23,7 +23,7 @@ void zorynth::DamageOverTime::StartEffect(Handle<HealthComponent> health) {
   DamageOverTimeComponent &active = effect.Get();
   active.SetHealth(health);
   active.SetTransform(target.GetComponent<Transform>());
-  active.SetDrip(m_drip);
+  active.SetParticles(m_particles);
   active.SetDuration(m_duration);
   active.SetTickInterval(m_tickInterval);
   active.Start(m_hit.GetAmount() * m_tickRatio);
@@ -39,7 +39,7 @@ void zorynth::DamageOverTime::Describe(FieldVisitor &visitor) {
   float tickRatio = m_tickRatio;
   visitor.Field("tick_ratio", tickRatio);
   SetTickRatio(tickRatio);
-  visitor.Field("drip", m_drip);
+  visitor.Field("particles", m_particles);
   sf::Time duration = m_duration;
   visitor.Field("duration", duration);
   SetDuration(duration);

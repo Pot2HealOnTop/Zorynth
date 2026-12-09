@@ -29,15 +29,17 @@ public:
   void SetTransform(Handle<Transform> transform);
   void SetDuration(sf::Time duration);
   void SetTickInterval(sf::Time tickInterval);
-  void SetDrip(const AssetHandle<EntityAsset> &drip) { m_drip = drip; }
+  void SetParticles(const AssetHandle<EntityAsset> &particles) {
+    m_particles = particles;
+  }
 
 private:
   void Tick();
-  void SpawnDrip();
+  void SpawnParticles();
 
   Handle<HealthComponent> m_health;
   Handle<Transform> m_transform;
-  AssetHandle<EntityAsset> m_drip;
+  AssetHandle<EntityAsset> m_particles;
   sf::Time m_duration = sf::seconds(2.f);
   sf::Time m_tickInterval = sf::seconds(0.25f);
   DamageOverTime m_tickDamage;
