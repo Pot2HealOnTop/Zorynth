@@ -7,6 +7,7 @@
 #include "data/DataSourceHandle.h"
 #include "ui/UIElement.h"
 #include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Text.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <string>
 #include <string_view>
@@ -39,6 +40,9 @@ public:
   void SetAlignment(sf::Vector2f alignment) { m_alignment = alignment; }
   sf::Vector2f GetAlignment() const { return m_alignment; }
 
+  void SetWrapping(bool isWrapping) { m_isWrapping = isWrapping; }
+  bool IsWrapping() const { return m_isWrapping; }
+
 protected:
   sf::Vector2f ComputeContentSize() const override;
   void OnInitialize(const GameContext &context) override;
@@ -48,12 +52,16 @@ protected:
                 sf::RenderStates states) const override;
 
 private:
+  bool HasText() const;
+  sf::Text MakeText() const;
+
   std::string m_string;
   BindableValue<std::string> m_stringValue;
   AssetHandle<FontAsset> m_font;
   unsigned m_characterSize = DefaultCharacterSize;
   sf::Color m_color = sf::Color::White;
   sf::Vector2f m_alignment{0.f, 0.f};
+  bool m_isWrapping = false;
 };
 } // namespace zorynth
 
