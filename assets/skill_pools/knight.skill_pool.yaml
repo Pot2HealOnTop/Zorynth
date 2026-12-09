@@ -1,0 +1,9 @@
+skills:
+  - {skill: assets/skills/sword.skill.yaml, weight: 10}
+  - {skill: assets/skills/greatsword.skill.yaml, weight: 10}
+  - {skill: assets/skills/rapier.skill.yaml, weight: 10}
+  - {skill: assets/skills/saber.skill.yaml, weight: 10}
+  - {skill: assets/skills/katana.skill.yaml, weight: 4}
+  - {skill: assets/skills/ultimate_greatsword.skill.yaml, weight: 4}
+  - {skill: assets/skills/ultimate_rapier.skill.yaml, weight: 4}
+  - {skill: assets/skills/ultimate_saber.skill.yaml, weight: 4}

@@ -39,6 +39,7 @@ constexpr DataAssetType DataAssetTypes[] = {
      "groups: []\nstrategy: {type: BurstSpawnStrategy, radius: 200}\n"},
     {"skill", ".skill.yaml",
      "name: \"\"\ndescription: \"\"\nkind: passive\nrequires: []\n"},
+    {"skill_pool", ".skill_pool.yaml", "skills: []\n"},
     {"sources", ".sources.yaml", "{}\n"},
 };
 
