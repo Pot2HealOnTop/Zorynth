@@ -48,7 +48,7 @@ components:
   PlayerExperiencePublisherComponent: {experience: self}
   RecordLevelOnDeathComponent: {health: self, experience: self}
   SpawnLinkedEntityComponent:
-    entity: assets/entities/sword.entity.yaml
+    entity: assets/entities/katana.entity.yaml
     parent: self
 debug_components:
   DebugPaletteSwapComponent: {sprite: self}
