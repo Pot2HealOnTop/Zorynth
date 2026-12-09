@@ -1,0 +1,9 @@
+parent: assets/entities/close_range_enemy.entity.yaml
+components:
+  SpriteComponent:
+    palette: assets/textures/skeleton_palette.png
+  SideAnimatorComponent:
+    idle_right: assets/animations/skeleton_idle_right.animation.yaml
+    idle_left: assets/animations/skeleton_idle_left.animation.yaml
+    walk_right: assets/animations/skeleton_walk_right.animation.yaml
+    walk_left: assets/animations/skeleton_walk_left.animation.yaml

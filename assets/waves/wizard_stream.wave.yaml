@@ -1,3 +1,3 @@
 groups:
-  - {entity: assets/entities/close_range_enemy.entity.yaml, count: 8}
+  - {entity: assets/entities/skeleton.entity.yaml, count: 8}
 strategy: {type: IntervalSpawnStrategy, interval: 0.6, count_per_spawn: 2, radius: 160}
