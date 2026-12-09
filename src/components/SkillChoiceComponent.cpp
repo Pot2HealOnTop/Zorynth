@@ -36,6 +36,10 @@ constexpr zorynth::DataSourceKey<sf::IntRect>
     OfferIconAreaKeys[OfferSlotCount] = {zorynth::SkillOffer0IconArea,
                                          zorynth::SkillOffer1IconArea,
                                          zorynth::SkillOffer2IconArea};
+
+constexpr zorynth::DataSourceKey<bool> OfferVisibleKeys[OfferSlotCount] = {
+    zorynth::SkillOffer0Visible, zorynth::SkillOffer1Visible,
+    zorynth::SkillOffer2Visible};
 } // namespace
 
 void zorynth::SkillPoolEntry::Describe(FieldVisitor &visitor) {
@@ -62,6 +66,8 @@ void zorynth::SkillChoiceComponent::Initialize(const GameContext &context) {
         context.DataSources.AcquireValue(OfferIconKeys[slot]);
     m_offerIconAreaSources[slot] =
         context.DataSources.AcquireValue(OfferIconAreaKeys[slot]);
+    m_offerVisibleSources[slot] =
+        context.DataSources.AcquireValue(OfferVisibleKeys[slot]);
   }
   PublishOffer();
   m_chosenSource = context.DataSources.AcquireValue(SkillOfferChosen);
@@ -91,6 +97,7 @@ void zorynth::SkillChoiceComponent::CleanUp(const GameContext &) {
     m_offerDescriptionSources[slot].Reset();
     m_offerIconSources[slot].Reset();
     m_offerIconAreaSources[slot].Reset();
+    m_offerVisibleSources[slot].Reset();
   }
   m_chosenSource.Reset();
   DestroyPassiveEntities();
@@ -366,6 +373,7 @@ void zorynth::SkillChoiceComponent::PublishOfferSlot(int slot) {
     m_offerDescriptionSources[slot]->Set({});
     m_offerIconSources[slot]->Set({});
     m_offerIconAreaSources[slot]->Set({});
+    m_offerVisibleSources[slot]->Set(false);
     return;
   }
   const Skill &skill = m_offered[slot]->GetValue();
@@ -373,4 +381,5 @@ void zorynth::SkillChoiceComponent::PublishOfferSlot(int slot) {
   m_offerDescriptionSources[slot]->Set(skill.Description);
   m_offerIconSources[slot]->Set(skill.Icon);
   m_offerIconAreaSources[slot]->Set(skill.IconArea);
+  m_offerVisibleSources[slot]->Set(true);
 }

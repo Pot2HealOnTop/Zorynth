@@ -105,6 +105,7 @@ private:
   ValueDataSourceHandle<AssetHandle<TextureAsset>>
       m_offerIconSources[MaxOfferedSkills]{};
   ValueDataSourceHandle<sf::IntRect> m_offerIconAreaSources[MaxOfferedSkills]{};
+  ValueDataSourceHandle<bool> m_offerVisibleSources[MaxOfferedSkills]{};
   ValueDataSourceHandle<int> m_chosenSource;
 };
 } // namespace zorynth

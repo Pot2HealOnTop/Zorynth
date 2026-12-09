@@ -1,4 +1,5 @@
 type: UIButton
+visible: {source: card.visible}
 normal_color: [45, 38, 60]
 focused_color: [90, 75, 125]
 outline_color: [200, 180, 120]
@@ -8,6 +9,7 @@ sources:
   card.description: string
   card.icon: texture
   card.icon_area: rect
+  card.visible: bool
 children:
   content:
     type: VerticalContainer

@@ -32,6 +32,12 @@ inline constexpr DataSourceKey<sf::IntRect> SkillOffer1IconArea{
     "skill_offer.1.icon_area"};
 inline constexpr DataSourceKey<sf::IntRect> SkillOffer2IconArea{
     "skill_offer.2.icon_area"};
+inline constexpr DataSourceKey<bool> SkillOffer0Visible{
+    "skill_offer.0.visible"};
+inline constexpr DataSourceKey<bool> SkillOffer1Visible{
+    "skill_offer.1.visible"};
+inline constexpr DataSourceKey<bool> SkillOffer2Visible{
+    "skill_offer.2.visible"};
 inline constexpr DataSourceKey<int> SkillOfferChosen{"skill_offer.chosen"};
 } // namespace zorynth
 
