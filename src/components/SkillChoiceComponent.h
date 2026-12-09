@@ -19,12 +19,11 @@ class RandomGenerator;
 struct OwnedPassive {
   AssetHandle<SkillAsset> Passive;
   Handle<Entity> Spawned;
-  int StackCount = 0;
 };
 
 class SkillChoiceComponent : public Component, public IExperienceListener {
 public:
-  static constexpr int MaxOwnedPassives = 32;
+  static constexpr int MaxOwnedPassives = 64;
   static constexpr int MaxOfferedSkills = 3;
 
   explicit SkillChoiceComponent(Handle<Entity> owner);

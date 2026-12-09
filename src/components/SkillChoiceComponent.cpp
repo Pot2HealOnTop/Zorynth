@@ -155,11 +155,13 @@ zorynth::SkillChoiceComponent::GetOwnedPassive(int index) const {
 
 int zorynth::SkillChoiceComponent::GetStackCount(
     const AssetHandle<SkillAsset> &skill) const {
-  const int index = FindOwnedPassive(skill);
-  if (index < 0) {
-    return 0;
+  int stackCount = 0;
+  for (int index = 0; index < m_ownedPassiveCount; index++) {
+    if (m_ownedPassives[index].Passive == skill) {
+      stackCount++;
+    }
   }
-  return m_ownedPassives[index].StackCount;
+  return stackCount;
 }
 
 void zorynth::SkillChoiceComponent::Acquire(AssetHandle<SkillAsset> skill) {
@@ -176,10 +178,9 @@ void zorynth::SkillChoiceComponent::Acquire(AssetHandle<SkillAsset> skill) {
     ReplaceWeaponEntity();
     return;
   }
-  const int owned = FindOwnedPassive(skill);
-  if (owned >= 0) {
-    m_ownedPassives[owned].StackCount++;
-    return;
+  if (GetStackCount(skill) >= value.MaxStacks) {
+    Fatal("SkillChoiceComponent::Acquire: skill '" + value.Name +
+          "' is already at its max stacks");
   }
   AddOwnedPassive(skill, SpawnLinked(value.Entity));
 }
@@ -200,7 +201,7 @@ bool zorynth::SkillChoiceComponent::IsEligible(
   if (skill->GetValue().Kind == SkillKind::Weapon) {
     return IsWeaponEligible(skill);
   }
-  return true;
+  return GetStackCount(skill) < skill->GetValue().MaxStacks;
 }
 
 bool zorynth::SkillChoiceComponent::HoldsUpgradedWeapon() const {
@@ -252,7 +253,7 @@ void zorynth::SkillChoiceComponent::AddOwnedPassive(
   if (m_ownedPassiveCount >= MaxOwnedPassives) {
     Fatal("SkillChoiceComponent::AddOwnedPassive: passive capacity exceeded");
   }
-  m_ownedPassives[m_ownedPassiveCount] = OwnedPassive{skill, spawned, 1};
+  m_ownedPassives[m_ownedPassiveCount] = OwnedPassive{skill, spawned};
   m_ownedPassiveCount++;
 }
 
