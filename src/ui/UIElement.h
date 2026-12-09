@@ -4,6 +4,7 @@
 #include "core/Fatal.h"
 #include "core/Handle.h"
 #include "core/ZObject.h"
+#include "data/BindableValue.h"
 #include "data/IDataSourceScope.h"
 #include "data/LocalDataSources.h"
 #include "ui/UICommandList.h"
@@ -219,6 +220,7 @@ private:
   sf::FloatRect m_rect{};
   bool m_isFittingContent = false;
   bool m_isVisible = true;
+  BindableValue<bool> m_visibleValue;
   bool m_isClippingChildren = false;
   bool m_isInteractive = true;
   bool m_isUpdateEnabled = true;

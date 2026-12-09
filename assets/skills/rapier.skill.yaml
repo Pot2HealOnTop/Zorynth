@@ -1,0 +1,7 @@
+name: "Rapière"
+description: "Fend droit vers l'ennemi."
+icon: assets/textures/sword_base.png
+icon_area: [32, 0, 16, 32]
+kind: weapon
+entity: assets/entities/rapier.entity.yaml
+requires: []

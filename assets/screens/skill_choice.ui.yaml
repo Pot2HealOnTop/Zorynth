@@ -21,41 +21,55 @@ children:
             character_size: 48
             color: [240, 210, 140]
             alignment: [0.5, 0.5]
-          cards:
-            type: HorizontalContainer
-            size: [768, 320]
-            spacing: 24
+          cards_slot:
+            type: UIElement
+            size: [0, 320]
             children:
-              card_0:
-                type: assets/ui/skill_card.ui.yaml
-                size: [240, 0]
-                pass:
-                  card.name: skill_offer.0.name
-                  card.description: skill_offer.0.description
-                  card.icon: skill_offer.0.icon
-                on_press:
-                  - {command: set_int, params: [{source: skill_offer.chosen}, 0]}
-                  - {command: close_screen, params: [self]}
-                  - {command: resume_world}
-              card_1:
-                type: assets/ui/skill_card.ui.yaml
-                size: [240, 0]
-                pass:
-                  card.name: skill_offer.1.name
-                  card.description: skill_offer.1.description
-                  card.icon: skill_offer.1.icon
-                on_press:
-                  - {command: set_int, params: [{source: skill_offer.chosen}, 1]}
-                  - {command: close_screen, params: [self]}
-                  - {command: resume_world}
-              card_2:
-                type: assets/ui/skill_card.ui.yaml
-                size: [240, 0]
-                pass:
-                  card.name: skill_offer.2.name
-                  card.description: skill_offer.2.description
-                  card.icon: skill_offer.2.icon
-                on_press:
-                  - {command: set_int, params: [{source: skill_offer.chosen}, 2]}
-                  - {command: close_screen, params: [self]}
-                  - {command: resume_world}
+              cards:
+                type: HorizontalContainer
+                anchor_min: [0.5, 0.5]
+                anchor_max: [0.5, 0.5]
+                pivot: [0.5, 0.5]
+                size: [0, 320]
+                fit_content: true
+                spacing: 24
+                children:
+                  card_0:
+                    type: assets/ui/skill_card.ui.yaml
+                    size: [240, 320]
+                    pass:
+                      card.name: skill_offer.0.name
+                      card.description: skill_offer.0.description
+                      card.icon: skill_offer.0.icon
+                      card.icon_area: skill_offer.0.icon_area
+                      card.visible: skill_offer.0.visible
+                    on_press:
+                      - {command: set_int, params: [{source: skill_offer.chosen}, 0]}
+                      - {command: close_screen, params: [self]}
+                      - {command: resume_world}
+                  card_1:
+                    type: assets/ui/skill_card.ui.yaml
+                    size: [240, 320]
+                    pass:
+                      card.name: skill_offer.1.name
+                      card.description: skill_offer.1.description
+                      card.icon: skill_offer.1.icon
+                      card.icon_area: skill_offer.1.icon_area
+                      card.visible: skill_offer.1.visible
+                    on_press:
+                      - {command: set_int, params: [{source: skill_offer.chosen}, 1]}
+                      - {command: close_screen, params: [self]}
+                      - {command: resume_world}
+                  card_2:
+                    type: assets/ui/skill_card.ui.yaml
+                    size: [240, 320]
+                    pass:
+                      card.name: skill_offer.2.name
+                      card.description: skill_offer.2.description
+                      card.icon: skill_offer.2.icon
+                      card.icon_area: skill_offer.2.icon_area
+                      card.visible: skill_offer.2.visible
+                    on_press:
+                      - {command: set_int, params: [{source: skill_offer.chosen}, 2]}
+                      - {command: close_screen, params: [self]}
+                      - {command: resume_world}

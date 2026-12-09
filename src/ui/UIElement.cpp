@@ -66,6 +66,9 @@ void zorynth::UIElement::Initialize(const GameContext &context) {
     m_localSources->ResolvePassedNames(context.DataSources, parentScope);
     m_localSources->CreateFiltered(context.DataSources, parentScope);
   }
+  if (m_visibleValue.HasSource()) {
+    m_visibleValue.Bind(context.DataSources, context.Assets, this);
+  }
   OnInitialize(context);
   for (std::size_t index = 0; index < m_childCount; index++) {
     m_children[index]->Initialize(context);
@@ -104,6 +107,9 @@ void zorynth::UIElement::Update(const GameContext &context) {
     return;
   }
   FlushRemove(context);
+  if (m_visibleValue.ConsumeChange()) {
+    m_isVisible = m_visibleValue.GetValue();
+  }
   OnUpdate(context);
   for (std::size_t index = 0; index < m_childCount; index++) {
     UIElement &child = m_children[index].Get();
@@ -131,6 +137,7 @@ void zorynth::UIElement::CleanUp(const GameContext &context) {
   UnbindCommands(m_initCommands);
   UnbindCommands(m_updateCommands);
   UnbindCommands(m_cleanUpCommands);
+  m_visibleValue.Unbind();
   for (std::size_t index = m_childCount; index > 0; index--) {
     m_children[index - 1]->CleanUp(context);
   }
@@ -205,7 +212,14 @@ bool zorynth::UIElement::IsLocalWritable(std::string_view name) const {
 }
 
 void zorynth::UIElement::Describe(FieldVisitor &visitor) {
-  visitor.Field("visible", m_isVisible);
+  if (!m_visibleValue.HasSource()) {
+    m_visibleValue.SetValue(m_isVisible);
+  }
+  visitor.Field("visible", m_visibleValue);
+  if (!m_visibleValue.HasSource()) {
+    m_isVisible = m_visibleValue.GetValue();
+    m_visibleValue.SetValue({});
+  }
   visitor.Field("clip_children", m_isClippingChildren);
   sf::Vector2f anchorMin = m_anchorMin;
   sf::Vector2f anchorMax = m_anchorMax;

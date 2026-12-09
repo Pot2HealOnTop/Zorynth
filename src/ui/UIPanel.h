@@ -7,6 +7,7 @@
 #include "data/DataSourceHandle.h"
 #include "ui/UIElement.h"
 #include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 
 namespace zorynth {
@@ -33,6 +34,9 @@ public:
   void UnbindTexture() { m_textureValue.Unbind(); }
   bool IsTextureBound() const { return m_textureValue.IsBound(); }
 
+  void SetTextureArea(sf::IntRect area) { m_textureArea = area; }
+  sf::IntRect GetTextureArea() const { return m_textureArea; }
+
 protected:
   void OnInitialize(const GameContext &context) override;
   void OnUpdate(const GameContext &context) override;
@@ -42,12 +46,15 @@ protected:
 
 private:
   const sf::Texture *FindTexture() const;
+  bool HasTextureArea() const { return m_textureArea.size != sf::Vector2i{}; }
 
   sf::Color m_backgroundColor = sf::Color::White;
   sf::Color m_outlineColor = sf::Color::Transparent;
   float m_outlineThickness = 0.f;
   AssetHandle<TextureAsset> m_texture;
   BindableValue<AssetHandle<TextureAsset>> m_textureValue;
+  sf::IntRect m_textureArea{};
+  BindableValue<sf::IntRect> m_textureAreaValue;
   mutable sf::RectangleShape m_shape;
 };
 } // namespace zorynth
