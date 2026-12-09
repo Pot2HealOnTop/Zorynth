@@ -96,7 +96,7 @@ void zorynth::BleedComponent::SetTickInterval(sf::Time tickInterval) {
 void zorynth::BleedComponent::Tick() {
   SpawnDrip();
   if (m_health.IsValid()) {
-    m_health.Get().TakeDamage(DamageEvent{m_damagePerTick, {}, 0.f});
+    m_health.Get().TakeDamage(DamageEvent{m_damagePerTick, {}, 0.f, true});
   }
 }
 

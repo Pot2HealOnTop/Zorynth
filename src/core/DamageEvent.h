@@ -8,6 +8,7 @@ struct DamageEvent {
   float Amount = 0.f;
   sf::Vector2f Direction{};
   float Knockback = 0.f;
+  bool IsBleed = false;
 };
 } // namespace zorynth
 
