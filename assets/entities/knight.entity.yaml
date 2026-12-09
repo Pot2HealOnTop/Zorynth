@@ -47,6 +47,13 @@ components:
     required_experience_growth: 5
   PlayerExperiencePublisherComponent: {experience: self}
   RecordLevelOnDeathComponent: {health: self, experience: self}
+  SkillChoiceComponent:
+    experience: self
+    parent: self
+    skills: []
+    on_offer:
+      - {command: pause_world}
+      - {command: open_screen, params: [assets/screens/skill_choice.ui.yaml]}
   SpawnLinkedEntityComponent:
     entity: assets/entities/katana.entity.yaml
     parent: self

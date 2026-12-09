@@ -25,6 +25,7 @@ inline constexpr DataSourceKey<std::string> SkillOffer2Description{
     "skill_offer.2.description"};
 inline constexpr DataSourceKey<AssetHandle<TextureAsset>> SkillOffer2Icon{
     "skill_offer.2.icon"};
+inline constexpr DataSourceKey<int> SkillOfferChosen{"skill_offer.chosen"};
 } // namespace zorynth
 
 #endif // __SKILL_DATA_SOURCE_KEYS

@@ -1,16 +1,21 @@
 #include "components/SkillChoiceComponent.h"
 #include "components/ExperienceComponent.h"
+#include "components/Transform.h"
 #include "core/ComponentType.h"
+#include "core/Entity.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/RandomGenerator.h"
+#include "core/World.h"
 #include "data/DataSourceRegistry.h"
 #include "data/SkillDataSourceKeys.h"
 
 REGISTER_COMPONENT(SkillChoiceComponent);
 
 namespace {
+constexpr int NoChoice = -1;
+
 constexpr int OfferSlotCount = zorynth::SkillChoiceComponent::MaxOfferedSkills;
 
 constexpr zorynth::DataSourceKey<std::string> OfferNameKeys[OfferSlotCount] = {
@@ -49,10 +54,13 @@ void zorynth::SkillChoiceComponent::Initialize(const GameContext &context) {
         context.DataSources.AcquireValue(OfferIconKeys[slot]);
   }
   PublishOffer();
+  m_chosenSource = context.DataSources.AcquireValue(SkillOfferChosen);
+  m_chosenSource->Set(NoChoice);
   m_experience.Get().Subscribe(HandleOf(*this));
 }
 
 void zorynth::SkillChoiceComponent::Update(const GameContext &context) {
+  ApplyPendingChoice();
   if (m_offeredCount > 0 || m_pendingOfferCount == 0) {
     return;
   }
@@ -73,12 +81,17 @@ void zorynth::SkillChoiceComponent::CleanUp(const GameContext &) {
     m_offerDescriptionSources[slot].Reset();
     m_offerIconSources[slot].Reset();
   }
+  m_chosenSource.Reset();
+  DestroyPassiveEntities();
 }
 
 void zorynth::SkillChoiceComponent::Describe(FieldVisitor &visitor) {
   Handle<ExperienceComponent> experience = m_experience;
   visitor.Field("experience", experience);
   SetExperience(experience);
+  Handle<Transform> parent = m_parent;
+  visitor.Field("parent", parent);
+  SetParent(parent);
   AssetHandle<SkillAsset> weapon = m_weapon;
   visitor.Field("weapon", weapon);
   SetWeapon(weapon);
@@ -98,6 +111,13 @@ void zorynth::SkillChoiceComponent::SetExperience(
           "entity");
   }
   m_experience = experience;
+}
+
+void zorynth::SkillChoiceComponent::SetParent(Handle<Transform> parent) {
+  if (parent.IsValid() && parent.Get().GetOwner() != GetOwner()) {
+    Fatal("SkillChoiceComponent::SetParent: parent owned by another entity");
+  }
+  m_parent = parent;
 }
 
 void zorynth::SkillChoiceComponent::SetWeapon(AssetHandle<SkillAsset> weapon) {
@@ -128,11 +148,21 @@ void zorynth::SkillChoiceComponent::Acquire(AssetHandle<SkillAsset> skill) {
   if (!skill.IsValid()) {
     Fatal("SkillChoiceComponent::Acquire: skill is invalid");
   }
-  if (skill->GetValue().Kind == SkillKind::Weapon) {
+  const Skill &value = skill->GetValue();
+  if (!value.Entity.IsValid()) {
+    Fatal("SkillChoiceComponent::Acquire: skill '" + value.Name +
+          "' has no entity");
+  }
+  if (value.Kind == SkillKind::Weapon) {
     SetWeapon(skill);
     return;
   }
-  AddOwnedPassive(skill);
+  const int owned = FindOwnedPassive(skill);
+  if (owned >= 0) {
+    m_ownedPassives[owned].StackCount++;
+    return;
+  }
+  AddOwnedPassive(skill, SpawnLinked(value.Entity));
 }
 
 bool zorynth::SkillChoiceComponent::Owns(
@@ -199,17 +229,47 @@ bool zorynth::SkillChoiceComponent::IsWeaponEligible(
 }
 
 void zorynth::SkillChoiceComponent::AddOwnedPassive(
-    AssetHandle<SkillAsset> skill) {
-  const int index = FindOwnedPassive(skill);
-  if (index >= 0) {
-    m_ownedPassives[index].StackCount++;
-    return;
-  }
+    AssetHandle<SkillAsset> skill, Handle<Entity> spawned) {
   if (m_ownedPassiveCount >= MaxOwnedPassives) {
     Fatal("SkillChoiceComponent::AddOwnedPassive: passive capacity exceeded");
   }
-  m_ownedPassives[m_ownedPassiveCount] = OwnedPassive{skill, 1};
+  m_ownedPassives[m_ownedPassiveCount] = OwnedPassive{skill, spawned, 1};
   m_ownedPassiveCount++;
+}
+
+zorynth::Handle<zorynth::Entity> zorynth::SkillChoiceComponent::SpawnLinked(
+    const AssetHandle<EntityAsset> &entity) {
+  const Handle<Entity> spawned = GetOwner().Get().GetWorld().Spawn(entity);
+  if (!m_parent.IsValid()) {
+    return spawned;
+  }
+  const Handle<Transform> transform = spawned.Get().GetComponent<Transform>();
+  if (!transform.IsValid()) {
+    Fatal("SkillChoiceComponent::SpawnLinked: the skill entity has no "
+          "transform to attach");
+  }
+  transform.Get().SetParent(m_parent, false);
+  return spawned;
+}
+
+void zorynth::SkillChoiceComponent::DestroyPassiveEntities() {
+  for (int index = 0; index < m_ownedPassiveCount; index++) {
+    Handle<Entity> &spawned = m_ownedPassives[index].Spawned;
+    if (spawned.IsValid()) {
+      spawned.Get().Destroy();
+    }
+    spawned.Reset();
+  }
+}
+
+void zorynth::SkillChoiceComponent::ApplyPendingChoice() {
+  if (m_offeredCount == 0 || !m_chosenSource.IsValid() ||
+      m_chosenSource->GetValue() == NoChoice) {
+    return;
+  }
+  const int chosen = m_chosenSource->GetValue();
+  m_chosenSource->Set(NoChoice);
+  Choose(chosen);
 }
 
 const zorynth::AssetHandle<zorynth::SkillAsset> &

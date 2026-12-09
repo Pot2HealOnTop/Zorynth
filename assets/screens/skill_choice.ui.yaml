@@ -33,6 +33,10 @@ children:
                   card.name: skill_offer.0.name
                   card.description: skill_offer.0.description
                   card.icon: skill_offer.0.icon
+                on_press:
+                  - {command: set_int, params: [{source: skill_offer.chosen}, 0]}
+                  - {command: close_screen, params: [self]}
+                  - {command: resume_world}
               card_1:
                 type: assets/ui/skill_card.ui.yaml
                 size: [240, 0]
@@ -40,6 +44,10 @@ children:
                   card.name: skill_offer.1.name
                   card.description: skill_offer.1.description
                   card.icon: skill_offer.1.icon
+                on_press:
+                  - {command: set_int, params: [{source: skill_offer.chosen}, 1]}
+                  - {command: close_screen, params: [self]}
+                  - {command: resume_world}
               card_2:
                 type: assets/ui/skill_card.ui.yaml
                 size: [240, 0]
@@ -47,3 +55,7 @@ children:
                   card.name: skill_offer.2.name
                   card.description: skill_offer.2.description
                   card.icon: skill_offer.2.icon
+                on_press:
+                  - {command: set_int, params: [{source: skill_offer.chosen}, 2]}
+                  - {command: close_screen, params: [self]}
+                  - {command: resume_world}

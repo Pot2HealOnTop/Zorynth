@@ -109,7 +109,7 @@ void zorynth::UITextField::CancelEditing() {
 
 void zorynth::UITextField::OnInitialize(const GameContext &context) {
   UIPanel::OnInitialize(context);
-  m_onSubmit.Bind(context.DataSources, *this);
+  m_onSubmit.Bind(context, *this);
 }
 
 void zorynth::UITextField::OnUpdate(const GameContext &context) {

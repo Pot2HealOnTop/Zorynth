@@ -29,7 +29,7 @@ void zorynth::UIButton::Describe(FieldVisitor &visitor) {
 
 void zorynth::UIButton::OnInitialize(const GameContext &context) {
   UIPanel::OnInitialize(context);
-  m_onPress.Bind(context.DataSources, *this);
+  m_onPress.Bind(context, *this);
 }
 
 void zorynth::UIButton::OnCleanUp(const GameContext &context) {

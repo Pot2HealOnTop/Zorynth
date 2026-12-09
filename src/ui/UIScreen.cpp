@@ -12,7 +12,7 @@ void zorynth::UIScreen::Describe(FieldVisitor &visitor) {
 }
 
 void zorynth::UIScreen::OnInitialize(const GameContext &context) {
-  m_onCancel.Bind(context.DataSources, *this);
+  m_onCancel.Bind(context, *this);
 }
 
 void zorynth::UIScreen::OnCleanUp(const GameContext &) { m_onCancel.Unbind(); }

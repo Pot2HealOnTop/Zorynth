@@ -99,7 +99,7 @@ void zorynth::UITreeView::SetIndent(float indent) {
 
 void zorynth::UITreeView::OnInitialize(const GameContext &context) {
   UIScrollView::OnInitialize(context);
-  m_onSelect.Bind(context.DataSources, *this);
+  m_onSelect.Bind(context, *this);
 }
 
 void zorynth::UITreeView::OnCleanUp(const GameContext &context) {

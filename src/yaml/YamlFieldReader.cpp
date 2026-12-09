@@ -440,6 +440,11 @@ void zorynth::YamlFieldReader::ReadCommandCall(YamlNode call,
                                                UICommandList &list) {
   const YamlNode commandName = FindCommandName(call);
   const UICommand *command = UICommand::Find(commandName.GetScalar());
+  if (command == nullptr &&
+      GlobalCommand::Find(commandName.GetScalar()) != nullptr) {
+    ReadGlobalCommandCall(call, list.GetGlobalCalls());
+    return;
+  }
   if (command == nullptr) {
     commandName.Fail("unknown command '" +
                      std::string(commandName.GetScalar()) + "'");
