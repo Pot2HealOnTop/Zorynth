@@ -9,6 +9,7 @@
 #include "ui/IUIContextMenuListener.h"
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
+#include "yaml/YamlHierarchy.h"
 #include "yaml/YamlNode.h"
 #include <memory>
 #include <string>
@@ -36,6 +37,7 @@ class EntityAssetEditor : public UIElement,
                           public FatalListener {
 public:
   static constexpr int MaxTreeNodes = static_cast<int>(MaxChildren);
+  static constexpr int OwnDocument = -1;
 
   EntityAssetEditor();
   ~EntityAssetEditor() override;
@@ -74,8 +76,17 @@ private:
   void SetupSplitLayout();
   void SuggestComponentTypes();
   void BuildTree();
+  void LoadParents();
+  bool IsInParents(std::string_view key, std::string_view type) const;
   void AddComponentNodes(Handle<UITreeNode> rootNode, YamlNode root,
                          std::string_view key, std::string_view labelSuffix);
+  void AddInheritedComponentNodes(Handle<UITreeNode> rootNode,
+                                  std::string_view key,
+                                  std::string_view labelSuffix);
+  bool AddComponentNode(Handle<UITreeNode> rootNode, YamlNode components,
+                        int index, std::string_view label, int source);
+  bool IsInherited(int index) const;
+  const YamlDocument &GetSourceDocument(int index) const;
   void ClearTree();
   void RebuildTree();
   void ShowPreview();
@@ -107,10 +118,13 @@ private:
   std::string m_componentNames[MaxTreeNodes];
   YamlNode m_componentGroups[MaxTreeNodes]{};
   const ComponentType *m_componentTypes[MaxTreeNodes]{};
+  int m_componentSources[MaxTreeNodes]{};
   int m_treeNodeCount = 0;
   AssetManager *m_assets = nullptr;
   std::unique_ptr<EditorComponentDescriber> m_describer;
   YamlDocument m_document;
+  YamlDocument m_parents[YamlHierarchy::MaxDepth];
+  int m_parentCount = 0;
   EditorHistory m_history;
   std::string m_openedPath;
   bool m_isModified = false;
