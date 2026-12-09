@@ -1,0 +1,5 @@
+texture: assets/textures/skeleton_sheet.png
+frame_size: [16, 32]
+frame_count: 4
+frame_duration: 0.15
+mode: loop
