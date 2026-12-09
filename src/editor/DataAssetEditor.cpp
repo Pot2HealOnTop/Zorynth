@@ -37,6 +37,9 @@ constexpr DataAssetType DataAssetTypes[] = {
      "zoom: 0\namplitude: 0\nfrequency: 10\nduration: 0.1\n"},
     {"wave", ".wave.yaml",
      "groups: []\nstrategy: {type: BurstSpawnStrategy, radius: 200}\n"},
+    {"particle", ".particle.yaml",
+     "count: 8\nspeed: 100\nspread: 360\nlifetime: 0.5\ndrag: 0\nsize: 4\n"
+     "color: [255, 255, 255]\nz_order: 0\n"},
     {"skill", ".skill.yaml",
      "name: \"\"\ndescription: \"\"\nkind: passive\nrequires: []\n"},
     {"skill_pool", ".skill_pool.yaml", "skills: []\n"},
