@@ -36,6 +36,9 @@ public:
   void SetDuration(sf::Time duration);
   sf::Time GetDuration() const { return m_duration; }
 
+  void SetRestColor(sf::Color restColor);
+  sf::Color GetRestColor() const { return m_restColor; }
+
   bool IsFlashing() const { return m_remaining > sf::Time::Zero; }
 
 private:
