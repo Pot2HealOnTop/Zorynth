@@ -113,6 +113,7 @@ bool zorynth::ThrustAttackComponent::Trigger() {
   m_thrustElapsed = sf::Time::Zero;
   m_cooldownElapsed = sf::Time::Zero;
   m_time->RequestSlowMotion(FrozenTimeScale, m_duration);
+  ProtectWielder();
   return true;
 }
 
@@ -174,6 +175,14 @@ void zorynth::ThrustAttackComponent::SetTrailSpacing(float trailSpacing) {
 zorynth::Transform &zorynth::ThrustAttackComponent::GetWielder() {
   const Handle<Transform> parent = m_transform.Get().GetParent();
   return parent.IsValid() ? parent.Get() : m_transform.Get();
+}
+
+void zorynth::ThrustAttackComponent::ProtectWielder() {
+  const Handle<HealthComponent> health =
+      GetWielder().GetOwner().Get().GetComponent<HealthComponent>();
+  if (health.IsValid()) {
+    health.Get().GrantInvincibility(m_duration);
+  }
 }
 
 void zorynth::ThrustAttackComponent::Finish() {
