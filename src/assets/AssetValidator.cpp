@@ -143,6 +143,7 @@ int zorynth::AssetValidator::ValidateCatalog() {
   validated += SpawnAll(catalog::Entities, assets);
   validated += LoadAll(catalog::EntityWaves, assets);
   validated += LoadAll(catalog::Skills, assets);
+  validated += LoadAll(catalog::SkillPools, assets);
   validated += SpawnAll(catalog::Scenes, assets);
   validated += LoadAll(catalog::DataSourceAssets, assets);
   validated += ApplyAll(catalog::UIs, assets);

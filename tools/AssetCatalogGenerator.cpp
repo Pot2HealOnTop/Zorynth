@@ -55,6 +55,11 @@ const AssetType AssetTypes[] = {
      "EntityWaves",
      {".wave.yaml"}},
     {"DataAsset<Skill>", "assets/Skill.h", "Skill", "Skills", {".skill.yaml"}},
+    {"DataAsset<SkillPool>",
+     "assets/SkillPool.h",
+     "SkillPool",
+     "SkillPools",
+     {".skill_pool.yaml"}},
 };
 
 const AssetType &TextureType = AssetTypes[0];

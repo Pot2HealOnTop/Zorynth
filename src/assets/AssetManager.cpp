@@ -6,6 +6,7 @@
 #include "assets/FontAsset.h"
 #include "assets/ShaderAsset.h"
 #include "assets/Skill.h"
+#include "assets/SkillPool.h"
 #include "assets/UIAsset.h"
 #include "core/Fatal.h"
 #include "generated/AssetCatalog.h"
@@ -72,6 +73,10 @@ void zorynth::AssetManager::RegisterCatalog() {
     Register(*declaration);
   }
   for (const AssetDeclaration<SkillAsset> *declaration : catalog::Skills) {
+    Register(*declaration);
+  }
+  for (const AssetDeclaration<SkillPoolAsset> *declaration :
+       catalog::SkillPools) {
     Register(*declaration);
   }
 }
