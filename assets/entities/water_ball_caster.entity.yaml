@@ -9,3 +9,4 @@ components:
     sensor: self
     projectile: assets/entities/water_ball.entity.yaml
     cooldown: 2
+  CooldownStatComponent: {attack: self}
