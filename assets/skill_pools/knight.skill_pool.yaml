@@ -7,3 +7,4 @@ skills:
   - {skill: assets/skills/ultimate_greatsword.skill.yaml, weight: 4}
   - {skill: assets/skills/ultimate_rapier.skill.yaml, weight: 4}
   - {skill: assets/skills/ultimate_saber.skill.yaml, weight: 4}
+  - {skill: assets/skills/damage_aura.skill.yaml, weight: 6}
