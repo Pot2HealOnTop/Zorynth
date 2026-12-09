@@ -1,0 +1,6 @@
+name: "Épée ultime"
+description: "Une lame enflammée qui brûle les ennemis tranchés."
+kind: weapon
+entity: assets/entities/ultimate_sword.entity.yaml
+upgrade_of: assets/skills/sword.skill.yaml
+requires: []
