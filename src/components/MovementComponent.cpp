@@ -32,6 +32,7 @@ void zorynth::MovementComponent::Update(const GameContext &context) {
   if (isDrivenByCollider) {
     m_collider.Get().ConsumeVelocityFeedback(m_velocity);
   }
+  ApplyPendingImpulse();
 
   if (m_isStaggered) {
     RecoverFromStagger(deltaSeconds);
@@ -55,6 +56,7 @@ void zorynth::MovementComponent::Update(const GameContext &context) {
 void zorynth::MovementComponent::CleanUp(const GameContext &) {
   m_moveInput = Zero;
   m_velocity = Zero;
+  m_pendingImpulse = Zero;
   m_isStaggered = false;
 }
 
@@ -82,7 +84,15 @@ void zorynth::MovementComponent::AddMoveInput(sf::Vector2f input) {
 }
 
 void zorynth::MovementComponent::AddImpulse(sf::Vector2f impulse) {
-  m_velocity += impulse;
+  m_pendingImpulse += impulse;
+}
+
+void zorynth::MovementComponent::ApplyPendingImpulse() {
+  if (m_pendingImpulse == Zero) {
+    return;
+  }
+  m_velocity += m_pendingImpulse;
+  m_pendingImpulse = Zero;
   m_isStaggered = m_velocity.lengthSquared() > m_maxSpeed * m_maxSpeed;
 }
 
