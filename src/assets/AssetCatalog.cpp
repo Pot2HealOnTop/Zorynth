@@ -1,6 +1,7 @@
 #include "assets/Animation.h"
 #include "assets/CameraShake.h"
 #include "assets/EntityWave.h"
+#include "assets/Skill.h"
 #include "generated/AssetCatalog.h"
 
 namespace {
@@ -14,6 +15,7 @@ using zorynth::HasUniqueDeclarations;
 using zorynth::IsValidAssetName;
 using zorynth::SceneAsset;
 using zorynth::ShaderAsset;
+using zorynth::SkillAsset;
 using zorynth::TextureAsset;
 namespace catalog = zorynth::catalog;
 
@@ -33,6 +35,8 @@ static_assert(HasUniqueDeclarations<CameraShakeAsset>(catalog::CameraShakes),
               "catalog: duplicate camera shake path, name or key");
 static_assert(HasUniqueDeclarations<EntityWaveAsset>(catalog::EntityWaves),
               "catalog: duplicate entity wave path, name or key");
+static_assert(HasUniqueDeclarations<SkillAsset>(catalog::Skills),
+              "catalog: duplicate skill path, name or key");
 
 static_assert(IsValidAssetName("wizard_walk2"));
 static_assert(!IsValidAssetName(""));
