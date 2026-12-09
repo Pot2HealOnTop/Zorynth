@@ -21,6 +21,14 @@ sf::Vector2f NormalizedOr(sf::Vector2f vector, sf::Vector2f fallback) {
   return vector == sf::Vector2f{} ? fallback : vector.normalized();
 }
 
+sf::Vector2f PushDirection(sf::Vector2f away, sf::Vector2f dashDirection) {
+  const float backward = away.dot(dashDirection);
+  if (backward < 0.f) {
+    away -= dashDirection * backward;
+  }
+  return NormalizedOr(away, dashDirection);
+}
+
 void CheckPositive(float value, const char *message) {
   if (value <= 0.f) {
     zorynth::Fatal(message);
@@ -232,7 +240,7 @@ void zorynth::ThrustAttackComponent::HitTargets() {
     const sf::Vector2f away =
         target.IsValid() ? target.Get().GetPosition() - to : sf::Vector2f{};
     m_damage->Apply(entity.Get().GetComponent<HealthComponent>(),
-                    NormalizedOr(away, m_direction));
+                    PushDirection(away, m_direction));
   }
 }
 
