@@ -1,7 +1,6 @@
 #include "components/SlashComponent.h"
 #include "components/HealthComponent.h"
 #include "components/OrbitComponent.h"
-#include "components/SpriteComponent.h"
 #include "components/TargetSensorComponent.h"
 #include "core/ComponentType.h"
 #include "core/Entity.h"
@@ -36,13 +35,6 @@ void zorynth::SlashComponent::SetOrbit(Handle<OrbitComponent> orbit) {
     Fatal("SlashComponent::SetOrbit: orbit owned by another entity");
   }
   m_orbit = orbit;
-}
-
-void zorynth::SlashComponent::SetVisual(Handle<SpriteComponent> visual) {
-  if (visual.IsValid() && visual.Get().GetOwner() != GetOwner()) {
-    Fatal("SlashComponent::SetVisual: visual owned by another entity");
-  }
-  m_visual = visual;
 }
 
 void zorynth::SlashComponent::Initialize(const GameContext &) {
@@ -233,12 +225,6 @@ void zorynth::SlashComponent::DamageCollectedTargets() {
   }
 }
 
-void zorynth::SlashComponent::SetVisualVisible(bool isVisible) {
-  if (m_visual.IsValid()) {
-    m_visual.Get().SetVisible(isVisible);
-  }
-}
-
 void zorynth::SlashComponent::Describe(FieldVisitor &visitor) {
   AttackComponent::Describe(visitor);
   Handle<TargetSensorComponent> sensor = m_sensor;
@@ -247,9 +233,6 @@ void zorynth::SlashComponent::Describe(FieldVisitor &visitor) {
   Handle<OrbitComponent> orbit = m_orbit;
   visitor.Field("orbit", orbit);
   SetOrbit(orbit);
-  Handle<SpriteComponent> visual = m_visual;
-  visitor.Field("visual", visual);
-  SetVisual(visual);
   visitor.Field("damage", m_damage);
   visitor.Field("finisher_damage", m_finisherDamage);
   int comboLength = m_comboLength;

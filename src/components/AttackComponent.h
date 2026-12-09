@@ -8,6 +8,7 @@
 
 namespace zorynth {
 class Damage;
+class SpriteComponent;
 
 class AttackComponent : public Component {
 public:
@@ -25,8 +26,16 @@ public:
   void SetAutoTrigger(bool isAutoTrigger) { m_isAutoTrigger = isAutoTrigger; }
   bool IsAutoTrigger() const { return m_isAutoTrigger; }
 
+  void SetVisual(Handle<SpriteComponent> visual);
+  Handle<SpriteComponent> GetVisual() { return m_visual; }
+  Handle<const SpriteComponent> GetVisual() const { return m_visual; }
+
+protected:
+  void SetVisualVisible(bool isVisible);
+
 private:
   bool m_isAutoTrigger = true;
+  Handle<SpriteComponent> m_visual;
 };
 } // namespace zorynth
 
