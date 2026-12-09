@@ -1,42 +1,7 @@
+parent: assets/entities/enemy_base.entity.yaml
 components:
-  Transform: {}
-  SpriteComponent:
-    transform: self
-    texel_size: 3
-    palette_shader: assets/shaders/palette_swap.frag
-  AnimationComponent: {sprite: self}
-  CircleColliderComponent:
-    transform: self
-    radius: 22
-    channel: enemy
-    blocks: [world, player, enemy]
-    overlaps: [player_projectile]
-    weight: 1
   ContactDamageComponent:
     collider: self
     target_channel: player
     damage: {type: DirectDamage, amount: 10}
-  MovementComponent: {transform: self, collider: self, max_speed: 150}
   MoveTowardTargetComponent: {movement: self, acceptance_radius: 40}
-  SideAnimatorComponent: {movement: self, animation: self}
-  HealthComponent: {max_health: 75, health: 500, invincibility_duration: 0.15}
-  DestroyOnDeathComponent: {health: self, collider: self}
-  KnockbackComponent: {health: self, movement: self}
-  SlowMotionOnDamagedComponent: {health: self, scale: 0.2, duration: 0.07}
-  CameraKickOnDamagedComponent:
-    health: self
-    shake: assets/camera_shakes/enemy_hit.camera_shake.yaml
-    ignore_damage_over_time: true
-  SpawnParticlesOnDamagedComponent:
-    health: self
-    transform: self
-    effect: assets/particles/hit_sparks.particle.yaml
-  HitFlashComponent:
-    health: self
-    sprite: self
-    color: [255, 120, 120]
-    duration: 0.08
-  SpawnOnDeathComponent:
-    health: self
-    transform: self
-    entity: assets/entities/experience_orb.entity.yaml
