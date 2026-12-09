@@ -14,6 +14,7 @@ class AssetManager;
 class DataSourceRegistry;
 class SceneLoader;
 class TimeScaler;
+class ParticleManager;
 class World;
 
 struct GameContext {
@@ -29,6 +30,7 @@ public:
   TimeScaler &Time;
   CommandQueue &Commands;
   RandomGenerator &Random;
+  ParticleManager &Particles;
 };
 
 GameContext CreateWorldContext(sf::Time elapsedTime, World &world,

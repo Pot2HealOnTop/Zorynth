@@ -5,6 +5,7 @@
 #include "core/CommandQueue.h"
 #include "core/Entity.h"
 #include "core/Handle.h"
+#include "core/ParticleManager.h"
 #include "core/PhysicsManager.h"
 #include "core/RandomGenerator.h"
 #include "core/RenderManager.h"
@@ -66,6 +67,8 @@ public:
 
   RandomGenerator &GetRandom() { return m_random; }
 
+  ParticleManager &GetParticles() { return m_particles; }
+
 private:
   void FlushDestroy(GameContext &context);
   void FlushSpawn(GameContext &context);
@@ -78,6 +81,7 @@ private:
   CameraManager m_cameras{};
   CommandQueue m_commands{};
   RandomGenerator m_random{};
+  ParticleManager m_particles{*this};
   OwningHandle<Entity> m_entities[MaxEntities]{};
   std::size_t m_entityCount = 0;
   OwningHandle<Entity> m_pendingSpawn[MaxPendingSpawn]{};

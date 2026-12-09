@@ -33,7 +33,7 @@ const AssetType AssetTypes[] = {
      "Texture",
      "Textures",
      {".png", ".jpg", ".jpeg", ".bmp", ".tga"}},
-    {"ShaderAsset", "", "Shader", "Shaders", {".frag"}},
+    {"ShaderAsset", "", "Shader", "Shaders", {".frag", ".vert"}},
     {"FontAsset", "", "Font", "Fonts", {".ttf", ".otf"}},
     {"EntityAsset", "", "Entity", "Entities", {".entity.yaml"}},
     {"SceneAsset", "", "Scene", "Scenes", {".scene.yaml"}},
