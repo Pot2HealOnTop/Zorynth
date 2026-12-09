@@ -1,5 +1,7 @@
 name: "Épée"
 description: "Une lame équilibrée."
+icon: assets/textures/sword_base.png
+icon_area: [16, 0, 16, 32]
 kind: weapon
 entity: assets/entities/sword.entity.yaml
 requires: []
