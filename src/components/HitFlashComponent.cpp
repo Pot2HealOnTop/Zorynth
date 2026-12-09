@@ -85,6 +85,13 @@ void zorynth::HitFlashComponent::SetDuration(sf::Time duration) {
   m_duration = duration;
 }
 
+void zorynth::HitFlashComponent::SetRestColor(sf::Color restColor) {
+  m_restColor = restColor;
+  if (!IsFlashing()) {
+    RestoreColor();
+  }
+}
+
 void zorynth::HitFlashComponent::RestoreColor() {
   if (m_sprite.IsValid()) {
     m_sprite.Get().SetColor(m_restColor);
