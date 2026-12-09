@@ -1,0 +1,3 @@
+components:
+  Transform: {}
+  StatModifierComponent: {stat: damage, multiply: 1.15}
