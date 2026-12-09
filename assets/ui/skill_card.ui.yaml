@@ -38,6 +38,7 @@ children:
         character_size: 26
         color: [240, 210, 140]
         alignment: [0.5, 0.5]
+        scroll: assets/ui/horizontal.text_scroll.yaml
       description:
         type: UIText
         size: [0, 24]

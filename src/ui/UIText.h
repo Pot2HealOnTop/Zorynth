@@ -3,11 +3,13 @@
 
 #include "assets/AssetHandle.h"
 #include "assets/FontAsset.h"
+#include "assets/TextScroll.h"
 #include "data/BindableValue.h"
 #include "data/DataSourceHandle.h"
 #include "ui/UIElement.h"
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Text.hpp>
+#include <SFML/System/Time.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <string>
 #include <string_view>
@@ -43,6 +45,11 @@ public:
   void SetWrapping(bool isWrapping) { m_isWrapping = isWrapping; }
   bool IsWrapping() const { return m_isWrapping; }
 
+  void SetScroll(const AssetHandle<TextScrollAsset> &scroll) {
+    m_scroll = scroll;
+  }
+  const AssetHandle<TextScrollAsset> &GetScroll() const { return m_scroll; }
+
 protected:
   sf::Vector2f ComputeContentSize() const override;
   void OnInitialize(const GameContext &context) override;
@@ -54,6 +61,8 @@ protected:
 private:
   bool HasText() const;
   sf::Text MakeText() const;
+  sf::Vector2f MeasureOverflow() const;
+  void UpdateScroll(sf::Time elapsed);
 
   std::string m_string;
   BindableValue<std::string> m_stringValue;
@@ -62,6 +71,9 @@ private:
   sf::Color m_color = sf::Color::White;
   sf::Vector2f m_alignment{0.f, 0.f};
   bool m_isWrapping = false;
+  AssetHandle<TextScrollAsset> m_scroll;
+  sf::Time m_scrollTime = sf::Time::Zero;
+  float m_scrollDistance = 0.f;
 };
 } // namespace zorynth
 

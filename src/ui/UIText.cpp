@@ -20,6 +20,13 @@ sf::Vector2f RoundToPixel(sf::Vector2f position) {
   return {std::round(position.x), std::round(position.y)};
 }
 
+float ComputeScrollStart(float freeSpace, float alignment, float direction) {
+  if (freeSpace >= 0.f) {
+    return freeSpace * alignment;
+  }
+  return direction < 0.f ? freeSpace : 0.f;
+}
+
 float MeasureAdvance(const sf::Font &font, char32_t character,
                      unsigned characterSize) {
   return font.getGlyph(character, characterSize, false).advance;
@@ -102,6 +109,7 @@ void zorynth::UIText::Describe(FieldVisitor &visitor) {
   visitor.Field("color", m_color);
   visitor.Field("alignment", m_alignment);
   visitor.Field("wrap", m_isWrapping);
+  visitor.Field("scroll", m_scroll);
 }
 
 void zorynth::UIText::BindString(const DataSourceHandle<std::string> &string) {
@@ -118,10 +126,46 @@ void zorynth::UIText::OnInitialize(const GameContext &context) {
   }
 }
 
-void zorynth::UIText::OnUpdate(const GameContext &) {
+void zorynth::UIText::OnUpdate(const GameContext &context) {
   if (m_stringValue.ConsumeChange()) {
     m_string = m_stringValue.GetValue();
+    m_scrollTime = sf::Time::Zero;
   }
+  UpdateScroll(context.ElapsedTime);
+}
+
+sf::Vector2f zorynth::UIText::MeasureOverflow() const {
+  if (!HasText()) {
+    return {};
+  }
+  const sf::FloatRect bounds = MakeText().getLocalBounds();
+  const sf::Vector2f overflow = bounds.size - GetRect().size;
+  return {overflow.x > 0.f ? overflow.x : 0.f,
+          overflow.y > 0.f ? overflow.y : 0.f};
+}
+
+void zorynth::UIText::UpdateScroll(sf::Time elapsed) {
+  m_scrollDistance = 0.f;
+  if (!m_scroll.IsValid()) {
+    return;
+  }
+  const TextScroll &scroll = m_scroll->GetValue();
+  const sf::Vector2f overflow = MeasureOverflow();
+  const float maxDistance = overflow.x * std::fabs(scroll.Direction.x) +
+                            overflow.y * std::fabs(scroll.Direction.y);
+  if (maxDistance <= 0.f) {
+    m_scrollTime = sf::Time::Zero;
+    return;
+  }
+  const sf::Time travel = sf::seconds(maxDistance / scroll.Speed);
+  const sf::Time cycle = scroll.StartPause + travel + scroll.EndPause;
+  m_scrollTime = (m_scrollTime + elapsed) % cycle;
+  if (m_scrollTime <= scroll.StartPause) {
+    return;
+  }
+  const float scrolled =
+      (m_scrollTime - scroll.StartPause).asSeconds() * scroll.Speed;
+  m_scrollDistance = scrolled < maxDistance ? scrolled : maxDistance;
 }
 
 void zorynth::UIText::OnCleanUp(const GameContext &) { m_stringValue.Unbind(); }
@@ -182,8 +226,18 @@ void zorynth::UIText::DrawSelf(sf::RenderTarget &target,
   const sf::FloatRect rect = GetRect();
   const sf::FloatRect bounds = text.getLocalBounds();
   const sf::Vector2f freeSpace = rect.size - bounds.size;
-  text.setPosition(RoundToPixel(rect.position +
-                                freeSpace.componentWiseMul(m_alignment) -
-                                bounds.position));
-  target.draw(text, states);
+  if (!m_scroll.IsValid() || MeasureOverflow() == sf::Vector2f{}) {
+    text.setPosition(RoundToPixel(rect.position +
+                                  freeSpace.componentWiseMul(m_alignment) -
+                                  bounds.position));
+    target.draw(text, states);
+    return;
+  }
+  const sf::Vector2f direction = m_scroll->GetValue().Direction;
+  const sf::Vector2f start(
+      ComputeScrollStart(freeSpace.x, m_alignment.x, direction.x),
+      ComputeScrollStart(freeSpace.y, m_alignment.y, direction.y));
+  text.setPosition(RoundToPixel(rect.position + start - bounds.position -
+                                direction * m_scrollDistance));
+  DrawClipped(target, states, rect, text);
 }
