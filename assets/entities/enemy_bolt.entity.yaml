@@ -1,0 +1,14 @@
+components:
+  Transform: {}
+  CircleShapeComponent:
+    transform: self
+    z_order: 2
+    radius: 6
+    color: [255, 90, 60]
+  ProjectileComponent:
+    transform: self
+    damage: {type: DirectDamage, amount: 8, knockback: 120}
+    target_channels: [player]
+    speed: 280
+    distance: 520
+    radius: 10
