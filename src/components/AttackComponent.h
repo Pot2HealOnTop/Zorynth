@@ -24,6 +24,8 @@ public:
   virtual sf::Angle GetAimAngle() const { return GetStartAngle(); }
   virtual Damage *GetDamage() = 0;
   virtual Damage *GetFinisherDamage() { return nullptr; }
+  virtual sf::Time GetCooldown() const = 0;
+  virtual void SetCooldown(sf::Time cooldown) = 0;
 
   void SetAutoTrigger(bool isAutoTrigger) { m_isAutoTrigger = isAutoTrigger; }
   bool IsAutoTrigger() const { return m_isAutoTrigger; }

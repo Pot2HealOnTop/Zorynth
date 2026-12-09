@@ -27,6 +27,7 @@ components:
     max_arc: 180
     margin: 20
   DamageStatComponent: {slash: self}
+  CooldownStatComponent: {attack: self}
   RangeStatComponent: {sensor: self, trail: self}
   SlowMotionOnComboComponent:
     attack: self

@@ -30,6 +30,7 @@ components:
     push_radius: 110
     trail_spacing: 28
   DamageStatComponent: {slash: self}
+  CooldownStatComponent: {attack: self}
   RangeStatComponent: {sensor: self, thrust: self}
   SlowMotionOnComboComponent:
     attack: self
