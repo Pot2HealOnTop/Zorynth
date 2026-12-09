@@ -1,0 +1,15 @@
+parent: assets/entities/saber.entity.yaml
+components:
+  SpriteComponent:
+    area: [48, 32, 16, 32]
+  SlashComponent:
+    damage:
+      type: FrostDamage
+      amount: 30
+      knockback: 700
+      duration: 1.5
+      speed_multiplier: 0.5
+  SlashTrailComponent:
+    color: [170, 220, 255]
+  LaunchSlashWaveOnAttackComponent:
+    wave: assets/entities/ultimate_saber_wave.entity.yaml
