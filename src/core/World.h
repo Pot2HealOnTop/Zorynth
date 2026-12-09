@@ -40,6 +40,9 @@ public:
   void Destroy(Handle<Entity> entity);
   bool IsPendingDestroy(Handle<const Entity> entity) const;
 
+  void SetPaused(bool isPaused) { m_isPaused = isPaused; }
+  bool IsPaused() const { return m_isPaused; }
+
   std::size_t GetEntityCount() const { return m_entityCount; }
   Handle<Entity> GetEntity(std::size_t index);
 
@@ -73,6 +76,7 @@ private:
   std::size_t m_pendingSpawnCount = 0;
   Handle<Entity> m_pendingDestroy[MaxPendingDestroy]{};
   std::size_t m_pendingDestroyCount = 0;
+  bool m_isPaused = false;
 };
 } // namespace zorynth
 
