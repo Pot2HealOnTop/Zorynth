@@ -10,3 +10,4 @@ skills:
   - {skill: assets/skills/damage_aura.skill.yaml, weight: 6}
   - {skill: assets/skills/range_buff.skill.yaml, weight: 8}
   - {skill: assets/skills/damage_buff.skill.yaml, weight: 8}
+  - {skill: assets/skills/bomb.skill.yaml, weight: 6}

@@ -1,0 +1,14 @@
+components:
+  Transform: {}
+  CircleShapeComponent:
+    transform: self
+    z_order: 1
+    radius: 10
+    color: [60, 50, 60]
+  ExplodeAfterDelayComponent:
+    transform: self
+    damage: {type: DirectDamage, amount: 80, knockback: 1400}
+    particles: assets/entities/explosion_particles.entity.yaml
+    target_channels: [enemy]
+    delay: 1.5
+    radius: 160
