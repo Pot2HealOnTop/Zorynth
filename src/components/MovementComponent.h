@@ -58,12 +58,14 @@ private:
   void ApplyFriction(float deltaSeconds);
   void ClampVelocity();
   void RecoverFromStagger(float deltaSeconds);
+  void ApplyPendingImpulse();
   bool IsDrivenByCollider() const;
 
   Handle<Transform> m_transform;
   Handle<ColliderComponent> m_collider;
   sf::Vector2f m_moveInput{};
   sf::Vector2f m_velocity{};
+  sf::Vector2f m_pendingImpulse{};
   float m_acceleration = DefaultAcceleration;
   float m_maxSpeed = DefaultMaxSpeed;
   float m_friction = DefaultFriction;
