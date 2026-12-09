@@ -96,6 +96,7 @@ private:
   int InstantiateField(int fieldTemplate, YamlNode mapping);
   void CopyField(int from, int to);
   std::string FindIndent(int field) const;
+  bool IsShownForType(int field, YamlNode object) const;
   void SetListCapacity(int field, int capacity);
   void SetParts(int field, const std::string_view *names, int count);
   bool ApplyCompositePart(int field, int part, const std::string &text);
@@ -208,6 +209,8 @@ private:
   int m_templateCount = 0;
   int m_fieldDepths[MaxRows]{};
   bool m_isInspectedObjectList[MaxRows]{};
+  bool m_isInspectedObject[MaxRows]{};
+  std::string_view m_objectTypes[MaxRows]{};
   int m_fieldTemplates[MaxRows]{};
   YamlNode m_fieldMappings[MaxRows];
   int m_rowFields[MaxRows]{};

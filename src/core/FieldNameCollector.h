@@ -12,6 +12,7 @@ public:
   static constexpr int MaxEnumValues = 32;
   static constexpr int MaxParts = 4;
   static constexpr int MaxDepth = 4;
+  static constexpr std::string_view ObjectTypeKey = "type";
 
   explicit FieldNameCollector(AssetManager &assets) : m_assets(assets) {}
 
@@ -49,6 +50,8 @@ public:
   std::string_view GetEnumValue(int index, int value) const;
   int GetDepth(int index) const;
   bool IsObjectList(int index) const;
+  bool IsObject(int index) const;
+  std::string_view GetObjectType(int index) const;
 
 protected:
   BindingFieldKind BindingField(std::string_view name, std::string &,
@@ -63,6 +66,12 @@ protected:
   }
   FieldVisitor &BeginListItem(int) override { return *this; }
   FieldVisitor *BeginItemFields(std::string_view name, int capacity) override;
+  FieldVisitor *BeginObjectFields(std::string_view name,
+                                  const std::string_view *typeNames,
+                                  int typeCount) override;
+  void BeginObjectType(std::string_view typeName) override {
+    m_objectType = typeName;
+  }
   void EnumListField(std::string_view name, bool *,
                      const std::string_view *names, int count) override;
   void TimeListField(std::string_view name, sf::Time *, int capacity) override;
@@ -82,6 +91,7 @@ private:
   void SetParts(int index, const std::string_view *names, int count);
   void SetDefaultParts(int index, const int *values);
   void SetDefaultParts(int index, const float *values);
+  void EnterScope();
 
   AssetManager &m_assets;
   std::string m_names[MaxFields];
@@ -97,7 +107,11 @@ private:
   int m_enumValueCounts[MaxFields]{};
   int m_depths[MaxFields]{};
   bool m_isObjectList[MaxFields]{};
+  bool m_isObject[MaxFields]{};
+  std::string_view m_objectTypes[MaxFields]{};
   int m_scopeStarts[MaxDepth]{};
+  std::string_view m_scopeObjectTypes[MaxDepth]{};
+  std::string_view m_objectType;
   int m_scopeStart = 0;
   int m_depth = 0;
   int m_count = 0;

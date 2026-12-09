@@ -70,6 +70,16 @@ bool zorynth::FieldNameCollector::IsObjectList(int index) const {
   return m_isObjectList[index];
 }
 
+bool zorynth::FieldNameCollector::IsObject(int index) const {
+  GetName(index);
+  return m_isObject[index];
+}
+
+std::string_view zorynth::FieldNameCollector::GetObjectType(int index) const {
+  GetName(index);
+  return m_objectTypes[index];
+}
+
 zorynth::FieldVisitor *
 zorynth::FieldNameCollector::BeginItemFields(std::string_view name,
                                              int capacity) {
@@ -79,10 +89,27 @@ zorynth::FieldNameCollector::BeginItemFields(std::string_view name,
   const int index = Add(name);
   m_listCapacities[index] = capacity;
   m_isObjectList[index] = true;
+  EnterScope();
+  return this;
+}
+
+zorynth::FieldVisitor *zorynth::FieldNameCollector::BeginObjectFields(
+    std::string_view name, const std::string_view *typeNames, int typeCount) {
+  if (m_depth >= MaxDepth) {
+    Fatal("FieldNameCollector::BeginObjectFields: objects nested too deeply");
+  }
+  m_isObject[Add(name)] = true;
+  EnterScope();
+  SetEnumValues(Add(ObjectTypeKey), typeNames, typeCount);
+  return this;
+}
+
+void zorynth::FieldNameCollector::EnterScope() {
   m_scopeStarts[m_depth] = m_scopeStart;
+  m_scopeObjectTypes[m_depth] = m_objectType;
   m_depth++;
   m_scopeStart = m_count;
-  return this;
+  m_objectType = {};
 }
 
 void zorynth::FieldNameCollector::EndObject() {
@@ -91,6 +118,7 @@ void zorynth::FieldNameCollector::EndObject() {
   }
   m_depth--;
   m_scopeStart = m_scopeStarts[m_depth];
+  m_objectType = m_scopeObjectTypes[m_depth];
 }
 
 int zorynth::FieldNameCollector::GetPartCount(int index) const {
@@ -229,7 +257,8 @@ bool zorynth::FieldNameCollector::ComponentField(std::string_view name,
 
 int zorynth::FieldNameCollector::Add(std::string_view name, bool isBindable) {
   for (int index = m_scopeStart; index < m_count; index++) {
-    if (m_names[index] == name && m_depths[index] == m_depth) {
+    if (m_names[index] == name && m_depths[index] == m_depth &&
+        m_objectTypes[index] == m_objectType) {
       m_isBindable[index] = m_isBindable[index] || isBindable;
       return index;
     }
@@ -240,6 +269,7 @@ int zorynth::FieldNameCollector::Add(std::string_view name, bool isBindable) {
   m_names[m_count] = name;
   m_isBindable[m_count] = isBindable;
   m_depths[m_count] = m_depth;
+  m_objectTypes[m_count] = m_objectType;
   m_count++;
   return m_count - 1;
 }

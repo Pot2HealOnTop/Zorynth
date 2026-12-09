@@ -152,6 +152,15 @@ public:
         index = entry;
       }
     }
+    FieldVisitor *typeFields = BeginObjectFields(name, names, count);
+    if (typeFields != nullptr) {
+      for (int entry = 0; entry < count; entry++) {
+        BeginObjectType(names[entry]);
+        Registry::Get(entry).Create()->Describe(*typeFields);
+      }
+      EndObject();
+      return;
+    }
     FieldVisitor *object = BeginObject(name, index, names, count);
     if (object == nullptr) {
       return;
@@ -198,6 +207,11 @@ protected:
   virtual FieldVisitor *BeginItemFields(std::string_view, int) {
     return nullptr;
   }
+  virtual FieldVisitor *BeginObjectFields(std::string_view,
+                                          const std::string_view *, int) {
+    return nullptr;
+  }
+  virtual void BeginObjectType(std::string_view) {}
   virtual void EnumListField(std::string_view name, bool *isSet,
                              const std::string_view *names, int count) = 0;
   virtual void TimeListField(std::string_view name, sf::Time *values,
