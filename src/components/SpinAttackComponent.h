@@ -56,6 +56,7 @@ private:
   sf::Angle m_startAngle = sf::Angle::Zero;
   Handle<Entity> m_hitTargets[TargetSensorComponent::MaxTargets]{};
   int m_hitTargetCount = 0;
+  int m_damagedCount = 0;
 };
 } // namespace zorynth
 
