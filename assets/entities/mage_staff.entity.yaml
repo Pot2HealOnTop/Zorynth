@@ -1,0 +1,20 @@
+components:
+  Transform: {}
+  CircleShapeComponent:
+    transform: self
+    z_order: 2
+    radius: 9
+    color: [170, 110, 255]
+  OrbitComponent:
+    transform: self
+    radius: 48
+    angular_speed: 140
+  TargetSensorComponent:
+    transform: self
+    centered_on_parent: true
+    radius: 320
+    target_channels: [enemy]
+  ProjectileAttackComponent:
+    sensor: self
+    projectile: assets/entities/magic_bolt.entity.yaml
+    cooldown: 0.7
