@@ -16,5 +16,6 @@ zorynth::CreateWorldContext(sf::Time elapsedTime, World &world,
                      scenes,
                      time,
                      world.GetCommands(),
-                     world.GetRandom()};
+                     world.GetRandom(),
+                     world.GetParticles()};
 }
