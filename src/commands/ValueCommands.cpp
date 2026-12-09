@@ -12,4 +12,9 @@ UI_COMMAND("add_clamped", AddClamped, zorynth::ValueDataSource<float> &target,
   const float value = target.GetValue() + amount;
   target.Set(value < minimum ? minimum : (value > maximum ? maximum : value));
 }
+
+UI_COMMAND("set_int", SetInt, zorynth::ValueDataSource<int> &target,
+           const int &value) {
+  target.Set(value);
+}
 } // namespace
