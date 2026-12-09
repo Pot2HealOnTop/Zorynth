@@ -1,6 +1,7 @@
 #ifndef __BLEED_COMPONENT
 #define __BLEED_COMPONENT
 
+#include "abilities/BleedDamage.h"
 #include "assets/AssetHandle.h"
 #include "assets/EntityAsset.h"
 #include "core/Component.h"
@@ -37,7 +38,7 @@ private:
   AssetHandle<EntityAsset> m_drip;
   sf::Time m_duration = sf::seconds(2.f);
   sf::Time m_tickInterval = sf::seconds(0.25f);
-  float m_damagePerTick = 0.f;
+  BleedDamage m_tickDamage;
   sf::Time m_remaining = sf::Time::Zero;
   sf::Time m_sinceTick = sf::Time::Zero;
 };

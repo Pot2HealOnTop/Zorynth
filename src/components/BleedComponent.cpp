@@ -61,7 +61,7 @@ void zorynth::BleedComponent::Start(float damagePerTick) {
   if (!IsBleeding()) {
     m_sinceTick = sf::Time::Zero;
   }
-  m_damagePerTick = damagePerTick;
+  m_tickDamage.SetAmount(damagePerTick);
   m_remaining = m_duration;
 }
 
@@ -96,7 +96,8 @@ void zorynth::BleedComponent::SetTickInterval(sf::Time tickInterval) {
 void zorynth::BleedComponent::Tick() {
   SpawnDrip();
   if (m_health.IsValid()) {
-    m_health.Get().TakeDamage(DamageEvent{m_damagePerTick, {}, 0.f});
+    m_health.Get().TakeDamage(
+        DamageEvent{m_tickDamage.GetAmount(), {}, 0.f, &m_tickDamage});
   }
 }
 

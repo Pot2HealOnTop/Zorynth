@@ -25,6 +25,7 @@ components:
   CameraKickOnDamagedComponent:
     health: self
     shake: assets/camera_shakes/enemy_hit.camera_shake.yaml
+    ignore_bleed: true
   SpawnParticlesOnDamagedComponent:
     health: self
     transform: self

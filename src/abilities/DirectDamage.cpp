@@ -22,7 +22,8 @@ bool zorynth::DirectDamage::Apply(Handle<HealthComponent> health,
   if (!health.IsValid()) {
     return false;
   }
-  return health.Get().TakeDamage(DamageEvent{m_amount, direction, m_knockback});
+  return health.Get().TakeDamage(
+      DamageEvent{m_amount, direction, m_knockback, this});
 }
 
 void zorynth::DirectDamage::Describe(FieldVisitor &visitor) {

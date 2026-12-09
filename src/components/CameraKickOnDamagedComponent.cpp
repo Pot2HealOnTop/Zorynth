@@ -1,12 +1,20 @@
 #include "components/CameraKickOnDamagedComponent.h"
+#include "abilities/BleedDamage.h"
 #include "components/HealthComponent.h"
 #include "core/CameraManager.h"
 #include "core/ComponentType.h"
+#include "core/DamageEvent.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 
 REGISTER_COMPONENT(CameraKickOnDamagedComponent);
+
+namespace {
+bool IsBleed(const zorynth::DamageEvent &event) {
+  return dynamic_cast<const zorynth::BleedDamage *>(event.Source) != nullptr;
+}
+} // namespace
 
 zorynth::CameraKickOnDamagedComponent::CameraKickOnDamagedComponent(
     Handle<Entity> owner)
@@ -38,13 +46,17 @@ void zorynth::CameraKickOnDamagedComponent::Describe(FieldVisitor &visitor) {
   visitor.Field("health", health);
   SetHealth(health);
   visitor.Field("shake", m_shake);
+  visitor.Field("ignore_bleed", m_isIgnoringBleed);
 }
 
-void zorynth::CameraKickOnDamagedComponent::OnDamaged(Handle<HealthComponent>,
-                                                      const DamageEvent &) {
+void zorynth::CameraKickOnDamagedComponent::OnDamaged(
+    Handle<HealthComponent>, const DamageEvent &event) {
   if (m_cameras == nullptr) {
     Fatal("CameraKickOnDamagedComponent::OnDamaged: the component is not "
           "initialized");
+  }
+  if (m_isIgnoringBleed && IsBleed(event)) {
+    return;
   }
   m_cameras->Shake(m_shake->GetValue());
 }
