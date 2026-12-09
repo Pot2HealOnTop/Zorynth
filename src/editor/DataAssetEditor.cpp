@@ -37,6 +37,8 @@ constexpr DataAssetType DataAssetTypes[] = {
      "zoom: 0\namplitude: 0\nfrequency: 10\nduration: 0.1\n"},
     {"wave", ".wave.yaml",
      "groups: []\nstrategy: {type: BurstSpawnStrategy, radius: 200}\n"},
+    {"skill", ".skill.yaml",
+     "name: \"\"\ndescription: \"\"\nkind: passive\nrequires: []\n"},
     {"sources", ".sources.yaml", "{}\n"},
 };
 

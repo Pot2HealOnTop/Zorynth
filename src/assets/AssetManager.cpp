@@ -5,6 +5,7 @@
 #include "assets/EntityWave.h"
 #include "assets/FontAsset.h"
 #include "assets/ShaderAsset.h"
+#include "assets/Skill.h"
 #include "assets/UIAsset.h"
 #include "core/Fatal.h"
 #include "generated/AssetCatalog.h"
@@ -68,6 +69,9 @@ void zorynth::AssetManager::RegisterCatalog() {
   }
   for (const AssetDeclaration<EntityWaveAsset> *declaration :
        catalog::EntityWaves) {
+    Register(*declaration);
+  }
+  for (const AssetDeclaration<SkillAsset> *declaration : catalog::Skills) {
     Register(*declaration);
   }
 }
