@@ -3,6 +3,7 @@ components:
   SpriteComponent:
     area: [32, 32, 16, 32]
   ThrustAttackComponent:
+    charges: 2
     damage:
       type: LightningDamage
       amount: 30

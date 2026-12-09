@@ -46,14 +46,13 @@ void zorynth::ThrustAttackComponent::Initialize(const GameContext &context) {
   }
   m_time = &context.Time;
   m_physics = &context.Physics;
-  m_cooldownElapsed = m_cooldown;
+  m_cooldownElapsed = sf::Time::Zero;
+  m_charges = m_maxCharges;
   SetVisualVisible(false);
 }
 
 void zorynth::ThrustAttackComponent::Update(const GameContext &context) {
-  if (m_cooldownElapsed < m_cooldown) {
-    m_cooldownElapsed += context.ElapsedTime;
-  }
+  Recharge(context.ElapsedTime);
   if (m_isThrusting) {
     m_thrustElapsed += m_time->GetRealElapsed();
     const float progress =
@@ -94,6 +93,9 @@ void zorynth::ThrustAttackComponent::Describe(FieldVisitor &visitor) {
   sf::Time cooldown = m_cooldown;
   visitor.Field("cooldown", cooldown);
   SetCooldown(cooldown);
+  int maxCharges = m_maxCharges;
+  visitor.Field("charges", maxCharges);
+  SetMaxCharges(maxCharges);
   sf::Time duration = m_duration;
   visitor.Field("duration", duration);
   SetDuration(duration);
@@ -112,7 +114,7 @@ void zorynth::ThrustAttackComponent::Describe(FieldVisitor &visitor) {
 }
 
 bool zorynth::ThrustAttackComponent::Trigger() {
-  if (m_isThrusting || m_cooldownElapsed < m_cooldown || m_time == nullptr) {
+  if (m_isThrusting || m_charges <= 0 || m_time == nullptr) {
     return false;
   }
   const TargetSensorComponent &sensor = m_sensor.Get();
@@ -126,7 +128,7 @@ bool zorynth::ThrustAttackComponent::Trigger() {
   m_isThrusting = true;
   SetVisualVisible(true);
   m_thrustElapsed = sf::Time::Zero;
-  m_cooldownElapsed = sf::Time::Zero;
+  m_charges--;
   m_time->RequestSlowMotion(FrozenTimeScale, m_duration);
   ProtectWielder();
   PointOrbitAlongThrust();
@@ -161,6 +163,14 @@ void zorynth::ThrustAttackComponent::SetCooldown(sf::Time cooldown) {
     Fatal("ThrustAttackComponent::SetCooldown: negative cooldown");
   }
   m_cooldown = cooldown;
+}
+
+void zorynth::ThrustAttackComponent::SetMaxCharges(int maxCharges) {
+  if (maxCharges <= 0) {
+    Fatal("ThrustAttackComponent::SetMaxCharges: charges must be positive");
+  }
+  m_maxCharges = maxCharges;
+  m_charges = maxCharges;
 }
 
 void zorynth::ThrustAttackComponent::SetDuration(sf::Time duration) {
@@ -218,6 +228,18 @@ void zorynth::ThrustAttackComponent::PointOrbitAlongThrust() {
 void zorynth::ThrustAttackComponent::ReleaseOrbit() {
   if (m_orbit.IsValid()) {
     m_orbit.Get().SetPaused(false);
+  }
+}
+
+void zorynth::ThrustAttackComponent::Recharge(sf::Time elapsed) {
+  if (m_charges >= m_maxCharges) {
+    m_cooldownElapsed = sf::Time::Zero;
+    return;
+  }
+  m_cooldownElapsed += elapsed;
+  if (m_cooldownElapsed >= m_cooldown) {
+    m_cooldownElapsed -= m_cooldown;
+    m_charges++;
   }
 }
 
