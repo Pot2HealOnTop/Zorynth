@@ -1,0 +1,33 @@
+components:
+  Transform: {}
+  SpriteComponent:
+    transform: self
+    z_order: 2
+    texture: assets/textures/sword_base.png
+    area: [32, 0, 16, 32]
+    texel_size: 3
+  OrbitComponent:
+    transform: self
+    radius: 56
+    angular_speed: 200
+    facing_offset: 90
+  TargetSensorComponent:
+    transform: self
+    centered_on_parent: true
+    radius: 220
+    target_channels: [enemy]
+  ThrustAttackComponent:
+    transform: self
+    sensor: self
+    damage: {type: DirectDamage, amount: 30, knockback: 1100}
+    trail: assets/entities/hit_sparks.entity.yaml
+    cooldown: 1.5
+    duration: 0.15
+    distance: 220
+    width: 30
+    push_radius: 110
+    trail_spacing: 28
+  DamageStatComponent: {slash: self}
+  CameraShakeOnSlashComponent:
+    slash: self
+    shake: assets/camera_shakes/slash_zoom.camera_shake.yaml

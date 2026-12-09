@@ -1,0 +1,40 @@
+components:
+  Transform: {}
+  SpriteComponent:
+    transform: self
+    z_order: 2
+    texture: assets/textures/sword_base.png
+    area: [0, 0, 16, 32]
+    texel_size: 3
+  OrbitComponent:
+    transform: self
+    radius: 64
+    angular_speed: 120
+    facing_offset: 90
+  TargetSensorComponent:
+    transform: self
+    centered_on_parent: true
+    radius: 120
+    target_channels: [enemy]
+  SpinAttackComponent:
+    sensor: self
+    orbit: self
+    damage: {type: DirectDamage, amount: 35, knockback: 1600}
+    cooldown: 2.5
+    duration: 0.5
+    turns: 2
+  DamageStatComponent: {slash: self}
+  RangeStatComponent: {sensor: self, trail: self}
+  SlowMotionWhileSlashingComponent: {slash: self, scale: 0.3}
+  CameraShakeOnSlashComponent:
+    slash: self
+    shake: assets/camera_shakes/greatsword_spin.camera_shake.yaml
+  SlashTrailComponent:
+    transform: self
+    z_order: 1
+    slash: self
+    centered_on_parent: true
+    color: [255, 210, 160]
+    texel_size: 3
+    inner_radius: 52
+    outer_radius: 120
