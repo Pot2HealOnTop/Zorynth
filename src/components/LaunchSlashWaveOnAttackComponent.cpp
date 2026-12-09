@@ -76,9 +76,7 @@ void zorynth::LaunchSlashWaveOnAttackComponent::Launch() {
     Fatal("LaunchSlashWaveOnAttackComponent::Launch: the wave entity needs a "
           "slash wave");
   }
-  const AttackComponent &attack = m_attack.Get();
-  const sf::Angle aim = attack.GetStartAngle() + attack.GetSweptArc() / 2.f;
-  wave.Get().Launch(GetWielder().GetPosition(), aim);
+  wave.Get().Launch(GetWielder().GetPosition(), m_attack.Get().GetAimAngle());
 }
 
 zorynth::Transform &zorynth::LaunchSlashWaveOnAttackComponent::GetWielder() {

@@ -56,6 +56,7 @@ public:
   sf::Angle GetStartAngle() const override { return m_startAngle; }
   sf::Angle GetArc() const { return m_arc; }
   sf::Angle GetSweptArc() const override;
+  sf::Angle GetAimAngle() const override { return m_startAngle + m_arc / 2.f; }
 
   void SetComboLength(int comboLength);
   int GetComboLength() const { return m_comboLength; }
