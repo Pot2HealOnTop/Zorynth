@@ -30,10 +30,6 @@ components:
     health: self
     transform: self
     entity: assets/entities/hit_sparks.entity.yaml
-  BleedComponent:
-    health: self
-    transform: self
-    drip: assets/entities/blood_drip.entity.yaml
   HitFlashComponent:
     health: self
     sprite: self

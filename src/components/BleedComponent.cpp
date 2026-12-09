@@ -31,6 +31,9 @@ void zorynth::BleedComponent::Update(const GameContext &context) {
     m_sinceTick -= m_tickInterval;
     Tick();
   }
+  if (!IsBleeding()) {
+    GetOwner().Get().RemoveComponent(HandleOf(*this));
+  }
 }
 
 void zorynth::BleedComponent::CleanUp(const GameContext &) {
