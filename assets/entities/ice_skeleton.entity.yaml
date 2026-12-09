@@ -1,0 +1,6 @@
+parent: assets/entities/skeleton.entity.yaml
+components:
+  SpriteComponent:
+    palette_row: 2
+  ContactDamageComponent:
+    damage: {type: FrostDamage, amount: 10, duration: 1.5, speed_multiplier: 0.5}
