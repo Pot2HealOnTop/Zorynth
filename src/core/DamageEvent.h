@@ -4,11 +4,13 @@
 #include <SFML/System/Vector2.hpp>
 
 namespace zorynth {
+class Damage;
+
 struct DamageEvent {
   float Amount = 0.f;
   sf::Vector2f Direction{};
   float Knockback = 0.f;
-  bool IsBleed = false;
+  const Damage *Source = nullptr;
 };
 } // namespace zorynth
 
