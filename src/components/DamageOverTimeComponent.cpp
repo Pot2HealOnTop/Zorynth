@@ -45,7 +45,7 @@ void zorynth::DamageOverTimeComponent::Describe(FieldVisitor &visitor) {
   Handle<Transform> transform = m_transform;
   visitor.Field("transform", transform);
   SetTransform(transform);
-  visitor.Field("drip", m_drip);
+  visitor.Field("particles", m_particles);
   sf::Time duration = m_duration;
   visitor.Field("duration", duration);
   SetDuration(duration);
@@ -98,23 +98,23 @@ void zorynth::DamageOverTimeComponent::SetTickInterval(sf::Time tickInterval) {
 }
 
 void zorynth::DamageOverTimeComponent::Tick() {
-  SpawnDrip();
+  SpawnParticles();
   if (m_health.IsValid()) {
     m_health.Get().TakeDamage(
         DamageEvent{m_tickDamage.GetAmount(), {}, 0.f, &m_tickDamage});
   }
 }
 
-void zorynth::DamageOverTimeComponent::SpawnDrip() {
-  if (!m_drip.IsValid() || !m_transform.IsValid()) {
+void zorynth::DamageOverTimeComponent::SpawnParticles() {
+  if (!m_particles.IsValid() || !m_transform.IsValid()) {
     return;
   }
-  const Handle<Entity> spawned = GetOwner().Get().GetWorld().Spawn(m_drip);
+  const Handle<Entity> spawned = GetOwner().Get().GetWorld().Spawn(m_particles);
   const Handle<Transform> transform = spawned.Get().GetComponent<Transform>();
   const Handle<ParticleBurstComponent> burst =
       spawned.Get().GetComponent<ParticleBurstComponent>();
   if (!transform.IsValid() || !burst.IsValid()) {
-    Fatal("DamageOverTimeComponent::SpawnDrip: the drip entity needs "
+    Fatal("DamageOverTimeComponent::SpawnParticles: the particles entity needs "
           "a transform and "
           "a particle burst");
   }

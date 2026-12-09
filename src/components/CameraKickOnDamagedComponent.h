@@ -32,16 +32,16 @@ public:
   }
   const AssetHandle<CameraShakeAsset> &GetShake() const { return m_shake; }
 
-  void SetIgnoreBleed(bool isIgnoringBleed) {
-    m_isIgnoringBleed = isIgnoringBleed;
+  void SetIgnoreDamageOverTime(bool isIgnoringDamageOverTime) {
+    m_isIgnoringDamageOverTime = isIgnoringDamageOverTime;
   }
-  bool IsIgnoringBleed() const { return m_isIgnoringBleed; }
+  bool IsIgnoringDamageOverTime() const { return m_isIgnoringDamageOverTime; }
 
 private:
   Handle<HealthComponent> m_health;
   AssetHandle<CameraShakeAsset> m_shake;
   CameraManager *m_cameras = nullptr;
-  bool m_isIgnoringBleed = false;
+  bool m_isIgnoringDamageOverTime = false;
 };
 } // namespace zorynth
 
