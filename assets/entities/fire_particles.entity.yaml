@@ -1,0 +1,12 @@
+components:
+  Transform: {}
+  ParticleBurstComponent:
+    transform: self
+    z_order: 3
+    count: 3
+    speed: 50
+    spread: 60
+    lifetime: 0.6
+    drag: 4
+    size: 5
+    color: [255, 130, 30]
