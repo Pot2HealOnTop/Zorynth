@@ -1,0 +1,5 @@
+name: "Sabre"
+description: "Chaque coup projette une vague tranchante vers l'avant."
+kind: weapon
+entity: assets/entities/saber.entity.yaml
+requires: []

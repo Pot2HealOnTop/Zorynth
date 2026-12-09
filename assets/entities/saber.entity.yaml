@@ -1,0 +1,8 @@
+parent: assets/entities/sword.entity.yaml
+components:
+  SpriteComponent:
+    area: [16, 32, 16, 32]
+  LaunchSlashWaveOnAttackComponent:
+    attack: self
+    transform: self
+    wave: assets/entities/saber_wave.entity.yaml
