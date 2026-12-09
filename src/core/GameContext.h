@@ -7,6 +7,7 @@ namespace zorynth {
 class RenderManager;
 class InputManager;
 class PhysicsManager;
+class RandomGenerator;
 class CameraManager;
 class CommandQueue;
 class AssetManager;
@@ -27,6 +28,7 @@ public:
   SceneLoader &Scenes;
   TimeScaler &Time;
   CommandQueue &Commands;
+  RandomGenerator &Random;
 };
 
 GameContext CreateWorldContext(sf::Time elapsedTime, World &world,

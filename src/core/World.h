@@ -6,6 +6,7 @@
 #include "core/Entity.h"
 #include "core/Handle.h"
 #include "core/PhysicsManager.h"
+#include "core/RandomGenerator.h"
 #include "core/RenderManager.h"
 #include "core/ZObjectRegistry.h"
 #include <SFML/Graphics/View.hpp>
@@ -63,6 +64,8 @@ public:
 
   CommandQueue &GetCommands() { return m_commands; }
 
+  RandomGenerator &GetRandom() { return m_random; }
+
 private:
   void FlushDestroy(GameContext &context);
   void FlushSpawn(GameContext &context);
@@ -74,6 +77,7 @@ private:
   PhysicsManager m_physics{};
   CameraManager m_cameras{};
   CommandQueue m_commands{};
+  RandomGenerator m_random{};
   OwningHandle<Entity> m_entities[MaxEntities]{};
   std::size_t m_entityCount = 0;
   OwningHandle<Entity> m_pendingSpawn[MaxPendingSpawn]{};
