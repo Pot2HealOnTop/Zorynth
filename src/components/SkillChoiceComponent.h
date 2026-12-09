@@ -3,6 +3,7 @@
 
 #include "assets/AssetHandle.h"
 #include "assets/Skill.h"
+#include "assets/SkillPool.h"
 #include "core/Component.h"
 #include "core/GlobalCommandList.h"
 #include "core/Handle.h"
@@ -15,12 +16,6 @@ class ExperienceComponent;
 class Transform;
 class RandomGenerator;
 
-struct SkillPoolEntry {
-  AssetHandle<SkillAsset> Offered;
-
-  void Describe(FieldVisitor &visitor);
-};
-
 struct OwnedPassive {
   AssetHandle<SkillAsset> Passive;
   Handle<Entity> Spawned;
@@ -29,7 +24,6 @@ struct OwnedPassive {
 
 class SkillChoiceComponent : public Component, public IExperienceListener {
 public:
-  static constexpr int MaxPoolSkills = 32;
   static constexpr int MaxOwnedPassives = 32;
   static constexpr int MaxOfferedSkills = 3;
 
@@ -81,7 +75,9 @@ private:
   void ReplaceWeaponEntity();
   void DestroyWeaponEntity();
   void ApplyPendingChoice();
-  int CollectEligiblePoolIndices(int (&indices)[MaxPoolSkills]) const;
+  int CollectEligiblePoolIndices(int (&indices)[SkillPool::MaxSkills]) const;
+  int PickWeighted(const int (&indices)[SkillPool::MaxSkills], int count,
+                   RandomGenerator &random) const;
   void DrawOffer(RandomGenerator &random);
   void ClearOffer();
   void PublishOffer();
@@ -91,8 +87,7 @@ private:
   Handle<Transform> m_parent;
   AssetHandle<SkillAsset> m_weapon;
   Handle<Entity> m_weaponEntity;
-  SkillPoolEntry m_pool[MaxPoolSkills]{};
-  int m_poolCount = 0;
+  AssetHandle<SkillPoolAsset> m_pool;
   OwnedPassive m_ownedPassives[MaxOwnedPassives]{};
   int m_ownedPassiveCount = 0;
   GlobalCommandList m_onOffer;
