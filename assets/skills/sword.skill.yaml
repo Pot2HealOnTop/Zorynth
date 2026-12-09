@@ -1,0 +1,5 @@
+name: "Épée"
+description: "Une lame équilibrée."
+kind: weapon
+entity: assets/entities/sword.entity.yaml
+requires: []

@@ -50,12 +50,10 @@ components:
   SkillChoiceComponent:
     experience: self
     parent: self
+    weapon: assets/skills/sword.skill.yaml
     skills: []
     on_offer:
       - {command: pause_world}
       - {command: open_screen, params: [assets/screens/skill_choice.ui.yaml]}
-  SpawnLinkedEntityComponent:
-    entity: assets/entities/katana.entity.yaml
-    parent: self
 debug_components:
   DebugPaletteSwapComponent: {sprite: self}
