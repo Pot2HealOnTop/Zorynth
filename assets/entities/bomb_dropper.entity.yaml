@@ -1,0 +1,6 @@
+components:
+  Transform: {}
+  SpawnPeriodicallyComponent:
+    transform: self
+    entity: assets/entities/bomb.entity.yaml
+    interval: 30
