@@ -59,6 +59,9 @@ void zorynth::World::Update(GameContext &context) {
     m_physics.SetDebugDrawEnabled(!m_physics.IsDebugDrawEnabled());
   }
 #endif
+  if (m_isPaused) {
+    return;
+  }
   for (std::size_t index = 0; index < m_entityCount; index++) {
     Entity &entity = m_entities[index].Get();
     if (!entity.m_isPendingDestroy && !entity.m_isSleeping) {
