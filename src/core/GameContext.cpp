@@ -14,5 +14,6 @@ zorynth::CreateWorldContext(sf::Time elapsedTime, World &world,
                      assets,
                      dataSources,
                      scenes,
-                     time};
+                     time,
+                     world.GetCommands()};
 }

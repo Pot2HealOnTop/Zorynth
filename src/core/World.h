@@ -2,6 +2,7 @@
 #define __WORLD
 
 #include "core/CameraManager.h"
+#include "core/CommandQueue.h"
 #include "core/Entity.h"
 #include "core/Handle.h"
 #include "core/PhysicsManager.h"
@@ -60,6 +61,8 @@ public:
   CameraManager &GetCameras() { return m_cameras; }
   const CameraManager &GetCameras() const { return m_cameras; }
 
+  CommandQueue &GetCommands() { return m_commands; }
+
 private:
   void FlushDestroy(GameContext &context);
   void FlushSpawn(GameContext &context);
@@ -70,6 +73,7 @@ private:
   RenderManager m_renderer{};
   PhysicsManager m_physics{};
   CameraManager m_cameras{};
+  CommandQueue m_commands{};
   OwningHandle<Entity> m_entities[MaxEntities]{};
   std::size_t m_entityCount = 0;
   OwningHandle<Entity> m_pendingSpawn[MaxPendingSpawn]{};

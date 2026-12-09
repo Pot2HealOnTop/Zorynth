@@ -8,6 +8,7 @@ class RenderManager;
 class InputManager;
 class PhysicsManager;
 class CameraManager;
+class CommandQueue;
 class AssetManager;
 class DataSourceRegistry;
 class SceneLoader;
@@ -25,6 +26,7 @@ public:
   DataSourceRegistry &DataSources;
   SceneLoader &Scenes;
   TimeScaler &Time;
+  CommandQueue &Commands;
 };
 
 GameContext CreateWorldContext(sf::Time elapsedTime, World &world,
