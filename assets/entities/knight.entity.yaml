@@ -55,6 +55,7 @@ components:
       - {skill: assets/skills/sword.skill.yaml}
       - {skill: assets/skills/greatsword.skill.yaml}
       - {skill: assets/skills/rapier.skill.yaml}
+      - {skill: assets/skills/katana.skill.yaml}
     on_offer:
       - {command: pause_world}
       - {command: open_screen, params: [assets/screens/skill_choice.ui.yaml]}
