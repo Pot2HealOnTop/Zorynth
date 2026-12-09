@@ -1,12 +1,15 @@
-parent: assets/entities/sword.entity.yaml
+parent: assets/entities/greatsword.entity.yaml
 components:
   SpriteComponent:
     area: [0, 32, 16, 32]
-  SlashComponent:
+  SpinAttackComponent:
+    cooldown: 2
+    duration: 1
+    turns: 4
     damage:
       type: BurnDamage
-      amount: 20
-      knockback: 700
+      amount: 40
+      knockback: 1600
       particles: assets/entities/fire_particles.entity.yaml
   SlashTrailComponent:
     color: [255, 150, 90]

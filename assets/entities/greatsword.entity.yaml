@@ -26,7 +26,7 @@ components:
     turns: 2
   DamageStatComponent: {slash: self}
   RangeStatComponent: {sensor: self, trail: self}
-  SlowMotionWhileSlashingComponent: {slash: self, scale: 0.3}
+  SlowMotionWhileSlashingComponent: {slash: self, scale: 0.7}
   CameraShakeOnSlashComponent:
     slash: self
     shake: assets/camera_shakes/greatsword_spin.camera_shake.yaml

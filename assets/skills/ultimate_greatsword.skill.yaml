@@ -3,6 +3,6 @@ description: "Une lame enflammée qui brûle les ennemis tranchés."
 icon: assets/textures/sword_base.png
 icon_area: [0, 32, 16, 32]
 kind: weapon
-entity: assets/entities/ultimate_sword.entity.yaml
-upgrade_of: assets/skills/sword.skill.yaml
+entity: assets/entities/ultimate_greatsword.entity.yaml
+upgrade_of: assets/skills/greatsword.skill.yaml
 requires: []
