@@ -43,6 +43,8 @@ constexpr DataAssetType DataAssetTypes[] = {
     {"skill", ".skill.yaml",
      "name: \"\"\ndescription: \"\"\nkind: passive\nrequires: []\n"},
     {"skill_pool", ".skill_pool.yaml", "skills: []\n"},
+    {"text_scroll", ".text_scroll.yaml",
+     "direction: [1, 0]\nspeed: 30\nstart_pause: 1\nend_pause: 1\n"},
     {"sources", ".sources.yaml", "{}\n"},
 };
 

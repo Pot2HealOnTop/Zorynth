@@ -65,6 +65,11 @@ const AssetType AssetTypes[] = {
      "SkillPool",
      "SkillPools",
      {".skill_pool.yaml"}},
+    {"DataAsset<TextScroll>",
+     "assets/TextScroll.h",
+     "TextScroll",
+     "TextScrolls",
+     {".text_scroll.yaml"}},
 };
 
 const AssetType &TextureType = AssetTypes[0];
