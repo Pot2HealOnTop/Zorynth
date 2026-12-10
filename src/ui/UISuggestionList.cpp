@@ -1,10 +1,8 @@
 #include "ui/UISuggestionList.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
-#include "core/TextSearch.h"
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
-#include "ui/UIScrollView.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
 
@@ -76,27 +74,31 @@ void zorynth::UISuggestionList::AddSuggestion(std::string_view text) {
   if (m_count >= MaxSuggestions) {
     return;
   }
-  const Handle<UIButton> button = m_list.Get().AddChild<UIButton>();
-  button.Get().SetSize({0.f, m_rowHeight});
-  button.Get().Subscribe(HandleOf<ZObject>(*this));
-  const Handle<UIText> label = button.Get().AddChild<UIText>();
-  label.Get().SetFont(m_font);
-  label.Get().SetCharacterSize(m_characterSize);
-  label.Get().SetAlignment({0.f, 0.5f});
-  label.Get().SetPosition({6.f, 0.f});
-  label.Get().SetString(text);
-  m_buttons[m_count] = button;
   m_suggestions[m_count] = text;
+  m_list.Get().AddItem(m_suggestions[m_count]);
   m_count++;
+  if (m_list.Get().NeedsRow()) {
+    AddRow();
+  }
   m_appliedFilter.clear();
   m_shownCount = -1;
 }
 
+void zorynth::UISuggestionList::AddRow() {
+  UIVirtualList &list = m_list.Get();
+  const Handle<UIButton> button = list.GetNextRowParent().AddChild<UIButton>();
+  button.Get().Subscribe(HandleOf<ZObject>(*this));
+  const Handle<UIText> label = button.Get().AddChild<UIText>();
+  label.Get().SetName(UIVirtualList::RowLabelName);
+  label.Get().SetFont(m_font);
+  label.Get().SetCharacterSize(m_characterSize);
+  label.Get().SetAlignment({0.f, 0.5f});
+  label.Get().SetPosition({6.f, 0.f});
+  list.AddRow(button);
+}
+
 void zorynth::UISuggestionList::Close() {
-  for (int index = 0; index < m_count; index++) {
-    m_list.Get().RemoveChild(m_buttons[index].Cast<UIElement>());
-    m_buttons[index].Reset();
-  }
+  m_list.Get().ClearItems();
   m_count = 0;
   m_shownCount = 0;
   m_appliedFilter.clear();
@@ -117,20 +119,20 @@ bool zorynth::UISuggestionList::ConsumePick(const UITextField &field) {
 }
 
 void zorynth::UISuggestionList::OnButtonPressed(UIButton &button) {
-  for (int index = 0; index < m_count; index++) {
-    if (&m_buttons[index].Get() == &button && m_field.IsValid()) {
-      m_field.Get().SetString(m_suggestions[index]);
-      m_pickedField = m_field;
-      Close();
-      return;
-    }
+  const int picked = m_list.Get().FindItem(button);
+  if (picked == UIVirtualList::NoItem || !m_field.IsValid()) {
+    return;
   }
+  m_field.Get().SetString(m_suggestions[picked]);
+  m_pickedField = m_field;
+  Close();
 }
 
 void zorynth::UISuggestionList::OnInitialize(const GameContext &context) {
   UIPanel::OnInitialize(context);
-  m_list = AddChild<UIScrollView>();
+  m_list = AddChild<UIVirtualList>();
   m_list.Get().SetAnchors({0.f, 0.f}, {1.f, 1.f});
+  m_list.Get().SetRowHeight(m_rowHeight);
 }
 
 void zorynth::UISuggestionList::OnUpdate(const GameContext &context) {
@@ -152,14 +154,8 @@ void zorynth::UISuggestionList::ApplyFilter(std::string_view filter) {
     return;
   }
   m_appliedFilter = filter;
-  m_shownCount = 0;
-  for (int index = 0; index < m_count; index++) {
-    const bool isShown = ContainsIgnoringCase(m_suggestions[index], filter);
-    m_buttons[index].Get().SetVisible(isShown);
-    if (isShown) {
-      m_shownCount++;
-    }
-  }
+  m_list.Get().Filter(filter);
+  m_shownCount = m_list.Get().GetMatchingCount();
 }
 
 std::string zorynth::UISuggestionList::FindFilter() const {
