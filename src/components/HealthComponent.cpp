@@ -39,7 +39,7 @@ void zorynth::HealthComponent::SetHealth(float health) {
 }
 
 bool zorynth::HealthComponent::TakeDamage(const DamageEvent &event) {
-  if (m_isDead || IsInvincible()) {
+  if (m_isDead || IsInvincible() || m_isImmortal) {
     return false;
   }
   m_invincibilityRemaining = m_invincibilityDuration;
