@@ -119,7 +119,7 @@ void zorynth::SkillChoiceComponent::Describe(FieldVisitor &visitor) {
 
 void zorynth::SkillChoiceComponent::OnLevelUp(Handle<ExperienceComponent>,
                                               int) {
-  m_pendingOfferCount++;
+  RequestOffer();
 }
 
 void zorynth::SkillChoiceComponent::SetExperience(
