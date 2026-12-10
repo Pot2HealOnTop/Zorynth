@@ -18,6 +18,9 @@
 - Les listeners implémentent `IHealthListener` et s'abonnent avec
   `Subscribe` / `Unsubscribe` (même schéma que `ICollisionListener`, voir
   [physique.md](physique.md)).
+- `SpawnOnDeathComponent.health_pack` permet aux ennemis de laisser un pack de
+  soin ramassable. Sa chance augmente linéairement avec les PV manquants,
+  jusqu'à 25 % à 0 PV ; le pack rend 25 % des PV maximum.
 
 Components qui réagissent à la santé (champ `health`) :
 

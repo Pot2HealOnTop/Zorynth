@@ -33,11 +33,13 @@ public:
   const AssetHandle<EntityAsset> &GetEntity() const { return m_entity; }
 
 private:
+  void TrySpawnHealthPack();
   void PlaceAtDeathPosition(Handle<Entity> spawned) const;
 
   Handle<HealthComponent> m_health;
   Handle<Transform> m_transform;
   AssetHandle<EntityAsset> m_entity;
+  AssetHandle<EntityAsset> m_healthPack;
 };
 } // namespace zorynth
 
