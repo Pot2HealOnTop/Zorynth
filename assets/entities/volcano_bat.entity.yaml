@@ -1,0 +1,8 @@
+parent: assets/entities/dark_bat.entity.yaml
+components:
+  SpriteComponent: {palette_row: 3}
+  ShootWhileStoppedComponent:
+    pattern: {type: LineShotPattern, count: 1, interval: 0}
+    projectile: assets/entities/bat_volcano_bomb.entity.yaml
+    cooldown: 3.5
+    stop_duration: 0.8

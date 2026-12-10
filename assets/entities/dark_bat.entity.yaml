@@ -1,0 +1,25 @@
+parent: assets/entities/enemy_base.entity.yaml
+components:
+  SpriteComponent:
+    texture: assets/textures/dark_bat_sheet.png
+    area: [0, 0, 32, 32]
+    palette: assets/textures/dark_bat_palette.png
+  SideAnimatorComponent:
+    idle_right: assets/animations/dark_bat_fly_right.animation.yaml
+    idle_left: assets/animations/dark_bat_fly_left.animation.yaml
+    walk_right: assets/animations/dark_bat_fly_right.animation.yaml
+    walk_left: assets/animations/dark_bat_fly_left.animation.yaml
+  MovementComponent: {max_speed: 140}
+  HealthComponent: {max_health: 45, health: 45}
+  KeepDistanceFromTargetComponent:
+    movement: self
+    min_distance: 260
+    max_distance: 360
+  ShootWhileStoppedComponent:
+    transform: self
+    movement: self
+    pattern: {type: LineShotPattern, count: 3, interval: 0.2}
+    projectile: assets/entities/bat_fire_bolt.entity.yaml
+    range: 420
+    cooldown: 2.5
+    stop_duration: 1
