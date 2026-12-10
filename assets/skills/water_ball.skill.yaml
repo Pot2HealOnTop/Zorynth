@@ -1,5 +1,5 @@
 name: "Boule d'eau"
-description: "Lance régulièrement une boule d'eau qui ralentit l'ennemi."
+description: "Lance regulierement une boule d'eau qui ralentit l'ennemi."
 icon: assets/textures/wizard.png
 icon_area: [32, 32, 32, 32]
 kind: passive
