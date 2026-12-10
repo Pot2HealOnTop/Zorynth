@@ -19,6 +19,8 @@ struct ParticleEffect {
   float Drag = 0.f;
   float Size = 4.f;
   sf::Color Color = sf::Color::White;
+  float Jitter = 0.f;
+  float JitterFrequency = 4.f;
   int ZOrder = 0;
 
   void Describe(FieldVisitor &visitor);

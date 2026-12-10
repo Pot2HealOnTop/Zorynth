@@ -25,5 +25,13 @@ void zorynth::ParticleEffect::Describe(FieldVisitor &visitor) {
     Fatal("ParticleEffect::Describe: size must be positive");
   }
   visitor.Field("color", Color);
+  visitor.Field("jitter", Jitter);
+  if (Jitter < 0.f) {
+    Fatal("ParticleEffect::Describe: negative jitter");
+  }
+  visitor.Field("jitter_frequency", JitterFrequency);
+  if (JitterFrequency < 0.f) {
+    Fatal("ParticleEffect::Describe: negative jitter frequency");
+  }
   visitor.Field("z_order", ZOrder);
 }

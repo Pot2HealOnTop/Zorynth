@@ -181,6 +181,8 @@ void zorynth::ParticleBatchComponent::draw(sf::RenderTarget &target,
   shader.setUniform("lifetime", effect.Lifetime.asSeconds());
   shader.setUniform("drag", effect.Drag);
   shader.setUniform("color", sf::Glsl::Vec4(effect.Color));
+  shader.setUniform("jitter", effect.Jitter);
+  shader.setUniform("jitterFrequency", effect.JitterFrequency);
   states.shader = &shader;
   RenderableComponent::draw(target, states);
 }
