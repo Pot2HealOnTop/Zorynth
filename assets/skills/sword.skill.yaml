@@ -1,4 +1,4 @@
-name: "Épée"
+name: "Epee"
 description: "Une lame equilibree."
 icon: assets/textures/sword_base.png
 icon_area: [16, 0, 16, 32]

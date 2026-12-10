@@ -1,4 +1,4 @@
-name: "Bâton de mage"
+name: "Baton de mage"
 description: "Tire des projectiles magiques sur l'ennemi le plus proche."
 icon: assets/textures/wizard.png
 icon_area: [0, 0, 32, 32]

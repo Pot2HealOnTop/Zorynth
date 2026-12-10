@@ -1,4 +1,4 @@
-name: "Rapière ultime"
+name: "Rapiere ultime"
 description: "Deux estocades d'affilee, chaque ennemi transperce libere un eclair qui ricoche sur ses voisins."
 icon: assets/textures/sword_base.png
 icon_area: [32, 32, 16, 32]
