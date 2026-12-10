@@ -123,9 +123,13 @@ licence : l'ajouter au dépôt avec son fichier de licence.
 Polices du jeu (`assets/fonts/`) :
 
 - `alagard.ttf` : Alagard, par Hewett Tsoi, libre de droits avec crédit de
-  l'auteur (`alagard_licence.md`).
+  l'auteur (`alagard_licence.md`). Police du jeu. Elle ne contient que
+  l'ASCII imprimable et `¢ £ ¥ €` : **aucun accent ni caractère peu commun
+  dans un texte affiché au joueur** (voir
+  [skills.md](skills.md#texte-affiché-au-joueur--ascii-uniquement)).
 - `roboto_regular.ttf`, `roboto_bold.ttf` : Roboto, par Christian Robertson
-  (Google), licence Apache 2.0 (`roboto_licence.md`). Police de l'éditeur.
+  (Google), licence Apache 2.0 (`roboto_licence.md`). Police de l'éditeur : accents
+  acceptés.
 
 ## Data assets
 
