@@ -106,6 +106,7 @@ bool zorynth::UIWorldView::ConsumeScaledEntity(std::string &id,
 void zorynth::UIWorldView::Describe(FieldVisitor &visitor) {
   UIElement::Describe(visitor);
   visitor.Field("show_debug", m_isShowingDebug);
+  visitor.Field("simulate", m_isSimulating);
 }
 
 void zorynth::UIWorldView::OnInitialize(const GameContext &context) {
@@ -129,6 +130,9 @@ void zorynth::UIWorldView::OnUpdate(const GameContext &context) {
     }
   }
   m_world->Initialize(worldContext);
+  if (m_isSimulating) {
+    m_world->Update(worldContext);
+  }
 }
 
 void zorynth::UIWorldView::OnCleanUp(const GameContext &context) {
