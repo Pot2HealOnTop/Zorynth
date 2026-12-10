@@ -9,6 +9,7 @@
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/Graphics/Vertex.hpp>
 
 namespace zorynth {
 class UIPanel : public UIElement {
@@ -37,6 +38,10 @@ public:
   void SetTextureArea(sf::IntRect area) { m_textureArea = area; }
   sf::IntRect GetTextureArea() const { return m_textureArea; }
 
+  void SetSlice(sf::Vector2i topLeft, sf::Vector2i bottomRight);
+  sf::Vector2i GetSliceTopLeft() const { return m_sliceTopLeft; }
+  sf::Vector2i GetSliceBottomRight() const { return m_sliceBottomRight; }
+
 protected:
   void OnInitialize(const GameContext &context) override;
   void OnUpdate(const GameContext &context) override;
@@ -47,6 +52,14 @@ protected:
 private:
   const sf::Texture *FindTexture() const;
   bool HasTextureArea() const { return m_textureArea.size != sf::Vector2i{}; }
+  bool HasSlice() const {
+    return m_sliceTopLeft != sf::Vector2i{} ||
+           m_sliceBottomRight != sf::Vector2i{};
+  }
+  void DrawSliced(sf::RenderTarget &target, sf::RenderStates states,
+                  const sf::Texture &texture) const;
+
+  static constexpr int SliceVertexCount = 54;
 
   sf::Color m_backgroundColor = sf::Color::White;
   sf::Color m_outlineColor = sf::Color::Transparent;
@@ -55,7 +68,10 @@ private:
   BindableValue<AssetHandle<TextureAsset>> m_textureValue;
   sf::IntRect m_textureArea{};
   BindableValue<sf::IntRect> m_textureAreaValue;
+  sf::Vector2i m_sliceTopLeft{};
+  sf::Vector2i m_sliceBottomRight{};
   mutable sf::RectangleShape m_shape;
+  mutable sf::Vertex m_sliceVertices[SliceVertexCount]{};
 };
 } // namespace zorynth
 
