@@ -63,7 +63,8 @@ Components fournis avec, sur l'entité du spawner
   le `TargetSensorComponent` détecte une cible (le joueur s'approche) ;
 - `TargetSpawnedEntitiesComponent` (`sensor`, `spawner`) : donne la cible
   détectée aux entités spawnées (`MoveTowardTargetComponent`,
-  `KeepDistanceFromTargetComponent`, `ShootWhileStoppedComponent`).
+  `KeepDistanceFromTargetComponent`, `ShootWhileStoppedComponent`,
+  `SideAnimatorComponent`).
 
 Dans `assets/scenes/main.scene.yaml`, le spawner est un enfant du joueur : les
 vagues apparaissent autour de lui et la première part au démarrage.
@@ -141,7 +142,9 @@ des components ajoutés :
 
 Les ennemis à distance héritent de `assets/entities/dark_bat.entity.yaml`
 (sprite `dark_bat_sheet.png`, palette `dark_bat_palette.png`, maintien à
-distance et tir à l'arrêt). Chaque variante choisit sa ligne de palette
+distance et tir à l'arrêt). Avec `face_target: true` sur leur
+`SideAnimatorComponent`, elles regardent toujours le joueur au lieu de suivre
+le sens de leur déplacement. Chaque variante choisit sa ligne de palette
 (`palette_row`) et son tir :
 
 | Entité               | Ligne | Motif          | Projectile                                     |
