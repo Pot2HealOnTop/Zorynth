@@ -1,0 +1,9 @@
+groups:
+  - {entity: assets/entities/skeleton.entity.yaml, count: 18}
+  - {entity: assets/entities/fire_skeleton.entity.yaml, count: 6}
+  - {entity: assets/entities/ice_skeleton.entity.yaml, count: 6}
+  - {entity: assets/entities/pulse_skeleton.entity.yaml, count: 4}
+  - {entity: assets/entities/fire_bat.entity.yaml, count: 2}
+  - {entity: assets/entities/frost_bat.entity.yaml, count: 2}
+  - {entity: assets/entities/volcano_bat.entity.yaml, count: 2}
+strategy: {type: IntervalSpawnStrategy, interval: 0.6, count_per_spawn: 3, radius: 220}
