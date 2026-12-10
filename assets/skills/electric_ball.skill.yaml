@@ -2,7 +2,7 @@ name: "Boule d'electricite"
 description: "Lance regulierement une boule electrique qui rebondit sur les ennemis proches."
 icon: assets/textures/wizard.png
 icon_area: [64, 32, 32, 32]
-kind: passive
+kind: magic
 entity: assets/entities/electric_ball_caster.entity.yaml
 requires: []
 max_stacks: 3

@@ -48,7 +48,7 @@ constexpr DataAssetType DataAssetTypes[] = {
      "count: 8\nspeed: 100\nspread: 360\nlifetime: 0.5\ndrag: 0\nsize: 4\n"
      "color: [255, 255, 255]\nz_order: 0\n"},
     {"skill", ".skill.yaml",
-     "name: \"\"\ndescription: \"\"\nkind: passive\nrequires: []\n"},
+     "name: \"\"\ndescription: \"\"\nkind: magic\nrequires: []\n"},
     {"skill_pool", ".skill_pool.yaml", "skills: []\n"},
     {"text_scroll", ".text_scroll.yaml",
      "direction: [1, 0]\nspeed: 30\nstart_pause: 1\nend_pause: 1\n"},

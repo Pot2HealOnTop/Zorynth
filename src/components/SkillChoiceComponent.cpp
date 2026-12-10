@@ -360,13 +360,58 @@ void zorynth::SkillChoiceComponent::DrawOffer(RandomGenerator &random) {
   int eligibleCount = CollectEligiblePoolIndices(eligible);
   ClearOffer();
   for (int slot = 0; slot < MaxOfferedSkills && eligibleCount > 0; slot++) {
-    const int picked = PickWeighted(eligible, eligibleCount, random);
-    m_offered[slot] = m_pool->GetValue().Skills[eligible[picked]].Offered;
+    int candidates[SkillPool::MaxSkills]{};
+    const int candidateCount =
+        CollectOfferCandidates(eligible, eligibleCount, candidates);
+    const int poolIndex =
+        candidates[PickWeighted(candidates, candidateCount, random)];
+    m_offered[slot] = m_pool->GetValue().Skills[poolIndex].Offered;
     m_offeredCount++;
-    eligibleCount--;
-    eligible[picked] = eligible[eligibleCount];
+    RemovePoolIndex(eligible, eligibleCount, poolIndex);
   }
   PublishOffer();
+}
+
+int zorynth::SkillChoiceComponent::CollectOfferCandidates(
+    const int (&eligible)[SkillPool::MaxSkills], int eligibleCount,
+    int (&candidates)[SkillPool::MaxSkills]) const {
+  const SkillPool &pool = m_pool->GetValue();
+  int count = 0;
+  for (int index = 0; index < eligibleCount; index++) {
+    const SkillKind kind =
+        pool.Skills[eligible[index]].Offered->GetValue().Kind;
+    if (!IsKindOffered(kind)) {
+      candidates[count] = eligible[index];
+      count++;
+    }
+  }
+  if (count > 0) {
+    return count;
+  }
+  for (int index = 0; index < eligibleCount; index++) {
+    candidates[index] = eligible[index];
+  }
+  return eligibleCount;
+}
+
+bool zorynth::SkillChoiceComponent::IsKindOffered(SkillKind kind) const {
+  for (int index = 0; index < m_offeredCount; index++) {
+    if (m_offered[index]->GetValue().Kind == kind) {
+      return true;
+    }
+  }
+  return false;
+}
+
+void zorynth::SkillChoiceComponent::RemovePoolIndex(
+    int (&indices)[SkillPool::MaxSkills], int &count, int poolIndex) {
+  for (int index = 0; index < count; index++) {
+    if (indices[index] == poolIndex) {
+      count--;
+      indices[index] = indices[count];
+      return;
+    }
+  }
 }
 
 void zorynth::SkillChoiceComponent::ClearOffer() {

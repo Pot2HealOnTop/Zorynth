@@ -2,6 +2,6 @@ name: "Aura"
 description: "Blesse regulierement les ennemis autour de vous."
 icon: assets/textures/wizard.png
 icon_area: [0, 0, 32, 32]
-kind: passive
+kind: magic
 entity: assets/entities/damage_aura.entity.yaml
 requires: []
