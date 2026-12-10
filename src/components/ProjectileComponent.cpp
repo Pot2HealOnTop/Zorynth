@@ -8,6 +8,7 @@
 #include "core/GameContext.h"
 #include "core/PhysicsManager.h"
 #include "core/PhysicsQuery.h"
+#include "core/World.h"
 #include "physics/CollisionChannel.h"
 
 REGISTER_COMPONENT(ProjectileComponent);
@@ -37,7 +38,7 @@ void zorynth::ProjectileComponent::Update(const GameContext &context) {
   m_travelled += step;
   const bool isSpent = HitOverlappingTargets();
   if (isSpent || m_travelled >= m_distance) {
-    GetOwner().Get().Destroy();
+    End();
   }
 }
 
@@ -66,6 +67,7 @@ void zorynth::ProjectileComponent::Describe(FieldVisitor &visitor) {
   int pierce = m_pierce;
   visitor.Field("pierce", pierce);
   SetPierce(pierce);
+  visitor.Field("spawn_on_end", m_spawnOnEnd);
 }
 
 void zorynth::ProjectileComponent::Launch(sf::Vector2f from,
@@ -139,4 +141,24 @@ bool zorynth::ProjectileComponent::HasHit(Handle<Entity> entity) const {
     }
   }
   return false;
+}
+
+void zorynth::ProjectileComponent::End() {
+  SpawnAtEnd();
+  GetOwner().Get().Destroy();
+}
+
+void zorynth::ProjectileComponent::SpawnAtEnd() {
+  if (!m_spawnOnEnd.IsValid()) {
+    return;
+  }
+  const Handle<Entity> spawned =
+      GetOwner().Get().GetWorld().Spawn(m_spawnOnEnd);
+  const Handle<Transform> spawnedTransform =
+      spawned.Get().GetComponent<Transform>();
+  if (!spawnedTransform.IsValid()) {
+    Fatal("ProjectileComponent::SpawnAtEnd: the spawned entity has no "
+          "transform to place");
+  }
+  spawnedTransform.Get().SetPosition(m_transform.Get().GetPosition());
 }
