@@ -12,6 +12,7 @@
 
 namespace zorynth {
 class MovementComponent;
+class ProjectileComponent;
 class Transform;
 
 class ShootWhileStoppedComponent : public Component {
@@ -47,6 +48,7 @@ private:
   void EndStop();
   void FireDueShots();
   void Launch(sf::Angle aim);
+  void ApplyDamageStat(ProjectileComponent &projectile);
 
   Handle<Transform> m_transform;
   Handle<MovementComponent> m_movement;

@@ -42,6 +42,7 @@ public:
 
   void SetInterval(float interval);
   float GetInterval() const { return m_interval; }
+  Damage *GetDamage() { return m_damage.get(); }
 
 private:
   struct Contact {

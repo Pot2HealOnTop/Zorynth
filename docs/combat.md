@@ -133,15 +133,23 @@ components:
 
 | Component                | Stat         | Applique à                                   |
 | ------------------------ | ------------ | -------------------------------------------- |
-| `DamageStatComponent`    | `damage`     | dégâts (et coup final) de `slash`            |
+| `DamageStatComponent`    | `damage`     | dégâts de `slash` (et coup final), `contact` (`ContactDamageComponent`), `aura` (`DamageAuraComponent`) ; au moins un |
 | `CooldownStatComponent`  | `cooldown`   | cooldown de `attack`                         |
 | `RangeStatComponent`     | `range`      | rayon de `sensor`, et `trail` / `thrust`     |
 | `SpeedStatComponent`     | `speed`      | vitesse de `movement`                        |
 | `MaxHealthStatComponent` | `max_health` | vie maximum de `health`                      |
 
   `aura_range`, `spawn_interval` et une partie de `damage` sont lues
-  directement par `DamageAuraComponent`, `SpawnPeriodicallyComponent` et
-  `ProjectileAttackComponent`.
+  directement par `DamageAuraComponent`, `SpawnPeriodicallyComponent`,
+  `ProjectileAttackComponent` et `ShootWhileStoppedComponent` (dégâts des
+  projectiles au tir).
+
+Les ennemis ont aussi leurs stats : `enemy_base` porte une `StatsComponent`
+avec `SpeedStatComponent` et `MaxHealthStatComponent`, et les ennemis qui
+infligent des dégâts un `DamageStatComponent` (`contact`, `aura`). Le gel
+(`FrostComponent`) les ralentit donc aussi. Les dégâts d'une entité spawnée
+plus tard par un projectile (explosion de `spawn_on_end`) ne suivent pas les
+stats du tireur.
 
 Ajouter une stat : une valeur dans `Stat` et `StatNames`, puis un component
 (ou un component existant) qui appelle `StatsComponent::Apply`.
