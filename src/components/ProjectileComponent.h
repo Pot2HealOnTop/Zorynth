@@ -2,6 +2,8 @@
 #define __PROJECTILE_COMPONENT
 
 #include "abilities/Damage.h"
+#include "assets/AssetHandle.h"
+#include "assets/EntityAsset.h"
 #include "core/Component.h"
 #include "core/Handle.h"
 #include <SFML/System/Angle.hpp>
@@ -36,11 +38,17 @@ public:
   void SetPierce(int pierce);
   int GetPierce() const { return m_pierce; }
   Damage *GetDamage() { return m_damage.get(); }
+  void SetSpawnOnEnd(const AssetHandle<EntityAsset> &entity) {
+    m_spawnOnEnd = entity;
+  }
+  const AssetHandle<EntityAsset> &GetSpawnOnEnd() const { return m_spawnOnEnd; }
   sf::Vector2f GetDirection() const { return m_direction; }
 
 private:
   bool HitOverlappingTargets();
   bool HasHit(Handle<Entity> entity) const;
+  void End();
+  void SpawnAtEnd();
 
   Handle<Transform> m_transform;
   std::unique_ptr<Damage> m_damage;
@@ -49,6 +57,7 @@ private:
   float m_distance = 400.f;
   float m_radius = 12.f;
   int m_pierce = 0;
+  AssetHandle<EntityAsset> m_spawnOnEnd;
   float m_travelled = 0.f;
   sf::Vector2f m_direction{1.f, 0.f};
   Handle<Entity> m_hits[MaxHits]{};
