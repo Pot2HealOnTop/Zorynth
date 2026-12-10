@@ -1,6 +1,8 @@
 #ifndef __DATA_ASSET_EDITOR
 #define __DATA_ASSET_EDITOR
 
+#include "assets/AssetHandle.h"
+#include "assets/ParticleEffect.h"
 #include "core/Fatal.h"
 #include "core/Handle.h"
 #include "editor/EditorAssetList.h"
@@ -9,6 +11,7 @@
 #include "ui/IUIButtonListener.h"
 #include "ui/UIElement.h"
 #include "yaml/YamlDocument.h"
+#include <SFML/System/Clock.hpp>
 #include <string>
 #include <string_view>
 
@@ -19,6 +22,7 @@ class UI;
 class UIInspector;
 class UIText;
 class UITextField;
+class UIWorldView;
 
 class DataAssetEditor : public UIElement,
                         public IUIButtonListener,
@@ -54,12 +58,19 @@ private:
   void RefreshModified();
   void RequestOpen(std::string_view path);
   void Reopen();
+  void ShowParticlePreview();
+  void EmitPreviewParticles();
+  void FitInspectorBesidePreview();
 
   Handle<EditorAssetList> m_assetList;
   Handle<UITextField> m_search;
   Handle<UIText> m_title;
   Handle<UIText> m_status;
   Handle<UIInspector> m_inspector;
+  Handle<UIElement> m_previewFrame;
+  Handle<UIWorldView> m_preview;
+  AssetHandle<ParticleEffectAsset> m_previewEffect;
+  sf::Clock m_previewEmitClock;
   EditorSplitLayout m_splitLayout;
   Handle<UIButton> m_saveButton;
   Handle<UITextField> m_newPath;

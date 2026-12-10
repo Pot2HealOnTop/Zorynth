@@ -71,6 +71,21 @@ children:
     size: [-304, -88]
     font: assets/fonts/roboto_regular.ttf
     label_width: 180
+  preview_frame:
+    type: UIPanel
+    anchor_min: [1, 0]
+    anchor_max: [1, 1]
+    pivot: [1, 0]
+    position: [-8, 48]
+    size: [400, -88]
+    background_color: [20, 20, 26]
+    outline_color: [70, 70, 90]
+    outline_thickness: 1
+    clip_children: true
+    children:
+      preview:
+        type: UIWorldView
+        simulate: true
   save:
     type: assets/editor/editor_button.ui.yaml
     anchor_min: [1, 0]
