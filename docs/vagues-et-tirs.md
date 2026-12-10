@@ -37,6 +37,7 @@ une liste de vagues :
 | `transform`    | `Transform` de la même entité, centre des spawns           |
 | `waves`        | liste de `{wave: chemin.wave.yaml}`                        |
 | `auto_advance` | lance la vague suivante dès que la précédente est vidée    |
+| `auto_start`   | lance la première vague au premier `Update` (`false` par défaut) |
 
 États : `Idle` → `Start()` → `Spawning` (les entités dues apparaissent) →
 `Fighting` (tout est spawné) → vague vidée quand plus aucune entité n'est en
@@ -59,16 +60,22 @@ Components fournis avec, sur l'entité du spawner
   détectée aux entités spawnées (`MoveTowardTargetComponent`,
   `KeepDistanceFromTargetComponent`, `ShootWhileStoppedComponent`).
 
+Dans `assets/scenes/main.scene.yaml`, le spawner est un enfant du joueur : les
+vagues apparaissent autour de lui et la première part au démarrage.
+
 ```yaml
-wave_spawner:
-  entity: assets/entities/wave_spawner.entity.yaml
-  components:
-    Transform: {position: [592, -166]}
-    WaveSpawnerComponent:
-      waves:
-      - {wave: assets/waves/wizard_burst.wave.yaml}
-      - {wave: assets/waves/wizard_stream.wave.yaml}
-      auto_advance: true
+knight:
+  entity: assets/entities/knight.entity.yaml
+  children:
+    wave_spawner:
+      entity: assets/entities/wave_spawner.entity.yaml
+      components:
+        WaveSpawnerComponent:
+          waves:
+          - {wave: assets/waves/wizard_burst.wave.yaml}
+          - {wave: assets/waves/wizard_stream.wave.yaml}
+          auto_advance: true
+          auto_start: true
 ```
 
 ## Ennemis

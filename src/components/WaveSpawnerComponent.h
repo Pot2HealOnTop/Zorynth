@@ -40,6 +40,8 @@ public:
 
   void SetAutoAdvance(bool isAutoAdvance) { m_isAutoAdvance = isAutoAdvance; }
   bool IsAutoAdvance() const { return m_isAutoAdvance; }
+  void SetAutoStart(bool isAutoStart) { m_isAutoStart = isAutoStart; }
+  bool IsAutoStart() const { return m_isAutoStart; }
 
   bool Start();
   bool StartNextWave();
@@ -68,6 +70,7 @@ private:
   WaveEntry m_waves[MaxWaves]{};
   int m_waveCount = 0;
   bool m_isAutoAdvance = true;
+  bool m_isAutoStart = false;
   State m_state = State::Idle;
   int m_waveIndex = NoWave;
   int m_spawnedCount = 0;
