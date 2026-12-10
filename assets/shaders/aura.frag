@@ -6,7 +6,7 @@ uniform float cellCount;
 
 const float RingWidth = 0.3;
 const float EdgeBumpiness = 0.3;
-const float FadeStart = 0.55;
+const float FadeStart = 0.75;
 
 float Hash(vec2 point) {
     return fract(sin(dot(point, vec2(127.1, 311.7))) * 43758.5453);
