@@ -47,6 +47,8 @@ public:
   bool ConsumeMovedEntity(std::string &id, sf::Vector2f &localPosition);
   bool ConsumeRotatedEntity(std::string &id, sf::Angle &localRotation);
   bool ConsumeScaledEntity(std::string &id, sf::Vector2f &localScale);
+  void SetSimulating(bool isSimulating) { m_isSimulating = isSimulating; }
+  bool IsSimulating() const { return m_isSimulating; }
   void Describe(FieldVisitor &visitor) override;
 
 protected:
@@ -110,6 +112,7 @@ private:
   bool m_isDragging = false;
   bool m_hasShownContentChanged = false;
   bool m_isShowingDebug = false;
+  bool m_isSimulating = false;
   Camera m_camera;
   sf::Vector2f m_pressPoint;
   sf::Vector2f m_pressCameraPosition;
