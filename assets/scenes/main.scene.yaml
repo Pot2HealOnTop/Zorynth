@@ -34,6 +34,9 @@ entities:
             - {wave: assets/waves/wave_10.wave.yaml}
             auto_advance: true
             auto_start: true
+          LoadSceneOnWavesClearedComponent:
+            spawner: self
+            scene: assets/scenes/victory.scene.yaml
   skeleton:
     entity: assets/entities/skeleton.entity.yaml
     components:

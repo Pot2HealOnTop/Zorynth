@@ -98,6 +98,13 @@ La vague `k` compte `5 × k` ennemis, donc environ un niveau par vague.
 | 7     | 35      | chauves-souris volcaniques                 |
 | 8-10  | 40-50   | tous les ennemis, de plus en plus vite     |
 
+### Victoire
+
+`LoadSceneOnWavesClearedComponent` (champs `spawner`, `scene`) écoute
+`OnAllWavesCleared` et charge une scène. Dans `main.scene.yaml`, il est sur le
+`wave_spawner` du joueur et charge `assets/scenes/victory.scene.yaml` (écran
+`assets/screens/victory.ui.yaml`, bouton « Rejouer ») après la vague 10.
+
 En plus du nombre, les ennemis se renforcent avec le niveau du joueur (voir
 `ScaleWithPlayerLevelComponent` dans `combat.md`).
 
