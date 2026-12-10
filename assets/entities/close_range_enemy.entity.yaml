@@ -4,4 +4,5 @@ components:
     collider: self
     target_channel: player
     damage: {type: DirectDamage, amount: 10}
+  DamageStatComponent: {contact: self}
   MoveTowardTargetComponent: {movement: self, acceptance_radius: 40}

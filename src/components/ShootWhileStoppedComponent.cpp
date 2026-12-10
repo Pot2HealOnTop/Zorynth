@@ -1,6 +1,7 @@
 #include "components/ShootWhileStoppedComponent.h"
 #include "components/MovementComponent.h"
 #include "components/ProjectileComponent.h"
+#include "components/StatsComponent.h"
 #include "components/Transform.h"
 #include "core/ComponentType.h"
 #include "core/Entity.h"
@@ -116,6 +117,7 @@ void zorynth::ShootWhileStoppedComponent::Launch(sf::Angle aim) {
     Fatal("ShootWhileStoppedComponent::Launch: the projectile entity needs a "
           "projectile component");
   }
+  ApplyDamageStat(projectile.Get());
   projectile.Get().Launch(m_transform.Get().GetPosition(), aim);
 }
 
@@ -192,4 +194,14 @@ void zorynth::ShootWhileStoppedComponent::Describe(FieldVisitor &visitor) {
   Handle<const Transform> target = m_target;
   visitor.Field("target", target);
   SetTarget(target);
+}
+
+void zorynth::ShootWhileStoppedComponent::ApplyDamageStat(
+    ProjectileComponent &projectile) {
+  const Handle<StatsComponent> stats =
+      StatsComponent::FindAbove(GetOwner().Get());
+  Damage *damage = projectile.GetDamage();
+  if (stats.IsValid() && damage != nullptr) {
+    damage->SetAmount(stats.Get().Apply(Stat::Damage, damage->GetAmount()));
+  }
 }
