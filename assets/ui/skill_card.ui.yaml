@@ -34,7 +34,7 @@ children:
         type: UIText
         size: [0, 32]
         string: {source: card.name}
-        font: assets/fonts/roboto_bold.ttf
+        font: assets/fonts/alagard.ttf
         character_size: 26
         color: [240, 210, 140]
         alignment: [0.5, 0.5]
@@ -43,7 +43,7 @@ children:
         type: UIText
         size: [0, 24]
         string: {source: card.description}
-        font: assets/fonts/roboto_regular.ttf
+        font: assets/fonts/alagard.ttf
         character_size: 16
         alignment: [0.5, 0]
         fit_content: true
