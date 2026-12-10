@@ -1,6 +1,7 @@
 #include "components/SideAnimatorComponent.h"
 #include "components/AnimationComponent.h"
 #include "components/MovementComponent.h"
+#include "components/Transform.h"
 #include "core/ComponentType.h"
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
@@ -29,6 +30,7 @@ void zorynth::SideAnimatorComponent::Describe(FieldVisitor &visitor) {
   visitor.Field("idle_left", m_idleAnimations[Left]);
   visitor.Field("walk_right", m_walkAnimations[Right]);
   visitor.Field("walk_left", m_walkAnimations[Left]);
+  visitor.Field("face_target", m_isFacingTarget);
 }
 
 void zorynth::SideAnimatorComponent::SetIdleAnimation(
@@ -51,9 +53,7 @@ void zorynth::SideAnimatorComponent::Update(const GameContext &) {
   }
   const sf::Vector2f velocity = m_movement.Get().GetVelocity();
   const bool isWalking = velocity != sf::Vector2f{};
-  if (velocity.x != 0.f) {
-    m_side = velocity.x > 0.f ? Right : Left;
-  }
+  UpdateSide(velocity);
   const AssetHandle<AnimationAsset> &animation =
       isWalking ? m_walkAnimations[m_side] : m_idleAnimations[m_side];
   if (animation.IsValid()) {
@@ -79,4 +79,26 @@ void zorynth::SideAnimatorComponent::SetAnimation(
           "entity");
   }
   m_animation = animation;
+}
+
+void zorynth::SideAnimatorComponent::UpdateSide(sf::Vector2f velocity) {
+  if (m_isFacingTarget && FaceTarget()) {
+    return;
+  }
+  if (velocity.x != 0.f) {
+    m_side = velocity.x > 0.f ? Right : Left;
+  }
+}
+
+bool zorynth::SideAnimatorComponent::FaceTarget() {
+  const Handle<Transform> transform = m_movement.Get().GetTransform();
+  if (!m_target.IsValid() || !transform.IsValid()) {
+    return false;
+  }
+  const float horizontalOffset =
+      m_target.Get().GetPosition().x - transform.Get().GetPosition().x;
+  if (horizontalOffset != 0.f) {
+    m_side = horizontalOffset > 0.f ? Right : Left;
+  }
+  return true;
 }

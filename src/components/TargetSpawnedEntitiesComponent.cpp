@@ -2,6 +2,7 @@
 #include "components/KeepDistanceFromTargetComponent.h"
 #include "components/MoveTowardTargetComponent.h"
 #include "components/ShootWhileStoppedComponent.h"
+#include "components/SideAnimatorComponent.h"
 #include "components/TargetSensorComponent.h"
 #include "components/Transform.h"
 #include "components/WaveSpawnerComponent.h"
@@ -64,6 +65,11 @@ void zorynth::TargetSpawnedEntitiesComponent::OnEntitySpawned(
       entity.Get().GetComponent<ShootWhileStoppedComponent>();
   if (shooter.IsValid() && m_target.IsValid()) {
     shooter.Get().SetTarget(m_target);
+  }
+  const Handle<SideAnimatorComponent> animator =
+      entity.Get().GetComponent<SideAnimatorComponent>();
+  if (animator.IsValid() && m_target.IsValid()) {
+    animator.Get().SetTarget(m_target);
   }
 }
 
