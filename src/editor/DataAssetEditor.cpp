@@ -1,7 +1,9 @@
 #include "editor/DataAssetEditor.h"
 #include "assets/AssetKey.h"
+#include "assets/EntityAsset.h"
 #include "core/GameContext.h"
 #include "core/InputManager.h"
+#include "core/World.h"
 #include "editor/EditorFiles.h"
 #include "ui/UIButton.h"
 #include "ui/UIElementType.h"
@@ -9,6 +11,7 @@
 #include "ui/UISplitter.h"
 #include "ui/UIText.h"
 #include "ui/UITextField.h"
+#include "ui/UIWorldView.h"
 #include <cstdio>
 #include <filesystem>
 #include <system_error>
@@ -20,6 +23,10 @@ constexpr std::string_view NoAssetTitle = "Aucun data asset ouvert";
 constexpr std::string_view AssetFolder = "assets";
 constexpr std::string_view YamlExtension = ".yaml";
 constexpr std::string_view BackupExtension = ".backup";
+constexpr std::string_view ParticleExtension = ".particle.yaml";
+constexpr sf::Time PreviewEmitInterval = sf::seconds(0.5f);
+constexpr sf::Vector2f PreviewEmitDirection{0.f, -1.f};
+constexpr float PreviewGap = 8.f;
 constexpr std::string_view ExcludedFolders[] = {
     "assets/shaders/", "assets/entities/", "assets/scenes/",
     "assets/ui/",      "assets/screens/",  "assets/editor/"};
@@ -88,6 +95,8 @@ bool IsDataAssetPath(std::string_view path) {
 
 bool zorynth::DataAssetEditor::Open(std::string_view path) {
   m_inspector.Get().Clear();
+  m_previewEffect.Reset();
+  m_previewFrame.Get().SetVisible(false);
   if (!m_document.TryLoad(path)) {
     m_openedPath.clear();
     m_title.Get().SetString(NoAssetTitle);
@@ -111,6 +120,7 @@ bool zorynth::DataAssetEditor::Open(std::string_view path) {
   m_title.Get().SetString(m_openedPath);
   ShowStatus("");
   m_inspector.Get().InspectKeys(m_document, root);
+  ShowParticlePreview();
   return true;
 }
 
@@ -179,6 +189,41 @@ bool zorynth::DataAssetEditor::CreateAsset(std::string_view path,
   return true;
 }
 
+void zorynth::DataAssetEditor::ShowParticlePreview() {
+  if (!m_openedPath.ends_with(ParticleExtension)) {
+    return;
+  }
+  AssetKey<ParticleEffectAsset> key =
+      m_assets->FindByPath<ParticleEffectAsset>(m_openedPath).GetKey();
+  if (key.IsNull()) {
+    key = m_assets->RegisterFile<ParticleEffectAsset>(m_openedPath).GetKey();
+  }
+  m_previewEffect = m_assets->Reload(key);
+  m_preview.Get().ShowEntity({});
+  m_previewFrame.Get().SetVisible(true);
+  m_previewEmitClock.restart();
+}
+
+void zorynth::DataAssetEditor::EmitPreviewParticles() {
+  if (!m_previewEffect.IsValid() ||
+      !m_previewFrame.Get().IsVisibleInHierarchy() ||
+      m_previewEmitClock.getElapsedTime() < PreviewEmitInterval) {
+    return;
+  }
+  m_previewEmitClock.restart();
+  m_preview.Get().GetWorld().GetParticles().Emit(m_previewEffect, {},
+                                                 PreviewEmitDirection);
+}
+
+void zorynth::DataAssetEditor::FitInspectorBesidePreview() {
+  if (!m_previewFrame.Get().IsVisible()) {
+    return;
+  }
+  const float previewWidth = m_previewFrame.Get().GetSize().x + PreviewGap;
+  m_inspector.Get().SetSize(m_inspector.Get().GetSize() -
+                            sf::Vector2f(previewWidth, 0.f));
+}
+
 void zorynth::DataAssetEditor::Reopen() {
   const std::string path = m_openedPath;
   Open(path);
@@ -224,6 +269,9 @@ void zorynth::DataAssetEditor::OnInitialize(const GameContext &context) {
   m_title = FindPart<UIText>("title");
   m_status = FindPart<UIText>("status");
   m_inspector = FindPart<UIInspector>("inspector");
+  m_previewFrame = FindPart<UIElement>("preview_frame");
+  m_previewFrame.Get().SetVisible(false);
+  m_preview = FindPart<UIWorldView>("preview");
   m_saveButton = FindPart<UIButton>("save");
   m_saveButton.Get().Subscribe(HandleOf<ZObject>(*this));
   m_newPath = FindPart<UITextField>("new_path");
@@ -310,6 +358,8 @@ void zorynth::DataAssetEditor::OnUpdate(const GameContext &context) {
   }
   m_splitLayout.Apply(GetRect().size.x,
                       EditorSplitLayout::DefaultMinCenterWidth);
+  FitInspectorBesidePreview();
+  EmitPreviewParticles();
   m_assetList.Get().Filter(m_search.Get().GetTypedString());
   RefreshModified();
   RecordHistory(actions);
