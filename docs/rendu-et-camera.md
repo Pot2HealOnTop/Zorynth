@@ -62,6 +62,26 @@ depuis le haut sur la première colonne, jusqu'au premier pixel transparent.
 `SetPaletteRow(row)` change de ligne à l'exécution (`DebugPaletteSwapComponent`
 le fait avec la touche `F2`, en debug).
 
+## Aura (`AuraVisualComponent`)
+
+`AuraVisualComponent` (`src/components/AuraVisualComponent.h`) dessine une
+aura avec un shader (`assets/shaders/aura.frag`) sur un carré de côté
+`2 × radius` : une onde part du centre vers le bord, et du bruit rend le bord
+bosselé et l'intérieur irrégulier. Le bord s'estompe.
+
+| Champ         | Rôle                                                     |
+| ------------- | -------------------------------------------------------- |
+| `shader`      | `assets/shaders/aura.frag` (obligatoire)                 |
+| `radius`      | rayon en pixels (> 0)                                    |
+| `color`       | couleur, alpha compris                                   |
+| `pulse_speed` | ondes par seconde (1 par défaut, 0 : pas d'onde)         |
+| `noise`       | 0 (cercle net) à 1 (très irrégulier), 0,5 par défaut     |
+| `pixel_size`  | taille des pixels de l'effet (3 par défaut, comme `texel_size`) |
+
+Uniforms reçus par le shader : `time`, `color`, `pulseSpeed`, `noiseAmount`,
+`cellCount` (`radius / pixel_size`). Les coordonnées de texture du carré vont
+de `(-1, -1)` à `(1, 1)`, le centre est en `(0, 0)`.
+
 ## Caméra
 
 - `Camera` (`src/core/Camera.h`) : une `CameraPose` (position, rotation,
