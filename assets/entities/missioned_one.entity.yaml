@@ -1,0 +1,19 @@
+parent: assets/entities/close_range_enemy.entity.yaml
+components:
+  SpriteComponent:
+    texture: assets/textures/missioned_one_sheet.png
+    area: [0, 0, 48, 64]
+  SideAnimatorComponent:
+    idle_right: assets/animations/missioned_one_walk_right.animation.yaml
+    idle_left: assets/animations/missioned_one_walk_left.animation.yaml
+    walk_right: assets/animations/missioned_one_walk_right.animation.yaml
+    walk_left: assets/animations/missioned_one_walk_left.animation.yaml
+  CircleColliderComponent: {radius: 40, weight: 4}
+  MovementComponent: {max_speed: 90}
+  HealthComponent: {max_health: 400, health: 400}
+  ContactDamageComponent:
+    damage: {type: DirectDamage, amount: 18, knockback: 250}
+  MoveTowardTargetComponent: {acceptance_radius: 90}
+  SpawnLinkedEntityComponent:
+    entity: assets/entities/missioned_one_blades.entity.yaml
+    parent: self
