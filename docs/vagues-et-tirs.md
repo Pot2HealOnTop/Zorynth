@@ -1,0 +1,133 @@
+# Vagues d'ennemis et tirs
+
+## Vague (`*.wave.yaml`)
+
+`EntityWave` (`src/assets/EntityWave.h`) est un data asset
+(`EntityWaveAsset`) : des groupes d'entités et une stratégie de spawn.
+
+```yaml
+groups:
+  - {entity: assets/entities/skeleton.entity.yaml, count: 8}
+  - {entity: assets/entities/ice_skeleton.entity.yaml, count: 3}
+strategy: {type: IntervalSpawnStrategy, interval: 0.6, count_per_spawn: 2, radius: 160}
+```
+
+- `groups` : au plus `EntityWave::MaxGroups` (8) ; `count` (1 par défaut,
+  jamais négatif) entités de `entity`. Les groupes sont spawnés dans l'ordre.
+- `strategy` : type polymorphe `SpawnStrategy` (`src/spawning/`), obligatoire.
+  Elle décide combien d'entités sont dues à un instant donné, et où, autour
+  du `Transform` du spawner.
+
+| Stratégie               | Champs                                  | Spawn |
+| ----------------------- | --------------------------------------- | ----- |
+| `BurstSpawnStrategy`    | `radius`                                | tout d'un coup, en cercle régulier de rayon `radius` |
+| `IntervalSpawnStrategy` | `interval`, `count_per_spawn`, `radius` | `count_per_spawn` entités toutes les `interval`, réparties sur le cercle par angle d'or |
+
+Ajouter une stratégie : une classe dérivée de `SpawnStrategy`
+(`CountDueSpawns`, `ComputeSpawnOffset`), enregistrée par
+`REGISTER_POLYMORPHIC(SpawnStrategy, NomDuType)`.
+
+## WaveSpawnerComponent
+
+`WaveSpawnerComponent` (`src/components/WaveSpawnerComponent.h`) enchaîne
+une liste de vagues :
+
+| Champ          | Rôle                                                       |
+| -------------- | ---------------------------------------------------------- |
+| `transform`    | `Transform` de la même entité, centre des spawns           |
+| `waves`        | liste de `{wave: chemin.wave.yaml}`                        |
+| `auto_advance` | lance la vague suivante dès que la précédente est vidée    |
+
+États : `Idle` → `Start()` → `Spawning` (les entités dues apparaissent) →
+`Fighting` (tout est spawné) → vague vidée quand plus aucune entité n'est en
+vie → `WaitingNextWave` (`StartNextWave()`, ou tout de suite avec
+`auto_advance`) → … → `Finished` après la dernière.
+
+- Les entités sont prises dans un `EntityPool` (`src/core/EntityPool.h`, au
+  plus 128) : leur `Destroy` ne les détruit pas mais les rend au pool
+  (`World::ReturnToPool`), qui les réutilise. C'est ce retour qui fait
+  baisser le nombre d'ennemis en vie.
+- Listeners (`IWaveListener`, `Subscribe` / `Unsubscribe`) : `OnWaveStarted`,
+  `OnEntitySpawned`, `OnWaveCleared`, `OnAllWavesCleared`.
+
+Components fournis avec, sur l'entité du spawner
+(`assets/entities/wave_spawner.entity.yaml`) :
+
+- `StartWavesOnSensedComponent` (`sensor`, `spawner`) : lance le spawner quand
+  le `TargetSensorComponent` détecte une cible (le joueur s'approche) ;
+- `TargetSpawnedEntitiesComponent` (`sensor`, `spawner`) : donne la cible
+  détectée aux entités spawnées (`MoveTowardTargetComponent`,
+  `KeepDistanceFromTargetComponent`, `ShootWhileStoppedComponent`).
+
+```yaml
+wave_spawner:
+  entity: assets/entities/wave_spawner.entity.yaml
+  components:
+    Transform: {position: [592, -166]}
+    WaveSpawnerComponent:
+      waves:
+      - {wave: assets/waves/wizard_burst.wave.yaml}
+      - {wave: assets/waves/wizard_stream.wave.yaml}
+      auto_advance: true
+```
+
+## Ennemis
+
+Les ennemis héritent de `assets/entities/enemy_base.entity.yaml` (voir
+[Héritage `parent:`](assets.md#héritage-parent)) : sprite, collider,
+`MovementComponent`, santé, `DestroyOnDeathComponent`… Le comportement vient
+des components ajoutés :
+
+| Component                         | Comportement                                     |
+| --------------------------------- | ------------------------------------------------ |
+| `MoveTowardTargetComponent`       | fonce sur la cible                               |
+| `KeepDistanceFromTargetComponent` | reste entre `min_distance` et `max_distance` de la cible |
+| `ShootWhileStoppedComponent`      | s'arrête et tire (voir plus bas)                 |
+| `ContactDamageComponent`          | dégâts au contact (voir [combat.md](combat.md))  |
+| `DamageAuraComponent`             | aura de dégâts, pulsée avec `active_duration` / `inactive_duration` |
+
+## Tirs
+
+`ShootWhileStoppedComponent` (`src/components/ShootWhileStoppedComponent.h`) :
+quand le cooldown est écoulé et la cible à moins de `range`, l'entité
+s'arrête pendant `stop_duration` et tire selon `pattern`.
+
+| Champ           | Rôle                                                   |
+| --------------- | ------------------------------------------------------ |
+| `transform`, `movement` | components de la même entité                   |
+| `pattern`       | motif de tir (type polymorphe `ShotPattern`)           |
+| `projectile`    | entity asset tiré, avec un `Transform` (souvent un `ProjectileComponent`) |
+| `range`         | distance de tir (> 0)                                  |
+| `cooldown`      | temps entre deux arrêts                                |
+| `stop_duration` | durée de l'arrêt, au moins la durée du motif           |
+| `target`        | cible, en général donnée par le spawner                |
+
+```yaml
+ShootWhileStoppedComponent:
+  transform: self
+  movement: self
+  pattern: {type: LineShotPattern, count: 3, interval: 0.2}
+  projectile: assets/entities/enemy_bolt.entity.yaml
+  range: 420
+  cooldown: 2.5
+  stop_duration: 1
+```
+
+Motifs (`src/shooting/`) : chaque tir a un instant et un angle par rapport à
+la direction de la cible.
+
+| Motif             | Champs              | Tirs |
+| ----------------- | ------------------- | ---- |
+| `LineShotPattern` | `count`, `interval` | `count` tirs vers la cible, espacés de `interval` |
+| `ArcShotPattern`  | `count`, `arc`      | `count` tirs simultanés répartis sur `arc` degrés, centrés sur la cible |
+
+Ajouter un motif : une classe dérivée de `ShotPattern` (`GetShotCount`,
+`ComputeShotTime`, `ComputeShotAngle`), enregistrée par
+`REGISTER_POLYMORPHIC(ShotPattern, NomDuType)`.
+
+## Autres spawns
+
+`SpawnPeriodicallyComponent` (`transform`, `entity`, `interval`) spawn
+`entity` à la position du `Transform` toutes les `interval` (modifié par la
+stat `spawn_interval`, voir [combat.md](combat.md#stats)) : bombes du joueur
+par exemple.
