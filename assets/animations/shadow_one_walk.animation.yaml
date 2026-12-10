@@ -1,0 +1,5 @@
+texture: assets/textures/shadow_one_sheet.png
+frame_size: [16, 32]
+frame_count: 4
+frame_duration: 0.18
+mode: loop
