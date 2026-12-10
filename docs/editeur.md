@@ -73,8 +73,9 @@ Les textes de l'éditeur utilisent Roboto (`roboto_regular.ttf`, titre en
 Les boutons héritent de `assets/ui/text_button.ui.yaml` via
 `assets/editor/editor_button.ui.yaml`, qui ne change que la police du label.
 
-Au plus `MaxListedAssets` (32) assets sont listés ; au-delà, le statut le
-signale. Cliquer un bouton ouvre l'asset (`Open(path)`) : son fichier est
+Les listes d'assets (`EditorAssetList`, une `UIVirtualList`, voir
+[ui.md](ui.md#liste-virtualisée)) acceptent au plus
+`EditorAssetList::MaxAssets` (512) assets ; au-delà, le statut le signale. Cliquer un bouton ouvre l'asset (`Open(path)`) : son fichier est
 chargé dans le `YamlDocument` de l'éditeur (`GetDocument()`, avec
 `YamlDocument::TryLoad`), et son chemin s'affiche. Si le fichier ne peut pas
 être lu, plus aucun asset n'est ouvert et l'erreur s'affiche dans le
