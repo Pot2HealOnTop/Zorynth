@@ -48,6 +48,9 @@ void zorynth::WaveSpawnerComponent::Initialize(const GameContext &) {
 }
 
 void zorynth::WaveSpawnerComponent::Update(const GameContext &context) {
+  if (m_isAutoStart && m_state == State::Idle) {
+    Start();
+  }
   if (m_state == State::Spawning) {
     m_waveElapsed += context.ElapsedTime;
     SpawnDueEntities();
@@ -68,6 +71,7 @@ void zorynth::WaveSpawnerComponent::Describe(FieldVisitor &visitor) {
   SetTransform(transform);
   visitor.Field("waves", m_waves, m_waveCount);
   visitor.Field("auto_advance", m_isAutoAdvance);
+  visitor.Field("auto_start", m_isAutoStart);
 }
 
 void zorynth::WaveSpawnerComponent::OnEntityReturned(Handle<Entity> entity) {
