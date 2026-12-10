@@ -1,0 +1,7 @@
+count: 2
+speed: 8
+spread: 360
+lifetime: 0.1
+size: 16
+color: [255, 255, 210]
+z_order: 4

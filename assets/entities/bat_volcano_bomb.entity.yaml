@@ -3,7 +3,8 @@ components:
   ParticleEmitterComponent:
     transform: self
     effect: assets/particles/fire.particle.yaml
-    interval: 0.12
+    core: assets/particles/volcano_core.particle.yaml
+    interval: 0.05
   ProjectileComponent:
     transform: self
     damage: {type: DirectDamage, amount: 4, knockback: 0}

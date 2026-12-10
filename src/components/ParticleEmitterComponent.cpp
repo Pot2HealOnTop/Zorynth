@@ -39,6 +39,7 @@ void zorynth::ParticleEmitterComponent::Describe(FieldVisitor &visitor) {
   visitor.Field("transform", transform);
   SetTransform(transform);
   visitor.Field("effect", m_effect);
+  visitor.Field("core", m_core);
   sf::Time interval = m_interval;
   visitor.Field("interval", interval);
   SetInterval(interval);
@@ -62,6 +63,10 @@ void zorynth::ParticleEmitterComponent::SetInterval(sf::Time interval) {
 }
 
 void zorynth::ParticleEmitterComponent::Emit() {
-  GetOwner().Get().GetWorld().GetParticles().Emit(
-      m_effect, m_transform.Get().GetPosition(), m_direction);
+  ParticleManager &particles = GetOwner().Get().GetWorld().GetParticles();
+  const sf::Vector2f position = m_transform.Get().GetPosition();
+  particles.Emit(m_effect, position, m_direction);
+  if (m_core.IsValid()) {
+    particles.Emit(m_core, position, m_direction);
+  }
 }

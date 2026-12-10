@@ -3,7 +3,8 @@ components:
   ParticleEmitterComponent:
     transform: self
     effect: assets/particles/magic.particle.yaml
-    interval: 0.06
+    core: assets/particles/magic_core.particle.yaml
+    interval: 0.03
   ProjectileComponent:
     transform: self
     damage: {type: DirectDamage, amount: 18, knockback: 250}

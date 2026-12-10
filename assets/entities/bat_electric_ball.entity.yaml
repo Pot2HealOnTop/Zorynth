@@ -10,7 +10,8 @@ components:
   ParticleEmitterComponent:
     transform: self
     effect: assets/particles/lightning.particle.yaml
-    interval: 0.08
+    core: assets/particles/lightning_core.particle.yaml
+    interval: 0.05
   DamageAuraComponent:
     transform: self
     visual: self
