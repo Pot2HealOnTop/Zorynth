@@ -79,7 +79,8 @@ bosselé et l'intérieur irrégulier. Le bord s'estompe.
 | `pixel_size`  | taille des pixels de l'effet (3 par défaut, comme `texel_size`) |
 
 Uniforms reçus par le shader : `time`, `color`, `pulseSpeed`, `noiseAmount`,
-`cellCount` (`radius / pixel_size`). Les coordonnées de texture du carré vont
+`cellCount` (`radius / pixel_size`). `DamageAuraComponent` (champ `visual`)
+impose le rayon et cache l'aura quand elle est inactive. Les coordonnées de texture du carré vont
 de `(-1, -1)` à `(1, 1)`, le centre est en `(0, 0)`.
 
 ## Caméra

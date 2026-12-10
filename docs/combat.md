@@ -75,7 +75,7 @@ Ajouter un type de dégâts : une classe dérivée de `Damage` (ou de
 | Component                    | Dégâts infligés                                          |
 | ---------------------------- | -------------------------------------------------------- |
 | `ContactDamageComponent`     | au contact du collider (`target_channel`), toutes les `interval` |
-| `DamageAuraComponent`        | aux cibles dans `radius`, toutes les `interval` ; alterne actif / inactif si `active_duration` et `inactive_duration` sont donnés |
+| `DamageAuraComponent`        | aux cibles dans `radius`, toutes les `interval` ; alterne actif / inactif si `active_duration` et `inactive_duration` sont donnés ; `visual` (`AuraVisualComponent`) suit son rayon et n'est visible que si l'aura est active |
 | `ProjectileComponent`        | à l'impact (`target_channels`, `pierce` cibles traversées) ; `spawn_on_end` spawn une entité là où il finit (impact ou fin de `distance`) |
 | `ExplodeAfterDelayComponent` | dans `radius` après `delay` (bombes)                     |
 | attaques (`AttackComponent`) | voir plus bas                                            |
