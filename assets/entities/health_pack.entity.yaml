@@ -1,0 +1,26 @@
+components:
+  Transform: {}
+  CircleShapeComponent:
+    transform: self
+    z_order: 2
+    radius: 8
+    color: [255, 70, 90]
+  CircleColliderComponent:
+    transform: self
+    radius: 12
+    mobility: movable
+    trigger: true
+    channel: pickup
+    blocks: []
+    overlaps: [player]
+    generate_overlap_events: true
+  HealthPackPickupComponent: {collider: self, heal_fraction: 0.25}
+  TargetSensorComponent:
+    transform: self
+    radius: 120
+    target_channels: [player]
+  AttractToSensedTargetComponent:
+    transform: self
+    sensor: self
+    acceleration: 900
+    max_speed: 600
