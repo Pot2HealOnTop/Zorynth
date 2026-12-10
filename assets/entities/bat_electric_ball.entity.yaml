@@ -1,0 +1,29 @@
+components:
+  Transform: {}
+  CircleShapeComponent:
+    transform: self
+    z_order: -1
+    color: [200, 230, 255, 50]
+  ParticleEmitterComponent:
+    transform: self
+    effect: assets/particles/lightning.particle.yaml
+    interval: 0.08
+  DamageAuraComponent:
+    transform: self
+    shape: self
+    damage: {type: DirectDamage, amount: 4, knockback: 0}
+    target_channels: [player]
+    radius: 70
+    interval: 0.3
+  ProjectileComponent:
+    transform: self
+    damage: {type: DirectDamage, amount: 4, knockback: 80}
+    target_channels: [player]
+    speed: 170
+    distance: 640
+    radius: 10
+    pierce: 3
+  SlowProjectileInAuraComponent:
+    projectile: self
+    aura: self
+    speed_multiplier: 0.25
