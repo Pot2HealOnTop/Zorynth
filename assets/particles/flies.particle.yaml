@@ -1,0 +1,10 @@
+count: 2
+speed: 30
+spread: 360
+lifetime: 1.2
+drag: 3
+size: 2
+color: [10, 10, 10, 220]
+jitter: 5
+jitter_frequency: 9
+z_order: 3

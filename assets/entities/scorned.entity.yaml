@@ -1,0 +1,40 @@
+parent: assets/entities/close_range_enemy.entity.yaml
+components:
+  SpriteComponent:
+    texture: assets/textures/scorned_sheet.png
+    area: [0, 0, 32, 32]
+  SideAnimatorComponent:
+    idle_right: assets/animations/scorned_walk_right.animation.yaml
+    idle_left: assets/animations/scorned_walk_left.animation.yaml
+    walk_right: assets/animations/scorned_walk_right.animation.yaml
+    walk_left: assets/animations/scorned_walk_left.animation.yaml
+  MovementComponent: {max_speed: 130}
+  MoveTowardTargetComponent: {acceptance_radius: 0}
+  AuraVisualComponent:
+    transform: self
+    z_order: -1
+    shader: assets/shaders/aura.frag
+    color: [70, 200, 60, 120]
+    pulse_speed: 0.9
+    noise: 0.6
+  DamageAuraComponent:
+    transform: self
+    visual: self
+    damage:
+      type: BurnDamage
+      amount: 6
+      knockback: 0
+      particles: assets/particles/poison.particle.yaml
+    target_channels: [player]
+    radius: 110
+    interval: 0.6
+    active_duration: 3
+    inactive_duration: 1.5
+  DamageStatComponent: {aura: self}
+  ParticleEmitterComponent:
+    transform: self
+    effect: assets/particles/blood_drip.particle.yaml
+    interval: 0.5
+  SpawnLinkedEntityComponent:
+    entity: assets/entities/scorned_flies.entity.yaml
+    parent: self
