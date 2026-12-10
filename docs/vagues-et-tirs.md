@@ -92,10 +92,10 @@ La vague `k` compte `5 × k` ennemis, donc environ un niveau par vague.
 | 1     | 5       | squelettes, en une fois                    |
 | 2     | 10      | squelettes de feu, apparition progressive  |
 | 3     | 15      | squelettes de glace, chauves-souris de feu |
-| 4     | 20      | squelettes à aura, chauves-souris de givre |
-| 5     | 25      | chauves-souris électriques                 |
+| 4     | 20      | shadow one, chauves-souris de givre        |
+| 5     | 25      | scorned, chauves-souris électriques        |
 | 6     | 30      | apparition plus rapide (3 par 3)           |
-| 7     | 35      | chauves-souris volcaniques                 |
+| 7     | 35      | missioned one, chauves-souris volcaniques  |
 | 8-10  | 40-50   | tous les ennemis, de plus en plus vite     |
 
 ### Victoire
