@@ -37,6 +37,9 @@ entities:
           LoadSceneOnWavesClearedComponent:
             spawner: self
             scene: assets/scenes/victory.scene.yaml
+          OfferSkillOnWaveClearedComponent:
+            spawner: self
+            choice: knight
   skeleton:
     entity: assets/entities/skeleton.entity.yaml
     components:
