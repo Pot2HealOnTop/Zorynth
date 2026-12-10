@@ -3,7 +3,8 @@ components:
   ParticleEmitterComponent:
     transform: self
     effect: assets/particles/fire.particle.yaml
-    interval: 0.06
+    core: assets/particles/fire_core.particle.yaml
+    interval: 0.04
   ProjectileComponent:
     transform: self
     damage:

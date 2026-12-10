@@ -3,7 +3,8 @@ components:
   ParticleEmitterComponent:
     transform: self
     effect: assets/particles/frost.particle.yaml
-    interval: 0.06
+    core: assets/particles/frost_core.particle.yaml
+    interval: 0.03
   ProjectileComponent:
     transform: self
     damage:
