@@ -158,15 +158,37 @@ list:
 - `color` : couleur du texte (blanc par défaut) ;
 - `alignment` : place du texte dans le rectangle, de `(0, 0)` (haut gauche) à
   `(1, 1)` (bas droite) ; `(0.5, 0.5)` le centre. La position est arrondie au
-  pixel pour garder les polices bitmap nettes.
+  pixel pour garder les polices bitmap nettes ;
+- `wrap` : passe à la ligne entre les mots pour tenir dans la largeur du
+  rectangle (`false` par défaut) ; avec `fit_content`, la hauteur suit le
+  nombre de lignes ;
+- `scroll` : un `*.text_scroll.yaml` qui fait défiler un texte plus grand que
+  son rectangle (voir plus bas).
 
-La taille du rectangle ne s'adapte pas au texte : un texte plus grand que son
-rectangle déborde.
+Le texte est coupé au bord de son rectangle.
 
 Un texte du jeu (police Alagard) ne doit contenir ni accent ni caractère peu
 commun : la police n'a que l'ASCII imprimable (voir
 [skills.md](skills.md#texte-affiché-au-joueur--ascii-uniquement)). Les
 textes de l'éditeur (Roboto) peuvent en contenir.
+
+#### Défilement (`*.text_scroll.yaml`)
+
+`TextScroll` (`src/assets/TextScroll.h`) est un data asset : le texte reste
+immobile `start_pause`, défile à `speed` pixels par seconde dans `direction`
+jusqu'à montrer sa fin, reste immobile `end_pause`, puis recommence. Un texte
+qui tient dans son rectangle ne bouge pas.
+
+```yaml
+# assets/ui/horizontal.text_scroll.yaml
+direction: [1, 0]
+speed: 30
+start_pause: 1
+end_pause: 1
+```
+
+Exemples : `assets/ui/horizontal.text_scroll.yaml` (nom sur les cartes de
+skill), `assets/ui/vertical.text_scroll.yaml`.
 
 ### Bouton
 
