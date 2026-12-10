@@ -1,0 +1,8 @@
+parent: assets/entities/dark_bat.entity.yaml
+components:
+  SpriteComponent: {palette_row: 1}
+  ShootWhileStoppedComponent:
+    pattern: {type: ArcShotPattern, count: 5, arc: 70}
+    projectile: assets/entities/bat_frost_bolt.entity.yaml
+    cooldown: 3
+    stop_duration: 1.2

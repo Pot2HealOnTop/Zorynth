@@ -1,0 +1,3 @@
+parent: assets/entities/dark_bat.entity.yaml
+components:
+  SpriteComponent: {palette_row: 0}

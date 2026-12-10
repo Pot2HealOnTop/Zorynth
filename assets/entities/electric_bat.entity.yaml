@@ -1,0 +1,8 @@
+parent: assets/entities/dark_bat.entity.yaml
+components:
+  SpriteComponent: {palette_row: 2}
+  ShootWhileStoppedComponent:
+    pattern: {type: LineShotPattern, count: 1, interval: 0}
+    projectile: assets/entities/bat_electric_ball.entity.yaml
+    cooldown: 4
+    stop_duration: 0.6

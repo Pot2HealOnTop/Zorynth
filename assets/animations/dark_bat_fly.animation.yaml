@@ -1,0 +1,5 @@
+texture: assets/textures/dark_bat_sheet.png
+frame_size: [32, 32]
+frame_count: 2
+frame_duration: 0.35
+mode: loop

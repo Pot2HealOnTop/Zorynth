@@ -1,6 +1,0 @@
-parent: assets/entities/shooter_skeleton.entity.yaml
-components:
-  ShootWhileStoppedComponent:
-    pattern: {type: ArcShotPattern, count: 5, arc: 70}
-    cooldown: 3
-    stop_duration: 1.2

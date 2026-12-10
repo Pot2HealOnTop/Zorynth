@@ -1,5 +1,6 @@
 groups:
   - {entity: assets/entities/skeleton.entity.yaml, count: 4}
   - {entity: assets/entities/fire_skeleton.entity.yaml, count: 2}
-  - {entity: assets/entities/shooter_skeleton.entity.yaml, count: 2}
+  - {entity: assets/entities/fire_bat.entity.yaml, count: 1}
+  - {entity: assets/entities/frost_bat.entity.yaml, count: 1}
 strategy: {type: BurstSpawnStrategy, radius: 120}
