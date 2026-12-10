@@ -79,6 +79,7 @@ public:
 
   Handle<UIScreen> OpenScreen(const UIAsset &layout);
   void LoadScene(AssetKey<SceneAsset> scene);
+  void QuitGame();
   static UIRoot *FindOwner(const UIElement &element);
 
   void PopScreen();

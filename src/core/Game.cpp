@@ -59,6 +59,7 @@ void zorynth::Game::Update() {
 
     ApplyPendingSceneLoad();
     m_dataSources.CollectUnused();
+    CloseWhenQuitRequested();
   }
 }
 
@@ -71,6 +72,12 @@ void zorynth::Game::LoadScene(AssetKey<SceneAsset> sceneKey) {
   GameContext context = CreateContext();
   m_scene->Initialize(context, sceneKey);
   m_assets.CollectUnused();
+}
+
+void zorynth::Game::CloseWhenQuitRequested() {
+  if (m_sceneLoader.IsQuitRequested()) {
+    m_window.close();
+  }
 }
 
 void zorynth::Game::ApplyPendingSceneLoad() {
