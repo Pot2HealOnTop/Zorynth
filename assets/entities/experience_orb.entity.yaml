@@ -1,9 +1,11 @@
 components:
   Transform: {}
-  CircleShapeComponent:
+  SpriteComponent:
     transform: self
-    radius: 6
-    color: [90, 220, 255]
+    z_order: 1
+    texture: assets/textures/icon_sheet.png
+    area: [32, 32, 16, 16]
+    texel_size: 2
   CircleColliderComponent:
     transform: self
     radius: 12
