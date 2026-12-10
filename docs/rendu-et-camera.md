@@ -178,7 +178,10 @@ z_order: 3
   `sf::VertexBuffer` à son émission ; son mouvement et sa disparition sont
   calculés par le vertex shader `assets/shaders/particles.vert`.
 - `ParticleEmitterComponent` (`transform`, `effect`, `interval`, `direction`)
-  émet un effet à intervalle régulier à la position d'un `Transform`.
+  émet un effet à intervalle régulier à la position d'un `Transform`. Le champ
+  optionnel `core` émet en plus un second effet au même endroit : les
+  projectiles s'en servent pour une tête grosse et lumineuse (`*_core`, sans
+  vitesse, vie de 0,1 s) devant leur traînée.
 - Beaucoup de components acceptent un champ `particles` (dégâts sur la durée,
   éclairs, explosions…, voir [combat.md](combat.md)).
 
