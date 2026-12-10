@@ -116,7 +116,10 @@ Déroulement :
 
 1. `ExperienceComponent` (`base_required_experience` puis
    `+ required_experience_growth` par niveau) appelle `OnLevelUp` à chaque
-   niveau gagné : une offre est mise en attente.
+   niveau gagné : une offre est mise en attente. `RequestOffer()` en met une
+   aussi, sans montée de niveau : `OfferSkillOnWaveClearedComponent`
+   (champs `spawner`, `choice`) l'appelle à chaque vague vidée, sauf la
+   dernière (place à l'écran de victoire).
 2. Au prochain `Update` sans offre en cours, au plus `MaxOfferedSkills` (3)
    skills éligibles du pool sont tirés au hasard selon leur poids, sans
    doublon, puis `on_offer` est lancé. Plusieurs niveaux d'un coup donnent
