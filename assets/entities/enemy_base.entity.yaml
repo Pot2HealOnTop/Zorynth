@@ -15,6 +15,12 @@ components:
   MovementComponent: {transform: self, collider: self, max_speed: 150}
   StatsComponent: {}
   SpeedStatComponent: {movement: self}
+  ScaleWithPlayerLevelComponent:
+    stats: self
+    health_per_level: 0.12
+    damage_per_level: 0.08
+    speed_per_level: 0.02
+    max_speed_multiplier: 1.4
   SideAnimatorComponent: {movement: self, animation: self}
   HealthComponent: {max_health: 75, health: 500, invincibility_duration: 0.15}
   MaxHealthStatComponent: {health: self}
