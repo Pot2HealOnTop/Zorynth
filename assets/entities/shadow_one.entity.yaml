@@ -1,0 +1,29 @@
+parent: assets/entities/close_range_enemy.entity.yaml
+components:
+  SpriteComponent:
+    texture: assets/textures/shadow_one_sheet.png
+    area: [0, 0, 16, 32]
+  SideAnimatorComponent:
+    idle_right: assets/animations/shadow_one_walk_right.animation.yaml
+    idle_left: assets/animations/shadow_one_walk_left.animation.yaml
+    walk_right: assets/animations/shadow_one_walk_right.animation.yaml
+    walk_left: assets/animations/shadow_one_walk_left.animation.yaml
+  MovementComponent: {max_speed: 120}
+  MoveTowardTargetComponent: {acceptance_radius: 0}
+  AuraVisualComponent:
+    transform: self
+    z_order: -1
+    shader: assets/shaders/aura.frag
+    color: [12, 0, 20, 230]
+    pulse_speed: 0.7
+    noise: 0.8
+  DamageAuraComponent:
+    transform: self
+    visual: self
+    damage: {type: DirectDamage, amount: 7, knockback: 120}
+    target_channels: [player]
+    radius: 120
+    interval: 0.5
+    active_duration: 2.5
+    inactive_duration: 2
+  DamageStatComponent: {aura: self}
