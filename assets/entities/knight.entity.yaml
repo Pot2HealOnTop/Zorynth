@@ -55,5 +55,7 @@ components:
     on_offer:
       - {command: pause_world}
       - {command: open_screen, params: [assets/screens/skill_choice.ui.yaml]}
+  UpgradeDropManagerComponent:
+    drop: assets/entities/upgrade_drop.entity.yaml
 debug_components:
   DebugPaletteSwapComponent: {sprite: self}

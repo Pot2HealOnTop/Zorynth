@@ -130,6 +130,14 @@ Déroulement :
 Éligible : posséder tous les `requires`, et pour une arme les règles
 ci-dessus (pas l'arme en main), pour un passif être sous `max_stacks`.
 
+## Drops d'amélioration
+
+`UpgradeDropManagerComponent` sur le joueur compte les morts signalées par
+`DropUpgradeOnDeathComponent` sur les ennemis. Un drop est tenté tous les
+7 ennemis tués, avec une chance de 1/25 ; si aucun drop ne tombe, un est garanti
+au 50e kill depuis le dernier drop. Il apparaît à la position de l'ennemi et
+est attiré vers le joueur. Le ramasser déclenche l'offre habituelle de skills.
+
 ### Data sources de l'offre
 
 Déclarées dans `src/data/SkillDataSourceKeys.h`, pour `N` de 0 à 2 :
