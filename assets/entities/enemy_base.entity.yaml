@@ -43,3 +43,6 @@ components:
     health: self
     transform: self
     entity: assets/entities/experience_orb.entity.yaml
+  DropUpgradeOnDeathComponent:
+    health: self
+    transform: self
