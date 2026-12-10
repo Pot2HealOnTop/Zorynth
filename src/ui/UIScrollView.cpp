@@ -280,6 +280,7 @@ float zorynth::UIScrollView::ClampHorizontalScroll(float scroll) const {
 }
 
 void zorynth::UIScrollView::LayoutScrolledChildren() {
+  PrepareScrolledChildren();
   m_contentWidth = m_isHorizontalScrollEnabled ? MeasureChildrenWidth() : 0.f;
   m_hasVerticalBar = false;
   m_hasHorizontalBar = HasHorizontalOverflow();

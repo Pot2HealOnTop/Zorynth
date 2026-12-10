@@ -45,6 +45,7 @@ public:
   sf::FloatRect GetHorizontalThumbRect() const;
 
 protected:
+  virtual void PrepareScrolledChildren() {}
   void LayoutChildren() override;
   bool OnScroll(float delta) override;
   bool OnHorizontalScroll(float delta) override;
