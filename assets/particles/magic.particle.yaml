@@ -1,8 +1,0 @@
-count: 3
-speed: 45
-spread: 80
-lifetime: 0.45
-drag: 5
-size: 4
-color: [190, 140, 255]
-z_order: 3
