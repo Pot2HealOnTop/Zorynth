@@ -1,7 +1,15 @@
-count: 2
-speed: 8
+count: 14
+speed: 12
 spread: 360
-lifetime: 0.1
-size: 16
-color: [210, 240, 255]
+lifetime: 0.14
+drag: 6
+size: 4
+emit_radius: 9
+jitter: 1.5
+jitter_frequency: 16
+colors:
+  - {color: [255, 255, 255]}
+  - {color: [190, 235, 255]}
+  - {color: [110, 180, 255]}
+  - {color: [60, 110, 230]}
 z_order: 4
