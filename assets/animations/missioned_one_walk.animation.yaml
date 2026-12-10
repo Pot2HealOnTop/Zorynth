@@ -1,0 +1,5 @@
+texture: assets/textures/missioned_one_sheet.png
+frame_size: [48, 64]
+frame_count: 2
+frame_duration: 0.4
+mode: loop
