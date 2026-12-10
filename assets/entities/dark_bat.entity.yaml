@@ -9,6 +9,7 @@ components:
     idle_left: assets/animations/dark_bat_fly_left.animation.yaml
     walk_right: assets/animations/dark_bat_fly_right.animation.yaml
     walk_left: assets/animations/dark_bat_fly_left.animation.yaml
+    face_target: true
   MovementComponent: {max_speed: 140}
   HealthComponent: {max_health: 45, health: 45}
   KeepDistanceFromTargetComponent:
