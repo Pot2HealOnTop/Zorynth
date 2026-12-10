@@ -34,6 +34,7 @@ entities:
             - {wave: assets/waves/wave_10.wave.yaml}
             auto_advance: true
             auto_start: true
+            min_range: 800
           LoadSceneOnWavesClearedComponent:
             spawner: self
             scene: assets/scenes/victory.scene.yaml
