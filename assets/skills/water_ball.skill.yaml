@@ -1,8 +1,0 @@
-name: "Boule d'eau"
-description: "Lance regulierement une boule d'eau qui ralentit l'ennemi."
-icon: assets/textures/wizard.png
-icon_area: [32, 32, 32, 32]
-kind: passive
-entity: assets/entities/water_ball_caster.entity.yaml
-requires: []
-max_stacks: 3
