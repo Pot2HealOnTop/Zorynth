@@ -43,10 +43,10 @@ jour en premier.
 | `ToggleDebugPhysics` | `Action<bool>` | `F1`   | affichage debug de la physique         |
 | `SwapPalette`        | `Action<bool>` | `F2`   | ligne de palette suivante (`DebugPaletteSwapComponent`) |
 | `ToggleUIDemo`       | `Action<bool>` | `F3`   | écran de démo de l'UI                  |
-| `ToggleInvincible`   | `Action<bool>` | `F5`   | triche : joueur invincible             |
-| `ToggleOneShot`      | `Action<bool>` | `F6`   | triche : le joueur tue en un coup      |
-| `LevelUp`            | `Action<bool>` | `F7`   | triche : passe au niveau suivant       |
-| `FullHeal`           | `Action<bool>` | `F8`   | triche : soin complet                  |
+| `ToggleInvincible`   | `Action<bool>` | `F5`   | triche : joueur invincible (`DebugCheatComponent`) |
+| `ToggleOneShot`      | `Action<bool>` | `F6`   | triche : dégâts du joueur ×1000 (`DebugCheatComponent`) |
+| `LevelUp`            | `Action<bool>` | `F7`   | triche : passe au niveau suivant (`DebugCheatComponent`) |
+| `FullHeal`           | `Action<bool>` | `F8`   | triche : soin complet (`DebugCheatComponent`) |
 
 Cette map n'existe qu'avec le define `ZORYNTH_DEBUG`, ajouté par `make debug`
 (`src/input/DebugActionMap.h`, `src/core/InputManager.h`). Tout code qui la lit

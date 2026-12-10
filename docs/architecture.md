@@ -104,7 +104,7 @@ capacité déclenche un `Fatal`.
 ## Code de debug
 
 Les outils de debug (actions F1–F3, dessin debug de la physique, écran de démo
-de l'UI, `DebugPaletteSwapComponent`) n'existent que dans le build debug, pour
+de l'UI, `DebugPaletteSwapComponent`, triches F5–F8 de `DebugCheatComponent`) n'existent que dans le build debug, pour
 qu'on ne puisse pas les réactiver en modifiant le binaire release :
 
 - `make debug` ajoute le define `ZORYNTH_DEBUG` ;
