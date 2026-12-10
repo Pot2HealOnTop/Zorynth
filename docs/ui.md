@@ -163,6 +163,11 @@ list:
 La taille du rectangle ne s'adapte pas au texte : un texte plus grand que son
 rectangle déborde.
 
+Un texte du jeu (police Alagard) ne doit contenir ni accent ni caractère peu
+commun : la police n'a que l'ASCII imprimable (voir
+[skills.md](skills.md#texte-affiché-au-joueur--ascii-uniquement)). Les
+textes de l'éditeur (Roboto) peuvent en contenir.
+
 ### Bouton
 
 `UIButton` (`src/ui/UIButton.h`) est un panneau focusable par défaut :
