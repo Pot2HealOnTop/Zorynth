@@ -86,6 +86,20 @@ des components ajoutés :
 | `ContactDamageComponent`          | dégâts au contact (voir [combat.md](combat.md))  |
 | `DamageAuraComponent`             | aura de dégâts, pulsée avec `active_duration` / `inactive_duration` |
 
+### Chauves-souris tireuses
+
+Les ennemis à distance héritent de `assets/entities/dark_bat.entity.yaml`
+(sprite `dark_bat_sheet.png`, palette `dark_bat_palette.png`, maintien à
+distance et tir à l'arrêt). Chaque variante choisit sa ligne de palette
+(`palette_row`) et son tir :
+
+| Entité               | Ligne | Motif          | Projectile                                     |
+| -------------------- | ----- | -------------- | ---------------------------------------------- |
+| `fire_bat`           | 0     | 3 tirs en ligne | `bat_fire_bolt` : brûlure                     |
+| `frost_bat`          | 1     | 5 tirs en arc  | `bat_frost_bolt` : gel (ralentit le joueur)    |
+| `electric_bat`       | 2     | 1 tir          | `bat_electric_ball` : boule lente à aura de dégâts, ralentie tant que l'aura touche le joueur |
+| `volcano_bat`        | 3     | 1 tir          | `bat_volcano_bomb` : bombe qui explose à l'impact ou en fin de course (`spawn_on_end`) |
+
 ## Tirs
 
 `ShootWhileStoppedComponent` (`src/components/ShootWhileStoppedComponent.h`) :
@@ -107,7 +121,7 @@ ShootWhileStoppedComponent:
   transform: self
   movement: self
   pattern: {type: LineShotPattern, count: 3, interval: 0.2}
-  projectile: assets/entities/enemy_bolt.entity.yaml
+  projectile: assets/entities/bat_fire_bolt.entity.yaml
   range: 420
   cooldown: 2.5
   stop_duration: 1
