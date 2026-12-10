@@ -9,6 +9,7 @@
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
 #include "core/IWaveListener.h"
+#include "core/RandomGenerator.h"
 #include "core/World.h"
 
 REGISTER_COMPONENT(WaveSpawnerComponent);
@@ -32,7 +33,7 @@ void zorynth::WaveEntry::Describe(FieldVisitor &visitor) {
 zorynth::WaveSpawnerComponent::WaveSpawnerComponent(Handle<Entity> owner)
     : Component(owner) {}
 
-void zorynth::WaveSpawnerComponent::Initialize(const GameContext &) {
+void zorynth::WaveSpawnerComponent::Initialize(const GameContext &context) {
   if (!m_transform.IsValid()) {
     Fatal("WaveSpawnerComponent::Initialize: no transform to spawn around");
   }
@@ -43,6 +44,7 @@ void zorynth::WaveSpawnerComponent::Initialize(const GameContext &) {
     }
   }
   m_world = &GetOwner().Get().GetWorld();
+  m_random = &context.Random;
   m_state = State::Idle;
   m_waveIndex = NoWave;
 }
@@ -72,6 +74,11 @@ void zorynth::WaveSpawnerComponent::Describe(FieldVisitor &visitor) {
   visitor.Field("waves", m_waves, m_waveCount);
   visitor.Field("auto_advance", m_isAutoAdvance);
   visitor.Field("auto_start", m_isAutoStart);
+  float minRange = m_minRange;
+  visitor.Field("min_range", minRange);
+  float maxRange = m_maxRange;
+  visitor.Field("max_range", maxRange);
+  SetSpawnRange(minRange, maxRange);
 }
 
 void zorynth::WaveSpawnerComponent::OnEntityReturned(Handle<Entity> entity) {
@@ -141,11 +148,18 @@ void zorynth::WaveSpawnerComponent::SpawnEntity(const EntityWave &wave) {
   const Handle<Transform> transform = entity.Get().GetComponent<Transform>();
   if (transform.IsValid()) {
     transform.Get().SetPosition(m_transform.Get().GetPosition() +
-                                wave.Strategy->ComputeSpawnOffset(
-                                    m_spawnedCount, wave.CountEntities()));
+                                ComputeSpawnOffset(wave));
   }
   m_spawnedCount++;
   NotifyEntitySpawned(entity);
+}
+
+sf::Vector2f zorynth::WaveSpawnerComponent::ComputeSpawnOffset(
+    const EntityWave &wave) const {
+  const sf::Angle angle =
+      wave.Strategy->ComputeSpawnAngle(m_spawnedCount, wave.CountEntities());
+  const float distance = m_random->NextFloat(m_minRange, m_maxRange);
+  return sf::Vector2f(distance, angle);
 }
 
 void zorynth::WaveSpawnerComponent::FinishWaveIfCleared() {
@@ -244,4 +258,14 @@ void zorynth::WaveSpawnerComponent::NotifyAllWavesCleared() {
       AsListener(listeners[index].Get())->OnAllWavesCleared(HandleOf(*this));
     }
   }
+}
+
+void zorynth::WaveSpawnerComponent::SetSpawnRange(float minRange,
+                                                  float maxRange) {
+  if (minRange < 0.f || maxRange < minRange) {
+    Fatal("WaveSpawnerComponent::SetSpawnRange: ranges must satisfy 0 <= "
+          "min_range <= max_range");
+  }
+  m_minRange = minRange;
+  m_maxRange = maxRange;
 }

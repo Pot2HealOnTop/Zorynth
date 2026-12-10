@@ -6,4 +6,4 @@ groups:
   - {entity: assets/entities/scorned.entity.yaml, count: 1}
   - {entity: assets/entities/fire_bat.entity.yaml, count: 2}
   - {entity: assets/entities/electric_bat.entity.yaml, count: 2}
-strategy: {type: IntervalSpawnStrategy, interval: 0.7, count_per_spawn: 3, radius: 200}
+strategy: {type: IntervalSpawnStrategy, interval: 0.7, count_per_spawn: 3}

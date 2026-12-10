@@ -11,8 +11,7 @@ public:
   void Describe(FieldVisitor &visitor) override;
   int CountDueSpawns(sf::Time elapsed, int spawnedCount,
                      int totalCount) const override;
-  sf::Vector2f ComputeSpawnOffset(int spawnIndex,
-                                  int totalCount) const override;
+  sf::Angle ComputeSpawnAngle(int spawnIndex, int totalCount) const override;
 
   void SetInterval(sf::Time interval);
   sf::Time GetInterval() const { return m_interval; }
@@ -20,13 +19,9 @@ public:
   void SetCountPerSpawn(int countPerSpawn);
   int GetCountPerSpawn() const { return m_countPerSpawn; }
 
-  void SetRadius(float radius);
-  float GetRadius() const { return m_radius; }
-
 private:
   sf::Time m_interval = sf::seconds(1.f);
   int m_countPerSpawn = 1;
-  float m_radius = 0.f;
 };
 } // namespace zorynth
 

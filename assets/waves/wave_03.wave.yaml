@@ -3,4 +3,4 @@ groups:
   - {entity: assets/entities/fire_skeleton.entity.yaml, count: 3}
   - {entity: assets/entities/ice_skeleton.entity.yaml, count: 2}
   - {entity: assets/entities/fire_bat.entity.yaml, count: 2}
-strategy: {type: IntervalSpawnStrategy, interval: 0.9, count_per_spawn: 2, radius: 160}
+strategy: {type: IntervalSpawnStrategy, interval: 0.9, count_per_spawn: 2}
