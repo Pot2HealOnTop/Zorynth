@@ -1,7 +1,7 @@
 # Skills
 
 Les skills sont les améliorations proposées au joueur à chaque niveau : une
-arme (`weapon`) ou un passif (`passive`). Un skill ne contient pas de
+arme (`weapon`) ou un passif, rangé par type (`magic`, `stat`, `upgrade`). Un skill ne contient pas de
 comportement : il désigne un entity asset, spawné quand le joueur le prend.
 
 ## Texte affiché au joueur : ASCII uniquement
@@ -36,7 +36,7 @@ grep -rnP '[^\x00-\x7F]' assets --include='*.yaml' | grep -v '^assets/editor/'
 | `description`| texte               | description affichée sur la carte (ASCII)                  |
 | `icon`       | texture             | image de l'icône                                           |
 | `icon_area`  | `[x, y, w, h]`      | zone de la texture affichée                                |
-| `kind`       | `weapon`, `passive` | arme ou passif (`passive` par défaut)                      |
+| `kind`       | `weapon`, `magic`, `stat`, `upgrade` | type du skill (`magic` par défaut), voir ci-dessous |
 | `entity`     | entity asset        | entité spawnée quand le skill est pris (obligatoire)       |
 | `upgrade_of` | skill               | arme améliorée par ce skill (armes seulement)              |
 | `requires`   | liste de `{skill}`  | skills à posséder avant d'être proposé (au plus 4)         |
@@ -51,6 +51,18 @@ kind: weapon
 entity: assets/entities/ultimate_rapier.entity.yaml
 upgrade_of: assets/skills/rapier.skill.yaml
 ```
+
+Types (`kind`) :
+
+| Type      | Skills                                                     |
+| --------- | ---------------------------------------------------------- |
+| `weapon`  | les armes, améliorations d'armes comprises                 |
+| `magic`   | les passifs qui attaquent : boules, bombe, aura            |
+| `stat`    | les bonus de stats : dégâts, portée, temps de recharge     |
+| `upgrade` | les bonus d'un autre passif : aura étendue, mèche courte    |
+
+Seul `weapon` change le comportement (une seule arme à la fois) ; les trois
+autres sont des passifs. Le type sert surtout à varier les offres.
 
 - **Arme** : le joueur n'en a qu'une. En prendre une autre détruit l'entité
   de l'arme actuelle et spawn la nouvelle.
@@ -122,8 +134,11 @@ Déroulement :
    dernière (place à l'écran de victoire).
 2. Au prochain `Update` sans offre en cours, au plus `MaxOfferedSkills` (3)
    skills éligibles du pool sont tirés au hasard selon leur poids, sans
-   doublon, puis `on_offer` est lancé. Plusieurs niveaux d'un coup donnent
-   plusieurs offres, l'une après l'autre. Rien d'éligible : pas d'offre.
+   doublon et de types différents : chaque carte est tirée parmi les skills
+   d'un type pas encore proposé, et ne reprend un type déjà proposé que si
+   plus aucun autre type n'est éligible, puis `on_offer` est lancé.
+   Plusieurs niveaux d'un coup donnent plusieurs offres, l'une après l'autre.
+   Rien d'éligible : pas d'offre.
 3. L'écran écrit l'index choisi dans `skill_offer.chosen` ; au `Update`
    suivant le skill est pris (`Acquire`).
 

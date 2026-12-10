@@ -2,7 +2,7 @@ name: "Celerite"
 description: "-10 % de temps de recharge pour votre arme et vos sorts."
 icon: assets/textures/sword_base.png
 icon_area: [48, 0, 16, 32]
-kind: passive
+kind: stat
 entity: assets/entities/cooldown_buff.entity.yaml
 requires: []
 max_stacks: 5

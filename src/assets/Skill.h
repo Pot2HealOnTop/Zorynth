@@ -16,11 +16,13 @@ struct Skill;
 
 using SkillAsset = DataAsset<Skill>;
 
-enum class SkillKind : std::uint8_t { Passive, Weapon };
+enum class SkillKind : std::uint8_t { Weapon, Magic, Stat, Upgrade };
 
 inline constexpr EnumName<SkillKind> SkillKindNames[] = {
-    {"passive", SkillKind::Passive},
     {"weapon", SkillKind::Weapon},
+    {"magic", SkillKind::Magic},
+    {"stat", SkillKind::Stat},
+    {"upgrade", SkillKind::Upgrade},
 };
 
 struct SkillRequirement {
@@ -36,7 +38,7 @@ struct Skill {
   std::string Description;
   AssetHandle<TextureAsset> Icon;
   sf::IntRect IconArea{};
-  SkillKind Kind = SkillKind::Passive;
+  SkillKind Kind = SkillKind::Magic;
   AssetHandle<EntityAsset> Entity;
   AssetHandle<SkillAsset> UpgradeOf;
   SkillRequirement Requirements[MaxRequirements]{};
