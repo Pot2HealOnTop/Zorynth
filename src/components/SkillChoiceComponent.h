@@ -79,6 +79,12 @@ private:
   int PickWeighted(const int (&indices)[SkillPool::MaxSkills], int count,
                    RandomGenerator &random) const;
   void DrawOffer(RandomGenerator &random);
+  int CollectOfferCandidates(const int (&eligible)[SkillPool::MaxSkills],
+                             int eligibleCount,
+                             int (&candidates)[SkillPool::MaxSkills]) const;
+  bool IsKindOffered(SkillKind kind) const;
+  static void RemovePoolIndex(int (&indices)[SkillPool::MaxSkills], int &count,
+                              int poolIndex);
   void ClearOffer();
   void PublishOffer();
   void PublishOfferSlot(int slot);
