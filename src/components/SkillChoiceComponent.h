@@ -34,6 +34,7 @@ public:
   void Describe(FieldVisitor &visitor) override;
 
   void OnLevelUp(Handle<ExperienceComponent> experience, int level) override;
+  void RequestOffer() { m_pendingOfferCount++; }
 
   void SetExperience(Handle<ExperienceComponent> experience);
   Handle<ExperienceComponent> GetExperience() { return m_experience; }

@@ -105,6 +105,9 @@ La vague `k` compte `5 × k` ennemis, donc environ un niveau par vague.
 `wave_spawner` du joueur et charge `assets/scenes/victory.scene.yaml` (écran
 `assets/screens/victory.ui.yaml`, bouton « Rejouer ») après la vague 10.
 
+Chaque vague vidée, sauf la dernière, donne aussi une offre de skill comme un
+niveau (`OfferSkillOnWaveClearedComponent`, voir `skills.md`).
+
 En plus du nombre, les ennemis se renforcent avec le niveau du joueur (voir
 `ScaleWithPlayerLevelComponent` dans `combat.md`).
 
