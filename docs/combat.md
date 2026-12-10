@@ -80,6 +80,9 @@ Ajouter un type de dégâts : une classe dérivée de `Damage` (ou de
 | `ExplodeAfterDelayComponent` | dans `radius` après `delay` (bombes)                     |
 | attaques (`AttackComponent`) | voir plus bas                                            |
 
+Les projectiles utilisent `ParticleEmitterComponent` pour leur traînée, orientée
+à l'opposé du déplacement. Chaque asset choisit son effet élémentaire.
+
 `SlowProjectileInAuraComponent` (`projectile`, `aura`, `speed_multiplier`)
 ralentit un projectile tant que sa `DamageAuraComponent` est active et touche
 une cible : la boule reste plus longtemps sur la cible pour infliger plus de

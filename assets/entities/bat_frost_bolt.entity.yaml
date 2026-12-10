@@ -1,10 +1,9 @@
 components:
   Transform: {}
-  CircleShapeComponent:
+  ParticleEmitterComponent:
     transform: self
-    z_order: 2
-    radius: 6
-    color: [80, 160, 255]
+    effect: assets/particles/frost.particle.yaml
+    interval: 0.06
   ProjectileComponent:
     transform: self
     damage:
