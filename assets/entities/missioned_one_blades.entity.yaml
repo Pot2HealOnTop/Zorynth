@@ -1,0 +1,31 @@
+components:
+  Transform: {}
+  TargetSensorComponent:
+    transform: self
+    centered_on_parent: true
+    radius: 170
+    target_channels: [player]
+  SlashComponent:
+    sensor: self
+    damage: {type: DirectDamage, amount: 20, knockback: 300}
+    finisher_damage:
+      type: BleedDamage
+      amount: 25
+      knockback: 450
+      particles: assets/particles/blood_drip.particle.yaml
+    combo_length: 1
+    cooldown: 1.8
+    duration: 0.25
+    min_arc: 110
+    max_arc: 170
+    margin: 25
+  DamageStatComponent: {slash: self}
+  SlashTrailComponent:
+    transform: self
+    z_order: 1
+    slash: self
+    centered_on_parent: true
+    color: [220, 60, 80]
+    texel_size: 3
+    inner_radius: 50
+    outer_radius: 170

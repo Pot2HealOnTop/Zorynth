@@ -146,6 +146,16 @@ distance et tir à l'arrêt). Chaque variante choisit sa ligne de palette
 | `electric_bat`       | 2     | 1 tir          | `bat_electric_ball` : boule lente à aura de dégâts, ralentie tant que l'aura touche le joueur |
 | `volcano_bat`        | 3     | 1 tir          | `bat_volcano_bomb` : bombe qui explose à l'impact ou en fin de course (`spawn_on_end`) |
 
+### Missioned one
+
+`missioned_one` est un gros ennemi lent (400 PV, collider r40, dégâts de
+contact 18). Pas d'aura : `SpawnLinkedEntityComponent` lui attache
+`missioned_one_blades`, un `SlashComponent` sans sprite qui vise le joueur
+(`target_channels: [player]`, portée 170). Avec `combo_length: 1`, chaque
+attaque est un finisher : un aller-retour devant lui qui fait saigner
+(`BleedDamage`), toutes les 1,8 s. Ses stats (dont le scaling) sont
+celles du missioned one, trouvées en remontant les transforms.
+
 ## Tirs
 
 `ShootWhileStoppedComponent` (`src/components/ShootWhileStoppedComponent.h`) :
