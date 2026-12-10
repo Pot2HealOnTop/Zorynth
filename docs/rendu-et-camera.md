@@ -151,6 +151,8 @@ forte (`zoom + amplitude`). Components qui en déclenchent (champ `shake`) :
 | `lifetime` | durée de vie (> 0)                                        |
 | `drag`     | freinage (0 : aucun)                                      |
 | `jitter`   | amplitude en pixels d'un frémissement propre à chaque particule (0 : aucun) |
+| `colors`   | liste de `{color: [r, g, b]}` (au plus 4) : chaque particule en prend une ; remplace `color` |
+| `emit_radius` | les particules naissent dans un disque de ce rayon autour du point d'émission (0 : au point) |
 | `jitter_frequency` | oscillations par seconde du frémissement (4 par défaut) |
 | `size`     | taille en pixels (> 0)                                    |
 | `color`    | couleur                                                   |
@@ -180,8 +182,9 @@ z_order: 3
 - `ParticleEmitterComponent` (`transform`, `effect`, `interval`, `direction`)
   émet un effet à intervalle régulier à la position d'un `Transform`. Le champ
   optionnel `core` émet en plus un second effet au même endroit : les
-  projectiles s'en servent pour une tête grosse et lumineuse (`*_core`, sans
-  vitesse, vie de 0,1 s) devant leur traînée.
+  projectiles s'en servent pour leur tête (`*_core`) : de petites particules
+  de plusieurs couleurs, nées dans un disque (`emit_radius`), qui frémissent
+  et vivent 0,14 s, pour une boule crépitante devant la traînée.
 - Beaucoup de components acceptent un champ `particles` (dégâts sur la durée,
   éclairs, explosions…, voir [combat.md](combat.md)).
 

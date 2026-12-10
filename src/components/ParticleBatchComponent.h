@@ -36,7 +36,10 @@ protected:
   sf::FloatRect GetDrawableBounds() const override { return m_bounds; }
 
 private:
-  void WriteParticle(sf::Vector2f position, sf::Vector2f velocity);
+  void WriteParticle(sf::Vector2f position, sf::Vector2f velocity,
+                     int colorIndex);
+  sf::Vector2f ComputeEmitOffset() const;
+  int PickColorIndex() const;
   void ExtendBounds(sf::Vector2f position);
   void MarkDirty(int firstVertex, int endVertex);
   void UploadDirtyVertices();
