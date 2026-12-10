@@ -13,8 +13,11 @@ components:
     overlaps: [player_projectile]
     weight: 1
   MovementComponent: {transform: self, collider: self, max_speed: 150}
+  StatsComponent: {}
+  SpeedStatComponent: {movement: self}
   SideAnimatorComponent: {movement: self, animation: self}
   HealthComponent: {max_health: 75, health: 500, invincibility_duration: 0.15}
+  MaxHealthStatComponent: {health: self}
   DestroyOnDeathComponent: {health: self, collider: self}
   KnockbackComponent: {health: self, movement: self}
   CameraKickOnDamagedComponent:
