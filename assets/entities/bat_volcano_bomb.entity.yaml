@@ -1,0 +1,19 @@
+components:
+  Transform: {}
+  CircleShapeComponent:
+    transform: self
+    z_order: 2
+    radius: 10
+    color: [90, 30, 20]
+  ParticleEmitterComponent:
+    transform: self
+    effect: assets/particles/fire.particle.yaml
+    interval: 0.12
+  ProjectileComponent:
+    transform: self
+    damage: {type: DirectDamage, amount: 4, knockback: 0}
+    target_channels: [player]
+    speed: 200
+    distance: 380
+    radius: 12
+    spawn_on_end: assets/entities/bat_volcano_explosion.entity.yaml

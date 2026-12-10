@@ -1,0 +1,18 @@
+components:
+  Transform: {}
+  CircleShapeComponent:
+    transform: self
+    z_order: 2
+    radius: 6
+    color: [255, 120, 40]
+  ProjectileComponent:
+    transform: self
+    damage:
+      type: BurnDamage
+      amount: 6
+      knockback: 120
+      particles: assets/particles/fire.particle.yaml
+    target_channels: [player]
+    speed: 280
+    distance: 520
+    radius: 10
