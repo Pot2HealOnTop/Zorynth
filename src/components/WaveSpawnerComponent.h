@@ -10,6 +10,7 @@
 #include <SFML/System/Time.hpp>
 
 namespace zorynth {
+class RandomGenerator;
 class Transform;
 class World;
 
@@ -42,6 +43,9 @@ public:
   bool IsAutoAdvance() const { return m_isAutoAdvance; }
   void SetAutoStart(bool isAutoStart) { m_isAutoStart = isAutoStart; }
   bool IsAutoStart() const { return m_isAutoStart; }
+  void SetSpawnRange(float minRange, float maxRange);
+  float GetMinRange() const { return m_minRange; }
+  float GetMaxRange() const { return m_maxRange; }
 
   bool Start();
   bool StartNextWave();
@@ -59,6 +63,7 @@ private:
   void StartWave(int waveIndex);
   void SpawnDueEntities();
   void SpawnEntity(const EntityWave &wave);
+  sf::Vector2f ComputeSpawnOffset(const EntityWave &wave) const;
   void FinishWaveIfCleared();
   int CopyListeners(Handle<ZObject> (&listeners)[MaxListeners]) const;
   void NotifyWaveStarted();
@@ -71,11 +76,14 @@ private:
   int m_waveCount = 0;
   bool m_isAutoAdvance = true;
   bool m_isAutoStart = false;
+  float m_minRange = 620.f;
+  float m_maxRange = 800.f;
   State m_state = State::Idle;
   int m_waveIndex = NoWave;
   int m_spawnedCount = 0;
   sf::Time m_waveElapsed = sf::Time::Zero;
   World *m_world = nullptr;
+  RandomGenerator *m_random = nullptr;
   EntityPool m_pool;
   Handle<ZObject> m_listeners[MaxListeners]{};
   int m_listenerCount = 0;

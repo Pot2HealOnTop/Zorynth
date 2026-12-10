@@ -7,4 +7,4 @@ groups:
   - {entity: assets/entities/missioned_one.entity.yaml, count: 2}
   - {entity: assets/entities/frost_bat.entity.yaml, count: 3}
   - {entity: assets/entities/volcano_bat.entity.yaml, count: 4}
-strategy: {type: IntervalSpawnStrategy, interval: 0.5, count_per_spawn: 4, radius: 240}
+strategy: {type: IntervalSpawnStrategy, interval: 0.5, count_per_spawn: 4}

@@ -9,22 +9,25 @@
 groups:
   - {entity: assets/entities/skeleton.entity.yaml, count: 8}
   - {entity: assets/entities/ice_skeleton.entity.yaml, count: 3}
-strategy: {type: IntervalSpawnStrategy, interval: 0.6, count_per_spawn: 2, radius: 160}
+strategy: {type: IntervalSpawnStrategy, interval: 0.6, count_per_spawn: 2}
 ```
 
 - `groups` : au plus `EntityWave::MaxGroups` (8) ; `count` (1 par défaut,
   jamais négatif) entités de `entity`. Les groupes sont spawnés dans l'ordre.
 - `strategy` : type polymorphe `SpawnStrategy` (`src/spawning/`), obligatoire.
-  Elle décide combien d'entités sont dues à un instant donné, et où, autour
-  du `Transform` du spawner.
+  Elle décide combien d'entités sont dues à un instant donné, et dans quelle
+  direction autour du `Transform` du spawner.
 
-| Stratégie               | Champs                                  | Spawn |
-| ----------------------- | --------------------------------------- | ----- |
-| `BurstSpawnStrategy`    | `radius`                                | tout d'un coup, en cercle régulier de rayon `radius` |
-| `IntervalSpawnStrategy` | `interval`, `count_per_spawn`, `radius` | `count_per_spawn` entités toutes les `interval`, réparties sur le cercle par angle d'or |
+La stratégie décide quand et dans quelle direction apparaît chaque entité ; la
+distance vient du spawner (`min_range` / `max_range`, voir plus bas).
+
+| Stratégie               | Champs                      | Spawn |
+| ----------------------- | --------------------------- | ----- |
+| `BurstSpawnStrategy`    | aucun                       | tout d'un coup, à angles réguliers tout autour |
+| `IntervalSpawnStrategy` | `interval`, `count_per_spawn` | `count_per_spawn` entités toutes les `interval`, réparties par angle d'or |
 
 Ajouter une stratégie : une classe dérivée de `SpawnStrategy`
-(`CountDueSpawns`, `ComputeSpawnOffset`), enregistrée par
+(`CountDueSpawns`, `ComputeSpawnAngle`), enregistrée par
 `REGISTER_POLYMORPHIC(SpawnStrategy, NomDuType)`.
 
 ## WaveSpawnerComponent
@@ -38,6 +41,8 @@ une liste de vagues :
 | `waves`        | liste de `{wave: chemin.wave.yaml}`                        |
 | `auto_advance` | lance la vague suivante dès que la précédente est vidée    |
 | `auto_start`   | lance la première vague au premier `Update` (`false` par défaut) |
+| `min_range`    | distance minimale d'apparition (620 par défaut : hors de l'écran de 800 × 800, même en diagonale) |
+| `max_range`    | distance maximale d'apparition (800 par défaut) ; la distance est tirée au hasard entre les deux |
 
 États : `Idle` → `Start()` → `Spawning` (les entités dues apparaissent) →
 `Fighting` (tout est spawné) → vague vidée quand plus aucune entité n'est en

@@ -12,9 +12,6 @@ void zorynth::IntervalSpawnStrategy::Describe(FieldVisitor &visitor) {
   int countPerSpawn = m_countPerSpawn;
   visitor.Field("count_per_spawn", countPerSpawn);
   SetCountPerSpawn(countPerSpawn);
-  float radius = m_radius;
-  visitor.Field("radius", radius);
-  SetRadius(radius);
 }
 
 int zorynth::IntervalSpawnStrategy::CountDueSpawns(sf::Time elapsed,
@@ -26,11 +23,9 @@ int zorynth::IntervalSpawnStrategy::CountDueSpawns(sf::Time elapsed,
   return cappedCount > spawnedCount ? cappedCount - spawnedCount : 0;
 }
 
-sf::Vector2f zorynth::IntervalSpawnStrategy::ComputeSpawnOffset(int spawnIndex,
-                                                                int) const {
-  return sf::Vector2f(m_radius, sf::degrees(0.f))
-      .rotatedBy(sf::degrees(GoldenAngleDegrees) *
-                 static_cast<float>(spawnIndex));
+sf::Angle zorynth::IntervalSpawnStrategy::ComputeSpawnAngle(int spawnIndex,
+                                                            int) const {
+  return sf::degrees(GoldenAngleDegrees) * static_cast<float>(spawnIndex);
 }
 
 void zorynth::IntervalSpawnStrategy::SetInterval(sf::Time interval) {
@@ -45,11 +40,4 @@ void zorynth::IntervalSpawnStrategy::SetCountPerSpawn(int countPerSpawn) {
     Fatal("IntervalSpawnStrategy::SetCountPerSpawn: count must be positive");
   }
   m_countPerSpawn = countPerSpawn;
-}
-
-void zorynth::IntervalSpawnStrategy::SetRadius(float radius) {
-  if (radius < 0.f) {
-    Fatal("IntervalSpawnStrategy::SetRadius: negative radius");
-  }
-  m_radius = radius;
 }
