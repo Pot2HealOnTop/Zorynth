@@ -6,17 +6,17 @@
 #include "core/Handle.h"
 #include "ui/IUIButtonListener.h"
 #include "ui/UIPanel.h"
+#include "ui/UIVirtualList.h"
 #include <string>
 #include <string_view>
 
 namespace zorynth {
 class UIButton;
-class UIScrollView;
 class UITextField;
 
 class UISuggestionList : public UIPanel, public IUIButtonListener {
 public:
-  static constexpr int MaxSuggestions = static_cast<int>(MaxChildren);
+  static constexpr int MaxSuggestions = UIVirtualList::MaxItems;
   static constexpr int MaxVisibleRows = 10;
   static constexpr float DefaultRowHeight = 24.f;
   static constexpr unsigned DefaultCharacterSize = 14;
@@ -46,14 +46,14 @@ protected:
   void OnUpdate(const GameContext &context) override;
 
 private:
+  void AddRow();
   void ApplyFilter(std::string_view filter);
   std::string FindFilter() const;
   void PlaceUnderField();
 
-  Handle<UIScrollView> m_list;
+  Handle<UIVirtualList> m_list;
   Handle<UITextField> m_field;
   Handle<UITextField> m_pickedField;
-  Handle<UIButton> m_buttons[MaxSuggestions]{};
   std::string m_suggestions[MaxSuggestions];
   int m_count = 0;
   int m_shownCount = 0;
