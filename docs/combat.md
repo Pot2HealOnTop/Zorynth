@@ -80,6 +80,11 @@ Ajouter un type de dégâts : une classe dérivée de `Damage` (ou de
 | `ExplodeAfterDelayComponent` | dans `radius` après `delay` (bombes)                     |
 | attaques (`AttackComponent`) | voir plus bas                                            |
 
+`SlowProjectileInAuraComponent` (`projectile`, `aura`, `speed_multiplier`)
+ralentit un projectile tant que sa `DamageAuraComponent` est active et touche
+une cible : la boule reste plus longtemps sur la cible pour infliger plus de
+dégâts.
+
 Les canaux de collision (`target_channels`…) sont décrits dans
 [physique.md](physique.md).
 

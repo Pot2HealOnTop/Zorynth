@@ -146,6 +146,17 @@ void zorynth::DamageAuraComponent::SetActive(bool isActive) {
   }
 }
 
+bool zorynth::DamageAuraComponent::HasTargetAround() const {
+  if (m_physics == nullptr || !m_transform.IsValid()) {
+    return false;
+  }
+  CollisionQueryFilter filter{};
+  filter.ChannelMask = m_channelMask;
+  OverlapResult hit{};
+  return m_physics->OverlapCircle(m_transform.Get().GetPosition(), m_radius,
+                                  filter, &hit, 1) > 0;
+}
+
 void zorynth::DamageAuraComponent::DamageTargetsAround() {
   if (m_physics == nullptr) {
     return;

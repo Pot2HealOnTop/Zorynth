@@ -35,6 +35,7 @@ public:
   sf::Time GetActiveDuration() const { return m_activeDuration; }
   sf::Time GetInactiveDuration() const { return m_inactiveDuration; }
   bool IsActive() const { return m_isActive; }
+  bool HasTargetAround() const;
   Damage *GetDamage() { return m_damage.get(); }
 
 private:
