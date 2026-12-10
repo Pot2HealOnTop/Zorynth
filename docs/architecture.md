@@ -11,6 +11,7 @@ main ─> Game ─┬─ sf::RenderWindow
                                  ├─ RenderManager
                                  ├─ PhysicsManager
                                  ├─ CameraManager
+                                 ├─ ParticleManager
                                  └─ entités (OwningHandle<Entity>)
 ```
 
@@ -47,11 +48,14 @@ Ordre dans `World::Update` :
 
 1. en debug, bascule de l'affichage debug de la physique (action
    `ToggleDebugPhysics`) ;
-2. `Update` de chaque entité non marquée pour destruction ;
-3. `PhysicsManager::Step` puis `DispatchEvents` ;
-4. destructions en attente (`FlushDestroy`) puis spawns en attente
+2. si le world est en pause (`SetPaused`, commandes `pause_world` /
+   `resume_world`), rien d'autre ;
+3. `Update` de chaque entité non marquée pour destruction ni endormie (entité
+   rendue à un pool, voir [vagues-et-tirs.md](vagues-et-tirs.md)) ;
+4. `PhysicsManager::Step` puis `DispatchEvents` ;
+5. destructions en attente (`FlushDestroy`) puis spawns en attente
    (`FlushSpawn`) ;
-5. `CameraManager::Update`.
+6. `CameraManager::Update`.
 
 `World::Render` applique la caméra, dessine les renderables, puis la debug
 physique si elle est activée.
@@ -71,6 +75,11 @@ physique si elle est activée.
 | `Cameras`     | `CameraManager` du world                     |
 | `Assets`      | `AssetManager`                               |
 | `DataSources` | `DataSourceRegistry` (voir [data-sources.md](data-sources.md)) |
+| `Scenes`      | `SceneLoader` : changement de scène différé  |
+| `Time`        | `TimeScaler` : ralenti temporaire            |
+| `Commands`    | `CommandQueue` : commandes globales en attente (voir [ui.md](ui.md#commandes)) |
+| `Random`      | `RandomGenerator` du jeu                     |
+| `Particles`   | `ParticleManager` du world (voir [rendu-et-camera.md](rendu-et-camera.md#particules-particleyaml)) |
 
 Un component n'a donc pas besoin de stocker de pointeur vers les managers : il
 les récupère dans le contexte reçu.
