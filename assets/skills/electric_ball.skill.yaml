@@ -1,5 +1,5 @@
 name: "Boule d'électricité"
-description: "Lance régulièrement une boule électrique qui rebondit sur les ennemis proches."
+description: "Lance regulierement une boule electrique qui rebondit sur les ennemis proches."
 icon: assets/textures/wizard.png
 icon_area: [64, 32, 32, 32]
 kind: passive

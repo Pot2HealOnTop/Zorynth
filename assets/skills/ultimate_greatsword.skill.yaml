@@ -1,5 +1,5 @@
 name: "Épée ultime"
-description: "Une lame enflammée qui brûle les ennemis tranchés."
+description: "Une lame enflammee qui brule les ennemis tranches."
 icon: assets/textures/sword_base.png
 icon_area: [0, 32, 16, 32]
 kind: weapon

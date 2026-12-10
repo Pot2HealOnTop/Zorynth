@@ -1,5 +1,5 @@
 name: "Sabre ultime"
-description: "Des vagues glacées qui frappent fort et ralentissent les ennemis."
+description: "Des vagues glacees qui frappent fort et ralentissent les ennemis."
 icon: assets/textures/sword_base.png
 icon_area: [48, 32, 16, 32]
 kind: weapon

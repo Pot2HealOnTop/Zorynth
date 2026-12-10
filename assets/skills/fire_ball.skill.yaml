@@ -1,5 +1,5 @@
 name: "Boule de feu"
-description: "Lance régulièrement une boule de feu qui enflamme l'ennemi."
+description: "Lance regulierement une boule de feu qui enflamme l'ennemi."
 icon: assets/textures/wizard.png
 icon_area: [0, 32, 32, 32]
 kind: passive

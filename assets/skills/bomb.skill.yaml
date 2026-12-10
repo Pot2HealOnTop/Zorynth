@@ -1,5 +1,5 @@
 name: "Bombe"
-description: "Lâche une bombe toutes les 30 secondes."
+description: "Lache une bombe toutes les 30 secondes."
 icon: assets/textures/wizard.png
 icon_area: [96, 96, 32, 32]
 kind: passive

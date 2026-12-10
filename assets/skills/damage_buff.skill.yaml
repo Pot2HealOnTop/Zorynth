@@ -1,5 +1,5 @@
 name: "Force"
-description: "+15 % de dégâts pour votre arme."
+description: "+15 % de degats pour votre arme."
 icon: assets/textures/sword_base.png
 icon_area: [0, 0, 16, 32]
 kind: passive
