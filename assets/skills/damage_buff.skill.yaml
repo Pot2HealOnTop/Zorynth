@@ -1,7 +1,7 @@
 name: "Force"
 description: "+15 % de degats pour votre arme."
-icon: assets/textures/sword_base.png
-icon_area: [0, 0, 16, 32]
+icon: assets/textures/icon_sheet.png
+icon_area: [48, 16, 16, 16]
 kind: stat
 entity: assets/entities/damage_buff.entity.yaml
 requires: []

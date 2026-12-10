@@ -15,12 +15,13 @@ namespace catalog = zorynth::catalog;
 
 using SoftTexture = SoftAsset<TextureAsset>;
 
-constexpr SoftTexture Wizard = catalog::TexturesWizardTexture.GetKey();
-static_assert(Wizard.GetKey() == catalog::TexturesWizardTexture.GetKey());
-static_assert(!Wizard.IsNull());
+constexpr SoftTexture IconSheet = catalog::TexturesIconSheetTexture.GetKey();
+static_assert(IconSheet.GetKey() == catalog::TexturesIconSheetTexture.GetKey());
+static_assert(!IconSheet.IsNull());
 static_assert(SoftTexture().IsNull());
-static_assert(Wizard == SoftTexture(catalog::TexturesWizardTexture.GetKey()));
-static_assert(Wizard != SoftTexture());
+static_assert(IconSheet ==
+              SoftTexture(catalog::TexturesIconSheetTexture.GetKey()));
+static_assert(IconSheet != SoftTexture());
 
 static_assert(sizeof(SoftTexture) == sizeof(std::uint64_t));
 static_assert(std::is_trivially_copyable_v<SoftTexture>);
