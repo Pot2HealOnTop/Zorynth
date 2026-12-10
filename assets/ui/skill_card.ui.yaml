@@ -9,8 +9,8 @@ sources:
   card.description:
     type: string
     editor: "Une description assez longue pour voir le texte de la carte."
-  card.icon: {type: texture, editor: assets/textures/wizard.png}
-  card.icon_area: {type: rect, editor: [0, 0, 32, 32]}
+  card.icon: {type: texture, editor: assets/textures/icon_sheet.png}
+  card.icon_area: {type: rect, editor: [0, 0, 16, 16]}
   card.visible: {type: bool, editor: true}
 children:
   content:

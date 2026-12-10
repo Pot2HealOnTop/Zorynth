@@ -1,7 +1,7 @@
 name: "Meche courte"
 description: "-20 % de delai entre deux bombes."
-icon: assets/textures/wizard.png
-icon_area: [64, 96, 32, 32]
+icon: assets/textures/icon_sheet.png
+icon_area: [0, 16, 16, 16]
 kind: upgrade
 entity: assets/entities/bomb_interval_buff.entity.yaml
 requires:

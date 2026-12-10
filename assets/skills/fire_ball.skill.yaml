@@ -1,7 +1,7 @@
 name: "Boule de feu"
 description: "Lance regulierement une boule de feu qui enflamme l'ennemi."
-icon: assets/textures/wizard.png
-icon_area: [0, 32, 32, 32]
+icon: assets/textures/icon_sheet.png
+icon_area: [0, 0, 16, 16]
 kind: magic
 entity: assets/entities/fire_ball_caster.entity.yaml
 requires: []

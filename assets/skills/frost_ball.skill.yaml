@@ -1,7 +1,7 @@
 name: "Boule de givre"
 description: "Lance regulierement une boule de givre qui ralentit l'ennemi."
-icon: assets/textures/wizard.png
-icon_area: [32, 32, 32, 32]
+icon: assets/textures/icon_sheet.png
+icon_area: [16, 0, 16, 16]
 kind: magic
 entity: assets/entities/frost_ball_caster.entity.yaml
 requires: []

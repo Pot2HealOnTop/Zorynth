@@ -1,7 +1,7 @@
 name: "Bombe"
 description: "Lache une bombe toutes les 30 secondes."
-icon: assets/textures/wizard.png
-icon_area: [96, 96, 32, 32]
+icon: assets/textures/icon_sheet.png
+icon_area: [48, 0, 16, 16]
 kind: magic
 entity: assets/entities/bomb_dropper.entity.yaml
 requires: []
