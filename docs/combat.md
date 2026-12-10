@@ -151,5 +151,22 @@ infligent des dégâts un `DamageStatComponent` (`contact`, `aura`). Le gel
 plus tard par un projectile (explosion de `spawn_on_end`) ne suivent pas les
 stats du tireur.
 
+### Scaling selon le niveau du joueur
+
+`ScaleWithPlayerLevelComponent` (dans `enemy_base`) lit `player.level` quand
+l'ennemi apparaît et ajoute à sa `StatsComponent` des multiplicateurs de
+`1 + par_niveau × (niveau - 1)` :
+
+| Champ                  | Stat         | Valeur de `enemy_base` |
+| ---------------------- | ------------ | ---------------------- |
+| `health_per_level`     | `max_health` | 0.12                   |
+| `damage_per_level`     | `damage`     | 0.08                   |
+| `speed_per_level`      | `speed`      | 0.02                   |
+| `max_speed_multiplier` | plafond du multiplicateur de vitesse (>= 1) | 1.4 |
+
+Le niveau est lu une seule fois : un ennemi déjà en jeu ne change pas quand le
+joueur monte de niveau. Les modificateurs sont retirés au `CleanUp`, un
+ennemi remis dans un pool repart donc de ses valeurs de base.
+
 Ajouter une stat : une valeur dans `Stat` et `StatNames`, puis un component
 (ou un component existant) qui appelle `StatsComponent::Apply`.
