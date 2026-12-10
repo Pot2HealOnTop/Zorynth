@@ -90,3 +90,72 @@ Fonctionnement de `CameraManager::Update` :
 
 Pour une caméra qui suit le joueur : une entité avec `Transform`,
 `FollowTargetComponent` (cible) et `VirtualPoseComponent`.
+
+### Secousses de caméra (`*.camera_shake.yaml`)
+
+`CameraShake` (`src/assets/CameraShake.h`) est un data asset
+(`CameraShakeAsset`) qui décrit une secousse, appliquée par
+`CameraManager::Shake` par-dessus la pose active :
+
+| Champ       | Rôle                                                   |
+| ----------- | ------------------------------------------------------ |
+| `zoom`      | zoom ajouté au début (`0.08` = +8 %)                   |
+| `amplitude` | déplacement maximum en pixels                          |
+| `frequency` | oscillations par seconde (10 par défaut)               |
+| `duration`  | durée (0,1 s par défaut), l'effet s'atténue jusqu'à 0  |
+
+```yaml
+# assets/camera_shakes/knight_hit.camera_shake.yaml
+zoom: 0
+amplitude: 12
+frequency: 10
+duration: 0.3
+```
+
+Une secousse en cours n'est remplacée que par une secousse au moins aussi
+forte (`zoom + amplitude`). Components qui en déclenchent (champ `shake`) :
+`CameraKickOnDamagedComponent` (coup reçu, voir [combat.md](combat.md)) et
+`CameraShakeOnSlashComponent` (coup d'arme).
+
+## Particules (`*.particle.yaml`)
+
+`ParticleEffect` (`src/assets/ParticleEffect.h`) est un data asset
+(`ParticleEffectAsset`) qui décrit une gerbe de particules :
+
+| Champ      | Rôle                                                      |
+| ---------- | --------------------------------------------------------- |
+| `count`    | particules par émission, de 1 à `MaxCount` (64)           |
+| `speed`    | vitesse initiale                                          |
+| `spread`   | angle d'ouverture autour de la direction (360 par défaut) |
+| `lifetime` | durée de vie (> 0)                                        |
+| `drag`     | freinage (0 : aucun)                                      |
+| `size`     | taille en pixels (> 0)                                    |
+| `color`    | couleur                                                   |
+| `z_order`  | ordre de dessin (voir plus haut)                          |
+
+```yaml
+# assets/particles/fire.particle.yaml
+count: 3
+speed: 50
+spread: 60
+lifetime: 0.6
+drag: 4
+size: 5
+color: [255, 130, 30]
+z_order: 3
+```
+
+- Émettre : `context.Particles.Emit(effet, position, direction)`
+  (`ParticleManager`, un par `World`). Les particules partent sur `spread`
+  centré sur la direction (vers la droite si elle est nulle), à une vitesse
+  entre une fraction de `speed` et `speed`.
+- Le `ParticleManager` crée un `ParticleBatchComponent` par effet (au plus
+  `MaxEffects` (32) effets différents), qui garde au plus `MaxParticles`
+  (1024) particules. Chaque particule n'est écrite qu'une fois dans un
+  `sf::VertexBuffer` à son émission ; son mouvement et sa disparition sont
+  calculés par le vertex shader `assets/shaders/particles.vert`.
+- `ParticleEmitterComponent` (`transform`, `effect`, `interval`, `direction`)
+  émet un effet à intervalle régulier à la position d'un `Transform`.
+- Beaucoup de components acceptent un champ `particles` (dégâts sur la durée,
+  éclairs, explosions…, voir [combat.md](combat.md)).
+
