@@ -21,7 +21,7 @@ struct WaveEntry {
 
 class WaveSpawnerComponent : public Component, public IEntityPool {
 public:
-  static constexpr int MaxWaves = 8;
+  static constexpr int MaxWaves = 12;
   static constexpr int MaxListeners = 8;
   static constexpr int NoWave = -1;
 
