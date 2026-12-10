@@ -126,6 +126,12 @@ des components ajoutés :
 | `ContactDamageComponent`          | dégâts au contact (voir [combat.md](combat.md))  |
 | `DamageAuraComponent`             | aura de dégâts, pulsée avec `active_duration` / `inactive_duration` |
 
+### Ennemis à aura
+
+| Ennemi       | Aura                                                        |
+| ------------ | ----------------------------------------------------------- |
+| `shadow_one` | ténèbres (`AuraVisualComponent` noir), dégâts directs, r120 |
+
 ### Chauves-souris tireuses
 
 Les ennemis à distance héritent de `assets/entities/dark_bat.entity.yaml`
