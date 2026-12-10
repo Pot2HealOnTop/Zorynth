@@ -150,6 +150,8 @@ forte (`zoom + amplitude`). Components qui en déclenchent (champ `shake`) :
 | `spread`   | angle d'ouverture autour de la direction (360 par défaut) |
 | `lifetime` | durée de vie (> 0)                                        |
 | `drag`     | freinage (0 : aucun)                                      |
+| `jitter`   | amplitude en pixels d'un frémissement propre à chaque particule (0 : aucun) |
+| `jitter_frequency` | oscillations par seconde du frémissement (4 par défaut) |
 | `size`     | taille en pixels (> 0)                                    |
 | `color`    | couleur                                                   |
 | `z_order`  | ordre de dessin (voir plus haut)                          |
