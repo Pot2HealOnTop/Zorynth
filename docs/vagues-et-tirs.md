@@ -195,6 +195,16 @@ Ajouter un motif : une classe dérivée de `ShotPattern` (`GetShotCount`,
 `ComputeShotTime`, `ComputeShotAngle`), enregistrée par
 `REGISTER_POLYMORPHIC(ShotPattern, NomDuType)`.
 
+### Scorned
+
+`scorned` a une aura verte qui empoisonne : une `BurnDamage` avec les
+particules vertes `poison.particle.yaml` (r110, active 3 s / inactive 1,5 s).
+Il émet en continu les gouttes de sang de `blood_drip.particle.yaml`, et
+`SpawnLinkedEntityComponent` lui attache `scorned_flies` : quelques petites
+particules noires qui frémissent (`jitter`) pour simuler des mouches. Les
+particules ne suivent pas l'émetteur une fois émises : les mouches forment
+un petit nuage qui traîne derrière lui.
+
 ## Autres spawns
 
 `SpawnPeriodicallyComponent` (`transform`, `entity`, `interval`) spawn

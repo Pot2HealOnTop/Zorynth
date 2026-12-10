@@ -1,0 +1,6 @@
+components:
+  Transform: {}
+  ParticleEmitterComponent:
+    transform: self
+    effect: assets/particles/flies.particle.yaml
+    interval: 0.35
