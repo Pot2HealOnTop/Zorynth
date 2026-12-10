@@ -16,3 +16,4 @@ référence d'API : en cas de doute, le code dans `src/` fait foi.
 | [data-sources.md](data-sources.md)                 | valeurs observables partagées entre World et UI, registre    |
 | [editeur.md](editeur.md)                           | build éditeur, édition au niveau du YAML, éditeur d'UI       |
 | [skills.md](skills.md)                             | skills, skill pools, offre au level up, texte ASCII du jeu   |
+| [combat.md](combat.md)                             | santé, types de dégâts, attaques, stats et modificateurs     |

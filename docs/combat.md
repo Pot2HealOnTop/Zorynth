@@ -1,0 +1,142 @@
+# Combat : santé, dégâts, attaques, stats
+
+## Santé
+
+`HealthComponent` (`src/components/HealthComponent.h`) porte les points de vie :
+
+| Champ                    | Rôle                                               |
+| ------------------------ | -------------------------------------------------- |
+| `max_health`             | points de vie maximum (100 par défaut)             |
+| `health`                 | points de vie au spawn                             |
+| `invincibility_duration` | durée d'invincibilité après chaque coup reçu       |
+
+- `TakeDamage(DamageEvent)` retire `Amount` et renvoie `false` si l'entité est
+  morte ou invincible (le coup est ignoré). Sinon elle lance l'invincibilité,
+  prévient les listeners (`OnDamaged`), puis `OnDeath` si la vie tombe à 0.
+- `DamageEvent` (`src/core/DamageEvent.h`) : montant, direction, force de
+  recul, et le `Damage` qui l'a produit.
+- Les listeners implémentent `IHealthListener` et s'abonnent avec
+  `Subscribe` / `Unsubscribe` (même schéma que `ICollisionListener`, voir
+  [physique.md](physique.md)).
+
+Components qui réagissent à la santé (champ `health`) :
+
+| Component                       | Effet                                                   |
+| ------------------------------- | ------------------------------------------------------- |
+| `KnockbackComponent`            | recul selon la direction et la force du coup (`resistance`) |
+| `HitFlashComponent`             | teinte le sprite (`color`) pendant `duration`           |
+| `CameraKickOnDamagedComponent`  | secousse de caméra (`shake`), sauf dégâts sur la durée si `ignore_damage_over_time` |
+| `DestroyOnDeathComponent`       | détruit l'entité à la mort                              |
+| `LoadSceneOnDeathComponent`     | charge `scene` à la mort (game over du joueur)          |
+| `RecordLevelOnDeathComponent`   | retient le niveau atteint pour l'écran de fin           |
+| `PlayerHealthPublisherComponent`| publie la vie du joueur en data sources (HUD)           |
+
+## Dégâts (`Damage`)
+
+`Damage` (`src/abilities/Damage.h`) est un type polymorphe : en YAML, un champ
+`damage` est un mapping avec `type` et les champs du type (voir
+[format-yaml.md](format-yaml.md)). `Apply(health, direction)` applique le
+coup et renvoie `false` s'il a été ignoré.
+
+| Type              | Champs                                                    | Effet |
+| ----------------- | --------------------------------------------------------- | ----- |
+| `DirectDamage`    | `amount`, `knockback`                                     | coup simple |
+| `BurnDamage`      | + `tick_ratio`, `duration`, `tick_interval`, `particles`   | coup, puis brûlure (`BurnComponent`) |
+| `BleedDamage`     | idem                                                      | coup, puis saignement (`BleedComponent`) |
+| `FrostDamage`     | `amount`, `knockback`, `duration`, `speed_multiplier`, `tint` | coup, puis ralentit et teinte la cible (`FrostComponent`) |
+| `LightningDamage` | `amount`, `knockback`, `bounces`, `bounce_radius`, `target_channels`, `particles`, `arc`, `arc_spacing`, `arc_jitter` | coup, puis rebondit sur au plus `bounces` cibles proches |
+
+```yaml
+damage:
+  type: BurnDamage
+  amount: 40
+  knockback: 1600
+  particles: assets/particles/fire.particle.yaml
+```
+
+- **Dégâts sur la durée** (`DamageOverTime`, base de `BurnDamage` et
+  `BleedDamage`) : après le coup, ajoute à la cible le component d'effet s'il
+  n'existe pas (`DamageOverTimeComponent`), sinon le relance. Toutes les
+  `tick_interval` (0,25 s), il inflige `amount × tick_ratio` (0,25) pendant
+  `duration` (2 s), puis se retire tout seul. Brûlure et saignement sont deux
+  components différents : ils se cumulent entre eux, pas avec eux-mêmes.
+- **Gel** : `FrostComponent` ajoute un modificateur `speed` à la
+  `StatsComponent` de la cible (voir plus bas) ; sans elle, pas de
+  ralentissement.
+- `Heal` / `DirectHeal` (`amount`) : même principe pour le soin, utilisé par
+  `ContactHealComponent`.
+
+Ajouter un type de dégâts : une classe dérivée de `Damage` (ou de
+`DamageOverTime`) dans `src/abilities/`, enregistrée par
+`REGISTER_POLYMORPHIC(Damage, NomDuType)` dans son `.cpp`.
+
+## Sources de dégâts
+
+| Component                    | Dégâts infligés                                          |
+| ---------------------------- | -------------------------------------------------------- |
+| `ContactDamageComponent`     | au contact du collider (`target_channel`), toutes les `interval` |
+| `DamageAuraComponent`        | aux cibles dans `radius`, toutes les `interval` ; alterne actif / inactif si `active_duration` et `inactive_duration` sont donnés |
+| `ProjectileComponent`        | à l'impact (`target_channels`, `pierce` cibles traversées) |
+| `ExplodeAfterDelayComponent` | dans `radius` après `delay` (bombes)                     |
+| attaques (`AttackComponent`) | voir plus bas                                            |
+
+Les canaux de collision (`target_channels`…) sont décrits dans
+[physique.md](physique.md).
+
+## Attaques
+
+`AttackComponent` (`src/components/AttackComponent.h`) est la base des
+attaques d'arme. Champs communs : `auto_trigger` (`true` par défaut :
+l'attaque se lance seule dès que le cooldown et la cible le permettent) et
+`visual` (sprite affiché pendant l'attaque). Une attaque trouve sa cible avec
+un `TargetSensorComponent` (`radius`, `target_channels`).
+
+| Component                   | Attaque                                                 |
+| --------------------------- | ------------------------------------------------------- |
+| `SlashComponent`            | coup circulaire autour du porteur, combo avec coup final (`finisher_damage`, `combo_length`) |
+| `ThrustAttackComponent`     | estocade en ligne (`distance`, `width`, `charges`)      |
+| `SpinAttackComponent`       | tourbillon de `turns` tours pendant `duration`          |
+| `ProjectileAttackComponent` | spawn `projectile` (entity asset) vers la cible         |
+
+Les armes (`assets/entities/sword.entity.yaml`…) sont des entités attachées au
+joueur par `SkillChoiceComponent` (voir [skills.md](skills.md)) : un
+`OrbitComponent` les fait tourner autour de lui.
+
+## Stats
+
+Les stats modifient des valeurs de base sans toucher aux components qui les
+utilisent. Stats existantes (`src/core/Stat.h`) : `damage`, `speed`,
+`max_health`, `range`, `aura_range`, `spawn_interval`, `cooldown`.
+
+- `StatsComponent` (sur le joueur) stocke des modificateurs, au plus
+  `MaxModifiers` (32). `Apply(stat, base)` renvoie
+  `(base + somme des add) × produit des multiply`, jamais négatif.
+- `StatModifierComponent` (`stat`, `add`, `multiply`) ajoute un modificateur à
+  la première `StatsComponent` trouvée en remontant les `Transform` parents,
+  et le retire à son `CleanUp`. C'est le contenu habituel d'un skill passif :
+
+```yaml
+components:
+  Transform: {}
+  StatModifierComponent: {stat: cooldown, multiply: 0.9}
+```
+
+- Les components « stat » appliquent une stat à un autre component de leur
+  entité. Ils retiennent la valeur de base au premier passage, puis la
+  recalculent quand les modificateurs changent (`StatsWatcher`, révision de
+  la `StatsComponent`) :
+
+| Component                | Stat         | Applique à                                   |
+| ------------------------ | ------------ | -------------------------------------------- |
+| `DamageStatComponent`    | `damage`     | dégâts (et coup final) de `slash`            |
+| `CooldownStatComponent`  | `cooldown`   | cooldown de `attack`                         |
+| `RangeStatComponent`     | `range`      | rayon de `sensor`, et `trail` / `thrust`     |
+| `SpeedStatComponent`     | `speed`      | vitesse de `movement`                        |
+| `MaxHealthStatComponent` | `max_health` | vie maximum de `health`                      |
+
+  `aura_range`, `spawn_interval` et une partie de `damage` sont lues
+  directement par `DamageAuraComponent`, `SpawnPeriodicallyComponent` et
+  `ProjectileAttackComponent`.
+
+Ajouter une stat : une valeur dans `Stat` et `StatNames`, puis un component
+(ou un component existant) qui appelle `StatsComponent::Apply`.
