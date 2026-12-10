@@ -22,8 +22,16 @@ entities:
         components:
           WaveSpawnerComponent:
             waves:
-            - {wave: assets/waves/wizard_burst.wave.yaml}
-            - {wave: assets/waves/wizard_stream.wave.yaml}
+            - {wave: assets/waves/wave_01.wave.yaml}
+            - {wave: assets/waves/wave_02.wave.yaml}
+            - {wave: assets/waves/wave_03.wave.yaml}
+            - {wave: assets/waves/wave_04.wave.yaml}
+            - {wave: assets/waves/wave_05.wave.yaml}
+            - {wave: assets/waves/wave_06.wave.yaml}
+            - {wave: assets/waves/wave_07.wave.yaml}
+            - {wave: assets/waves/wave_08.wave.yaml}
+            - {wave: assets/waves/wave_09.wave.yaml}
+            - {wave: assets/waves/wave_10.wave.yaml}
             auto_advance: true
             auto_start: true
   skeleton:

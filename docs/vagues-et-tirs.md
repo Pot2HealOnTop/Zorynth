@@ -72,11 +72,34 @@ knight:
       components:
         WaveSpawnerComponent:
           waves:
-          - {wave: assets/waves/wizard_burst.wave.yaml}
-          - {wave: assets/waves/wizard_stream.wave.yaml}
+          - {wave: assets/waves/wave_01.wave.yaml}
+          - {wave: assets/waves/wave_02.wave.yaml}
+          # ... jusqu'à wave_10
           auto_advance: true
           auto_start: true
 ```
+
+Un spawner accepte au plus `MaxWaves` (12) vagues.
+
+### Progression
+
+Les vagues `assets/waves/wave_01` à `wave_10` sont calées sur l'XP : chaque
+ennemi lâche 1 XP et le niveau `L` demande `5 × L` XP (`knight.entity.yaml`).
+La vague `k` compte `5 × k` ennemis, donc environ un niveau par vague.
+
+| Vague | Ennemis | Nouveauté                                  |
+| ----- | ------- | ------------------------------------------ |
+| 1     | 5       | squelettes, en une fois                    |
+| 2     | 10      | squelettes de feu, apparition progressive  |
+| 3     | 15      | squelettes de glace, chauves-souris de feu |
+| 4     | 20      | squelettes à aura, chauves-souris de givre |
+| 5     | 25      | chauves-souris électriques                 |
+| 6     | 30      | apparition plus rapide (3 par 3)           |
+| 7     | 35      | chauves-souris volcaniques                 |
+| 8-10  | 40-50   | tous les ennemis, de plus en plus vite     |
+
+En plus du nombre, les ennemis se renforcent avec le niveau du joueur (voir
+`ScaleWithPlayerLevelComponent` dans `combat.md`).
 
 ## Ennemis
 
