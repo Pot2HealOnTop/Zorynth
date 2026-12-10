@@ -1,10 +1,9 @@
 components:
   Transform: {}
-  CircleShapeComponent:
+  ParticleEmitterComponent:
     transform: self
-    z_order: 2
-    radius: 8
-    color: [255, 120, 40]
+    effect: assets/particles/fire.particle.yaml
+    interval: 0.06
   ProjectileComponent:
     transform: self
     damage:

@@ -1,10 +1,9 @@
 components:
   Transform: {}
-  CircleShapeComponent:
+  ParticleEmitterComponent:
     transform: self
-    z_order: 2
-    radius: 7
-    color: [190, 140, 255]
+    effect: assets/particles/magic.particle.yaml
+    interval: 0.06
   ProjectileComponent:
     transform: self
     damage: {type: DirectDamage, amount: 18, knockback: 250}

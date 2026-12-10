@@ -1,5 +1,6 @@
 #include "components/ProjectileComponent.h"
 #include "components/HealthComponent.h"
+#include "components/ParticleEmitterComponent.h"
 #include "components/Transform.h"
 #include "core/ComponentType.h"
 #include "core/Entity.h"
@@ -76,6 +77,11 @@ void zorynth::ProjectileComponent::Launch(sf::Vector2f from,
   m_travelled = 0.f;
   m_hitCount = 0;
   m_transform.Get().SetPosition(from);
+  const Handle<ParticleEmitterComponent> emitter =
+      GetOwner().Get().GetComponent<ParticleEmitterComponent>();
+  if (emitter.IsValid()) {
+    emitter.Get().SetDirection(-m_direction);
+  }
 }
 
 void zorynth::ProjectileComponent::SetTransform(Handle<Transform> transform) {
