@@ -1,12 +1,15 @@
 components:
   Transform: {}
-  CircleShapeComponent:
+  AuraVisualComponent:
     transform: self
     z_order: -1
-    color: [120, 200, 255, 45]
+    shader: assets/shaders/aura.frag
+    color: [120, 200, 255, 110]
+    pulse_speed: 0.6
+    noise: 0.4
   DamageAuraComponent:
     transform: self
-    shape: self
+    visual: self
     damage: {type: DirectDamage, amount: 6, knockback: 80}
     target_channels: [enemy]
     radius: 110

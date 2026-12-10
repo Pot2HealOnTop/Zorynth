@@ -10,7 +10,7 @@
 #include <memory>
 
 namespace zorynth {
-class CircleShapeComponent;
+class AuraVisualComponent;
 class PhysicsManager;
 class Transform;
 
@@ -26,7 +26,7 @@ public:
   void Describe(FieldVisitor &visitor) override;
 
   void SetTransform(Handle<Transform> transform);
-  void SetShape(Handle<CircleShapeComponent> shape);
+  void SetVisual(Handle<AuraVisualComponent> visual);
   void SetRadius(float radius);
   float GetRadius() const { return m_radius; }
   void SetInterval(sf::Time interval);
@@ -43,11 +43,11 @@ private:
   void UpdateCycle(sf::Time elapsed);
   void SetActive(bool isActive);
   bool IsCyclic() const { return m_activeDuration > sf::Time::Zero; }
-  void RefreshShape();
+  void RefreshVisual();
   void ApplyRangeStat();
 
   Handle<Transform> m_transform;
-  Handle<CircleShapeComponent> m_shape;
+  Handle<AuraVisualComponent> m_visual;
   std::unique_ptr<Damage> m_damage;
   std::uint32_t m_channelMask = 0;
   float m_radius = 100.f;

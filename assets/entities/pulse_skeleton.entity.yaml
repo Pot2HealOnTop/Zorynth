@@ -1,13 +1,16 @@
 parent: assets/entities/skeleton.entity.yaml
 components:
   MoveTowardTargetComponent: {acceptance_radius: 0}
-  CircleShapeComponent:
+  AuraVisualComponent:
     transform: self
     z_order: -1
-    color: [255, 70, 70, 60]
+    shader: assets/shaders/aura.frag
+    color: [255, 70, 70, 140]
+    pulse_speed: 1.2
+    noise: 0.6
   DamageAuraComponent:
     transform: self
-    shape: self
+    visual: self
     damage: {type: DirectDamage, amount: 8, knockback: 150}
     target_channels: [player]
     radius: 110

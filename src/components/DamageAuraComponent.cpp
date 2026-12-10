@@ -1,5 +1,5 @@
 #include "components/DamageAuraComponent.h"
-#include "components/CircleShapeComponent.h"
+#include "components/AuraVisualComponent.h"
 #include "components/HealthComponent.h"
 #include "components/StatsComponent.h"
 #include "components/Transform.h"
@@ -34,7 +34,7 @@ void zorynth::DamageAuraComponent::Initialize(const GameContext &context) {
   SetActive(true);
   m_baseRadius = m_radius;
   m_watcher.Reset();
-  RefreshShape();
+  RefreshVisual();
 }
 
 void zorynth::DamageAuraComponent::Update(const GameContext &context) {
@@ -60,9 +60,9 @@ void zorynth::DamageAuraComponent::Describe(FieldVisitor &visitor) {
   Handle<Transform> transform = m_transform;
   visitor.Field("transform", transform);
   SetTransform(transform);
-  Handle<CircleShapeComponent> shape = m_shape;
-  visitor.Field("shape", shape);
-  SetShape(shape);
+  Handle<AuraVisualComponent> visual = m_visual;
+  visitor.Field("visual", visual);
+  SetVisual(visual);
   visitor.Field("damage", m_damage);
   visitor.Field("target_channels", m_channelMask,
                 physics::CollisionChannelNames);
@@ -87,13 +87,13 @@ void zorynth::DamageAuraComponent::SetTransform(Handle<Transform> transform) {
   m_transform = transform;
 }
 
-void zorynth::DamageAuraComponent::SetShape(
-    Handle<CircleShapeComponent> shape) {
-  if (shape.IsValid() && shape.Get().GetOwner() != GetOwner()) {
-    Fatal("DamageAuraComponent::SetShape: shape owned by another entity");
+void zorynth::DamageAuraComponent::SetVisual(
+    Handle<AuraVisualComponent> visual) {
+  if (visual.IsValid() && visual.Get().GetOwner() != GetOwner()) {
+    Fatal("DamageAuraComponent::SetVisual: visual owned by another entity");
   }
-  m_shape = shape;
-  RefreshShape();
+  m_visual = visual;
+  RefreshVisual();
 }
 
 void zorynth::DamageAuraComponent::SetRadius(float radius) {
@@ -101,7 +101,7 @@ void zorynth::DamageAuraComponent::SetRadius(float radius) {
     Fatal("DamageAuraComponent::SetRadius: radius must be positive");
   }
   m_radius = radius;
-  RefreshShape();
+  RefreshVisual();
 }
 
 void zorynth::DamageAuraComponent::SetInterval(sf::Time interval) {
@@ -141,8 +141,8 @@ void zorynth::DamageAuraComponent::UpdateCycle(sf::Time elapsed) {
 void zorynth::DamageAuraComponent::SetActive(bool isActive) {
   m_isActive = isActive;
   m_elapsed = isActive ? m_interval : sf::Time::Zero;
-  if (m_shape.IsValid()) {
-    m_shape.Get().SetVisible(isActive);
+  if (m_visual.IsValid()) {
+    m_visual.Get().SetVisible(isActive);
   }
 }
 
@@ -187,8 +187,8 @@ void zorynth::DamageAuraComponent::ApplyRangeStat() {
   }
 }
 
-void zorynth::DamageAuraComponent::RefreshShape() {
-  if (m_shape.IsValid()) {
-    m_shape.Get().SetRadius(m_radius);
+void zorynth::DamageAuraComponent::RefreshVisual() {
+  if (m_visual.IsValid()) {
+    m_visual.Get().SetRadius(m_radius);
   }
 }
