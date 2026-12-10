@@ -2,6 +2,10 @@
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 
+void zorynth::ParticleColor::Describe(FieldVisitor &visitor) {
+  visitor.Field("color", Value);
+}
+
 void zorynth::ParticleEffect::Describe(FieldVisitor &visitor) {
   visitor.Field("count", Count);
   if (Count <= 0 || Count > MaxCount) {
@@ -25,6 +29,11 @@ void zorynth::ParticleEffect::Describe(FieldVisitor &visitor) {
     Fatal("ParticleEffect::Describe: size must be positive");
   }
   visitor.Field("color", Color);
+  visitor.Field("colors", Colors, ColorCount);
+  visitor.Field("emit_radius", EmitRadius);
+  if (EmitRadius < 0.f) {
+    Fatal("ParticleEffect::Describe: negative emit radius");
+  }
   visitor.Field("jitter", Jitter);
   if (Jitter < 0.f) {
     Fatal("ParticleEffect::Describe: negative jitter");

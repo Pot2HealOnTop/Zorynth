@@ -21,11 +21,12 @@ float SpreadFraction(int index) {
   return value - std::floor(value);
 }
 
-sf::Color EncodeBirthTime(sf::Time time) {
+sf::Color EncodeBirthTimeAndColor(sf::Time time, int colorIndex) {
   const auto milliseconds = static_cast<std::uint32_t>(time.asMilliseconds());
   return {static_cast<std::uint8_t>(milliseconds >> 16),
           static_cast<std::uint8_t>(milliseconds >> 8),
-          static_cast<std::uint8_t>(milliseconds), 255};
+          static_cast<std::uint8_t>(milliseconds),
+          static_cast<std::uint8_t>(colorIndex)};
 }
 } // namespace
 
@@ -82,19 +83,43 @@ void zorynth::ParticleBatchComponent::Emit(sf::Vector2f position,
         effect.Speed *
         (MinSpeedRatio +
          (1.f - MinSpeedRatio) * SpreadFraction(index + effect.Count));
-    WriteParticle(position, sf::Vector2f(speed, angle));
+    WriteParticle(position + ComputeEmitOffset(), sf::Vector2f(speed, angle),
+                  PickColorIndex());
   }
   m_lastEmitTime = m_time;
   ExtendBounds(position);
 }
 
+sf::Vector2f zorynth::ParticleBatchComponent::ComputeEmitOffset() const {
+  const float radius = m_effect->GetValue().EmitRadius;
+  if (radius <= 0.f) {
+    return {};
+  }
+  const float distance =
+      radius * std::sqrt(SpreadFraction(m_nextParticle * 2 + 1));
+  const sf::Angle angle =
+      sf::degrees(360.f * SpreadFraction(m_nextParticle * 3 + 2));
+  return sf::Vector2f(distance, angle);
+}
+
+int zorynth::ParticleBatchComponent::PickColorIndex() const {
+  const int colorCount = m_effect->GetValue().ColorCount;
+  if (colorCount == 0) {
+    return 0;
+  }
+  const int index = static_cast<int>(SpreadFraction(m_nextParticle * 5 + 3) *
+                                     static_cast<float>(colorCount));
+  return index < colorCount ? index : colorCount - 1;
+}
+
 void zorynth::ParticleBatchComponent::WriteParticle(sf::Vector2f position,
-                                                    sf::Vector2f velocity) {
+                                                    sf::Vector2f velocity,
+                                                    int colorIndex) {
   const float halfSize = m_effect->GetValue().Size * 0.5f;
   const sf::Vector2f corners[VerticesPerParticle] = {
       {-halfSize, -halfSize}, {halfSize, -halfSize}, {halfSize, halfSize},
       {halfSize, halfSize},   {-halfSize, halfSize}, {-halfSize, -halfSize}};
-  const sf::Color birthTime = EncodeBirthTime(m_time);
+  const sf::Color birthTime = EncodeBirthTimeAndColor(m_time, colorIndex);
   const int firstVertex = m_nextParticle * VerticesPerParticle;
   for (int corner = 0; corner < VerticesPerParticle; corner++) {
     sf::Vertex &vertex = m_vertices[firstVertex + corner];
@@ -181,6 +206,12 @@ void zorynth::ParticleBatchComponent::draw(sf::RenderTarget &target,
   shader.setUniform("lifetime", effect.Lifetime.asSeconds());
   shader.setUniform("drag", effect.Drag);
   shader.setUniform("color", sf::Glsl::Vec4(effect.Color));
+  sf::Glsl::Vec4 colors[ParticleEffect::MaxColors];
+  for (int index = 0; index < ParticleEffect::MaxColors; index++) {
+    colors[index] = sf::Glsl::Vec4(effect.Colors[index].Value);
+  }
+  shader.setUniformArray("colors", colors, ParticleEffect::MaxColors);
+  shader.setUniform("colorCount", effect.ColorCount);
   shader.setUniform("jitter", effect.Jitter);
   shader.setUniform("jitterFrequency", effect.JitterFrequency);
   states.shader = &shader;

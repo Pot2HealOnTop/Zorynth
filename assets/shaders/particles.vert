@@ -2,6 +2,8 @@ uniform float time;
 uniform float lifetime;
 uniform float drag;
 uniform vec4 color;
+uniform vec4 colors[4];
+uniform int colorCount;
 uniform float jitter;
 uniform float jitterFrequency;
 
@@ -37,6 +39,23 @@ vec2 ComputeJitter(float age, float seed) {
                          cos(phase * SecondAxisFrequencyRatio + seed * 11.0));
 }
 
+vec4 ParticleColor() {
+    if (colorCount <= 0) {
+        return color;
+    }
+    int index = int(floor(gl_Color.a * 255.0 + 0.5));
+    if (index == 1) {
+        return colors[1];
+    }
+    if (index == 2) {
+        return colors[2];
+    }
+    if (index == 3) {
+        return colors[3];
+    }
+    return colors[0];
+}
+
 void main() {
     float birthTime = DecodeBirthTime();
     float age = time - birthTime;
@@ -44,5 +63,7 @@ void main() {
                     ComputeJitter(age, ParticleSeed(birthTime));
     gl_Position = gl_ModelViewProjectionMatrix * vec4(position, 0.0, 1.0);
     float remaining = clamp(1.0 - age / lifetime, 0.0, 1.0);
-    gl_FrontColor = vec4(color.rgb, color.a * remaining * remaining);
+    vec4 particleColor = ParticleColor();
+    gl_FrontColor = vec4(particleColor.rgb,
+                         particleColor.a * remaining * remaining);
 }
