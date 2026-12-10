@@ -167,6 +167,11 @@ list:
 
 Le texte est coupé au bord de son rectangle.
 
+Un texte du jeu (police Alagard) ne doit contenir ni accent ni caractère peu
+commun : la police n'a que l'ASCII imprimable (voir
+[skills.md](skills.md#texte-affiché-au-joueur--ascii-uniquement)). Les
+textes de l'éditeur (Roboto) peuvent en contenir.
+
 #### Défilement (`*.text_scroll.yaml`)
 
 `TextScroll` (`src/assets/TextScroll.h`) est un data asset : le texte reste
@@ -184,11 +189,6 @@ end_pause: 1
 
 Exemples : `assets/ui/horizontal.text_scroll.yaml` (nom sur les cartes de
 skill), `assets/ui/vertical.text_scroll.yaml`.
-
-Un texte du jeu (police Alagard) ne doit contenir ni accent ni caractère peu
-commun : la police n'a que l'ASCII imprimable (voir
-[skills.md](skills.md#texte-affiché-au-joueur--ascii-uniquement)). Les
-textes de l'éditeur (Roboto) peuvent en contenir.
 
 ### Bouton
 
