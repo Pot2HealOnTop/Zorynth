@@ -7,6 +7,6 @@ components:
     target_channels: [enemy]
   ProjectileAttackComponent:
     sensor: self
-    projectile: assets/entities/water_ball.entity.yaml
+    projectile: assets/entities/frost_ball.entity.yaml
     cooldown: 2
   CooldownStatComponent: {attack: self}
