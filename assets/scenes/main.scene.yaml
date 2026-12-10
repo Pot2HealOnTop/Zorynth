@@ -16,6 +16,16 @@ entities:
       LoadSceneOnDeathComponent:
         health: self
         scene: assets/scenes/game_over.scene.yaml
+    children:
+      wave_spawner:
+        entity: assets/entities/wave_spawner.entity.yaml
+        components:
+          WaveSpawnerComponent:
+            waves:
+            - {wave: assets/waves/wizard_burst.wave.yaml}
+            - {wave: assets/waves/wizard_stream.wave.yaml}
+            auto_advance: true
+            auto_start: true
   skeleton:
     entity: assets/entities/skeleton.entity.yaml
     components:
@@ -26,12 +36,3 @@ entities:
       Transform: {}
       FollowTargetComponent: {transform: self, target: knight}
       VirtualPoseComponent: {transform: self}
-  wave_spawner:
-    entity: assets/entities/wave_spawner.entity.yaml
-    components:
-      Transform: {position: [592, -166]}
-      WaveSpawnerComponent:
-        waves:
-        - {wave: assets/waves/wizard_burst.wave.yaml}
-        - {wave: assets/waves/wizard_stream.wave.yaml}
-        auto_advance: true
