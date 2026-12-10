@@ -12,13 +12,19 @@ Le type d'un fichier est déduit de son extension :
 | Extension                           | Type C++               | Liste du catalogue          |
 | ----------------------------------- | ---------------------- | --------------------------- |
 | `.png` `.jpg` `.jpeg` `.bmp` `.tga` | `TextureAsset`         | `catalog::Textures`         |
-| `.frag`                             | `ShaderAsset`          | `catalog::Shaders`          |
+| `.frag` `.vert`                     | `ShaderAsset`          | `catalog::Shaders`          |
 | `.ttf` `.otf`                       | `FontAsset`            | `catalog::Fonts`            |
 | `.entity.yaml`                      | `EntityAsset`          | `catalog::Entities`         |
 | `.scene.yaml`                       | `SceneAsset`           | `catalog::Scenes`           |
 | `.ui.yaml`                          | `UIAsset`              | `catalog::UIs`              |
 | `.sources.yaml`                     | `DataSourcesAsset`     | `catalog::DataSourceAssets` |
 | `.animation.yaml`                   | `DataAsset<Animation>` | `catalog::Animations`       |
+| `.camera_shake.yaml`                | `DataAsset<CameraShake>` | `catalog::CameraShakes`   |
+| `.wave.yaml`                        | `DataAsset<EntityWave>` | `catalog::EntityWaves`     |
+| `.particle.yaml`                    | `DataAsset<ParticleEffect>` | `catalog::ParticleEffects` |
+| `.skill.yaml`                       | `DataAsset<Skill>`     | `catalog::Skills`           |
+| `.skill_pool.yaml`                  | `DataAsset<SkillPool>` | `catalog::SkillPools`       |
+| `.text_scroll.yaml`                 | `DataAsset<TextScroll>` | `catalog::TextScrolls`     |
 
 Les fichiers YAML doivent donc s'appeler `nom.type.yaml` : un `.yaml` au type
 inconnu fait échouer le build. Seule exception : `nom.texture.yaml`, qui n'est
@@ -138,8 +144,17 @@ fichier YAML : `T` doit être constructible par défaut et avoir une méthode
 `Describe(FieldVisitor &)`. La racine du fichier contient directement les
 champs. Le contenu est lu via `GetValue()`.
 
-Exemple existant : `using AnimationAsset = DataAsset<Animation>;`
-(`src/assets/Animation.h`), fichiers `*.animation.yaml`.
+Exemple : `using AnimationAsset = DataAsset<Animation>;`
+(`src/assets/Animation.h`), fichiers `*.animation.yaml`. Les autres data
+assets sont décrits avec leur système :
+
+| Data asset                       | Documentation                                        |
+| -------------------------------- | ---------------------------------------------------- |
+| `*.camera_shake.yaml`            | [rendu-et-camera.md](rendu-et-camera.md)             |
+| `*.particle.yaml`                | [rendu-et-camera.md](rendu-et-camera.md)             |
+| `*.wave.yaml`                    | [vagues-et-tirs.md](vagues-et-tirs.md)               |
+| `*.skill.yaml`, `*.skill_pool.yaml` | [skills.md](skills.md)                            |
+| `*.text_scroll.yaml`             | [ui.md](ui.md)                                       |
 
 Les data assets supportent l'héritage `parent:` (voir plus bas).
 
@@ -405,7 +420,7 @@ restent chargés jusqu'à la fin.
 ## Validation
 
 `./bin/zorynth --validate` charge toutes les textures, shaders, polices et
-animations, spawn chaque entity asset et chaque scène dans un `World`
+data assets, spawn chaque entity asset et chaque scène dans un `World`
 jetable, charge les data sources partagées, puis applique chaque UI asset à un `UIScreen` d'un `UIRoot`
 jetable. `make` la lance automatiquement après le build quand le binaire ou un
 fichier d'asset a changé : un asset invalide fait échouer le build. Les assets

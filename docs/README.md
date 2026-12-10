@@ -10,9 +10,9 @@ référence d'API : en cas de doute, le code dans `src/` fait foi.
 | [assets.md](assets.md)                             | catalogue généré, `AssetManager`, entity / scene / data assets, validation |
 | [format-yaml.md](format-yaml.md)                   | `Describe`, types de champs, enums, références, types polymorphes |
 | [physique.md](physique.md)                         | colliders, canaux, mobilité, événements, requêtes            |
-| [rendu-et-camera.md](rendu-et-camera.md)           | `RenderManager`, renderables, sprites, palette swap, caméra  |
+| [rendu-et-camera.md](rendu-et-camera.md)           | `RenderManager`, renderables, sprites, palette swap, caméra, secousses, particules |
 | [input.md](input.md)                               | `InputManager`, actions, action map                          |
-| [ui.md](ui.md)                                     | `UIElement`, `UIRoot`, résolution virtuelle                  |
+| [ui.md](ui.md)                                     | éléments, conteneurs, `UIRoot`, pile d'écrans, commandes     |
 | [data-sources.md](data-sources.md)                 | valeurs observables partagées entre World et UI, registre    |
 | [editeur.md](editeur.md)                           | build éditeur, édition au niveau du YAML, éditeur d'UI       |
 | [skills.md](skills.md)                             | skills, skill pools, offre au level up, texte ASCII du jeu   |
