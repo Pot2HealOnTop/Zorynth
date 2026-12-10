@@ -131,6 +131,31 @@ list:
     item_1: {type: assets/ui/text_button.ui.yaml, size: [0, 28]}
 ```
 
+#### Liste virtualisée
+
+`UIVirtualList` (`src/ui/UIVirtualList.h`) est une vue défilante pour de
+longues listes de textes, au-delà de `MaxChildren` : elle garde jusqu'à
+`MaxItems` (512) textes mais seulement les boutons des lignes visibles (au
+plus `MaxRows`, 64), réaffectés au défilement. Deux espaceurs, au-dessus et
+au-dessous, prennent la place des lignes non affichées, donc la barre de
+défilement reste juste.
+
+- `AddItem(texte)`, `RemoveItem(texte)`, `ClearItems()` : la liste garde des
+  `std::string_view`, le texte doit vivre ailleurs (`RemoveItem` compare
+  l'adresse) ;
+- `Filter(filtre)` : n'affiche que les textes qui le contiennent (sans
+  casse) ; `GetMatchingCount()` ;
+- les lignes sont créées par le propriétaire : tant que `NeedsRow()`, il
+  ajoute un `UIButton` sous `GetNextRowParent()`, avec un `UIText` nommé
+  `label` (`RowLabelName`), puis appelle `AddRow(bouton)` ;
+- `FindItem(bouton)` donne l'index du texte affiché par un bouton
+  (`NoItem` si aucun) ; `row_height` par code (`SetRowHeight`, 28 par
+  défaut).
+
+Utilisée par `EditorAssetList` (listes de l'éditeur) et `UISuggestionList`
+(suggestions de l'inspecteur). Au clavier, la navigation ne fait pas défiler
+au-delà des lignes affichées : la molette et la barre, oui.
+
 ## Éléments
 
 ### Panneau
