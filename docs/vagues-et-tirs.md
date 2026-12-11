@@ -291,3 +291,6 @@ par exemple. Avec une `target` (donnée comme aux ennemis, par
 `AssignTarget`), l'entité apparaît plutôt à une position au hasard dans un
 disque de rayon `target_radius` autour de la cible : zones d'aura du boss
 autour du joueur.
+
+`DestroyAfterDelayComponent` (`delay`) détruit son entité après `delay` :
+durée de vie d'une zone d'aura par exemple.
