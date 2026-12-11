@@ -6,3 +6,4 @@ components:
     projectile: assets/entities/bat_electric_ball.entity.yaml
     cooldown: 4
     stop_duration: 0.6
+  PlaySoundOnShotComponent: {sound: assets/sfx/electric.wav}

@@ -138,6 +138,7 @@ void zorynth::ShootWhileStoppedComponent::Launch(
   }
   ApplyDamageStat(projectile.Get());
   projectile.Get().Launch(m_transform.Get().GetPosition(), aim);
+  m_launchedCount++;
 }
 
 void zorynth::ShootWhileStoppedComponent::SetTransform(

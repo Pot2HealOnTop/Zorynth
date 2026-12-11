@@ -24,3 +24,6 @@ components:
     range: 420
     cooldown: 2.5
     stop_duration: 1
+  PlaySoundOnShotComponent:
+    shooter: self
+    sound: assets/sfx/fire_ball.wav
