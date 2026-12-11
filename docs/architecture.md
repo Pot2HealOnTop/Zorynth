@@ -82,6 +82,7 @@ physique si elle est activée.
 | `Random`      | `RandomGenerator` du jeu                     |
 | `Particles`   | `ParticleManager` du world (voir [rendu-et-camera.md](rendu-et-camera.md#particules-particleyaml)) |
 | `Sounds`      | `SoundManager` du jeu (voir [audio.md](audio.md)) |
+| `Music`       | `MusicManager` du jeu (voir [audio.md](audio.md)) |
 
 Un component n'a donc pas besoin de stocker de pointeur vers les managers : il
 les récupère dans le contexte reçu.

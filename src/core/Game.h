@@ -3,6 +3,7 @@
 
 #include "assets/AssetHandle.h"
 #include "assets/AssetManager.h"
+#include "audio/MusicManager.h"
 #include "audio/SoundManager.h"
 #include "core/InputManager.h"
 #include "core/Scene.h"
@@ -54,6 +55,7 @@ private:
   SceneLoader m_sceneLoader;
   TimeScaler m_timeScaler;
   SoundManager m_sounds;
+  MusicManager m_music;
   std::unique_ptr<Scene> m_scene;
 #ifdef ZORYNTH_DEBUG
   Handle<UIScreen> m_uiDemo;
