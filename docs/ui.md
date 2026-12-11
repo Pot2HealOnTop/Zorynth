@@ -649,10 +649,18 @@ l'empile au démarrage comme premier écran de la pile (un simple `UIScreen`),
 les autres écrans viennent par-dessus. Il est non modal et n'a aucun élément focusable : il ne bloque
 donc ni les actions de jeu ni l'update des écrans qu'il porte.
 
-- `health_bar`, en bas à droite (ancre et pivot `(1, 1)`, marge de 16 pixels
-  virtuels) : la barre de vie du joueur, liée à la data source filtrée
-  `player.health_ratio` (vie / vie max, voir
-  [Sources du jeu](data-sources.md#sources-du-jeu)).
+Tout est en haut à gauche, dans des cadres en nine slice tirés de
+`ui_sheet.png` (coins de 2 px, `texel_size: 3`) :
+
+- `portrait_frame` : le portrait du chevalier (`icon_sheet.png`), remplacé par
+  sa version blessée quand `player.low_health` est vrai (sous 30 % de vie) ;
+- `health_frame` : la barre de vie rouge, liée à `player.health_ratio` ;
+- `experience_frame` : la barre d'expérience bleue, liée à
+  `player.experience_ratio` ;
+- `level_frame` : le niveau du joueur (`player.level`, filtre `rounded`).
+
+Les sources sont décrites dans
+[Sources du jeu](data-sources.md#sources-du-jeu).
 
 ### Écran de démo
 
