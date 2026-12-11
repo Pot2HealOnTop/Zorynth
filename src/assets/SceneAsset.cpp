@@ -23,6 +23,9 @@ bool zorynth::SceneAsset::Load(std::string_view path, AssetManager &assets) {
   if (root.IsValid() && root.Find(UIKey).IsValid()) {
     ReadUI(root.Find(UIKey), assets);
   }
+  if (root.IsValid() && root.Find(MusicKey).IsValid()) {
+    ReadMusic(root.Find(MusicKey), assets);
+  }
   return true;
 }
 
@@ -75,10 +78,11 @@ void zorynth::SceneAsset::CheckRoot(YamlNode root) {
   const int count = root.GetCount();
   for (int index = 0; index < count; index++) {
     const YamlNode key = root.GetKey(index);
-    if (key.GetScalar() != EntitiesKey && key.GetScalar() != UIKey) {
+    if (key.GetScalar() != EntitiesKey && key.GetScalar() != UIKey &&
+        key.GetScalar() != MusicKey) {
       key.Fail("unknown key '" + std::string(key.GetScalar()) +
-               "', expected '" + std::string(EntitiesKey) + "' or '" +
-               std::string(UIKey) + "'");
+               "', expected '" + std::string(EntitiesKey) + "', '" +
+               std::string(UIKey) + "' or '" + std::string(MusicKey) + "'");
     }
   }
 }
@@ -210,4 +214,16 @@ void zorynth::SceneAsset::AttachToParent(Handle<Entity> child,
         "a child entity and its parent both need a Transform");
   }
   childTransform.Get().SetParent(parentTransform, false);
+}
+
+void zorynth::SceneAsset::ReadMusic(YamlNode path, AssetManager &assets) {
+  if (!path.IsScalar()) {
+    path.Fail("expected the path of a music asset");
+  }
+  const SoftAsset<MusicAsset> musicAsset =
+      assets.FindByPath<MusicAsset>(path.GetScalar());
+  if (musicAsset.IsNull()) {
+    path.Fail("unknown music asset '" + std::string(path.GetScalar()) + "'");
+  }
+  m_music = assets.Load(musicAsset.GetKey());
 }

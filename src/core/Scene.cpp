@@ -1,8 +1,13 @@
 #include "core/Scene.h"
 #include "assets/AssetManager.h"
 #include "assets/SceneAsset.h"
+#include "audio/MusicManager.h"
 #include "core/GameContext.h"
 #include "core/GlobalCommand.h"
+
+namespace {
+const sf::Time SceneMusicFade = sf::seconds(1.5f);
+} // namespace
 
 void zorynth::Scene::Initialize(GameContext &context,
                                 AssetKey<SceneAsset> sceneKey) {
@@ -15,6 +20,7 @@ void zorynth::Scene::Initialize(GameContext &context,
   if (scene->GetUI().IsValid()) {
     m_ui.PushScreen(*scene->GetUI(), context.Assets);
   }
+  context.Music.CrossFadeTo(scene->GetMusic(), SceneMusicFade);
 }
 
 void zorynth::Scene::Update(GameContext &context) {

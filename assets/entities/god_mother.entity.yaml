@@ -32,6 +32,7 @@ components:
     effect: assets/particles/hit_sparks.particle.yaml
   DestroyOnDeathComponent: {health: self, collider: self}
   BossHealthPublisherComponent: {health: self}
+  PlayMusicComponent: {music: assets/music/boss_music.mp3, fade: 1.5}
   SpawnLinkedEntityComponent:
     entity: assets/entities/god_mother_halo.entity.yaml
     parent: self

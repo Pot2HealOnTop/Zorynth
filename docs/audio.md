@@ -41,3 +41,14 @@ context.Music.CrossFadeTo(m_music, sf::seconds(1.5f));
   il continue pendant une pause.
 - Volume de la musique : 50 par défaut (`SetVolume`, de 0 à 100). `Stop()`
   coupe tout.
+
+## Musique du jeu
+
+- Chaque scène du jeu déclare `music: assets/music/game_music.mp3` : le menu,
+  la partie, le game over et la victoire. `Scene::Initialize` y passe en fondu
+  de 1,5 s ; comme la musique est la même, passer du menu à la partie ne la
+  relance pas.
+- `PlayMusicComponent` (`music`, `fade`) passe en fondu à sa musique à son
+  `Initialize`. La god mother en porte un avec `boss_music` : la musique
+  change dès son apparition. Sa mort lance la victoire, celle du joueur le
+  game over : ces scènes repassent en fondu à `game_music`.
