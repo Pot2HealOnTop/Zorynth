@@ -44,6 +44,6 @@ int main(int argc, char **argv) {
 #ifdef ZORYNTH_EDITOR
   return RunGame(zorynth::catalog::EditorMainScene.GetKey());
 #else
-  return RunGame(zorynth::catalog::ScenesMainScene.GetKey());
+  return RunGame(zorynth::catalog::ScenesMenuScene.GetKey());
 #endif
 }
