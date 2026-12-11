@@ -15,7 +15,10 @@ components:
     blocks: []
     overlaps: [player]
     generate_overlap_events: true
-  HealthPackPickupComponent: {collider: self, heal_fraction: 0.25}
+  HealthPackPickupComponent:
+    collider: self
+    heal_fraction: 0.25
+    sound: assets/sfx/heal_sound.wav
   TargetSensorComponent:
     transform: self
     radius: 120

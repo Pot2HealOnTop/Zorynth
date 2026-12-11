@@ -4,6 +4,7 @@
 #include "assets/AssetHandle.h"
 #include "assets/Skill.h"
 #include "assets/SkillPool.h"
+#include "assets/SoundAsset.h"
 #include "core/Component.h"
 #include "core/GlobalCommandList.h"
 #include "core/Handle.h"
@@ -74,7 +75,7 @@ private:
   void DestroyPassiveEntities();
   void ReplaceWeaponEntity();
   void DestroyWeaponEntity();
-  void ApplyPendingChoice();
+  bool ApplyPendingChoice();
   int CollectEligiblePoolIndices(int (&indices)[SkillPool::MaxSkills]) const;
   int PickWeighted(const int (&indices)[SkillPool::MaxSkills], int count,
                    RandomGenerator &random) const;
@@ -94,6 +95,7 @@ private:
   AssetHandle<SkillAsset> m_weapon;
   Handle<Entity> m_weaponEntity;
   AssetHandle<SkillPoolAsset> m_pool;
+  AssetHandle<SoundAsset> m_chooseSound;
   OwnedPassive m_ownedPassives[MaxOwnedPassives]{};
   int m_ownedPassiveCount = 0;
   GlobalCommandList m_onOffer;

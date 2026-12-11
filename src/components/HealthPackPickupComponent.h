@@ -1,12 +1,15 @@
 #ifndef __HEALTH_PACK_PICKUP_COMPONENT
 #define __HEALTH_PACK_PICKUP_COMPONENT
 
+#include "assets/AssetHandle.h"
+#include "assets/SoundAsset.h"
 #include "core/Component.h"
 #include "core/Handle.h"
 #include "core/ICollisionListener.h"
 
 namespace zorynth {
 class ColliderComponent;
+class SoundManager;
 
 class HealthPackPickupComponent : public Component, public ICollisionListener {
 public:
@@ -26,6 +29,8 @@ private:
   Handle<ColliderComponent> m_collider;
   float m_healFraction = 0.25f;
   bool m_isCollected = false;
+  AssetHandle<SoundAsset> m_sound;
+  SoundManager *m_sounds = nullptr;
 };
 } // namespace zorynth
 

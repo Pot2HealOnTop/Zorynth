@@ -25,6 +25,9 @@ components:
   HealthComponent: {max_health: 75, health: 500, invincibility_duration: 0.15}
   MaxHealthStatComponent: {health: self}
   DestroyOnDeathComponent: {health: self, collider: self}
+  PlaySoundOnHealthComponent:
+    health: self
+    death_sound: assets/sfx/death_enemy_sound.wav
   KnockbackComponent: {health: self, movement: self}
   CameraKickOnDamagedComponent:
     health: self
