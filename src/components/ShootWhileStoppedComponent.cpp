@@ -8,6 +8,7 @@
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+#include "core/RandomGenerator.h"
 #include "core/World.h"
 #ifdef ZORYNTH_DEBUG
 #include "debug/DebugShapes.h"
@@ -33,8 +34,13 @@ void zorynth::ShootWhileStoppedComponent::Initialize(const GameContext &) {
     Fatal("ShootWhileStoppedComponent::Initialize: the pattern lasts longer "
           "than the stop");
   }
+  if (m_specialEvery > 0 && !m_specialProjectile.IsValid()) {
+    Fatal("ShootWhileStoppedComponent::Initialize: special_every needs a "
+          "special projectile");
+  }
   m_cooldownElapsed = sf::Time::Zero;
   m_isStopped = false;
+  m_stopCount = 0;
 }
 
 void zorynth::ShootWhileStoppedComponent::Update(const GameContext &context) {
@@ -44,7 +50,7 @@ void zorynth::ShootWhileStoppedComponent::Update(const GameContext &context) {
   }
   m_cooldownElapsed += context.ElapsedTime;
   if (m_cooldownElapsed >= m_cooldown && IsTargetInRange()) {
-    StartStop();
+    StartStop(context.Random);
   }
 }
 
@@ -74,10 +80,12 @@ bool zorynth::ShootWhileStoppedComponent::HasOrderedShotTimes() const {
   return true;
 }
 
-void zorynth::ShootWhileStoppedComponent::StartStop() {
+void zorynth::ShootWhileStoppedComponent::StartStop(RandomGenerator &random) {
   m_isStopped = true;
   m_stopElapsed = sf::Time::Zero;
   m_firedCount = 0;
+  m_stopCount++;
+  m_specialShot = PickSpecialShot(random);
   m_aim =
       (m_target.Get().GetPosition() - m_transform.Get().GetPosition()).angle();
   m_movement.Get().SetRooted(true);
@@ -103,14 +111,24 @@ void zorynth::ShootWhileStoppedComponent::EndStop() {
 void zorynth::ShootWhileStoppedComponent::FireDueShots() {
   while (m_firedCount < m_pattern->GetShotCount() &&
          m_pattern->ComputeShotTime(m_firedCount) <= m_stopElapsed) {
-    Launch(m_aim + m_pattern->ComputeShotAngle(m_firedCount));
+    const bool isSpecial = m_firedCount == m_specialShot;
+    Launch(m_aim + m_pattern->ComputeShotAngle(m_firedCount),
+           isSpecial ? m_specialProjectile : m_projectile);
     m_firedCount++;
   }
 }
 
-void zorynth::ShootWhileStoppedComponent::Launch(sf::Angle aim) {
-  const Handle<Entity> spawned =
-      GetOwner().Get().GetWorld().Spawn(m_projectile);
+int zorynth::ShootWhileStoppedComponent::PickSpecialShot(
+    RandomGenerator &random) {
+  if (m_specialEvery <= 0 || m_stopCount % m_specialEvery != 0) {
+    return NoSpecialShot;
+  }
+  return random.NextInt(0, m_pattern->GetShotCount() - 1);
+}
+
+void zorynth::ShootWhileStoppedComponent::Launch(
+    sf::Angle aim, const AssetHandle<EntityAsset> &entity) {
+  const Handle<Entity> spawned = GetOwner().Get().GetWorld().Spawn(entity);
   const Handle<ProjectileComponent> projectile =
       spawned.Get().GetComponent<ProjectileComponent>();
   if (!projectile.IsValid()) {
@@ -153,6 +171,13 @@ void zorynth::ShootWhileStoppedComponent::SetCooldown(sf::Time cooldown) {
   m_cooldown = cooldown;
 }
 
+void zorynth::ShootWhileStoppedComponent::SetSpecialEvery(int specialEvery) {
+  if (specialEvery < 0) {
+    Fatal("ShootWhileStoppedComponent::SetSpecialEvery: negative value");
+  }
+  m_specialEvery = specialEvery;
+}
+
 void zorynth::ShootWhileStoppedComponent::SetStopDuration(
     sf::Time stopDuration) {
   if (stopDuration <= sf::Time::Zero) {
@@ -182,6 +207,10 @@ void zorynth::ShootWhileStoppedComponent::Describe(FieldVisitor &visitor) {
   SetMovement(movement);
   visitor.Field("pattern", m_pattern);
   visitor.Field("projectile", m_projectile);
+  visitor.Field("special_projectile", m_specialProjectile);
+  int specialEvery = m_specialEvery;
+  visitor.Field("special_every", specialEvery);
+  SetSpecialEvery(specialEvery);
   float range = m_range;
   visitor.Field("range", range);
   SetRange(range);

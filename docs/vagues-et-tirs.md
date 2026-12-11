@@ -175,6 +175,7 @@ s'arrête pendant `stop_duration` et tire selon `pattern`.
 | `transform`, `movement` | components de la même entité                   |
 | `pattern`       | motif de tir (type polymorphe `ShotPattern`)           |
 | `projectile`    | entity asset tiré, avec un `Transform` (souvent un `ProjectileComponent`) |
+| `special_projectile`, `special_every` | toutes les `special_every` salves (0 = jamais), un tir au hasard de la salve est remplacé par `special_projectile` |
 | `range`         | distance de tir (> 0)                                  |
 | `cooldown`      | temps entre deux arrêts                                |
 | `stop_duration` | durée de l'arrêt, au moins la durée du motif           |

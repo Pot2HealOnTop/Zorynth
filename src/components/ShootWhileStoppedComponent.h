@@ -12,11 +12,14 @@
 
 namespace zorynth {
 class MovementComponent;
+class RandomGenerator;
 class ProjectileComponent;
 class Transform;
 
 class ShootWhileStoppedComponent : public Component {
 public:
+  static constexpr int NoSpecialShot = -1;
+
   explicit ShootWhileStoppedComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) override;
@@ -39,15 +42,18 @@ public:
   void SetStopDuration(sf::Time stopDuration);
   sf::Time GetStopDuration() const { return m_stopDuration; }
   bool IsStopped() const { return m_isStopped; }
+  void SetSpecialEvery(int specialEvery);
+  int GetSpecialEvery() const { return m_specialEvery; }
 
 private:
   bool IsTargetInRange() const;
   bool HasOrderedShotTimes() const;
-  void StartStop();
+  void StartStop(RandomGenerator &random);
+  int PickSpecialShot(RandomGenerator &random);
   void UpdateStop(sf::Time elapsed);
   void EndStop();
   void FireDueShots();
-  void Launch(sf::Angle aim);
+  void Launch(sf::Angle aim, const AssetHandle<EntityAsset> &entity);
   void ApplyDamageStat(ProjectileComponent &projectile);
 
   Handle<Transform> m_transform;
@@ -55,6 +61,10 @@ private:
   Handle<const Transform> m_target;
   std::unique_ptr<ShotPattern> m_pattern;
   AssetHandle<EntityAsset> m_projectile;
+  AssetHandle<EntityAsset> m_specialProjectile;
+  int m_specialEvery = 0;
+  int m_stopCount = 0;
+  int m_specialShot = NoSpecialShot;
   float m_range = 400.f;
   sf::Time m_cooldown = sf::seconds(3.f);
   sf::Time m_stopDuration = sf::seconds(1.f);
