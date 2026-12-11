@@ -25,6 +25,14 @@
   soin ramassable. Sa chance augmente linéairement avec les PV manquants,
   jusqu'à 25 % à 0 PV ; le pack rend 25 % des PV maximum.
 
+Les objets ramassables (orbes d'XP, packs de soin, améliorations) portent un
+`AttractToSensedTargetComponent` (`transform`, `sensor`, `acceleration`,
+`max_speed`) : ils accélèrent vers la cible la plus proche de leur
+`TargetSensorComponent`, le joueur. Le ramassage se fait au contact :
+`ExperiencePickupComponent`, `HealthPackPickupComponent` et
+`UpgradeDropPickupComponent` (`collider`), qui demande une offre de skills au
+`SkillChoiceComponent` du joueur (voir [skills.md](skills.md)).
+
 Components qui réagissent à la santé (champ `health`) :
 
 | Component                       | Effet                                                   |
@@ -36,6 +44,8 @@ Components qui réagissent à la santé (champ `health`) :
 | `LoadSceneOnDeathComponent`     | charge `scene` à la mort (game over du joueur)          |
 | `RecordLevelOnDeathComponent`   | retient le niveau atteint pour l'écran de fin           |
 | `PlayerHealthPublisherComponent`| publie la vie du joueur en data sources (HUD)           |
+| `SpawnParticlesOnDamagedComponent` | lance `effect` (particle asset) à la position de `transform` à chaque coup |
+| `PlaySoundOnHealthComponent`    | joue `damaged_sound` / `death_sound` (voir [audio.md](audio.md)) |
 
 ## Dégâts (`Damage`)
 
@@ -111,6 +121,21 @@ un `TargetSensorComponent` (`radius`, `target_channels`).
 | `ThrustAttackComponent`     | estocade en ligne (`distance`, `width`, `charges`)      |
 | `SpinAttackComponent`       | tourbillon de `turns` tours pendant `duration`          |
 | `ProjectileAttackComponent` | spawn `projectile` (entity asset) vers la cible         |
+| `PulseAttackComponent`      | frappe toutes les cibles du capteur (`damage`) toutes les `interval` |
+
+Autour des attaques :
+
+- `SlashTrailComponent` (`slash`, `color`, `inner_radius`, `outer_radius`,
+  `length`, `retract_duration`, `texel_size`) dessine la traînée en arc d'un
+  `SlashComponent`.
+- `LaunchSlashWaveOnAttackComponent` (`attack`, `transform`, `wave`) lance
+  l'entité `wave` au début de chaque attaque. Cette entité porte un
+  `SlashWaveComponent` (`damage`, `target_channels`, `speed`, `distance`,
+  `radius`) : une vague qui avance en ligne droite et blesse une fois chaque
+  cible touchée, dessinée par `SlashWaveTrailComponent`. Les angel knights
+  s'en servent.
+- `PlaySoundOnAttackComponent` (`attack`, `sound`) joue un son au début de
+  chaque attaque (voir [audio.md](audio.md#sons-de-combat)).
 
 Les armes (`assets/entities/sword.entity.yaml`…) sont des entités attachées au
 joueur par `SkillChoiceComponent` (voir [skills.md](skills.md)) : un

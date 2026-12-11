@@ -84,13 +84,14 @@ src/              code du jeu
 ├── ui/           éléments d'UI, UIRoot
 ├── input/        actions et bindings clavier / souris
 ├── physics/      collisions, requêtes, grille spatiale
+├── audio/        sound manager et music manager
 ├── yaml/         lecture des fichiers YAML (libyaml)
 ├── debug/        outils de debug, compilés seulement en debug
 ├── editor/       éditeur, compilé seulement par `make editor`
 ├── generated/    catalogue d'assets généré au build (ignoré par git)
 └── main.cpp
 tools/            générateur du catalogue, vérification de libyaml
-assets/           assets du jeu (textures, shaders, YAML)
+assets/           assets du jeu (textures, shaders, sons, musiques, YAML)
 art/              fichiers sources des graphismes
 obj/              objets et outils compilés (généré, ignoré par git)
 bin/              exécutables (généré, ignoré par git)
@@ -98,8 +99,9 @@ bin/              exécutables (généré, ignoré par git)
 
 ## Architecture
 
-- `Game` possède la fenêtre, l'`InputManager`, l'`AssetManager` et la `Scene`,
-  et fait tourner la boucle principale.
+- `Game` possède la fenêtre, l'`InputManager`, l'`AssetManager`, le
+  `SoundManager`, le `MusicManager` et la `Scene`, et fait tourner la boucle
+  principale.
 - La `Scene` contient un `World`, qui possède les `Entity` et les managers
   (rendu, physique, caméras). Les spawns et destructions sont différés et
   appliqués à chaque frame.
@@ -148,6 +150,9 @@ La documentation détaillée des systèmes se trouve dans
   (`[feat] ajoute la mort au health component`).
 
 ## Crédits
+
+Polices : Alagard (Hewett Tsoi) et Roboto (Christian Robertson, Apache 2.0),
+voir `assets/fonts/`.
 
 Bibliothèques : [SFML](https://www.sfml-dev.org/) (zlib/png) et
 [libyaml](https://pyyaml.org/wiki/LibYAML) (MIT).
