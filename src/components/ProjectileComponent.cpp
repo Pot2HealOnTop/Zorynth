@@ -84,6 +84,13 @@ void zorynth::ProjectileComponent::Launch(sf::Vector2f from,
   }
 }
 
+void zorynth::ProjectileComponent::Redirect(sf::Angle direction) {
+  if (!m_transform.IsValid()) {
+    Fatal("ProjectileComponent::Redirect: no transform");
+  }
+  Launch(m_transform.Get().GetPosition(), direction);
+}
+
 void zorynth::ProjectileComponent::SetTransform(Handle<Transform> transform) {
   if (transform.IsValid() && transform.Get().GetOwner() != GetOwner()) {
     Fatal("ProjectileComponent::SetTransform: transform owned by another "

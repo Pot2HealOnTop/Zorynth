@@ -27,6 +27,7 @@ public:
   void Describe(FieldVisitor &visitor) override;
 
   void Launch(sf::Vector2f from, sf::Angle direction);
+  void Redirect(sf::Angle direction);
 
   void SetTransform(Handle<Transform> transform);
   void SetSpeed(float speed);
@@ -37,6 +38,10 @@ public:
   float GetRadius() const { return m_radius; }
   void SetPierce(int pierce);
   int GetPierce() const { return m_pierce; }
+  void SetTargetChannels(std::uint32_t channelMask) {
+    m_channelMask = channelMask;
+  }
+  std::uint32_t GetTargetChannels() const { return m_channelMask; }
   Damage *GetDamage() { return m_damage.get(); }
   void SetSpawnOnEnd(const AssetHandle<EntityAsset> &entity) {
     m_spawnOnEnd = entity;
