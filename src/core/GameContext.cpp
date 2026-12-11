@@ -4,7 +4,7 @@
 zorynth::GameContext zorynth::CreateWorldContext(
     sf::Time elapsedTime, World &world, InputManager &input,
     AssetManager &assets, DataSourceRegistry &dataSources, SceneLoader &scenes,
-    TimeScaler &time, SoundManager &sounds) {
+    TimeScaler &time, SoundManager &sounds, MusicManager &music) {
   return GameContext{elapsedTime,
                      world.GetRenderer(),
                      input,
@@ -17,5 +17,6 @@ zorynth::GameContext zorynth::CreateWorldContext(
                      world.GetCommands(),
                      world.GetRandom(),
                      world.GetParticles(),
-                     sounds};
+                     sounds,
+                     music};
 }

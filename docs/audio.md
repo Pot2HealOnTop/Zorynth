@@ -23,3 +23,21 @@ context.Sounds.Play(m_sound);
 
 `Play` renvoie `false` si le son a été ignoré (invalide, trop d'instances,
 trop tôt, plus de voix libre).
+
+## MusicManager
+
+`MusicManager` (`src/audio/MusicManager.h`, `context.Music`) lit une musique
+en boucle, en streaming depuis le fichier du `MusicAsset` :
+
+```cpp
+context.Music.CrossFadeTo(m_music, sf::seconds(1.5f));
+```
+
+- Deux pistes : la nouvelle musique monte de 0 au volume pendant le fondu,
+  l'ancienne descend puis s'arrête. Un fondu de 0 change d'un coup.
+- Demander la musique déjà en cours ne fait rien : chaque scène peut donc
+  demander sa musique sans la relancer.
+- Le fondu suit le temps réel (son propre `sf::Clock`), pas le temps du jeu :
+  il continue pendant une pause.
+- Volume de la musique : 50 par défaut (`SetVolume`, de 0 à 100). `Stop()`
+  coupe tout.

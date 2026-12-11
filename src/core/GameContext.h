@@ -15,6 +15,7 @@ class DataSourceRegistry;
 class SceneLoader;
 class TimeScaler;
 class ParticleManager;
+class MusicManager;
 class SoundManager;
 class World;
 
@@ -33,13 +34,14 @@ public:
   RandomGenerator &Random;
   ParticleManager &Particles;
   SoundManager &Sounds;
+  MusicManager &Music;
 };
 
 GameContext CreateWorldContext(sf::Time elapsedTime, World &world,
                                InputManager &input, AssetManager &assets,
                                DataSourceRegistry &dataSources,
                                SceneLoader &scenes, TimeScaler &time,
-                               SoundManager &sounds);
+                               SoundManager &sounds, MusicManager &music);
 } // namespace zorynth
 
 #endif // __GAME_CONTEXT
