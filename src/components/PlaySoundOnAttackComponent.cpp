@@ -24,7 +24,7 @@ void zorynth::PlaySoundOnAttackComponent::Update(const GameContext &context) {
   const int startedCount = m_attack.Get().GetStartedCount();
   if (startedCount != m_playedCount) {
     m_playedCount = startedCount;
-    context.Sounds.Play(m_sound);
+    PlaySound(context.Sounds);
   }
 }
 
@@ -35,9 +35,18 @@ void zorynth::PlaySoundOnAttackComponent::Describe(FieldVisitor &visitor) {
   visitor.Field("attack", attack);
   SetAttack(attack);
   visitor.Field("sound", m_sound);
+  visitor.Field("priority", m_isPriority);
 }
 
 void zorynth::PlaySoundOnAttackComponent::SetAttack(
     Handle<AttackComponent> attack) {
   m_attack = attack;
+}
+
+void zorynth::PlaySoundOnAttackComponent::PlaySound(SoundManager &sounds) {
+  if (m_isPriority) {
+    sounds.PlayPriority(m_sound);
+    return;
+  }
+  sounds.Play(m_sound);
 }

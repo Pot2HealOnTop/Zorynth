@@ -38,3 +38,4 @@ components:
   PlaySoundOnAttackComponent:
     attack: self
     sound: assets/sfx/sword_slash.wav
+    priority: true
