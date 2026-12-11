@@ -287,4 +287,7 @@ BossPhasesComponent:
 `SpawnPeriodicallyComponent` (`transform`, `entity`, `interval`) spawn
 `entity` à la position du `Transform` toutes les `interval` (modifié par la
 stat `spawn_interval`, voir [combat.md](combat.md#stats)) : bombes du joueur
-par exemple.
+par exemple. Avec une `target` (donnée comme aux ennemis, par
+`AssignTarget`), l'entité apparaît plutôt à une position au hasard dans un
+disque de rayon `target_radius` autour de la cible : zones d'aura du boss
+autour du joueur.

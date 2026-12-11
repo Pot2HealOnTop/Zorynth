@@ -6,7 +6,9 @@
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+#include "core/RandomGenerator.h"
 #include "core/World.h"
+#include <cmath>
 
 REGISTER_COMPONENT(SpawnPeriodicallyComponent);
 
@@ -35,7 +37,7 @@ void zorynth::SpawnPeriodicallyComponent::Update(const GameContext &context) {
     return;
   }
   m_elapsed -= m_interval;
-  SpawnAtTransform();
+  Spawn(context.Random);
 }
 
 void zorynth::SpawnPeriodicallyComponent::CleanUp(const GameContext &) {
@@ -50,6 +52,12 @@ void zorynth::SpawnPeriodicallyComponent::Describe(FieldVisitor &visitor) {
   sf::Time interval = m_interval;
   visitor.Field("interval", interval);
   SetInterval(interval);
+  Handle<const Transform> target = m_target;
+  visitor.Field("target", target);
+  SetTarget(target);
+  float targetRadius = m_targetRadius;
+  visitor.Field("target_radius", targetRadius);
+  SetTargetRadius(targetRadius);
 }
 
 void zorynth::SpawnPeriodicallyComponent::SetTransform(
@@ -69,6 +77,13 @@ void zorynth::SpawnPeriodicallyComponent::SetInterval(sf::Time interval) {
   m_interval = interval;
 }
 
+void zorynth::SpawnPeriodicallyComponent::SetTargetRadius(float targetRadius) {
+  if (targetRadius < 0.f) {
+    Fatal("SpawnPeriodicallyComponent::SetTargetRadius: negative radius");
+  }
+  m_targetRadius = targetRadius;
+}
+
 void zorynth::SpawnPeriodicallyComponent::ApplyIntervalStat() {
   const StatsComponent *stats = m_watcher.FindChange(GetOwner().Get());
   if (stats == nullptr) {
@@ -80,12 +95,22 @@ void zorynth::SpawnPeriodicallyComponent::ApplyIntervalStat() {
       sf::seconds(seconds > MinIntervalSeconds ? seconds : MinIntervalSeconds));
 }
 
-void zorynth::SpawnPeriodicallyComponent::SpawnAtTransform() {
+sf::Vector2f zorynth::SpawnPeriodicallyComponent::ComputeSpawnPosition(
+    RandomGenerator &random) const {
+  if (!m_target.IsValid()) {
+    return m_transform.Get().GetPosition();
+  }
+  const float distance = m_targetRadius * std::sqrt(random.NextFloat(0.f, 1.f));
+  const sf::Angle angle = sf::degrees(random.NextFloat(0.f, 360.f));
+  return m_target.Get().GetPosition() + sf::Vector2f{distance, angle};
+}
+
+void zorynth::SpawnPeriodicallyComponent::Spawn(RandomGenerator &random) {
   const Handle<Entity> spawned = GetOwner().Get().GetWorld().Spawn(m_entity);
   const Handle<Transform> transform = spawned.Get().GetComponent<Transform>();
   if (!transform.IsValid()) {
-    Fatal("SpawnPeriodicallyComponent::SpawnAtTransform: the spawned entity "
-          "has no transform");
+    Fatal("SpawnPeriodicallyComponent::Spawn: the spawned entity has no "
+          "transform");
   }
-  transform.Get().SetPosition(m_transform.Get().GetPosition());
+  transform.Get().SetPosition(ComputeSpawnPosition(random));
 }

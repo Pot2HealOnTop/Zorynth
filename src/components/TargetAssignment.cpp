@@ -4,6 +4,7 @@
 #include "components/MoveTowardTargetComponent.h"
 #include "components/ShootWhileStoppedComponent.h"
 #include "components/SideAnimatorComponent.h"
+#include "components/SpawnPeriodicallyComponent.h"
 #include "components/Transform.h"
 #include "core/Entity.h"
 
@@ -30,6 +31,11 @@ void zorynth::AssignTarget(Entity &entity, Handle<const Transform> target) {
       entity.GetComponent<BossPhasesComponent>();
   if (phases.IsValid()) {
     phases.Get().SetTarget(target);
+  }
+  const Handle<SpawnPeriodicallyComponent> spawner =
+      entity.GetComponent<SpawnPeriodicallyComponent>();
+  if (spawner.IsValid()) {
+    spawner.Get().SetTarget(target);
   }
   const Handle<SideAnimatorComponent> animator =
       entity.GetComponent<SideAnimatorComponent>();
