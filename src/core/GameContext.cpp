@@ -1,11 +1,10 @@
 #include "core/GameContext.h"
 #include "core/World.h"
 
-zorynth::GameContext
-zorynth::CreateWorldContext(sf::Time elapsedTime, World &world,
-                            InputManager &input, AssetManager &assets,
-                            DataSourceRegistry &dataSources,
-                            SceneLoader &scenes, TimeScaler &time) {
+zorynth::GameContext zorynth::CreateWorldContext(
+    sf::Time elapsedTime, World &world, InputManager &input,
+    AssetManager &assets, DataSourceRegistry &dataSources, SceneLoader &scenes,
+    TimeScaler &time, SoundManager &sounds) {
   return GameContext{elapsedTime,
                      world.GetRenderer(),
                      input,
@@ -17,5 +16,6 @@ zorynth::CreateWorldContext(sf::Time elapsedTime, World &world,
                      time,
                      world.GetCommands(),
                      world.GetRandom(),
-                     world.GetParticles()};
+                     world.GetParticles(),
+                     sounds};
 }

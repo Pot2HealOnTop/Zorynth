@@ -15,6 +15,7 @@ class DataSourceRegistry;
 class SceneLoader;
 class TimeScaler;
 class ParticleManager;
+class SoundManager;
 class World;
 
 struct GameContext {
@@ -31,12 +32,14 @@ public:
   CommandQueue &Commands;
   RandomGenerator &Random;
   ParticleManager &Particles;
+  SoundManager &Sounds;
 };
 
 GameContext CreateWorldContext(sf::Time elapsedTime, World &world,
                                InputManager &input, AssetManager &assets,
                                DataSourceRegistry &dataSources,
-                               SceneLoader &scenes, TimeScaler &time);
+                               SceneLoader &scenes, TimeScaler &time,
+                               SoundManager &sounds);
 } // namespace zorynth
 
 #endif // __GAME_CONTEXT
