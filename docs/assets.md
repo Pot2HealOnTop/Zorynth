@@ -269,7 +269,8 @@ avec leurs components, puis les champs sont appliqués. Une référence de
 component peut donc viser `self` ou l'id de n'importe quelle entité de la
 scène, même déclarée plus loin.
 
-La scène chargée au démarrage est `catalog::ScenesMainScene`
+La scène chargée au démarrage est `catalog::ScenesMenuScene` (le menu
+principal, dont « Jouer » charge `main.scene.yaml`)
 (`Scene::Initialize`).
 
 ## UI assets (`*.ui.yaml`)

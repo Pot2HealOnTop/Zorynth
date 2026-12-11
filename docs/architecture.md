@@ -20,8 +20,9 @@ main ─> Game ─┬─ sf::RenderWindow
 - `Game` possède la fenêtre, l'`InputManager`, l'`AssetManager`, le
   `DataSourceRegistry` et la `Scene`.
 - `Scene` possède un `World` et le remplit au démarrage à partir de la scène
-  de départ que `main` donne à `Game` : `catalog::ScenesMainScene`, ou
-  `catalog::ScenesEditorScene` dans le build éditeur (`ZORYNTH_EDITOR`).
+  de départ que `main` donne à `Game` : `catalog::ScenesMenuScene` (menu
+  principal), ou `catalog::ScenesEditorScene` dans le build éditeur
+  (`ZORYNTH_EDITOR`).
 - `World` possède les entités et les managers qui ont besoin d'elles (rendu,
   physique, caméra), ainsi que le `ZObjectRegistry` dans lequel vivent entités
   et components.

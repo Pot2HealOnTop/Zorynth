@@ -35,3 +35,11 @@ children:
               params: [self, assets/scenes/main.scene.yaml]
             children:
               label: {string: "Recommencer"}
+          menu:
+            type: assets/ui/text_button.ui.yaml
+            min_size: [0, 48]
+            on_press:
+              command: load_scene
+              params: [self, assets/scenes/menu.scene.yaml]
+            children:
+              label: {string: "Menu"}
