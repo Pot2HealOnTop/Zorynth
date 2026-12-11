@@ -117,6 +117,11 @@ niveau (`OfferSkillOnWaveClearedComponent`, voir `skills.md`).
 En plus du nombre, les ennemis se renforcent avec le niveau du joueur (voir
 `ScaleWithPlayerLevelComponent` dans `combat.md`).
 
+`DamageParentOnWaveClearedComponent` (champs `transform`, `spawner`,
+`max_health_fraction`) inflige au parent, à chaque vague vidée, une part de sa
+vie max (`TakeDamage`, les listeners de santé sont donc prévenus). Une phase
+de boss s'en sert pour blesser le boss à chaque vague de renforts battue.
+
 ## Ennemis
 
 Les ennemis héritent de `assets/entities/enemy_base.entity.yaml` (voir
