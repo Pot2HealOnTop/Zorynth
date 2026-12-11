@@ -4,6 +4,7 @@
 #include "components/StatsComponent.h"
 #include "core/Component.h"
 #include "core/Handle.h"
+#include "data/DataSourceHandle.h"
 
 namespace zorynth {
 class ScaleWithPlayerLevelComponent : public Component {
@@ -25,8 +26,13 @@ public:
   float GetSpeedPerLevel() const { return m_speedPerLevel; }
   void SetMaxSpeedMultiplier(float maxSpeedMultiplier);
   float GetMaxSpeedMultiplier() const { return m_maxSpeedMultiplier; }
+  void SetFollowingLevel(bool isFollowingLevel) {
+    m_isFollowingLevel = isFollowingLevel;
+  }
+  bool IsFollowingLevel() const { return m_isFollowingLevel; }
 
 private:
+  int ReadLevelsAboveFirst() const;
   void AddModifiers(int levelsAboveFirst);
   void RemoveModifiers();
   void RemoveModifier(int &modifier);
@@ -38,6 +44,9 @@ private:
   float m_damagePerLevel = 0.f;
   float m_speedPerLevel = 0.f;
   float m_maxSpeedMultiplier = 1.5f;
+  bool m_isFollowingLevel = false;
+  ValueDataSourceHandle<float> m_level;
+  int m_appliedLevelsAboveFirst = 0;
   int m_healthModifier = StatsComponent::NoModifier;
   int m_damageModifier = StatsComponent::NoModifier;
   int m_speedModifier = StatsComponent::NoModifier;
