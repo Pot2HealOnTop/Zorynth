@@ -24,6 +24,7 @@ bool zorynth::SoundManager::Play(const AssetHandle<SoundAsset> &sound) {
   voice.Asset = sound;
   voice.Sound.emplace(sound->GetBuffer());
   voice.Sound->setVolume(m_volume);
+  voice.Sound->setPitch(m_random.NextFloat(MinPitch, MaxPitch));
   voice.Sound->play();
   RememberPlayed(sound);
   return true;

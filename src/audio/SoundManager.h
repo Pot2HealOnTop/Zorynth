@@ -3,6 +3,7 @@
 
 #include "assets/AssetHandle.h"
 #include "assets/SoundAsset.h"
+#include "core/RandomGenerator.h"
 #include <SFML/Audio/Sound.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/System/Time.hpp>
@@ -15,6 +16,8 @@ public:
   static constexpr int MaxRecentSounds = 32;
   static constexpr int DefaultMaxInstances = 3;
   static constexpr float DefaultVolume = 70.f;
+  static constexpr float MinPitch = 0.94f;
+  static constexpr float MaxPitch = 1.06f;
 
   void Update();
   bool Play(const AssetHandle<SoundAsset> &sound);
@@ -52,6 +55,7 @@ private:
   int m_maxInstances = DefaultMaxInstances;
   sf::Time m_minInterval = sf::milliseconds(50);
   sf::Clock m_clock;
+  RandomGenerator m_random;
 };
 } // namespace zorynth
 
