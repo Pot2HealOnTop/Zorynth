@@ -69,6 +69,9 @@ void zorynth::UIPanel::Describe(FieldVisitor &visitor) {
   visitor.Field("slice_top_left", sliceTopLeft);
   visitor.Field("slice_bottom_right", sliceBottomRight);
   SetSlice(sliceTopLeft, sliceBottomRight);
+  float texelSize = m_texelSize;
+  visitor.Field("texel_size", texelSize);
+  SetTexelSize(texelSize);
 }
 
 void zorynth::UIPanel::BindTexture(
@@ -109,6 +112,13 @@ void zorynth::UIPanel::SetOutlineThickness(float thickness) {
     Fatal("UIPanel::SetOutlineThickness: thickness must not be negative");
   }
   m_outlineThickness = thickness;
+}
+
+void zorynth::UIPanel::SetTexelSize(float texelSize) {
+  if (texelSize <= 0.f) {
+    Fatal("UIPanel::SetTexelSize: texel size must be positive");
+  }
+  m_texelSize = texelSize;
 }
 
 void zorynth::UIPanel::SetSlice(sf::Vector2i topLeft,
@@ -157,14 +167,16 @@ void zorynth::UIPanel::DrawSliced(sf::RenderTarget &target,
                        : sf::FloatRect({}, sf::Vector2f(texture.getSize()));
   const sf::Vector2f topLeft(m_sliceTopLeft);
   const sf::Vector2f bottomRight(m_sliceBottomRight);
+  const sf::Vector2f scaledTopLeft = topLeft * m_texelSize;
+  const sf::Vector2f scaledBottomRight = bottomRight * m_texelSize;
   float destinationX[4];
   float destinationY[4];
   float sourceX[4];
   float sourceY[4];
-  SplitInThree(rect.position.x, rect.position.x + rect.size.x, topLeft.x,
-               bottomRight.x, destinationX);
-  SplitInThree(rect.position.y, rect.position.y + rect.size.y, topLeft.y,
-               bottomRight.y, destinationY);
+  SplitInThree(rect.position.x, rect.position.x + rect.size.x, scaledTopLeft.x,
+               scaledBottomRight.x, destinationX);
+  SplitInThree(rect.position.y, rect.position.y + rect.size.y, scaledTopLeft.y,
+               scaledBottomRight.y, destinationY);
   SplitInThree(source.position.x, source.position.x + source.size.x, topLeft.x,
                bottomRight.x, sourceX);
   SplitInThree(source.position.y, source.position.y + source.size.y, topLeft.y,

@@ -168,7 +168,33 @@ au-delà des lignes affichées : la molette et la barre, oui.
 - `texture` : texture optionnelle (`AssetHandle<TextureAsset>`), étirée sur
   tout le rectangle et teintée par la couleur de fond ; liable à une data
   source de type `AssetHandle<TextureAsset>` (voir
-  [Liaison des champs](#liaison-des-champs)).
+  [Liaison des champs](#liaison-des-champs)) ;
+- `area` : zone de la texture utilisée (toute la texture par défaut), liable ;
+- `slice_top_left`, `slice_bottom_right` : marges du nine slice, en pixels de
+  la texture (voir plus bas) ;
+- `texel_size` : taille à l'écran d'un pixel de la texture pour les coins et
+  bords du nine slice (1 par défaut, toujours positive).
+
+#### Nine slice
+
+Avec des marges, la texture (ou `area`) est coupée en 9 : les 4 coins gardent
+leur taille, les bords haut et bas s'étirent en largeur, les bords gauche et
+droit en hauteur, le centre dans les deux sens. `texel_size: 3` dessine chaque
+pixel de la texture sur 3 × 3 pixels, comme les sprites du jeu. Un panneau
+doit mesurer au moins `(slice_top_left + slice_bottom_right) × texel_size`.
+Avec une texture découpée, le contour (`outline_*`) n'est pas dessiné.
+
+```yaml
+type: UIPanel
+texture: assets/textures/ui_sheet.png
+slice_top_left: [2, 2]
+slice_bottom_right: [2, 2]
+texel_size: 3
+```
+
+Pour l'art : coins libres, bords identiques sur toute leur longueur et centre
+uni (ils sont étirés, pas répétés) ; laisser 1 px transparent entre deux
+cadres d'une même planche.
 
 ### Texte
 
