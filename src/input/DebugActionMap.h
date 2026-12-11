@@ -17,6 +17,7 @@ public:
     ToggleOneShot.Bind(Key(Scan::F6));
     LevelUp.Bind(Key(Scan::F7));
     FullHeal.Bind(Key(Scan::F8));
+    SkipToBoss.Bind(Key(Scan::F9));
   }
 
   void Update(const sf::Window &window, const ActionMap *blockingMap) override {
@@ -28,6 +29,7 @@ public:
     ToggleOneShot.Update(focused, m_enabled, blockingMap);
     LevelUp.Update(focused, m_enabled, blockingMap);
     FullHeal.Update(focused, m_enabled, blockingMap);
+    SkipToBoss.Update(focused, m_enabled, blockingMap);
   }
 
   bool IsBoundTo(const Input &input) const override {
@@ -35,7 +37,7 @@ public:
            SwapPalette.IsBoundTo(input) || ToggleUIDemo.IsBoundTo(input) ||
            ToggleInvincible.IsBoundTo(input) ||
            ToggleOneShot.IsBoundTo(input) || LevelUp.IsBoundTo(input) ||
-           FullHeal.IsBoundTo(input);
+           FullHeal.IsBoundTo(input) || SkipToBoss.IsBoundTo(input);
   }
 
   Action<bool> ToggleDebugPhysics;
@@ -45,6 +47,7 @@ public:
   Action<bool> ToggleOneShot;
   Action<bool> LevelUp;
   Action<bool> FullHeal;
+  Action<bool> SkipToBoss;
 };
 } // namespace zorynth::action
 

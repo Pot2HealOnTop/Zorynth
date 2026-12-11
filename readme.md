@@ -57,6 +57,7 @@ En build debug seulement :
 | `F6`   | triche : tue les ennemis en un coup (bascule)   |
 | `F7`   | triche : passe au niveau suivant                |
 | `F8`   | triche : soin complet                           |
+| `F9`   | triche : passe les vagues et lance le boss      |
 
 Les touches sont des scancodes (position physique) : `W` `A` `S` `D`
 correspondent à `Z` `Q` `S` `D` sur un clavier AZERTY. Les bindings sont
