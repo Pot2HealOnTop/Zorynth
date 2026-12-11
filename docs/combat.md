@@ -169,9 +169,13 @@ l'ennemi apparaît et ajoute à sa `StatsComponent` des multiplicateurs de
 | `damage_per_level`     | `damage`     | 0.08                   |
 | `speed_per_level`      | `speed`      | 0.02                   |
 | `max_speed_multiplier` | plafond du multiplicateur de vitesse (>= 1) | 1.4 |
+| `follow_level`         | recalcule à chaque changement de niveau | non  |
 
-Le niveau est lu une seule fois : un ennemi déjà en jeu ne change pas quand le
-joueur monte de niveau. Les modificateurs sont retirés au `CleanUp`, un
+Sans `follow_level`, le niveau est lu une seule fois : un ennemi déjà en jeu
+ne change pas quand le joueur monte de niveau. Le knight porte aussi ce
+component, avec `follow_level: true`, `health_per_level: 0.08` et
+`damage_per_level: 0.1` : ses dégâts et sa vie max suivent la force des
+ennemis, et comme le ratio de vie est gardé, monter de niveau soigne un peu. Les modificateurs sont retirés au `CleanUp`, un
 ennemi remis dans un pool repart donc de ses valeurs de base.
 
 Ajouter une stat : une valeur dans `Stat` et `StatNames`, puis un component

@@ -33,6 +33,11 @@ components:
     walk_left: assets/animations/knight_walk_left.animation.yaml
   HealthComponent: {max_health: 100, health: 100, invincibility_duration: 0.6}
   MaxHealthStatComponent: {health: self}
+  ScaleWithPlayerLevelComponent:
+    stats: self
+    health_per_level: 0.08
+    damage_per_level: 0.1
+    follow_level: true
   PlayerHealthPublisherComponent: {health: self}
   CameraKickOnDamagedComponent:
     health: self
