@@ -41,6 +41,8 @@ public:
   void SetSlice(sf::Vector2i topLeft, sf::Vector2i bottomRight);
   sf::Vector2i GetSliceTopLeft() const { return m_sliceTopLeft; }
   sf::Vector2i GetSliceBottomRight() const { return m_sliceBottomRight; }
+  void SetTexelSize(float texelSize);
+  float GetTexelSize() const { return m_texelSize; }
 
 protected:
   void OnInitialize(const GameContext &context) override;
@@ -70,6 +72,7 @@ private:
   BindableValue<sf::IntRect> m_textureAreaValue;
   sf::Vector2i m_sliceTopLeft{};
   sf::Vector2i m_sliceBottomRight{};
+  float m_texelSize = 1.f;
   mutable sf::RectangleShape m_shape;
   mutable sf::Vertex m_sliceVertices[SliceVertexCount]{};
 };
