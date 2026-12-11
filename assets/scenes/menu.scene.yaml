@@ -1,2 +1,3 @@
+music: assets/music/game_music.mp3
 ui: assets/screens/menu.ui.yaml
 entities: {}

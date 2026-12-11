@@ -5,6 +5,7 @@
 #include "assets/AssetHandle.h"
 #include "assets/AssetKey.h"
 #include "assets/EntityAsset.h"
+#include "assets/MusicAsset.h"
 #include "assets/UIAsset.h"
 #include "core/EntityDirectory.h"
 #include "core/Handle.h"
@@ -27,6 +28,7 @@ public:
   static constexpr std::string_view ChildrenKey = "children";
   static constexpr std::string_view FolderKey = "folder";
   static constexpr std::string_view UIKey = "ui";
+  static constexpr std::string_view MusicKey = "music";
 
   explicit SceneAsset(AssetKey<SceneAsset> key) : Asset(key) {}
 
@@ -37,6 +39,7 @@ public:
   void Spawn(World &world, AssetManager &assets,
              EntityDirectory &directory) const;
   const AssetHandle<UIAsset> &GetUI() const { return m_ui; }
+  const AssetHandle<MusicAsset> &GetMusic() const { return m_music; }
 
 private:
   struct Entry {
@@ -51,6 +54,7 @@ private:
   static void CheckEntity(YamlNode entity);
   static void CheckFolder(YamlNode id, YamlNode folder);
   void ReadUI(YamlNode path, AssetManager &assets);
+  void ReadMusic(YamlNode path, AssetManager &assets);
   void CollectEntities(YamlNode entities, int parentIndex,
                        AssetManager &assets);
   void AddEntry(YamlNode id, YamlNode description, int parentIndex,
@@ -66,6 +70,7 @@ private:
   Entry m_entries[MaxEntities]{};
   int m_entryCount = 0;
   AssetHandle<UIAsset> m_ui;
+  AssetHandle<MusicAsset> m_music;
 };
 } // namespace zorynth
 

@@ -236,9 +236,11 @@ debug_components:
 
 ## Scene assets (`*.scene.yaml`)
 
-Une scène a deux clés racines : `entities`, la liste de ses entités, et `ui`
+Une scène a trois clés racines : `entities`, la liste de ses entités, `ui`
 (optionnelle), le chemin de l'UI asset empilé comme premier écran de son
-`UIRoot` (voir [ui.md](ui.md#ordre-dans-la-boucle)). Chaque entrée
+`UIRoot` (voir [ui.md](ui.md#ordre-dans-la-boucle)), et `music`
+(optionnelle), la musique vers laquelle elle passe en fondu au démarrage
+(voir [audio.md](audio.md#musique-du-jeu)). Chaque entrée
 d'`entities` est un id unique dans toute la scène (minuscules, chiffres, `_`) et
 accepte quatre clés :
 
