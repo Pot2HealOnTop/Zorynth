@@ -19,3 +19,17 @@ children:
     background_color: [20, 35, 45, 200]
     fill_color: [90, 220, 255]
     progress: {source: player.experience_ratio, editor: 0.4}
+  portrait:
+    type: UIPanel
+    position: [16, 40]
+    size: [48, 48]
+    texture: assets/textures/icon_sheet.png
+    area: [16, 48, 16, 16]
+    visible: {source: player.low_health, filter: not, editor: true}
+  wounded_portrait:
+    type: UIPanel
+    position: [16, 40]
+    size: [48, 48]
+    texture: assets/textures/icon_sheet.png
+    area: [32, 48, 16, 16]
+    visible: {source: player.low_health, editor: false}

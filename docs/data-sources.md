@@ -512,6 +512,7 @@ Les clés partagées par plusieurs parties du jeu sont déclarées dans
 | `PlayerHealth`    | `player.health`     | `float` | `PlayerHealthPublisherComponent` |
 | `PlayerMaxHealth` | `player.max_health` | `float` | `PlayerHealthPublisherComponent` |
 | `PlayerHealthRatio` | `player.health_ratio` | `float` | filtrée : `ComputeRatio(PlayerHealth, PlayerMaxHealth)` |
+| `PlayerLowHealth` | `player.low_health` | `bool` | filtrée : `IsLowHealth(PlayerHealth, PlayerMaxHealth)` |
 
 Elles sont toutes déclarées par nom (voir [Accès par nom](#accès-par-nom))
 dans `src/data/PlayerDataSourceKeys.cpp`.
@@ -534,7 +535,17 @@ afficher des nombres dans un texte :
 `MathFilters.cpp` : `ratio` (`float`, `float` → `float`, `ComputeRatio`,
 déclaré dans `src/filters/MathFilters.h` pour servir aussi à la clé
 `player.health_ratio`) : valeur divisée par le maximum, `0` si le maximum
-n'est pas positif.
+n'est pas positif. `low_health` (`float`, `float` → `bool`, `IsLowHealth`,
+pour `player.low_health`) : vrai si la vie est sous `LowHealthRatio` (30 %)
+de la vie max.
+
+`LogicFilters.cpp` : `not` (`bool` → `bool`), l'inverse de la valeur. Le HUD
+s'en sert pour n'afficher qu'un des deux portraits du chevalier :
+
+```yaml
+portrait: {visible: {source: player.low_health, filter: not}}
+wounded_portrait: {visible: {source: player.low_health}}
+```
 
 ## Durée de vie
 
