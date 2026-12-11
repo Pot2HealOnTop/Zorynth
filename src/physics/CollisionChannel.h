@@ -15,6 +15,7 @@ enum class CollisionChannel : std::uint8_t {
   PlayerProjectile,
   EnemyProjectile,
   Pickup,
+  Boss,
 };
 
 inline constexpr EnumName<CollisionChannel> CollisionChannelNames[] = {
@@ -24,6 +25,7 @@ inline constexpr EnumName<CollisionChannel> CollisionChannelNames[] = {
     {"player_projectile", CollisionChannel::PlayerProjectile},
     {"enemy_projectile", CollisionChannel::EnemyProjectile},
     {"pickup", CollisionChannel::Pickup},
+    {"boss", CollisionChannel::Boss},
 };
 
 // L'ordre compte : la réponse d'une paire est le minimum des deux réponses.
