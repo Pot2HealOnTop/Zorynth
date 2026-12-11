@@ -5,6 +5,7 @@
 #include "core/Fatal.h"
 #include "core/FieldVisitor.h"
 #include "core/GameContext.h"
+#include "core/RandomGenerator.h"
 #include "core/World.h"
 
 REGISTER_COMPONENT(SpawnLinkedEntityComponent);
@@ -13,11 +14,17 @@ zorynth::SpawnLinkedEntityComponent::SpawnLinkedEntityComponent(
     Handle<Entity> owner)
     : Component(owner) {}
 
-void zorynth::SpawnLinkedEntityComponent::Initialize(const GameContext &) {
-  if (!m_entity.IsValid()) {
+void zorynth::LinkedEntityChoice::Describe(FieldVisitor &visitor) {
+  visitor.Field("entity", Entity);
+}
+
+void zorynth::SpawnLinkedEntityComponent::Initialize(
+    const GameContext &context) {
+  const AssetHandle<EntityAsset> &entity = PickEntity(context.Random);
+  if (!entity.IsValid()) {
     return;
   }
-  m_linked = GetOwner().Get().GetWorld().Spawn(m_entity);
+  m_linked = GetOwner().Get().GetWorld().Spawn(entity);
   AttachToParent();
 }
 
@@ -32,6 +39,7 @@ void zorynth::SpawnLinkedEntityComponent::CleanUp(const GameContext &) {
 
 void zorynth::SpawnLinkedEntityComponent::Describe(FieldVisitor &visitor) {
   visitor.Field("entity", m_entity);
+  visitor.Field("random_entities", m_choices, m_choiceCount);
   Handle<Transform> parent = m_parent;
   visitor.Field("parent", parent);
   SetParent(parent);
@@ -43,6 +51,14 @@ void zorynth::SpawnLinkedEntityComponent::SetParent(Handle<Transform> parent) {
           "entity");
   }
   m_parent = parent;
+}
+
+const zorynth::AssetHandle<zorynth::EntityAsset> &
+zorynth::SpawnLinkedEntityComponent::PickEntity(RandomGenerator &random) const {
+  if (m_choiceCount == 0) {
+    return m_entity;
+  }
+  return m_choices[random.NextInt(0, m_choiceCount - 1)].Entity;
 }
 
 void zorynth::SpawnLinkedEntityComponent::AttachToParent() {

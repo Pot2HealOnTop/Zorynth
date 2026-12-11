@@ -7,10 +7,19 @@
 #include "core/Handle.h"
 
 namespace zorynth {
+class RandomGenerator;
 class Transform;
+
+struct LinkedEntityChoice {
+  AssetHandle<EntityAsset> Entity;
+
+  void Describe(FieldVisitor &visitor);
+};
 
 class SpawnLinkedEntityComponent : public Component {
 public:
+  static constexpr int MaxChoices = 8;
+
   explicit SpawnLinkedEntityComponent(Handle<Entity> owner);
 
   void Initialize(const GameContext &context) override;
@@ -30,10 +39,13 @@ public:
 
 private:
   void AttachToParent();
+  const AssetHandle<EntityAsset> &PickEntity(RandomGenerator &random) const;
 
   AssetHandle<EntityAsset> m_entity;
   Handle<Transform> m_parent;
   Handle<Entity> m_linked;
+  LinkedEntityChoice m_choices[MaxChoices]{};
+  int m_choiceCount = 0;
 };
 } // namespace zorynth
 
