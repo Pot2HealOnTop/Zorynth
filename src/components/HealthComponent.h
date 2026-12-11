@@ -37,6 +37,8 @@ public:
   }
 
   bool IsDead() const { return m_isDead; }
+  void SetMinHealth(float minHealth);
+  float GetMinHealth() const { return m_minHealth; }
   void SetImmortal(bool isImmortal) { m_isImmortal = isImmortal; }
   bool IsImmortal() const { return m_isImmortal; }
 
@@ -55,6 +57,7 @@ private:
   sf::Time m_invincibilityDuration = sf::Time::Zero;
   sf::Time m_invincibilityRemaining = sf::Time::Zero;
   bool m_isImmortal = false;
+  float m_minHealth = 0.f;
   Handle<ZObject> m_listeners[MaxListeners]{};
   int m_listenerCount = 0;
 };

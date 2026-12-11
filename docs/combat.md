@@ -13,6 +13,9 @@
 - `TakeDamage(DamageEvent)` retire `Amount` et renvoie `false` si l'entité est
   morte ou invincible (le coup est ignoré). Sinon elle lance l'invincibilité,
   prévient les listeners (`OnDamaged`), puis `OnDeath` si la vie tombe à 0.
+- `SetMinHealth` pose un plancher : la vie ne descend pas en dessous (0 par
+  défaut, remis à 0 au `CleanUp`). Les phases de boss s'en servent pour ne
+  jamais sauter une phase.
 - `DamageEvent` (`src/core/DamageEvent.h`) : montant, direction, force de
   recul, et le `Damage` qui l'a produit.
 - Les listeners implémentent `IHealthListener` et s'abonnent avec

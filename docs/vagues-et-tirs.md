@@ -243,6 +243,30 @@ particules noires qui frémissent (`jitter`) pour simuler des mouches. Les
 particules ne suivent pas l'émetteur une fois émises : les mouches forment
 un petit nuage qui traîne derrière lui.
 
+## Boss
+
+`BossPhasesComponent` découpe un boss en phases. Chaque phase est un entity
+asset (souvent sans sprite) qui porte les attaques de la phase : il apparaît
+comme enfant de `parent` au début de la phase et est détruit à la fin.
+`until_health_ratio` est la part de vie à laquelle la phase s'arrête : la vie
+du boss ne descend pas en dessous (`HealthComponent::SetMinHealth`), et
+l'atteindre lance la phase suivante. La dernière phase n'a pas de plancher,
+le boss peut y mourir. Les ratios doivent décroître, entre 0 et 1.
+
+La cible donnée au boss (par `TargetSpawnedEntitiesComponent`, via
+`AssignTarget` de `src/components/TargetAssignment.h`) est transmise à
+chaque entité de phase.
+
+```yaml
+BossPhasesComponent:
+  health: self
+  parent: self
+  phases:
+    - {entity: assets/entities/god_mother_phase_1.entity.yaml, until_health_ratio: 0.667}
+    - {entity: assets/entities/god_mother_phase_2.entity.yaml, until_health_ratio: 0.333}
+    - {entity: assets/entities/god_mother_phase_3.entity.yaml}
+```
+
 ## Autres spawns
 
 `SpawnPeriodicallyComponent` (`transform`, `entity`, `interval`) spawn

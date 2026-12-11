@@ -1,8 +1,5 @@
 #include "components/TargetSpawnedEntitiesComponent.h"
-#include "components/KeepDistanceFromTargetComponent.h"
-#include "components/MoveTowardTargetComponent.h"
-#include "components/ShootWhileStoppedComponent.h"
-#include "components/SideAnimatorComponent.h"
+#include "components/TargetAssignment.h"
 #include "components/TargetSensorComponent.h"
 #include "components/Transform.h"
 #include "components/WaveSpawnerComponent.h"
@@ -51,26 +48,7 @@ void zorynth::TargetSpawnedEntitiesComponent::Describe(FieldVisitor &visitor) {
 void zorynth::TargetSpawnedEntitiesComponent::OnEntitySpawned(
     Handle<WaveSpawnerComponent>, Handle<Entity> entity) {
   RememberSensedTarget();
-  const Handle<MoveTowardTargetComponent> mover =
-      entity.Get().GetComponent<MoveTowardTargetComponent>();
-  if (mover.IsValid() && m_target.IsValid()) {
-    mover.Get().SetTarget(m_target);
-  }
-  const Handle<KeepDistanceFromTargetComponent> keeper =
-      entity.Get().GetComponent<KeepDistanceFromTargetComponent>();
-  if (keeper.IsValid() && m_target.IsValid()) {
-    keeper.Get().SetTarget(m_target);
-  }
-  const Handle<ShootWhileStoppedComponent> shooter =
-      entity.Get().GetComponent<ShootWhileStoppedComponent>();
-  if (shooter.IsValid() && m_target.IsValid()) {
-    shooter.Get().SetTarget(m_target);
-  }
-  const Handle<SideAnimatorComponent> animator =
-      entity.Get().GetComponent<SideAnimatorComponent>();
-  if (animator.IsValid() && m_target.IsValid()) {
-    animator.Get().SetTarget(m_target);
-  }
+  AssignTarget(entity.Get(), m_target);
 }
 
 void zorynth::TargetSpawnedEntitiesComponent::SetSensor(
