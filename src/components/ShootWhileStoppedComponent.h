@@ -44,6 +44,7 @@ public:
   bool IsStopped() const { return m_isStopped; }
   void SetSpecialEvery(int specialEvery);
   int GetSpecialEvery() const { return m_specialEvery; }
+  int GetLaunchedCount() const { return m_launchedCount; }
 
 private:
   bool IsTargetInRange() const;
@@ -72,6 +73,7 @@ private:
   sf::Time m_stopElapsed = sf::Time::Zero;
   sf::Angle m_aim = sf::Angle::Zero;
   int m_firedCount = 0;
+  int m_launchedCount = 0;
   bool m_isStopped = false;
 };
 } // namespace zorynth
