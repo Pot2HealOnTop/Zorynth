@@ -11,3 +11,6 @@ components:
       speed_multiplier: 0.5
   LaunchSlashWaveOnAttackComponent:
     wave: assets/entities/angel_saber_wave.entity.yaml
+  PlaySoundOnAttackComponent:
+    attack: self
+    sound: assets/sfx/sword_slash.wav

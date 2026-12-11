@@ -1,4 +1,5 @@
 #include "components/ExplodeAfterDelayComponent.h"
+#include "audio/SoundManager.h"
 #include "components/HealthComponent.h"
 #include "components/Transform.h"
 #include "core/ComponentType.h"
@@ -38,7 +39,7 @@ void zorynth::ExplodeAfterDelayComponent::Initialize(
 void zorynth::ExplodeAfterDelayComponent::Update(const GameContext &context) {
   m_elapsed += context.ElapsedTime;
   if (m_elapsed >= m_delay) {
-    Explode();
+    Explode(context);
   }
 }
 
@@ -52,6 +53,7 @@ void zorynth::ExplodeAfterDelayComponent::Describe(FieldVisitor &visitor) {
   SetTransform(transform);
   visitor.Field("damage", m_damage);
   visitor.Field("particles", m_particles);
+  visitor.Field("sound", m_sound);
   visitor.Field("target_channels", m_channelMask,
                 physics::CollisionChannelNames);
   sf::Time delay = m_delay;
@@ -85,10 +87,13 @@ void zorynth::ExplodeAfterDelayComponent::SetRadius(float radius) {
   m_radius = radius;
 }
 
-void zorynth::ExplodeAfterDelayComponent::Explode() {
+void zorynth::ExplodeAfterDelayComponent::Explode(const GameContext &context) {
   const sf::Vector2f center = m_transform.Get().GetPosition();
   DamageTargetsAround(center);
   SpawnParticles(center);
+  if (m_sound.IsValid()) {
+    context.Sounds.Play(m_sound);
+  }
   GetOwner().Get().Destroy();
 }
 

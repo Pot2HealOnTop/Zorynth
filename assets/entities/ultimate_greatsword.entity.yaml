@@ -13,3 +13,6 @@ components:
       particles: assets/particles/fire.particle.yaml
   SlashTrailComponent:
     color: [255, 150, 90]
+  PlaySoundOnAttackComponent:
+    attack: self
+    sound: assets/sfx/sword_slash.wav

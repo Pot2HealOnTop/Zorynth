@@ -10,3 +10,6 @@ components:
     projectile: assets/entities/electric_ball.entity.yaml
     cooldown: 2
   CooldownStatComponent: {attack: self}
+  PlaySoundOnAttackComponent:
+    attack: self
+    sound: assets/sfx/electric.wav

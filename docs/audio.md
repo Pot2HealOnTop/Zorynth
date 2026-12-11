@@ -52,3 +52,22 @@ context.Music.CrossFadeTo(m_music, sf::seconds(1.5f));
   `Initialize`. La god mother en porte un avec `boss_music` : la musique
   change dès son apparition. Sa mort lance la victoire, celle du joueur le
   game over : ces scènes repassent en fondu à `game_music`.
+
+## Sons de combat
+
+Seules les attaques du joueur et du boss font du bruit : les tirs des ennemis
+restent muets pour ne pas saturer.
+
+- `AttackComponent` compte les attaques lancées (`GetStartedCount`) : une
+  attaque appelle `NotifyStarted()` quand elle part.
+- `PlaySoundOnAttackComponent` (`attack`, `sound`) joue son son à chaque
+  nouvelle attaque de `attack`.
+- `ExplodeAfterDelayComponent` accepte un `sound` optionnel, joué à
+  l'explosion.
+
+| Attaque                                                   | Son               |
+| --------------------------------------------------------- | ----------------- |
+| épées, katana, espadons, sabre, slashes de la god mother, angel knights | `sword_slash.wav` |
+| rapières de foudre (ultime, angel knight), boule électrique | `electric.wav`  |
+| boules de feu et de givre                                 | `fire_ball.wav`   |
+| bombe                                                     | `explosion.wav`   |
