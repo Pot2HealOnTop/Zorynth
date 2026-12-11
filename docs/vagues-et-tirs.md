@@ -203,6 +203,35 @@ Ajouter un motif : une classe dérivée de `ShotPattern` (`GetShotCount`,
 `ComputeShotTime`, `ComputeShotAngle`), enregistrée par
 `REGISTER_POLYMORPHIC(ShotPattern, NomDuType)`.
 
+### Projectile renvoyable
+
+`ReflectOnDamagedComponent` rend un projectile renvoyable : il lui faut un
+`HealthComponent` (grosse vie, le projectile ne doit pas mourir) et un
+collider sur un canal que visent les armes du joueur (`enemy`). Au premier
+dégât reçu, le projectile repart en sens inverse (`ProjectileComponent::
+Redirect`), vise `reflected_target_channels`, inflige `reflected_damage`,
+passe son collider sur `reflected_channel` (défaut `player_projectile`, pour
+ne plus être touché) et l'emitter optionnel prend `reflected_effect`. Tout est
+remis à l'état d'origine au `CleanUp`, pour les pools.
+
+```yaml
+HealthComponent: {max_health: 1000000, health: 1000000}
+CircleColliderComponent:
+  transform: self
+  radius: 12
+  mobility: movable
+  trigger: true
+  channel: enemy
+ReflectOnDamagedComponent:
+  health: self
+  projectile: self
+  collider: self
+  emitter: self
+  reflected_target_channels: [boss]
+  reflected_damage: 100
+  reflected_effect: assets/particles/parry.particle.yaml
+```
+
 ### Scorned
 
 `scorned` a une aura verte qui empoisonne : une `BurnDamage` avec les
