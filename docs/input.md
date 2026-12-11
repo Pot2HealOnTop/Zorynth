@@ -91,6 +91,10 @@ physique de la touche, indépendante de la disposition du clavier.
 
 ## Utilisation dans un component
 
+Le knight se déplace avec `PlayerApplyMoveComponent` (`movement`), qui passe
+chaque frame l'action `Movement` à son `MovementComponent`. Un autre
+component lit une action de la même façon :
+
 ```cpp
 const sf::Vector2f direction = context.Input.GetActionMap().Movement.GetValue();
 ```

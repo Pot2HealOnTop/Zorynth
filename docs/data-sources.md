@@ -513,13 +513,20 @@ Les clés partagées par plusieurs parties du jeu sont déclarées dans
 | `PlayerMaxHealth` | `player.max_health` | `float` | `PlayerHealthPublisherComponent` |
 | `PlayerHealthRatio` | `player.health_ratio` | `float` | filtrée : `ComputeRatio(PlayerHealth, PlayerMaxHealth)` |
 | `PlayerLowHealth` | `player.low_health` | `bool` | filtrée : `IsLowHealth(PlayerHealth, PlayerMaxHealth)` |
+| `PlayerLevel`     | `player.level`      | `float` | `PlayerExperiencePublisherComponent` |
+| `PlayerExperience` | `player.experience` | `float` | `PlayerExperiencePublisherComponent` |
+| `PlayerRequiredExperience` | `player.required_experience` | `float` | `PlayerExperiencePublisherComponent` |
+| `PlayerExperienceRatio` | `player.experience_ratio` | `float` | filtrée : `ComputeRatio(PlayerExperience, PlayerRequiredExperience)` |
 
 Elles sont toutes déclarées par nom (voir [Accès par nom](#accès-par-nom))
 dans `src/data/PlayerDataSourceKeys.cpp`.
 
 `PlayerHealthPublisherComponent` (`{health: self}`, sur le knight) recopie à
 chaque frame la vie et la vie max de son `HealthComponent` dans ces sources ;
-les abonnés ne sont prévenus que si une valeur change.
+`PlayerExperiencePublisherComponent` (`{experience: self}`) fait de même pour
+le niveau et l'expérience de son `ExperienceComponent`. Les abonnés ne sont
+prévenus que si une valeur change. Les sources du boss sont décrites dans
+[vagues-et-tirs.md](vagues-et-tirs.md).
 
 ## Filtres du jeu
 
