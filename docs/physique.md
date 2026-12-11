@@ -46,8 +46,9 @@ CircleColliderComponent:
 ## Canaux et profils
 
 Les canaux sont définis dans `src/physics/CollisionChannel.h` : `world`,
-`player`, `enemy`, `player_projectile`, `enemy_projectile`, `pickup` (16
-au maximum).
+`player`, `enemy`, `player_projectile`, `enemy_projectile`, `pickup`, `boss`
+(16 au maximum). `boss` porte un boss tant qu'il est intouchable : les armes
+du joueur ne visent que `enemy`, seuls les projectiles renvoyés visent `boss`.
 
 Un `CollisionProfile` = un canal + une réponse par canal (`Ignore`,
 `Overlap`, `Block`). En YAML, un canal absent de `blocks` et `overlaps` est
