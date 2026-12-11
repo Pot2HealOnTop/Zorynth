@@ -6,8 +6,8 @@ d'évaluation à l'école.
 ## Prérequis
 
 - Un compilateur C++20 (`g++` par défaut, modifiable via `CXX`) et GNU `make`.
-- [SFML](https://www.sfml-dev.org/) 3.1, modules `graphics`, `window` et
-  `system`.
+- [SFML](https://www.sfml-dev.org/) 3.1, modules `graphics`, `window`,
+  `system` et `audio`.
 - libyaml et `pkg-config` (paquet `yaml-0.1`). Si la bibliothèque est absente,
   `tools/CheckLibyaml.sh` indique la commande d'installation (pacman, apt, dnf
   ou brew) et propose de la lancer.

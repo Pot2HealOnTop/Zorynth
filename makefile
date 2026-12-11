@@ -9,7 +9,7 @@ WARNINGS := -Wfatal-errors -Wextra -Wpedantic -Wshadow -Wconversion
 CPPFLAGS := -I$(SRC_DIR)
 DEPFLAGS := -MMD -MP
 
-SFML_MODULES := graphics window system
+SFML_MODULES := graphics window system audio
 YAML_CFLAGS  := $(shell pkg-config --cflags yaml-0.1 2>/dev/null)
 YAML_LIBS    := $(shell pkg-config --libs yaml-0.1 2>/dev/null || echo -lyaml)
 CPPFLAGS     += $(YAML_CFLAGS)
