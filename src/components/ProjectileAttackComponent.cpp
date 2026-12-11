@@ -64,6 +64,7 @@ bool zorynth::ProjectileAttackComponent::Trigger() {
   }
   m_cooldownElapsed = sf::Time::Zero;
   Launch(from, m_aim);
+  NotifyStarted();
   return true;
 }
 

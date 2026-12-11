@@ -53,6 +53,7 @@ bool zorynth::PulseAttackComponent::Trigger() {
   }
   m_elapsed = sf::Time::Zero;
   HitSensedTargets();
+  NotifyStarted();
   return true;
 }
 
