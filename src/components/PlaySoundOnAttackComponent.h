@@ -8,6 +8,7 @@
 
 namespace zorynth {
 class AttackComponent;
+class SoundManager;
 
 class PlaySoundOnAttackComponent : public Component {
 public:
@@ -20,11 +21,15 @@ public:
 
   void SetAttack(Handle<AttackComponent> attack);
   void SetSound(const AssetHandle<SoundAsset> &sound) { m_sound = sound; }
+  void SetPriority(bool isPriority) { m_isPriority = isPriority; }
 
 private:
+  void PlaySound(SoundManager &sounds);
+
   Handle<AttackComponent> m_attack;
   AssetHandle<SoundAsset> m_sound;
   int m_playedCount = 0;
+  bool m_isPriority = false;
 };
 } // namespace zorynth
 

@@ -21,6 +21,7 @@ public:
 
   void Update();
   bool Play(const AssetHandle<SoundAsset> &sound);
+  bool PlayPriority(const AssetHandle<SoundAsset> &sound);
   void StopAll();
 
   void SetVolume(float volume);
@@ -35,6 +36,7 @@ private:
   struct Voice {
     std::optional<sf::Sound> Sound;
     AssetHandle<SoundAsset> Asset;
+    bool IsPriority = false;
   };
 
   struct RecentSound {
@@ -46,6 +48,9 @@ private:
   int CountInstances(const AssetHandle<SoundAsset> &sound) const;
   bool IsTooSoon(const AssetHandle<SoundAsset> &sound) const;
   int FindFreeVoice() const;
+  int FindStealableVoice() const;
+  void StartVoice(int index, const AssetHandle<SoundAsset> &sound,
+                  bool isPriority);
   void RememberPlayed(const AssetHandle<SoundAsset> &sound);
 
   Voice m_voices[MaxVoices]{};

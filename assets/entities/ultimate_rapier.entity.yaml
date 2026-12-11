@@ -16,3 +16,4 @@ components:
   PlaySoundOnAttackComponent:
     attack: self
     sound: assets/sfx/electric.wav
+    priority: true
