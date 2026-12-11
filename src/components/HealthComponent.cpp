@@ -28,6 +28,7 @@ void zorynth::HealthComponent::Update(const GameContext &context) {
 void zorynth::HealthComponent::CleanUp(const GameContext &) {
   m_isDead = false;
   m_invincibilityRemaining = sf::Time::Zero;
+  m_minHealth = 0.f;
 }
 
 float zorynth::HealthComponent::GetHealth() const { return m_health; }
@@ -71,7 +72,7 @@ bool zorynth::HealthComponent::ChangeHealth(float health) {
   if (m_isDead) {
     return false;
   }
-  health = health > 0 ? health : 0;
+  health = health > m_minHealth ? health : m_minHealth;
   health = health <= m_maxHealth ? health : m_maxHealth;
   const bool isKilled = m_health > 0 && health <= 0;
   m_health = health;
@@ -82,6 +83,13 @@ bool zorynth::HealthComponent::ChangeHealth(float health) {
 }
 
 float zorynth::HealthComponent::GetMaxHealth() const { return m_maxHealth; }
+
+void zorynth::HealthComponent::SetMinHealth(float minHealth) {
+  if (minHealth < 0.f) {
+    Fatal("HealthComponent::SetMinHealth: negative minimum");
+  }
+  m_minHealth = minHealth;
+}
 
 void zorynth::HealthComponent::SetMaxHealth(float maxHealth) {
   m_maxHealth = maxHealth;
