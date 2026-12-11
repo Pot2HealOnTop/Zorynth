@@ -11,6 +11,10 @@ d'évaluation à l'école.
 - libyaml et `pkg-config` (paquet `yaml-0.1`). Si la bibliothèque est absente,
   `tools/CheckLibyaml.sh` indique la commande d'installation (pacman, apt, dnf
   ou brew) et propose de la lancer.
+- [Git LFS](https://git-lfs.com/) : les sons et musiques (`*.wav`, `*.mp3`,
+  `*.ogg`) sont stockés en LFS. Lancer `git lfs install` une fois avant de
+  cloner (ou `git lfs pull` après coup), sinon ces fichiers ne sont que des
+  pointeurs texte.
 
 ## Compilation et lancement
 
