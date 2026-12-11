@@ -17,16 +17,26 @@ void zorynth::ScaleWithPlayerLevelComponent::Initialize(
   if (!m_stats.IsValid()) {
     Fatal("ScaleWithPlayerLevelComponent::Initialize: no stats to scale");
   }
-  const ValueDataSourceHandle<float> level =
-      context.DataSources.AcquireValue(PlayerLevel);
-  const int playerLevel = static_cast<int>(level->GetValue());
-  AddModifiers(playerLevel > 1 ? playerLevel - 1 : 0);
+  m_level = context.DataSources.AcquireValue(PlayerLevel);
+  AddModifiers(ReadLevelsAboveFirst());
+  if (!m_isFollowingLevel) {
+    m_level.Reset();
+  }
 }
 
-void zorynth::ScaleWithPlayerLevelComponent::Update(const GameContext &) {}
+void zorynth::ScaleWithPlayerLevelComponent::Update(const GameContext &) {
+  if (!m_isFollowingLevel || !m_level.IsValid() || !m_stats.IsValid()) {
+    return;
+  }
+  const int levelsAboveFirst = ReadLevelsAboveFirst();
+  if (levelsAboveFirst != m_appliedLevelsAboveFirst) {
+    AddModifiers(levelsAboveFirst);
+  }
+}
 
 void zorynth::ScaleWithPlayerLevelComponent::CleanUp(const GameContext &) {
   RemoveModifiers();
+  m_level.Reset();
 }
 
 void zorynth::ScaleWithPlayerLevelComponent::Describe(FieldVisitor &visitor) {
@@ -45,6 +55,9 @@ void zorynth::ScaleWithPlayerLevelComponent::Describe(FieldVisitor &visitor) {
   float maxSpeedMultiplier = m_maxSpeedMultiplier;
   visitor.Field("max_speed_multiplier", maxSpeedMultiplier);
   SetMaxSpeedMultiplier(maxSpeedMultiplier);
+  bool isFollowingLevel = m_isFollowingLevel;
+  visitor.Field("follow_level", isFollowingLevel);
+  SetFollowingLevel(isFollowingLevel);
 }
 
 void zorynth::ScaleWithPlayerLevelComponent::SetStats(
@@ -86,9 +99,15 @@ void zorynth::ScaleWithPlayerLevelComponent::SetMaxSpeedMultiplier(
   m_maxSpeedMultiplier = maxSpeedMultiplier;
 }
 
+int zorynth::ScaleWithPlayerLevelComponent::ReadLevelsAboveFirst() const {
+  const int playerLevel = static_cast<int>(m_level->GetValue());
+  return playerLevel > 1 ? playerLevel - 1 : 0;
+}
+
 void zorynth::ScaleWithPlayerLevelComponent::AddModifiers(
     int levelsAboveFirst) {
   RemoveModifiers();
+  m_appliedLevelsAboveFirst = levelsAboveFirst;
   const float levels = static_cast<float>(levelsAboveFirst);
   StatsComponent &stats = m_stats.Get();
   m_healthModifier =

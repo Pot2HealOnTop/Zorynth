@@ -9,7 +9,12 @@ REGISTER_COMPONENT(MaxHealthStatComponent);
 
 namespace {
 constexpr float MinMaxHealth = 1.f;
+
+float ComputeHealthRatio(const zorynth::HealthComponent &health) {
+  const float maxHealth = health.GetMaxHealth();
+  return maxHealth > 0.f ? health.GetHealth() / maxHealth : 1.f;
 }
+} // namespace
 
 zorynth::MaxHealthStatComponent::MaxHealthStatComponent(Handle<Entity> owner)
     : Component(owner) {}
@@ -28,13 +33,13 @@ void zorynth::MaxHealthStatComponent::Update(const GameContext &) {
     return;
   }
   HealthComponent &health = m_health.Get();
-  const float previousMaxHealth = health.GetMaxHealth();
+  const float healthRatio = ComputeHealthRatio(health);
   const float appliedMaxHealth = stats->Apply(Stat::MaxHealth, m_base);
   const float maxHealth =
       appliedMaxHealth > MinMaxHealth ? appliedMaxHealth : MinMaxHealth;
   health.SetMaxHealth(maxHealth);
-  if (maxHealth > previousMaxHealth && !health.IsDead()) {
-    health.SetHealth(health.GetHealth() + maxHealth - previousMaxHealth);
+  if (!health.IsDead()) {
+    health.SetHealth(maxHealth * healthRatio);
   }
 }
 
