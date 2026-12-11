@@ -1,0 +1,10 @@
+parent: assets/entities/ultimate_greatsword.entity.yaml
+components:
+  TargetSensorComponent:
+    target_channels: [player]
+  SpinAttackComponent:
+    damage:
+      type: BurnDamage
+      amount: 18
+      knockback: 600
+      particles: assets/particles/fire.particle.yaml

@@ -1,0 +1,14 @@
+parent: assets/entities/ultimate_rapier.entity.yaml
+components:
+  TargetSensorComponent:
+    target_channels: [player]
+  ThrustAttackComponent:
+    damage:
+      type: LightningDamage
+      amount: 14
+      knockback: 600
+      particles: assets/particles/lightning.particle.yaml
+      arc: assets/particles/lightning_arc.particle.yaml
+      target_channels: [player]
+      bounces: 0
+      bounce_radius: 140

@@ -1,0 +1,67 @@
+components:
+  Transform: {}
+  SpriteComponent:
+    transform: self
+    texture: assets/textures/knight_sheet.png
+    area: [0, 0, 16, 32]
+    texel_size: 3
+    palette_shader: assets/shaders/palette_swap.frag
+    palette: assets/textures/knight_palette.png
+    palette_row: 2
+  AnimationComponent: {sprite: self}
+  CircleColliderComponent:
+    transform: self
+    radius: 22
+    channel: enemy
+    blocks: [world, player, enemy]
+    overlaps: [player_projectile]
+    weight: 2
+  MovementComponent: {transform: self, collider: self, max_speed: 140}
+  StatsComponent: {}
+  SpeedStatComponent: {movement: self}
+  ScaleWithPlayerLevelComponent:
+    stats: self
+    health_per_level: 0.12
+    damage_per_level: 0.08
+    speed_per_level: 0.02
+    max_speed_multiplier: 1.4
+  KnightAnimatorComponent:
+    movement: self
+    animation: self
+    idle_front: assets/animations/knight_idle_front.animation.yaml
+    idle_back: assets/animations/knight_idle_back.animation.yaml
+    idle_right: assets/animations/knight_idle_right.animation.yaml
+    idle_left: assets/animations/knight_idle_left.animation.yaml
+    walk_front: assets/animations/knight_walk_front.animation.yaml
+    walk_back: assets/animations/knight_walk_back.animation.yaml
+    walk_right: assets/animations/knight_walk_right.animation.yaml
+    walk_left: assets/animations/knight_walk_left.animation.yaml
+  HealthComponent: {max_health: 350, health: 350, invincibility_duration: 0.15}
+  MaxHealthStatComponent: {health: self}
+  DestroyOnDeathComponent: {health: self, collider: self}
+  KnockbackComponent: {health: self, movement: self, resistance: 0.6}
+  CameraKickOnDamagedComponent:
+    health: self
+    shake: assets/camera_shakes/enemy_hit.camera_shake.yaml
+    ignore_damage_over_time: true
+  SpawnParticlesOnDamagedComponent:
+    health: self
+    transform: self
+    effect: assets/particles/hit_sparks.particle.yaml
+  HitFlashComponent:
+    health: self
+    sprite: self
+    color: [255, 120, 120]
+    duration: 0.08
+  SpawnOnDeathComponent:
+    health: self
+    transform: self
+    entity: assets/entities/experience_orb.entity.yaml
+    health_pack: assets/entities/health_pack.entity.yaml
+  MoveTowardTargetComponent: {movement: self, acceptance_radius: 70}
+  SpawnLinkedEntityComponent:
+    parent: self
+    random_entities:
+      - {entity: assets/entities/angel_greatsword.entity.yaml}
+      - {entity: assets/entities/angel_rapier.entity.yaml}
+      - {entity: assets/entities/angel_saber.entity.yaml}
