@@ -172,7 +172,7 @@ s'arrête pendant `stop_duration` et tire selon `pattern`.
 
 | Champ           | Rôle                                                   |
 | --------------- | ------------------------------------------------------ |
-| `transform`, `movement` | components de la même entité                   |
+| `transform`, `movement` | components de la même entité ; `movement` est optionnel (sans, l'entité tire sans s'arrêter de bouger) |
 | `pattern`       | motif de tir (type polymorphe `ShotPattern`)           |
 | `projectile`    | entity asset tiré, avec un `Transform` (souvent un `ProjectileComponent`) |
 | `special_projectile`, `special_every` | toutes les `special_every` salves (0 = jamais), un tir au hasard de la salve est remplacé par `special_projectile` |

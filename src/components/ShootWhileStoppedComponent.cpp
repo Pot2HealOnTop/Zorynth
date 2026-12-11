@@ -21,10 +21,9 @@ zorynth::ShootWhileStoppedComponent::ShootWhileStoppedComponent(
     : Component(owner) {}
 
 void zorynth::ShootWhileStoppedComponent::Initialize(const GameContext &) {
-  if (!m_transform.IsValid() || !m_movement.IsValid() || !m_pattern ||
-      !m_projectile.IsValid()) {
+  if (!m_transform.IsValid() || !m_pattern || !m_projectile.IsValid()) {
     Fatal("ShootWhileStoppedComponent::Initialize: needs a transform, a "
-          "movement, a pattern and a projectile");
+          "pattern and a projectile");
   }
   if (!HasOrderedShotTimes()) {
     Fatal("ShootWhileStoppedComponent::Initialize: pattern shot times must "
@@ -88,7 +87,9 @@ void zorynth::ShootWhileStoppedComponent::StartStop(RandomGenerator &random) {
   m_specialShot = PickSpecialShot(random);
   m_aim =
       (m_target.Get().GetPosition() - m_transform.Get().GetPosition()).angle();
-  m_movement.Get().SetRooted(true);
+  if (m_movement.IsValid()) {
+    m_movement.Get().SetRooted(true);
+  }
   FireDueShots();
 }
 
