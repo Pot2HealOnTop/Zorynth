@@ -7,6 +7,7 @@ void zorynth::SoundManager::Update() {
     if (voice.Sound.has_value() && !IsPlaying(voice)) {
       voice.Sound.reset();
       voice.Asset.Reset();
+      voice.IsPriority = false;
     }
   }
 }
@@ -20,13 +21,19 @@ bool zorynth::SoundManager::Play(const AssetHandle<SoundAsset> &sound) {
   if (index < 0) {
     return false;
   }
-  Voice &voice = m_voices[index];
-  voice.Asset = sound;
-  voice.Sound.emplace(sound->GetBuffer());
-  voice.Sound->setVolume(m_volume);
-  voice.Sound->setPitch(m_random.NextFloat(MinPitch, MaxPitch));
-  voice.Sound->play();
-  RememberPlayed(sound);
+  StartVoice(index, sound, false);
+  return true;
+}
+
+bool zorynth::SoundManager::PlayPriority(const AssetHandle<SoundAsset> &sound) {
+  if (!sound.IsValid()) {
+    return false;
+  }
+  const int index = FindStealableVoice();
+  if (index < 0) {
+    return false;
+  }
+  StartVoice(index, sound, true);
   return true;
 }
 
@@ -34,6 +41,7 @@ void zorynth::SoundManager::StopAll() {
   for (int index = 0; index < MaxVoices; index++) {
     m_voices[index].Sound.reset();
     m_voices[index].Asset.Reset();
+    m_voices[index].IsPriority = false;
   }
 }
 
@@ -97,6 +105,32 @@ int zorynth::SoundManager::FindFreeVoice() const {
     }
   }
   return -1;
+}
+
+int zorynth::SoundManager::FindStealableVoice() const {
+  const int freeIndex = FindFreeVoice();
+  if (freeIndex >= 0) {
+    return freeIndex;
+  }
+  for (int index = 0; index < MaxVoices; index++) {
+    if (!m_voices[index].IsPriority) {
+      return index;
+    }
+  }
+  return -1;
+}
+
+void zorynth::SoundManager::StartVoice(int index,
+                                       const AssetHandle<SoundAsset> &sound,
+                                       bool isPriority) {
+  Voice &voice = m_voices[index];
+  voice.Asset = sound;
+  voice.IsPriority = isPriority;
+  voice.Sound.emplace(sound->GetBuffer());
+  voice.Sound->setVolume(m_volume);
+  voice.Sound->setPitch(m_random.NextFloat(MinPitch, MaxPitch));
+  voice.Sound->play();
+  RememberPlayed(sound);
 }
 
 void zorynth::SoundManager::RememberPlayed(
