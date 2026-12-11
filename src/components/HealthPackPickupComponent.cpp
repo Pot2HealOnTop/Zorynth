@@ -1,4 +1,5 @@
 #include "components/HealthPackPickupComponent.h"
+#include "audio/SoundManager.h"
 #include "components/ColliderComponent.h"
 #include "components/HealthComponent.h"
 #include "core/ComponentType.h"
@@ -20,6 +21,7 @@ void zorynth::HealthPackPickupComponent::Initialize(
     Fatal("HealthPackPickupComponent::Initialize: no collider");
   }
   m_isCollected = false;
+  m_sounds = &context.Sounds;
   context.Physics.Subscribe(m_collider, HandleOf(*this));
 }
 
@@ -39,6 +41,7 @@ void zorynth::HealthPackPickupComponent::Describe(FieldVisitor &visitor) {
   float healFraction = m_healFraction;
   visitor.Field("heal_fraction", healFraction);
   SetHealFraction(healFraction);
+  visitor.Field("sound", m_sound);
 }
 
 void zorynth::HealthPackPickupComponent::SetCollider(
@@ -78,6 +81,9 @@ void zorynth::HealthPackPickupComponent::OnBeginOverlap(
     return;
   }
   health.Get().SetHealth(currentHealth + maxHealth * m_healFraction);
+  if (m_sounds != nullptr && m_sound.IsValid()) {
+    m_sounds->Play(m_sound);
+  }
   m_isCollected = true;
   GetOwner().Get().Destroy();
 }

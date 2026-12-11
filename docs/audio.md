@@ -71,3 +71,20 @@ restent muets pour ne pas saturer.
 | rapières de foudre (ultime, angel knight), boule électrique | `electric.wav`  |
 | boules de feu et de givre                                 | `fire_ball.wav`   |
 | bombe                                                     | `explosion.wav`   |
+
+## Sons de vie et de progression
+
+Les listeners (`IHealthListener`, `IExperienceListener`, collisions) ne
+reçoivent pas le contexte : ces components gardent le `SoundManager` du
+contexte reçu à leur `Initialize`.
+
+- `PlaySoundOnHealthComponent` (`health`, `damaged_sound`, `death_sound`,
+  au moins un des deux) : le knight joue `player_hit.wav` quand il est
+  touché ; `enemy_base` et les angel knights jouent `death_enemy_sound.wav`
+  à leur mort.
+- `PlaySoundOnLevelUpComponent` (`experience`, `sound`) : `level_up.wav` sur
+  le knight.
+- `sound` optionnel de `ExperiencePickupComponent` (`xp_pickup.wav`) et de
+  `HealthPackPickupComponent` (`heal_sound.wav`), joué au ramassage.
+- `choose_sound` optionnel de `SkillChoiceComponent` (`weapon_equip.wav`),
+  joué quand le joueur choisit une amélioration.

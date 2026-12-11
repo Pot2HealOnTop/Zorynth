@@ -39,6 +39,9 @@ components:
     damage_per_level: 0.1
     follow_level: true
   PlayerHealthPublisherComponent: {health: self}
+  PlaySoundOnHealthComponent:
+    health: self
+    damaged_sound: assets/sfx/player_hit.wav
   CameraKickOnDamagedComponent:
     health: self
     shake: assets/camera_shakes/knight_hit.camera_shake.yaml
@@ -51,6 +54,9 @@ components:
     base_required_experience: 5
     required_experience_growth: 5
   PlayerExperiencePublisherComponent: {experience: self}
+  PlaySoundOnLevelUpComponent:
+    experience: self
+    sound: assets/sfx/level_up.wav
   RecordLevelOnDeathComponent: {health: self, experience: self}
   SkillChoiceComponent:
     experience: self
@@ -60,6 +66,7 @@ components:
     on_offer:
       - {command: pause_world}
       - {command: open_screen, params: [assets/screens/skill_choice.ui.yaml]}
+    choose_sound: assets/sfx/weapon_equip.wav
   UpgradeDropManagerComponent:
     drop: assets/entities/upgrade_drop.entity.yaml
 debug_components:

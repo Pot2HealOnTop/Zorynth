@@ -1,4 +1,5 @@
 #include "components/ExperiencePickupComponent.h"
+#include "audio/SoundManager.h"
 #include "components/ColliderComponent.h"
 #include "components/ExperienceComponent.h"
 #include "core/ComponentType.h"
@@ -79,6 +80,7 @@ void zorynth::ExperiencePickupComponent::SetMaxCount(int maxCount) {
 
 void zorynth::ExperiencePickupComponent::Initialize(
     const GameContext &context) {
+  m_sounds = &context.Sounds;
   context.Physics.Subscribe(m_collider, HandleOf(*this));
   MergeIntoOldestIfFull();
 }
@@ -115,6 +117,9 @@ void zorynth::ExperiencePickupComponent::OnBeginOverlap(
     return;
   }
   experience.Get().AddExperience(m_amount);
+  if (m_sounds != nullptr && m_sound.IsValid()) {
+    m_sounds->Play(m_sound);
+  }
   m_isCollected = true;
   GetOwner().Get().Destroy();
 }
@@ -129,4 +134,5 @@ void zorynth::ExperiencePickupComponent::Describe(FieldVisitor &visitor) {
   int maxCount = m_maxCount;
   visitor.Field("max_count", maxCount);
   SetMaxCount(maxCount);
+  visitor.Field("sound", m_sound);
 }

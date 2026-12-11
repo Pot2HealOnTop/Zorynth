@@ -15,7 +15,11 @@ components:
     blocks: []
     overlaps: [player]
     generate_overlap_events: true
-  ExperiencePickupComponent: {collider: self, amount: 1, max_count: 100}
+  ExperiencePickupComponent:
+    collider: self
+    amount: 1
+    max_count: 100
+    sound: assets/sfx/xp_pickup.wav
   TargetSensorComponent:
     transform: self
     radius: 120

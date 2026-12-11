@@ -1,4 +1,5 @@
 #include "components/SkillChoiceComponent.h"
+#include "audio/SoundManager.h"
 #include "components/ExperienceComponent.h"
 #include "components/Transform.h"
 #include "core/ComponentType.h"
@@ -75,7 +76,9 @@ void zorynth::SkillChoiceComponent::Initialize(const GameContext &context) {
 }
 
 void zorynth::SkillChoiceComponent::Update(const GameContext &context) {
-  ApplyPendingChoice();
+  if (ApplyPendingChoice() && m_chooseSound.IsValid()) {
+    context.Sounds.Play(m_chooseSound);
+  }
   if (m_offeredCount > 0 || m_pendingOfferCount == 0) {
     return;
   }
@@ -115,6 +118,7 @@ void zorynth::SkillChoiceComponent::Describe(FieldVisitor &visitor) {
   SetWeapon(weapon);
   visitor.Field("pool", m_pool);
   visitor.Field("on_offer", m_onOffer);
+  visitor.Field("choose_sound", m_chooseSound);
 }
 
 void zorynth::SkillChoiceComponent::OnLevelUp(Handle<ExperienceComponent>,
@@ -299,14 +303,15 @@ void zorynth::SkillChoiceComponent::DestroyWeaponEntity() {
   m_weaponEntity.Reset();
 }
 
-void zorynth::SkillChoiceComponent::ApplyPendingChoice() {
+bool zorynth::SkillChoiceComponent::ApplyPendingChoice() {
   if (m_offeredCount == 0 || !m_chosenSource.IsValid() ||
       m_chosenSource->GetValue() == NoChoice) {
-    return;
+    return false;
   }
   const int chosen = m_chosenSource->GetValue();
   m_chosenSource->Set(NoChoice);
   Choose(chosen);
+  return true;
 }
 
 const zorynth::AssetHandle<zorynth::SkillAsset> &

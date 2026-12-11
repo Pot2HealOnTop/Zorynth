@@ -1,12 +1,15 @@
 #ifndef __EXPERIENCE_PICKUP_COMPONENT
 #define __EXPERIENCE_PICKUP_COMPONENT
 
+#include "assets/AssetHandle.h"
+#include "assets/SoundAsset.h"
 #include "core/Component.h"
 #include "core/Handle.h"
 #include "core/ICollisionListener.h"
 
 namespace zorynth {
 class ColliderComponent;
+class SoundManager;
 
 class ExperiencePickupComponent : public Component, public ICollisionListener {
 public:
@@ -40,6 +43,8 @@ private:
   int m_amount = 1;
   int m_maxCount = 0;
   bool m_isCollected = false;
+  AssetHandle<SoundAsset> m_sound;
+  SoundManager *m_sounds = nullptr;
 };
 } // namespace zorynth
 
