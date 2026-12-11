@@ -1,35 +1,74 @@
 children:
-  health_bar:
-    type: UIProgressBar
-    anchor_min: [1, 1]
-    anchor_max: [1, 1]
-    pivot: [1, 1]
-    position: [-16, -16]
-    size: [200, 16]
-    background_color: [40, 20, 20, 200]
-    fill_color: [200, 50, 50]
-    progress: {source: player.health_ratio, editor: 0.75}
-  experience_bar:
-    type: UIProgressBar
-    anchor_min: [0, 0]
-    anchor_max: [1, 0]
-    pivot: [0.5, 0]
-    position: [0, 16]
-    size: [-32, 12]
-    background_color: [20, 35, 45, 200]
-    fill_color: [90, 220, 255]
-    progress: {source: player.experience_ratio, editor: 0.4}
-  portrait:
+  portrait_frame:
     type: UIPanel
-    position: [16, 40]
-    size: [48, 48]
-    texture: assets/textures/icon_sheet.png
-    area: [16, 48, 16, 16]
-    visible: {source: player.low_health, filter: not, editor: true}
-  wounded_portrait:
+    position: [12, 12]
+    size: [72, 72]
+    texture: assets/textures/ui_sheet.png
+    slice_top_left: [2, 2]
+    slice_bottom_right: [2, 2]
+    texel_size: 3
+    children:
+      portrait:
+        type: UIPanel
+        position: [12, 12]
+        size: [48, 48]
+        texture: assets/textures/icon_sheet.png
+        area: [16, 48, 16, 16]
+        visible: {source: player.low_health, filter: not, editor: true}
+      wounded_portrait:
+        type: UIPanel
+        position: [12, 12]
+        size: [48, 48]
+        texture: assets/textures/icon_sheet.png
+        area: [32, 48, 16, 16]
+        visible: {source: player.low_health, editor: false}
+  health_frame:
     type: UIPanel
-    position: [16, 40]
-    size: [48, 48]
-    texture: assets/textures/icon_sheet.png
-    area: [32, 48, 16, 16]
-    visible: {source: player.low_health, editor: false}
+    position: [90, 12]
+    size: [230, 36]
+    texture: assets/textures/ui_sheet.png
+    slice_top_left: [2, 2]
+    slice_bottom_right: [2, 2]
+    texel_size: 3
+    children:
+      health_bar:
+        type: UIProgressBar
+        position: [9, 9]
+        size: [212, 18]
+        background_color: [40, 20, 20]
+        fill_color: [200, 50, 50]
+        progress: {source: player.health_ratio, editor: 0.75}
+  experience_frame:
+    type: UIPanel
+    position: [90, 54]
+    size: [230, 30]
+    texture: assets/textures/ui_sheet.png
+    slice_top_left: [2, 2]
+    slice_bottom_right: [2, 2]
+    texel_size: 3
+    children:
+      experience_bar:
+        type: UIProgressBar
+        position: [9, 9]
+        size: [212, 12]
+        background_color: [20, 30, 45]
+        fill_color: [70, 140, 255]
+        progress: {source: player.experience_ratio, editor: 0.4}
+  level_frame:
+    type: UIPanel
+    position: [326, 54]
+    size: [54, 30]
+    texture: assets/textures/ui_sheet.png
+    slice_top_left: [2, 2]
+    slice_bottom_right: [2, 2]
+    texel_size: 3
+    children:
+      level:
+        type: UIText
+        position: [0, 0]
+        size: [54, 30]
+        string: {source: player.level, filter: rounded, editor: "3"}
+        font: assets/fonts/alagard.ttf
+        character_size: 18
+        color: [240, 210, 120]
+        alignment: [0.5, 0.5]
