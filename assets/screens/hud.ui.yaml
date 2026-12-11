@@ -1,6 +1,7 @@
 children:
   portrait_frame:
     type: UIPanel
+    anchor_max: [0, 0]
     position: [12, 12]
     size: [72, 72]
     texture: assets/textures/ui_sheet.png
@@ -10,6 +11,7 @@ children:
     children:
       portrait:
         type: UIPanel
+        anchor_max: [0, 0]
         position: [12, 12]
         size: [48, 48]
         texture: assets/textures/icon_sheet.png
@@ -17,6 +19,7 @@ children:
         visible: {source: player.low_health, filter: not, editor: true}
       wounded_portrait:
         type: UIPanel
+        anchor_max: [0, 0]
         position: [12, 12]
         size: [48, 48]
         texture: assets/textures/icon_sheet.png
@@ -24,6 +27,7 @@ children:
         visible: {source: player.low_health, editor: false}
   health_frame:
     type: UIPanel
+    anchor_max: [0, 0]
     position: [90, 12]
     size: [230, 36]
     texture: assets/textures/ui_sheet.png
@@ -33,6 +37,7 @@ children:
     children:
       health_bar:
         type: UIProgressBar
+        anchor_max: [0, 0]
         position: [9, 9]
         size: [212, 18]
         background_color: [40, 20, 20]
@@ -40,6 +45,7 @@ children:
         progress: {source: player.health_ratio, editor: 0.75}
   experience_frame:
     type: UIPanel
+    anchor_max: [0, 0]
     position: [90, 54]
     size: [230, 30]
     texture: assets/textures/ui_sheet.png
@@ -49,6 +55,7 @@ children:
     children:
       experience_bar:
         type: UIProgressBar
+        anchor_max: [0, 0]
         position: [9, 9]
         size: [212, 12]
         background_color: [20, 30, 45]
@@ -56,6 +63,7 @@ children:
         progress: {source: player.experience_ratio, editor: 0.4}
   level_frame:
     type: UIPanel
+    anchor_max: [0, 0]
     position: [326, 54]
     size: [54, 30]
     texture: assets/textures/ui_sheet.png
@@ -65,6 +73,7 @@ children:
     children:
       level:
         type: UIText
+        anchor_max: [0, 0]
         position: [0, 0]
         size: [54, 30]
         string: {source: player.level, filter: rounded, editor: "3"}
