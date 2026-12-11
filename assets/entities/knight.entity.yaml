@@ -59,3 +59,4 @@ components:
     drop: assets/entities/upgrade_drop.entity.yaml
 debug_components:
   DebugPaletteSwapComponent: {sprite: self}
+  DebugCheatComponent: {health: self, experience: self, stats: self}

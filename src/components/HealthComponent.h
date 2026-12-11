@@ -37,6 +37,8 @@ public:
   }
 
   bool IsDead() const { return m_isDead; }
+  void SetImmortal(bool isImmortal) { m_isImmortal = isImmortal; }
+  bool IsImmortal() const { return m_isImmortal; }
 
   void Subscribe(Handle<ZObject> listener);
   void Unsubscribe(Handle<ZObject> listener);
@@ -52,6 +54,7 @@ private:
   bool m_isDead = false;
   sf::Time m_invincibilityDuration = sf::Time::Zero;
   sf::Time m_invincibilityRemaining = sf::Time::Zero;
+  bool m_isImmortal = false;
   Handle<ZObject> m_listeners[MaxListeners]{};
   int m_listenerCount = 0;
 };

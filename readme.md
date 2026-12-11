@@ -53,6 +53,10 @@ En build debug seulement :
 | `F1`   | affiche / masque le debug de la physique        |
 | `F2`   | change la palette des sprites concernés         |
 | `F3`   | affiche / masque l'écran de démo de l'UI        |
+| `F5`   | triche : joueur invincible (bascule)            |
+| `F6`   | triche : tue les ennemis en un coup (bascule)   |
+| `F7`   | triche : passe au niveau suivant                |
+| `F8`   | triche : soin complet                           |
 
 Les touches sont des scancodes (position physique) : `W` `A` `S` `D`
 correspondent à `Z` `Q` `S` `D` sur un clavier AZERTY. Les bindings sont
