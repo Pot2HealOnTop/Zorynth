@@ -63,6 +63,12 @@ Des profils prêts à l'emploi existent côté C++ dans `physics::profile`
 (`StaticWorld`, `Player`, `Enemy`, `PlayerProjectile`, `EnemyProjectile`,
 `Pickup`, `Trigger`) ; `StaticWorld` est le profil par défaut d'un collider.
 
+`SetChannel` change le canal d'un collider en jeu.
+`OverrideParentChannelComponent` (`{transform: self, channel: enemy}`), posé
+sur une entité enfant, change le canal du collider de son parent tant qu'elle
+existe et remet l'ancien à son `CleanUp` : une phase de boss rend ainsi le
+boss attaquable.
+
 ## Mobilité et déplacement
 
 - `static` : le body ne bouge que sur changement explicite
