@@ -25,6 +25,7 @@ struct AssetType {
   std::string_view Suffix;
   std::string_view ListName;
   std::vector<std::string_view> Extensions;
+  std::string_view Folder = "";
 };
 
 const AssetType AssetTypes[] = {
@@ -35,6 +36,8 @@ const AssetType AssetTypes[] = {
      {".png", ".jpg", ".jpeg", ".bmp", ".tga"}},
     {"ShaderAsset", "", "Shader", "Shaders", {".frag", ".vert"}},
     {"FontAsset", "", "Font", "Fonts", {".ttf", ".otf"}},
+    {"SoundAsset", "", "Sound", "Sounds", {".wav", ".mp3", ".ogg"}, "sfx"},
+    {"MusicAsset", "", "Music", "Musics", {".wav", ".mp3", ".ogg"}, "music"},
     {"EntityAsset", "", "Entity", "Entities", {".entity.yaml"}},
     {"SceneAsset", "", "Scene", "Scenes", {".scene.yaml"}},
     {"UIAsset", "", "UI", "UIs", {".ui.yaml"}},
@@ -153,8 +156,17 @@ std::string ToIdentifier(std::string_view text, std::string_view path) {
   return identifier;
 }
 
-FileType FindType(const std::string &fileName) {
+bool IsInTypeFolder(const AssetType &type, const fs::path &relative) {
+  return type.Folder.empty() ||
+         (relative.has_parent_path() &&
+          ToAscii(*relative.begin()) == std::string(type.Folder));
+}
+
+FileType FindType(const std::string &fileName, const fs::path &relative) {
   for (const AssetType &type : AssetTypes) {
+    if (!IsInTypeFolder(type, relative)) {
+      continue;
+    }
     for (const std::string_view extension : type.Extensions) {
       if (fileName.size() > extension.size() && fileName.ends_with(extension)) {
         return {&type, extension.size()};
@@ -222,7 +234,8 @@ void ScanFolder(const fs::path &root, std::vector<Entry> &entries) {
       continue;
     }
     const std::string fileName = ToLower(ToAscii(file.path().filename()));
-    const FileType type = FindType(fileName);
+    const FileType type =
+        FindType(fileName, file.path().lexically_relative(root));
     if (type.Type != nullptr) {
       entries.push_back(MakeEntry(type, root, file.path()));
     } else if (fileName.ends_with(TextureSettingsExtension)) {

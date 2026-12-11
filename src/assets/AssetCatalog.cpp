@@ -16,11 +16,13 @@ using zorynth::EntityWaveAsset;
 using zorynth::FontAsset;
 using zorynth::HasUniqueDeclarations;
 using zorynth::IsValidAssetName;
+using zorynth::MusicAsset;
 using zorynth::SceneAsset;
 using zorynth::ShaderAsset;
 using zorynth::SkillAsset;
 using zorynth::ParticleEffectAsset;
 using zorynth::SkillPoolAsset;
+using zorynth::SoundAsset;
 using zorynth::TextScrollAsset;
 using zorynth::TextureAsset;
 namespace catalog = zorynth::catalog;
@@ -31,6 +33,10 @@ static_assert(HasUniqueDeclarations<ShaderAsset>(catalog::Shaders),
               "catalog: duplicate shader path, name or key");
 static_assert(HasUniqueDeclarations<FontAsset>(catalog::Fonts),
               "catalog: duplicate font path, name or key");
+static_assert(HasUniqueDeclarations<SoundAsset>(catalog::Sounds),
+              "catalog: duplicate sound path, name or key");
+static_assert(HasUniqueDeclarations<MusicAsset>(catalog::Musics),
+              "catalog: duplicate music path, name or key");
 static_assert(HasUniqueDeclarations<EntityAsset>(catalog::Entities),
               "catalog: duplicate entity path, name or key");
 static_assert(HasUniqueDeclarations<SceneAsset>(catalog::Scenes),

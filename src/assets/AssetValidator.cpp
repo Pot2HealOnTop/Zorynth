@@ -4,8 +4,10 @@
 #include "assets/DataSourcesAsset.h"
 #include "assets/EntityAsset.h"
 #include "assets/FontAsset.h"
+#include "assets/MusicAsset.h"
 #include "assets/SceneAsset.h"
 #include "assets/ShaderAsset.h"
+#include "assets/SoundAsset.h"
 #include "assets/SoftAsset.h"
 #include "assets/TextureAsset.h"
 #include "assets/UIAsset.h"
@@ -138,6 +140,8 @@ int zorynth::AssetValidator::ValidateCatalog() {
   validated += LoadAll(catalog::Textures, assets);
   validated += LoadAll(catalog::Shaders, assets);
   validated += LoadAll(catalog::Fonts, assets);
+  validated += LoadAll(catalog::Sounds, assets);
+  validated += LoadAll(catalog::Musics, assets);
   validated += LoadAll(catalog::Animations, assets);
   validated += LoadAll(catalog::CameraShakes, assets);
   validated += SpawnAll(catalog::Entities, assets);

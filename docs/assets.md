@@ -14,6 +14,8 @@ Le type d'un fichier est déduit de son extension :
 | `.png` `.jpg` `.jpeg` `.bmp` `.tga` | `TextureAsset`         | `catalog::Textures`         |
 | `.frag` `.vert`                     | `ShaderAsset`          | `catalog::Shaders`          |
 | `.ttf` `.otf`                       | `FontAsset`            | `catalog::Fonts`            |
+| `.wav` `.mp3` `.ogg` dans `assets/sfx/` | `SoundAsset`       | `catalog::Sounds`           |
+| `.wav` `.mp3` `.ogg` dans `assets/music/` | `MusicAsset`     | `catalog::Musics`           |
 | `.entity.yaml`                      | `EntityAsset`          | `catalog::Entities`         |
 | `.scene.yaml`                       | `SceneAsset`           | `catalog::Scenes`           |
 | `.ui.yaml`                          | `UIAsset`              | `catalog::UIs`              |
@@ -25,6 +27,10 @@ Le type d'un fichier est déduit de son extension :
 | `.skill.yaml`                       | `DataAsset<Skill>`     | `catalog::Skills`           |
 | `.skill_pool.yaml`                  | `DataAsset<SkillPool>` | `catalog::SkillPools`       |
 | `.text_scroll.yaml`                 | `DataAsset<TextScroll>` | `catalog::TextScrolls`     |
+
+Les sons et musiques ont les mêmes extensions : c'est leur dossier de premier
+niveau (`sfx` ou `music`) qui choisit le type. Un fichier audio ailleurs n'est
+pas un asset.
 
 Les fichiers YAML doivent donc s'appeler `nom.type.yaml` : un `.yaml` au type
 inconnu fait échouer le build. Seule exception : `nom.texture.yaml`, qui n'est
@@ -136,6 +142,16 @@ Polices du jeu (`assets/fonts/`) :
 - `roboto_regular.ttf`, `roboto_bold.ttf` : Roboto, par Christian Robertson
   (Google), licence Apache 2.0 (`roboto_licence.md`). Police de l'éditeur : accents
   acceptés.
+
+## Sons et musiques
+
+Les fichiers audio sont stockés en Git LFS (voir le readme).
+
+- `SoundAsset` (`src/assets/SoundAsset.h`) charge tout le son en mémoire
+  (`sf::SoundBuffer`, `GetBuffer()`) : effets courts de `assets/sfx/`.
+- `MusicAsset` (`src/assets/MusicAsset.h`) vérifie au chargement que le
+  fichier s'ouvre (`sf::InputSoundFile`) et garde son chemin (`GetPath()`) :
+  la musique est lue en streaming par le music manager.
 
 ## Data assets
 

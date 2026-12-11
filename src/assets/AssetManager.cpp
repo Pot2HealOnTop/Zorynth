@@ -4,8 +4,10 @@
 #include "assets/DataSourcesAsset.h"
 #include "assets/EntityWave.h"
 #include "assets/FontAsset.h"
+#include "assets/MusicAsset.h"
 #include "assets/ParticleEffect.h"
 #include "assets/ShaderAsset.h"
+#include "assets/SoundAsset.h"
 #include "assets/Skill.h"
 #include "assets/SkillPool.h"
 #include "assets/TextScroll.h"
@@ -47,6 +49,12 @@ void zorynth::AssetManager::RegisterCatalog() {
     Register(*declaration);
   }
   for (const AssetDeclaration<FontAsset> *declaration : catalog::Fonts) {
+    Register(*declaration);
+  }
+  for (const AssetDeclaration<SoundAsset> *declaration : catalog::Sounds) {
+    Register(*declaration);
+  }
+  for (const AssetDeclaration<MusicAsset> *declaration : catalog::Musics) {
     Register(*declaration);
   }
   for (const AssetDeclaration<EntityAsset> *declaration : catalog::Entities) {
