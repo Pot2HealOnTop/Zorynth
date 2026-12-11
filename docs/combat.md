@@ -116,6 +116,12 @@ Les armes (`assets/entities/sword.entity.yaml`…) sont des entités attachées 
 joueur par `SkillChoiceComponent` (voir [skills.md](skills.md)) : un
 `OrbitComponent` les fait tourner autour de lui.
 
+`TriggerAttackOnPresenceComponent` (`attack`, `sensor`, `presence_time`)
+lance une attaque en `auto_trigger: false` quand son capteur voit une cible
+depuis `presence_time` sans interruption : le boss frappe le joueur qui reste
+trop longtemps près de lui. Le compteur repart de zéro dès que le capteur est
+vide ou que l'attaque part.
+
 ## Stats
 
 Les stats modifient des valeurs de base sans toucher aux components qui les
