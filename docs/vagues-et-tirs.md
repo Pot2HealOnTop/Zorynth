@@ -109,7 +109,9 @@ La vague `k` compte `5 × k` ennemis, donc environ un niveau par vague.
 `LoadSceneOnWavesClearedComponent` (champs `spawner`, `scene`) écoute
 `OnAllWavesCleared` et charge une scène. Dans `main.scene.yaml`, il est sur le
 `wave_spawner` du joueur et charge `assets/scenes/victory.scene.yaml` (écran
-`assets/screens/victory.ui.yaml`, bouton « Rejouer ») après la vague 10.
+`assets/screens/victory.ui.yaml`, bouton « Rejouer ») après la dernière
+vague : `god_mother.wave.yaml`, le boss, qui suit les 10 vagues. La vague du
+boss est vidée à sa mort, ce qui lance la victoire.
 
 Chaque vague vidée, sauf la dernière, donne aussi une offre de skill comme un
 niveau (`OfferSkillOnWaveClearedComponent`, voir `skills.md`).
@@ -284,9 +286,14 @@ BossPhasesComponent:
 
 ### God mother
 
-`god_mother` (sprite 128×128 en `texel_size: 3`, collider fixe r100, 3000 PV
+`god_mother` (sprite 128×128 en `texel_size: 3`, collider r100 lourd, 3000 PV
 sans scaling) commence sur le canal `boss` : les armes du joueur ne la
-touchent pas.
+touchent pas. Elle apparaît loin comme les autres ennemis puis se rapproche
+lentement jusqu'à 320 px du joueur (`KeepDistanceFromTargetComponent`, sans
+distance minimale : elle ne fuit pas). `BossHealthPublisherComponent` publie
+`boss.health`, `boss.max_health`, `boss.health_ratio` et `boss.active`
+(`src/data/BossDataSourceKeys.h`) : le HUD affiche sa barre de vie
+(`boss_frame`) tant qu'elle est en vie.
 
 | Phase | Jusqu'à | Entité | Contenu |
 | ----- | ------- | ------ | ------- |

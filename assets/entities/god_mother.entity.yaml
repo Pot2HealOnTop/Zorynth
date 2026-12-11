@@ -9,10 +9,16 @@ components:
   CircleColliderComponent:
     transform: self
     radius: 100
-    mobility: static
+    mobility: movable
+    weight: 50
     channel: boss
     blocks: [world, player, enemy]
     overlaps: [player_projectile]
+  MovementComponent: {transform: self, collider: self, max_speed: 60}
+  KeepDistanceFromTargetComponent:
+    movement: self
+    min_distance: 0
+    max_distance: 320
   StatsComponent: {}
   HealthComponent: {max_health: 3000, health: 3000}
   HitFlashComponent:
@@ -25,6 +31,7 @@ components:
     transform: self
     effect: assets/particles/hit_sparks.particle.yaml
   DestroyOnDeathComponent: {health: self, collider: self}
+  BossHealthPublisherComponent: {health: self}
   BossPhasesComponent:
     health: self
     parent: self
