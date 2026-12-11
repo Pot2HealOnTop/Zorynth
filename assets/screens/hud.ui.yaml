@@ -81,3 +81,34 @@ children:
         character_size: 18
         color: [240, 210, 120]
         alignment: [0.5, 0.5]
+  boss_frame:
+    type: UIPanel
+    anchor_min: [0.5, 0]
+    anchor_max: [0.5, 0]
+    pivot: [0.5, 0]
+    position: [0, 100]
+    size: [420, 36]
+    texture: assets/textures/ui_sheet.png
+    slice_top_left: [2, 2]
+    slice_bottom_right: [2, 2]
+    texel_size: 3
+    visible: {source: boss.active, editor: true}
+    children:
+      boss_health_bar:
+        type: UIProgressBar
+        anchor_max: [0, 0]
+        position: [9, 9]
+        size: [402, 18]
+        background_color: [40, 25, 40]
+        fill_color: [255, 210, 110]
+        progress: {source: boss.health_ratio, editor: 0.6}
+      boss_name:
+        type: UIText
+        anchor_max: [0, 0]
+        position: [0, 36]
+        size: [420, 24]
+        string: "God Mother"
+        font: assets/fonts/alagard.ttf
+        character_size: 18
+        color: [255, 230, 160]
+        alignment: [0.5, 0.5]

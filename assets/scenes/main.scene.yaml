@@ -32,6 +32,7 @@ entities:
             - {wave: assets/waves/wave_08.wave.yaml}
             - {wave: assets/waves/wave_09.wave.yaml}
             - {wave: assets/waves/wave_10.wave.yaml}
+            - {wave: assets/waves/god_mother.wave.yaml}
             auto_advance: true
             auto_start: true
             min_range: 800
