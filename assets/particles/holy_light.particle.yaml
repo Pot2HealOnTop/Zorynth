@@ -1,0 +1,10 @@
+count: 3
+speed: 40
+spread: 60
+lifetime: 0.5
+drag: 4
+size: 5
+colors:
+  - {color: [255, 255, 235]}
+  - {color: [255, 235, 140]}
+z_order: 3

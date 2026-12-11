@@ -1,0 +1,22 @@
+components:
+  Transform: {}
+  TargetSensorComponent:
+    transform: self
+    centered_on_parent: true
+    radius: 1200
+    target_channels: [player]
+  WaveSpawnerComponent:
+    transform: self
+    auto_start: true
+    auto_advance: true
+    min_range: 220
+    max_range: 320
+    waves:
+      - {wave: assets/waves/angel_knights_1.wave.yaml}
+      - {wave: assets/waves/angel_knights_1.wave.yaml}
+      - {wave: assets/waves/angel_knights_2.wave.yaml}
+  TargetSpawnedEntitiesComponent: {sensor: self, spawner: self}
+  DamageParentOnWaveClearedComponent:
+    transform: self
+    spawner: self
+    max_health_fraction: 0.12
