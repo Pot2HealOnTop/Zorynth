@@ -60,8 +60,12 @@ private:
   void ReleaseOrbit();
   void Finish();
   void Recharge(sf::Time elapsed);
-  int CollectHits(OverlapResult (&hits)[MaxHits]);
-  void HitTargets();
+  void HitTargetsAlong(float progress);
+  void HitTargetsAround();
+  int CollectHitsAlong(float reach, OverlapResult (&hits)[MaxHits]);
+  int CollectHitsAround(OverlapResult (&hits)[MaxHits]);
+  void HitNewTargets(const OverlapResult (&hits)[MaxHits], int count);
+  bool HasHit(Handle<Entity> entity) const;
   void SpawnTrail();
 
   Handle<Transform> m_transform;
@@ -80,6 +84,9 @@ private:
   sf::Time m_cooldownElapsed = sf::Time::Zero;
   int m_maxCharges = 1;
   int m_charges = 1;
+  Handle<Entity> m_hitEntities[MaxHits]{};
+  int m_hitEntityCount = 0;
+  int m_damagedCount = 0;
   sf::Vector2f m_from{};
   sf::Vector2f m_direction{1.f, 0.f};
   TimeScaler *m_time = nullptr;

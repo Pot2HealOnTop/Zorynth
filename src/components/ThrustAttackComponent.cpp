@@ -58,6 +58,7 @@ void zorynth::ThrustAttackComponent::Update(const GameContext &context) {
     const float progress =
         m_thrustElapsed < m_duration ? m_thrustElapsed / m_duration : 1.f;
     GetWielder().SetPosition(m_from + m_direction * m_distance * progress);
+    HitTargetsAlong(progress);
     if (progress >= 1.f) {
       Finish();
     }
@@ -126,6 +127,9 @@ bool zorynth::ThrustAttackComponent::Trigger() {
   m_direction =
       NormalizedOr(sensor.GetTargetPosition(nearest) - m_from, m_direction);
   m_isThrusting = true;
+  m_hitEntityCount = 0;
+  m_damagedCount = 0;
+  SetLastHitCount(0);
   NotifyStarted();
   SetVisualVisible(true);
   m_thrustElapsed = sf::Time::Zero;
@@ -248,57 +252,75 @@ void zorynth::ThrustAttackComponent::Finish() {
   m_isThrusting = false;
   ReleaseOrbit();
   SetVisualVisible(false);
-  HitTargets();
+  HitTargetsAround();
   SpawnTrail();
 }
 
-int zorynth::ThrustAttackComponent::CollectHits(
-    OverlapResult (&hits)[MaxHits]) {
-  CollisionQueryFilter filter{};
-  filter.ChannelMask = m_sensor.Get().GetChannelMask();
-  const sf::Vector2f to = m_from + m_direction * m_distance;
-  int count =
-      m_physics->OverlapBox((m_from + to) / 2.f, {m_distance / 2.f, m_width},
-                            m_direction.angle(), filter, hits, MaxHits);
-  OverlapResult around[MaxHits]{};
-  const int aroundCount =
-      m_physics->OverlapCircle(to, m_pushRadius, filter, around, MaxHits);
-  for (int index = 0; index < aroundCount && count < MaxHits; index++) {
-    bool isKnown = false;
-    for (int known = 0; known < count; known++) {
-      isKnown = isKnown || hits[known].OwnerEntity == around[index].OwnerEntity;
-    }
-    if (!isKnown) {
-      hits[count] = around[index];
-      count++;
-    }
+void zorynth::ThrustAttackComponent::HitTargetsAlong(float progress) {
+  if (!m_damage || m_physics == nullptr) {
+    return;
   }
-  return count;
+  const float lookAhead = m_distance * progress + m_width;
+  const float reach = lookAhead < m_distance ? lookAhead : m_distance;
+  OverlapResult hits[MaxHits]{};
+  const int count = CollectHitsAlong(reach, hits);
+  HitNewTargets(hits, count);
 }
 
-void zorynth::ThrustAttackComponent::HitTargets() {
-  SetLastHitCount(0);
+void zorynth::ThrustAttackComponent::HitTargetsAround() {
   if (!m_damage || m_physics == nullptr) {
     return;
   }
   OverlapResult hits[MaxHits]{};
-  const int count = CollectHits(hits);
+  const int count = CollectHitsAround(hits);
+  HitNewTargets(hits, count);
+}
+
+int zorynth::ThrustAttackComponent::CollectHitsAlong(
+    float reach, OverlapResult (&hits)[MaxHits]) {
+  CollisionQueryFilter filter{};
+  filter.ChannelMask = m_sensor.Get().GetChannelMask();
+  const sf::Vector2f tip = m_from + m_direction * reach;
+  return m_physics->OverlapBox((m_from + tip) / 2.f, {reach / 2.f, m_width},
+                               m_direction.angle(), filter, hits, MaxHits);
+}
+
+int zorynth::ThrustAttackComponent::CollectHitsAround(
+    OverlapResult (&hits)[MaxHits]) {
+  CollisionQueryFilter filter{};
+  filter.ChannelMask = m_sensor.Get().GetChannelMask();
   const sf::Vector2f to = m_from + m_direction * m_distance;
-  int damagedCount = 0;
-  for (int index = 0; index < count; index++) {
+  return m_physics->OverlapCircle(to, m_pushRadius, filter, hits, MaxHits);
+}
+
+void zorynth::ThrustAttackComponent::HitNewTargets(
+    const OverlapResult (&hits)[MaxHits], int count) {
+  const sf::Vector2f to = m_from + m_direction * m_distance;
+  for (int index = 0; index < count && m_hitEntityCount < MaxHits; index++) {
     const Handle<Entity> entity = hits[index].OwnerEntity;
-    if (!entity.IsValid()) {
+    if (!entity.IsValid() || HasHit(entity)) {
       continue;
     }
+    m_hitEntities[m_hitEntityCount] = entity;
+    m_hitEntityCount++;
     const Handle<Transform> target = entity.Get().GetComponent<Transform>();
     const sf::Vector2f away =
         target.IsValid() ? target.Get().GetPosition() - to : sf::Vector2f{};
     if (m_damage->Apply(entity.Get().GetComponent<HealthComponent>(),
                         PushDirection(away, m_direction))) {
-      damagedCount++;
+      m_damagedCount++;
     }
   }
-  SetLastHitCount(damagedCount);
+  SetLastHitCount(m_damagedCount);
+}
+
+bool zorynth::ThrustAttackComponent::HasHit(Handle<Entity> entity) const {
+  for (int index = 0; index < m_hitEntityCount; index++) {
+    if (m_hitEntities[index] == entity) {
+      return true;
+    }
+  }
+  return false;
 }
 
 void zorynth::ThrustAttackComponent::SpawnTrail() {
