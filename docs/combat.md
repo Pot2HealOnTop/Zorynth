@@ -143,7 +143,7 @@ components:
 | `CooldownStatComponent`  | `cooldown`   | cooldown de `attack`                         |
 | `RangeStatComponent`     | `range`      | rayon de `sensor`, et `trail` / `thrust`     |
 | `SpeedStatComponent`     | `speed`      | vitesse de `movement`                        |
-| `MaxHealthStatComponent` | `max_health` | vie maximum de `health`                      |
+| `MaxHealthStatComponent` | `max_health` | vie maximum de `health`, en gardant le ratio de vie |
 
   `aura_range`, `spawn_interval` et une partie de `damage` sont lues
   directement par `DamageAuraComponent`, `SpawnPeriodicallyComponent`,
