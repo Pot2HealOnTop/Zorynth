@@ -59,6 +59,13 @@ zorynth::UIRoot::OpenScreen(const UIAsset &layout) {
   return PushScreen(layout, *m_assets);
 }
 
+void zorynth::UIRoot::QuitGame() {
+  if (m_scenes == nullptr) {
+    Fatal("UIRoot::QuitGame: the UI root is not initialized");
+  }
+  m_scenes->RequestQuit();
+}
+
 void zorynth::UIRoot::LoadScene(AssetKey<SceneAsset> scene) {
   if (m_scenes == nullptr) {
     Fatal("UIRoot::LoadScene: the UI root is not initialized");

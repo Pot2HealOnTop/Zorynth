@@ -12,8 +12,12 @@ public:
   bool HasPendingLoad() const { return !m_pendingScene.IsNull(); }
   AssetKey<SceneAsset> TakePendingLoad();
 
+  void RequestQuit() { m_isQuitRequested = true; }
+  bool IsQuitRequested() const { return m_isQuitRequested; }
+
 private:
   AssetKey<SceneAsset> m_pendingScene{};
+  bool m_isQuitRequested = false;
 };
 } // namespace zorynth
 

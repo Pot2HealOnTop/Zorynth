@@ -518,7 +518,8 @@ on_press:
 
 Commandes du jeu, rangées par scope dans `src/commands/<Scope>Commands.cpp`
 (`ValueCommands.cpp` : `add`, `add_clamped` ; `ScreenCommands.cpp` :
-`open_screen`, `close_screen`) :
+`open_screen`, `close_screen` ; `SceneCommands.cpp` : `load_scene`,
+`quit_game`) :
 
 | Nom            | Paramètres                                     | Effet                                          |
 | -------------- | ---------------------------------------------- | ---------------------------------------------- |
@@ -526,6 +527,8 @@ Commandes du jeu, rangées par scope dans `src/commands/<Scope>Commands.cpp`
 | `add_clamped`  | `float` écrit, `float` lu, minimum, maximum    | ajoute, puis borne entre le minimum et le maximum |
 | `open_screen`  | élément, `ui` lu, sources passées              | empile l'écran et lui passe les sources        |
 | `close_screen` | élément                                        | ferme l'écran qui contient l'élément           |
+| `load_scene`   | élément, scène                                 | charge la scène à la fin de la frame           |
+| `quit_game`    | élément                                        | ferme le jeu à la fin de la frame              |
 
 ```yaml
 open_options:

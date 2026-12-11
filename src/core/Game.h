@@ -38,6 +38,7 @@ private:
   void LoadSharedSources();
   void LoadScene(AssetKey<SceneAsset> sceneKey);
   void ApplyPendingSceneLoad();
+  void CloseWhenQuitRequested();
 #ifdef ZORYNTH_DEBUG
   void ToggleUIDemo();
 #endif

@@ -17,4 +17,12 @@ UI_COMMAND("load_scene", LoadScene, zorynth::UIElement &opener,
   }
   root->LoadScene(scene.GetKey());
 }
+
+UI_COMMAND("quit_game", QuitGame, zorynth::UIElement &opener) {
+  zorynth::UIRoot *root = zorynth::UIRoot::FindOwner(opener);
+  if (root == nullptr) {
+    zorynth::Fatal("quit_game: the opener is not in a UI root");
+  }
+  root->QuitGame();
+}
 } // namespace
