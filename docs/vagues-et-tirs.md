@@ -169,6 +169,16 @@ attaque est un finisher : un aller-retour devant lui qui fait saigner
 (`BleedDamage`), toutes les 1,8 s. Ses stats (dont le scaling) sont
 celles du missioned one, trouvées en remontant les transforms.
 
+### Angel knights
+
+`angel_knight` est un chevalier ennemi (sprite du knight en `palette_row: 2`,
+`KnightAnimatorComponent`, 350 PV) qui fonce sur sa cible. Il porte une arme
+ultime tirée au hasard : `SpawnLinkedEntityComponent` accepte une liste
+`random_entities` (`{entity: ...}`, 8 au plus) et en spawn une au hasard à la
+place de `entity`. Les armes `angel_greatsword`, `angel_rapier` et
+`angel_saber` (avec `angel_saber_wave`) reprennent les armes ultimes avec des
+dégâts réduits et visent `[player]`.
+
 ## Tirs
 
 `ShootWhileStoppedComponent` (`src/components/ShootWhileStoppedComponent.h`) :

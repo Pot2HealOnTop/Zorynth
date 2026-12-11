@@ -1,0 +1,10 @@
+parent: assets/entities/ultimate_saber_wave.entity.yaml
+components:
+  SlashWaveComponent:
+    target_channels: [player]
+    damage:
+      type: FrostDamage
+      amount: 10
+      knockback: 200
+      duration: 1.5
+      speed_multiplier: 0.5
