@@ -47,6 +47,7 @@ jour en premier.
 | `ToggleOneShot`      | `Action<bool>` | `F6`   | triche : dégâts du joueur ×1000 (`DebugCheatComponent`) |
 | `LevelUp`            | `Action<bool>` | `F7`   | triche : passe au niveau suivant (`DebugCheatComponent`) |
 | `FullHeal`           | `Action<bool>` | `F8`   | triche : soin complet (`DebugCheatComponent`) |
+| `SkipToBoss`         | `Action<bool>` | `F9`   | triche : détruit la vague en cours et lance la dernière, le boss (`DebugSkipWavesComponent`) |
 
 Cette map n'existe qu'avec le define `ZORYNTH_DEBUG`, ajouté par `make debug`
 (`src/input/DebugActionMap.h`, `src/core/InputManager.h`). Tout code qui la lit

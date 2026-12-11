@@ -42,6 +42,8 @@ entities:
           OfferSkillOnWaveClearedComponent:
             spawner: self
             choice: knight
+        debug_components:
+          DebugSkipWavesComponent: {spawner: self}
   skeleton:
     entity: assets/entities/skeleton.entity.yaml
     components:

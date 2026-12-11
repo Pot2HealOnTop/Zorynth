@@ -120,6 +120,14 @@ zorynth::WaveSpawnerComponent::GetCurrentWave() const {
   return m_waves[m_waveIndex].Wave->GetValue();
 }
 
+void zorynth::WaveSpawnerComponent::SkipToLastWave() {
+  if (m_waveCount == 0 || m_waveIndex == m_waveCount - 1) {
+    return;
+  }
+  m_pool.DestroyActive();
+  StartWave(m_waveCount - 1);
+}
+
 void zorynth::WaveSpawnerComponent::StartWave(int waveIndex) {
   m_waveIndex = waveIndex;
   m_spawnedCount = 0;
