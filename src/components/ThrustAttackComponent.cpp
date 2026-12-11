@@ -126,6 +126,7 @@ bool zorynth::ThrustAttackComponent::Trigger() {
   m_direction =
       NormalizedOr(sensor.GetTargetPosition(nearest) - m_from, m_direction);
   m_isThrusting = true;
+  NotifyStarted();
   SetVisualVisible(true);
   m_thrustElapsed = sf::Time::Zero;
   m_charges--;

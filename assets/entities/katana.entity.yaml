@@ -18,3 +18,6 @@ components:
     margin: 15
   SlashTrailComponent:
     color: [255, 120, 140]
+  PlaySoundOnAttackComponent:
+    attack: self
+    sound: assets/sfx/sword_slash.wav

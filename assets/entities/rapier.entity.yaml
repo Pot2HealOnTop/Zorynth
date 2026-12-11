@@ -35,3 +35,6 @@ components:
   CameraShakeOnSlashComponent:
     slash: self
     shake: assets/camera_shakes/slash_zoom.camera_shake.yaml
+  PlaySoundOnAttackComponent:
+    attack: self
+    sound: assets/sfx/sword_slash.wav

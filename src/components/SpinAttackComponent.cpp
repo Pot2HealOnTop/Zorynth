@@ -88,6 +88,7 @@ bool zorynth::SpinAttackComponent::Trigger() {
     return false;
   }
   m_isSpinning = true;
+  NotifyStarted();
   SetVisualVisible(true);
   m_spinElapsed = sf::Time::Zero;
   m_cooldownElapsed = sf::Time::Zero;

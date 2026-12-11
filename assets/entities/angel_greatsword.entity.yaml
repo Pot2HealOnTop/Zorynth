@@ -8,3 +8,6 @@ components:
       amount: 18
       knockback: 600
       particles: assets/particles/fire.particle.yaml
+  PlaySoundOnAttackComponent:
+    attack: self
+    sound: assets/sfx/sword_slash.wav

@@ -28,3 +28,6 @@ components:
     texel_size: 3
     inner_radius: 80
     outer_radius: 220
+  PlaySoundOnAttackComponent:
+    attack: self
+    sound: assets/sfx/sword_slash.wav

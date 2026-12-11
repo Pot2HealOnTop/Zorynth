@@ -13,3 +13,6 @@ components:
     color: [170, 220, 255]
   LaunchSlashWaveOnAttackComponent:
     wave: assets/entities/ultimate_saber_wave.entity.yaml
+  PlaySoundOnAttackComponent:
+    attack: self
+    sound: assets/sfx/sword_slash.wav

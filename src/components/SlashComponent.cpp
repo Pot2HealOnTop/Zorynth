@@ -163,6 +163,7 @@ zorynth::Damage *zorynth::SlashComponent::GetCurrentDamage() {
 
 void zorynth::SlashComponent::Start(sf::Angle startAngle, sf::Angle arc) {
   m_isSlashing = true;
+  NotifyStarted();
   m_slashElapsed = sf::Time::Zero;
   m_cooldownElapsed = sf::Time::Zero;
   m_startAngle = startAngle;

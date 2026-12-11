@@ -9,6 +9,7 @@ components:
     transform: self
     damage: {type: DirectDamage, amount: 80, knockback: 1400}
     particles: assets/particles/explosion.particle.yaml
+    sound: assets/sfx/explosion.wav
     target_channels: [enemy]
     delay: 1.5
     radius: 160

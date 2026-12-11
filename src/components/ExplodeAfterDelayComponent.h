@@ -4,6 +4,7 @@
 #include "abilities/Damage.h"
 #include "assets/AssetHandle.h"
 #include "assets/ParticleEffect.h"
+#include "assets/SoundAsset.h"
 #include "core/Component.h"
 #include "core/Handle.h"
 #include <SFML/System/Time.hpp>
@@ -33,13 +34,14 @@ public:
   Damage *GetDamage() { return m_damage.get(); }
 
 private:
-  void Explode();
+  void Explode(const GameContext &context);
   void DamageTargetsAround(sf::Vector2f center);
   void SpawnParticles(sf::Vector2f center);
 
   Handle<Transform> m_transform;
   std::unique_ptr<Damage> m_damage;
   AssetHandle<ParticleEffectAsset> m_particles;
+  AssetHandle<SoundAsset> m_sound;
   std::uint32_t m_channelMask = 0;
   sf::Time m_delay = sf::seconds(1.5f);
   float m_radius = 150.f;

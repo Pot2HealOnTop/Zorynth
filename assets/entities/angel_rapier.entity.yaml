@@ -12,3 +12,6 @@ components:
       target_channels: [player]
       bounces: 0
       bounce_radius: 140
+  PlaySoundOnAttackComponent:
+    attack: self
+    sound: assets/sfx/electric.wav

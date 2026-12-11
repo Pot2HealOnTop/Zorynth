@@ -35,14 +35,17 @@ public:
   Handle<const SpriteComponent> GetVisual() const { return m_visual; }
 
   int GetLastHitCount() const { return m_lastHitCount; }
+  int GetStartedCount() const { return m_startedCount; }
 
 protected:
   void SetVisualVisible(bool isVisible);
   void SetLastHitCount(int hitCount) { m_lastHitCount = hitCount; }
+  void NotifyStarted() { m_startedCount++; }
 
 private:
   bool m_isAutoTrigger = true;
   int m_lastHitCount = 0;
+  int m_startedCount = 0;
   Handle<SpriteComponent> m_visual;
 };
 } // namespace zorynth
