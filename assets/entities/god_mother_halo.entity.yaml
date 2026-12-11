@@ -1,0 +1,15 @@
+components:
+  Transform: {position: [0, 160]}
+  AuraVisualComponent:
+    transform: self
+    z_order: -1
+    shader: assets/shaders/aura.frag
+    radius: 110
+    color: [255, 235, 160, 150]
+    pulse_speed: 0.5
+    noise: 0.4
+  ParticleEmitterComponent:
+    transform: self
+    effect: assets/particles/divine_motes.particle.yaml
+    interval: 0.08
+    direction: [0, -1]

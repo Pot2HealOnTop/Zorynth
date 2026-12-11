@@ -32,6 +32,9 @@ components:
     effect: assets/particles/hit_sparks.particle.yaml
   DestroyOnDeathComponent: {health: self, collider: self}
   BossHealthPublisherComponent: {health: self}
+  SpawnLinkedEntityComponent:
+    entity: assets/entities/god_mother_halo.entity.yaml
+    parent: self
   BossPhasesComponent:
     health: self
     parent: self

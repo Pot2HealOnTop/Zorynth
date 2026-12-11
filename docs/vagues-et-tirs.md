@@ -293,7 +293,10 @@ lentement jusqu'à 320 px du joueur (`KeepDistanceFromTargetComponent`, sans
 distance minimale : elle ne fuit pas). `BossHealthPublisherComponent` publie
 `boss.health`, `boss.max_health`, `boss.health_ratio` et `boss.active`
 (`src/data/BossDataSourceKeys.h`) : le HUD affiche sa barre de vie
-(`boss_frame`) tant qu'elle est en vie.
+(`boss_frame`) tant qu'elle est en vie. `SpawnLinkedEntityComponent` lui attache
+`god_mother_halo`, 160 px sous son centre : une aura dorée sans dégâts
+(`AuraVisualComponent` seul) et des particules `divine_motes` qui montent
+vers le ciel.
 
 | Phase | Jusqu'à | Entité | Contenu |
 | ----- | ------- | ------ | ------- |
