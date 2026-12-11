@@ -1,0 +1,25 @@
+# Audio
+
+Sons et musiques passent par deux managers possédés par `Game` : ils
+survivent aux changements de scène et sont exposés dans `GameContext`. Les
+fichiers sont des assets (voir [assets.md](assets.md#sons-et-musiques)).
+
+## SoundManager
+
+`SoundManager` (`src/audio/SoundManager.h`, `context.Sounds`) joue les effets
+courts :
+
+```cpp
+context.Sounds.Play(m_sound);
+```
+
+- `MaxVoices` (32) voix fixes ; une voix libérée quand son son est fini
+  (`Update`, appelé par `Game` à chaque frame).
+- Pas de saturation : un même son n'est pas lancé s'il joue déjà
+  `max_instances` fois (3 par défaut) ou s'il a été lancé il y a moins de
+  `min_interval` (50 ms). 30 orbes ramassées d'un coup ne font donc pas 30
+  sons.
+- Volume des sons : 70 par défaut (`SetVolume`, de 0 à 100).
+
+`Play` renvoie `false` si le son a été ignoré (invalide, trop d'instances,
+trop tôt, plus de voix libre).

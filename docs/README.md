@@ -18,3 +18,4 @@ référence d'API : en cas de doute, le code dans `src/` fait foi.
 | [skills.md](skills.md)                             | skills, skill pools, offre au level up, texte ASCII du jeu   |
 | [combat.md](combat.md)                             | santé, types de dégâts, attaques, stats et modificateurs     |
 | [vagues-et-tirs.md](vagues-et-tirs.md)             | vagues, stratégies de spawn, entity pool, ennemis, motifs de tir |
+| [audio.md](audio.md)                               | sound manager, music manager, sons du jeu                    |

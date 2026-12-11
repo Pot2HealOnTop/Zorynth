@@ -23,6 +23,7 @@ m_assets(),
 m_dataSources(),
 m_sceneLoader(),
 m_timeScaler(),
+m_sounds(),
 m_scene() {}
 
 zorynth::Game::~Game() {}
@@ -52,6 +53,7 @@ void zorynth::Game::Update() {
     }
 #endif
     m_scene->Update(context);
+    m_sounds.Update();
 
     m_window.clear();
     m_scene->Render(m_window);
@@ -118,5 +120,5 @@ zorynth::GameContext zorynth::Game::CreateContext() {
   const sf::Time elapsed = m_timeScaler.Scale(m_frameClock.restart());
   return CreateWorldContext(elapsed, m_scene->GetWorld(), m_inputManager,
                             m_assets, m_dataSources, m_sceneLoader,
-                            m_timeScaler);
+                            m_timeScaler, m_sounds);
 }
