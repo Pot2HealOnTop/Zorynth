@@ -39,6 +39,15 @@ void zorynth::EntityPool::Return(Handle<Entity> entity) {
   m_activeCount--;
 }
 
+void zorynth::EntityPool::DestroyActive() {
+  for (int index = 0; index < m_count; index++) {
+    const Entry &entry = m_entries[index];
+    if (entry.IsActive && entry.PooledEntity.IsValid()) {
+      entry.PooledEntity.Get().Destroy();
+    }
+  }
+}
+
 void zorynth::EntityPool::Clear() {
   for (int index = 0; index < m_count; index++) {
     const Handle<Entity> entity = m_entries[index].PooledEntity;

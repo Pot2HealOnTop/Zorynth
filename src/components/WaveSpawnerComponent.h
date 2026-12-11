@@ -49,6 +49,7 @@ public:
 
   bool Start();
   bool StartNextWave();
+  void SkipToLastWave();
   State GetState() const { return m_state; }
   bool IsFinished() const { return m_state == State::Finished; }
   int GetWaveIndex() const { return m_waveIndex; }

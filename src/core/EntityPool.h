@@ -18,6 +18,7 @@ public:
                          Handle<ZObject> owner);
   void Return(Handle<Entity> entity);
   void Clear();
+  void DestroyActive();
   int GetActiveCount() const { return m_activeCount; }
   int GetCount() const { return m_count; }
 
