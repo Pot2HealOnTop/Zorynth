@@ -1,0 +1,24 @@
+parent: assets/entities/holy_light_orb.entity.yaml
+components:
+  ParticleEmitterComponent:
+    effect: assets/particles/parry_light.particle.yaml
+    core: assets/particles/parry_light_core.particle.yaml
+  ProjectileComponent:
+    radius: 12
+  HealthComponent: {max_health: 1000000, health: 1000000}
+  CircleColliderComponent:
+    transform: self
+    radius: 14
+    mobility: movable
+    trigger: true
+    channel: enemy
+    blocks: []
+    overlaps: [player_projectile]
+  ReflectOnDamagedComponent:
+    health: self
+    projectile: self
+    collider: self
+    emitter: self
+    reflected_target_channels: [boss]
+    reflected_damage: 260
+    reflected_effect: assets/particles/holy_light.particle.yaml

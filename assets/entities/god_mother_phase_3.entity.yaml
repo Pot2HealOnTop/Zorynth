@@ -1,0 +1,18 @@
+components:
+  Transform: {}
+  OverrideParentChannelComponent: {transform: self, channel: enemy}
+  ShootWhileStoppedComponent:
+    transform: self
+    pattern: {type: ArcShotPattern, count: 9, arc: 160}
+    projectile: assets/entities/holy_light_orb.entity.yaml
+    range: 1000
+    cooldown: 1.8
+    stop_duration: 0.3
+  SpawnPeriodicallyComponent:
+    transform: self
+    entity: assets/entities/holy_aura_zone.entity.yaml
+    interval: 2.5
+    target_radius: 140
+  SpawnLinkedEntityComponent:
+    entity: assets/entities/god_mother_light_slash.entity.yaml
+    parent: self

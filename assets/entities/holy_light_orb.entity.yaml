@@ -1,0 +1,14 @@
+components:
+  Transform: {}
+  ParticleEmitterComponent:
+    transform: self
+    effect: assets/particles/holy_light.particle.yaml
+    core: assets/particles/holy_light_core.particle.yaml
+    interval: 0.04
+  ProjectileComponent:
+    transform: self
+    damage: {type: DirectDamage, amount: 9, knockback: 150}
+    target_channels: [player]
+    speed: 240
+    distance: 900
+    radius: 10

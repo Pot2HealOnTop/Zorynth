@@ -1,0 +1,30 @@
+components:
+  Transform: {}
+  TargetSensorComponent:
+    transform: self
+    centered_on_parent: true
+    radius: 220
+    target_channels: [player]
+  SlashComponent:
+    sensor: self
+    auto_trigger: false
+    damage: {type: DirectDamage, amount: 22, knockback: 700}
+    combo_length: 1
+    cooldown: 1
+    duration: 0.25
+    min_arc: 120
+    max_arc: 200
+    margin: 25
+  TriggerAttackOnPresenceComponent:
+    attack: self
+    sensor: self
+    presence_time: 1.5
+  SlashTrailComponent:
+    transform: self
+    z_order: 1
+    slash: self
+    centered_on_parent: true
+    color: [255, 235, 150]
+    texel_size: 3
+    inner_radius: 80
+    outer_radius: 220

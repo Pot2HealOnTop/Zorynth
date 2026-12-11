@@ -282,6 +282,18 @@ BossPhasesComponent:
     - {entity: assets/entities/god_mother_phase_3.entity.yaml}
 ```
 
+### God mother
+
+`god_mother` (sprite 128×128 en `texel_size: 3`, collider fixe r100, 3000 PV
+sans scaling) commence sur le canal `boss` : les armes du joueur ne la
+touchent pas.
+
+| Phase | Jusqu'à | Entité | Contenu |
+| ----- | ------- | ------ | ------- |
+| 1 | 2/3 de vie | `god_mother_phase_1` | salves de 5 `holy_light_orb` en arc ; une salve sur 3, un tir est un `parry_light_orb` violet. Frappé par le joueur, il repart vers le boss (`ReflectOnDamagedComponent`, 260 dégâts : 4 renvois) |
+| 2 | 1/3 de vie | `god_mother_phase_2` | 3 vagues d'angel knights (1, 1, puis 2) autour du boss ; chaque vague battue retire 12 % de sa vie (`DamageParentOnWaveClearedComponent`) |
+| 3 | mort | `god_mother_phase_3` | le boss passe sur `enemy` (`OverrideParentChannelComponent`) ; salves de 9 tirs, `holy_aura_zone` près du joueur toutes les 2,5 s (3,5 s de vie), slash de lumière si le joueur reste 1,5 s à moins de 220 px (`god_mother_light_slash`) |
+
 ## Autres spawns
 
 `SpawnPeriodicallyComponent` (`transform`, `entity`, `interval`) spawn

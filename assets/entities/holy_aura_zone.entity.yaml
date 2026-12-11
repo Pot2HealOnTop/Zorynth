@@ -1,0 +1,19 @@
+components:
+  Transform: {}
+  AuraVisualComponent:
+    transform: self
+    z_order: -1
+    shader: assets/shaders/aura.frag
+    color: [255, 230, 140, 170]
+    pulse_speed: 1.2
+    noise: 0.5
+  DamageAuraComponent:
+    transform: self
+    visual: self
+    damage: {type: DirectDamage, amount: 8, knockback: 100}
+    target_channels: [player]
+    radius: 80
+    interval: 0.5
+    active_duration: 2.5
+    inactive_duration: 1
+  DestroyAfterDelayComponent: {delay: 3.5}

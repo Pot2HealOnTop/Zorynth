@@ -1,0 +1,11 @@
+components:
+  Transform: {}
+  ShootWhileStoppedComponent:
+    transform: self
+    pattern: {type: ArcShotPattern, count: 5, arc: 70}
+    projectile: assets/entities/holy_light_orb.entity.yaml
+    special_projectile: assets/entities/parry_light_orb.entity.yaml
+    special_every: 3
+    range: 1000
+    cooldown: 1.3
+    stop_duration: 0.3
